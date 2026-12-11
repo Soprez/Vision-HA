@@ -209,6 +209,14 @@ object Local {
     fun animerCartes(ctx: Context): Boolean = p(ctx).getBoolean("animer_cartes", true)
     fun poserAnimerCartes(ctx: Context, on: Boolean) { p(ctx).edit().putBoolean("animer_cartes", on).apply(); toucher() }
 
+    /**
+     * « Autoriser le réseau local » (11/12) : les noms de la maison (« PC-SALON », « nas.lan », recherche inverse
+     * d'une adresse privée) sont demandés au DNS du réseau (la box) et non au résolveur filtrant. Activé par défaut,
+     * y compris sur les appareils déjà installés : la clé absente vaut « oui ».
+     */
+    fun reseauLocal(ctx: Context): Boolean = p(ctx).getBoolean("reseau_local", true)
+    fun poserReseauLocal(ctx: Context, on: Boolean) { p(ctx).edit().putBoolean("reseau_local", on).apply(); toucher() }
+
     /** Veille-lot : un petit fond (pastille) derrière chaque valeur et chaque icône d'état ; non par défaut. */
     fun pastilleVeille(ctx: Context): Boolean = p(ctx).getBoolean("veille_pastille", false)
     fun poserPastilleVeille(ctx: Context, on: Boolean) { p(ctx).edit().putBoolean("veille_pastille", on).apply(); toucher() }
