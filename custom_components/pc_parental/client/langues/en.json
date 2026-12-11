@@ -419,5 +419,8 @@
   "moi.tentatives_other": "{n} attempts",
   "demande.en_route": "Request on its way…",
   "demande.en_route_detail": "It's being sent; Vision will tell you when it has arrived.",
-  "agent.demande_non_envoyee": "Your request for {nom} could not be sent. Try again later."
+  "agent.demande_non_envoyee": "Your request for {nom} could not be sent. Try again later.",
+  "depannage.titre": "Remote troubleshooting",
+  "depannage.ouvert": "A remote troubleshooting session is open on this computer until {heure}. Every command is logged.",
+  "depannage.ferme": "The remote troubleshooting session has ended."
 }

@@ -584,6 +584,17 @@ class PcParentalPollView(HomeAssistantView):
         except Exception:  # noqa: BLE001 - le relevé passe avant tout
             _LOGGER.exception("%s : écran (relevé)", PRODUIT)
 
+        # Dépannage à distance (depannage.py) : l'agent PC apprend ici qu'une session est ouverte, puis passe par
+        # /api/pc_parental/depannage tant qu'elle dure.
+        if pc.get("platform") != "android":
+            try:
+                from . import depannage as _depannage
+
+                if (_dep := _depannage.gestion(self.hass)) is not None:
+                    reponse["depannage"] = _dep.pour_releve(pc)
+            except Exception:  # noqa: BLE001 - le relevé passe avant tout
+                _LOGGER.exception("%s : dépannage (relevé)", PRODUIT)
+
         # Messages à afficher sur ce PC (poubelle, rappel, avertissement…).
         if attente := coord.store.take_messages(pc):
             # Demandes d'accès : la remise est notée (accusé de réception), une demande déjà réglée ne sonne plus.

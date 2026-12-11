@@ -1013,5 +1013,13 @@
   "fiche.ma_oui": "{prenom} kann Music Assistant öffnen.",
   "fiche.ma_non": "{prenom} kann Music Assistant nicht öffnen.",
   "fiche.ma_role": "{prenom} folgt für Music Assistant der Rolle.",
-  "fiche.ma_valeur": "Unbekannte Auswahl: Rolle folgen, ja oder nein."
+  "fiche.ma_valeur": "Unbekannte Auswahl: Rolle folgen, ja oder nein.",
+  "depannage.notif_titre": "Fernwartung",
+  "depannage.notif_texte": "Die Fernwartung ist auf {nom} bis {heure} geöffnet. Jeder Befehl wird protokolliert.",
+  "depannage.pas_windows": "{nom} ist kein Windows-Gerät: Die Fernwartung läuft über den PC-Agenten.",
+  "depannage.pas_autorise": "Die Fernwartung ist auf {nom} nicht geöffnet. Öffnen Sie sie zuerst mit pc_parental.depannage_autoriser.",
+  "depannage.commande_ou_diagnostic": "Geben Sie einen Befehl oder eine Diagnose an, nicht beides.",
+  "depannage.diagnostic_inconnu": "Unbekannte Diagnose: {nom}. Verfügbare Diagnosen: {connus}.",
+  "depannage.trop_long": "Der Befehl überschreitet {maxi} Zeichen.",
+  "depannage.ordre_inconnu": "Kein Befehl {id} im Fernwartungsprotokoll."
 }
