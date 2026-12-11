@@ -713,6 +713,12 @@ class ReglagesTvActivity : Activity(), ZoneSure.Geree {
         sousTitre(getString(R.string.reglagestv_st_connexion))
         val hote = Reseau.hote(cfg.urlActive)
         contenu.addView(ligne("Home Assistant", if (hote.isEmpty()) getString(R.string.reglagestv_pas_relie) else if (Etat.horsLigne()) getString(R.string.reglagestv_hote_hors_ligne, hote) else getString(R.string.reglagestv_hote_connecte, hote), "connexion") { })
+        // 11/12 : « Autoriser le réseau local » (activé par défaut) : les noms de la maison vont à la box, pas au filtre.
+        contenu.addView(ligne(getString(R.string.reseaulocal_titre),
+            getString(if (Local.reseauLocal(this)) R.string.reseaulocal_autorise else R.string.reseaulocal_filtre), "reseau_local") {
+            Local.poserReseauLocal(this, !Local.reseauLocal(this)); repeindre()
+        })
+        note(getString(R.string.reseaulocal_note))
         sousTitre(getString(R.string.reglagestv_st_a_propos))
         // 1.93.05 (l'auteur, retour 33 : « pour la mise à jour, j'ai dû passer par Modifier », un ancien menu de téléphone) :
         // la version, la mise à jour prête (« Installer ») et « Rechercher une mise à jour », ici, à la télécommande.

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 11/12 : « Autoriser le réseau local » (noms de la maison demandés à la box, Local.reseauLocal). -->
+<resources>
+    <string name="reseaulocal_titre">Allow local network</string>
+    <string name="reseaulocal_autorise">Allowed</string>
+    <string name="reseaulocal_filtre">Filtered by Vision</string>
+    <string name="reseaulocal_note">Names of devices at home (a PC, a NAS, a printer) are looked up through this network’s router, as without Vision. Websites stay filtered.</string>
+</resources>
