@@ -1,7 +1,7 @@
 # Dépannage à distance d'un appareil Windows
 
 Depuis l'intégration 2.5.12.27 et l'agent PC 1.94.0, un administrateur de Home Assistant peut lancer une commande
-PowerShell ou un diagnostic prédéfini sur un PC de la maison et en lire la sortie. Le code : `pc_parental/depannage.py`
+PowerShell ou un diagnostic prédéfini sur un appareil Windows et en lire la sortie. Le code : `pc_parental/depannage.py`
 (Home Assistant), les fonctions `*Depannage` de `client/ha-parental-agent.ps1` (agent), les diagnostics dans
 `pc_parental/depannage_diagnostics/*.ps1`.
 
