@@ -1048,6 +1048,12 @@ class SetupActivity : Activity(), ZoneSure.Geree {
         racine.addView(ligneReglage(getString(R.string.cache_images_titre), CacheImages.libelle(this)) {
             CacheImages.proposerVider(this, apres)
         }.apply { tag = "cache_images" })
+        // 11/12 : « Autoriser le réseau local » (activé par défaut) : les noms de la maison vont à la box, pas au filtre.
+        racine.addView(ligneReglage(getString(R.string.reseaulocal_titre),
+            getString(if (Local.reseauLocal(this)) R.string.reseaulocal_autorise else R.string.reseaulocal_filtre)) {
+            Local.poserReseauLocal(this, !Local.reseauLocal(this)); dessiner()
+        }.apply { tag = "reseau_local" })
+        racine.addView(Ui.marge(this, Ui.texte(this, getString(R.string.reseaulocal_note), 13f, Ui.TEXTE_2), bas = 8f))
         // L'œil sur le bouton Accueil de la barre de navigation (prototype, désactivé par défaut) et sa note.
         racine.addView(ligneReglage(getString(R.string.oeilaccueil_titre), ReglagesPartages.nomOeilAccueil(this)) {
             ReglagesPartages.basculerOeilAccueil(this, apres)

@@ -62,6 +62,10 @@ class DnsVpnService : VpnService() {
         // Les applis de télé qui refusent tout réseau « VPN » (OQEE / Free TV sur Android 9 ne voit plus le Wi-Fi) :
         // elles passent à côté du tunnel. Leur blocage reste celui des applis, pas du DNS.
         for (pkg in HORS_TUNNEL) try { b.addDisallowedApplication(pkg) } catch (_: Exception) {}
+        // 11/12 (« Autoriser le réseau local ») : les domaines de recherche du Wi-Fi restent valables derrière le tunnel,
+        // sinon « PC-SALON » n'était plus complété en « PC-SALON.home ». Lus au démarrage du tunnel.
+        if (Local.reseauLocal(this)) for (d in domainesRecherche(ReseauLocal.reseauValide(this)))
+            try { b.addSearchDomain(d) } catch (_: Exception) {}
         // Les réseaux sous le tunnel restent ceux du système (par défaut) : déclarer le réseau actif à la main
         // pouvait désigner l'ancien tunnel au redémarrage du VPN et casser la résolution sur Android 9.
         val t = try { b.establish() } catch (_: Exception) { null } ?: run {
@@ -136,7 +140,12 @@ class DnsVpnService : VpnService() {
                 // SafeSearch ne vaut que pour les adresses (A, AAAA) : une autre
                 // question (HTTPS, TXT…) passe telle quelle, sur le nom d'origine.
                 val cible = if (qtype == 1 || qtype == 28) safeSearch(hote) else null
-                if (cible == null) {
+                // 11/12 : un nom de la maison va d'abord au DNS du réseau (la box), comme sans Vision ; le filtre
+                // ne le connaît pas. Sans réponse de la box, la chaîne habituelle prend le relais.
+                val local = if (cible == null && Local.reseauLocal(this)) resoudreLocal(dns, hote) else null
+                if (local != null) {
+                    local
+                } else if (cible == null) {
                     resoudre(dns) ?: return
                 } else {
                     val amont = resoudre(reecrire(dns, cible))
@@ -157,15 +166,34 @@ class DnsVpnService : VpnService() {
 
     // ------------------------------------------------- Résolution amont
 
-    private fun resoudre(requete: ByteArray): ByteArray? {
-        val serveurs = (Etat.dns + REPLIS).distinct()
-        for (s in serveurs) {
+    private fun resoudre(requete: ByteArray): ByteArray? =
+        envoyer(requete, (Etat.dns + REPLIS).distinct().mapNotNull { try { InetAddress.getByName(it) } catch (_: Exception) { null } }, 4000)
+
+    /** Un nom de la maison, demandé aux serveurs DNS du réseau sous le tunnel (null : pas local, ou pas de réponse). */
+    private fun resoudreLocal(requete: ByteArray, hote: String): ByteArray? {
+        val n = amont ?: ReseauLocal.reseauValide(this) ?: return null
+        val lp = try { (getSystemService(CONNECTIVITY_SERVICE) as? ConnectivityManager)?.getLinkProperties(n) } catch (_: Exception) { null } ?: return null
+        if (!NomsLocaux.estLocal(hote, NomsLocaux.domaines(lp.domains))) return null
+        val serveurs = lp.dnsServers.filter { it.hostAddress != DNS_VIRTUEL && !it.isLoopbackAddress }
+        if (serveurs.isEmpty()) return null
+        val rep = envoyer(requete, serveurs, 2000) ?: return null
+        // « N'existe pas » chez la box : on laisse le résolveur habituel essayer (un nom court peut être public).
+        return if (rep.size >= 4 && (rep[3].toInt() and 0x0F) == 3) null else rep
+    }
+
+    private fun domainesRecherche(n: android.net.Network?): List<String> {
+        if (n == null) return emptyList()
+        val lp = try { (getSystemService(CONNECTIVITY_SERVICE) as? ConnectivityManager)?.getLinkProperties(n) } catch (_: Exception) { null }
+        return NomsLocaux.domaines(lp?.domains)
+    }
+
+    private fun envoyer(requete: ByteArray, serveurs: List<InetAddress>, delaiMs: Int): ByteArray? {
+        for (adr in serveurs) {
             try {
                 DatagramSocket().use { sock ->
                     protect(sock)
                     if (Build.VERSION.SDK_INT >= 23) amont?.let { n -> try { n.bindSocket(sock) } catch (_: Exception) {} }
-                    sock.soTimeout = 4000
-                    val adr = InetAddress.getByName(s)
+                    sock.soTimeout = delaiMs
                     sock.send(DatagramPacket(requete, requete.size, adr, 53))
                     val buf = ByteArray(2048)
                     val rep = DatagramPacket(buf, buf.size)
