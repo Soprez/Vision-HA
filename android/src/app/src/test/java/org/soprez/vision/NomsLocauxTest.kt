@@ -35,7 +35,7 @@ class NomsLocauxTest {
 
     @Test fun recherche_inverse_des_seules_adresses_privees() {
         assertTrue(NomsLocaux.estLocal("11.1.1.10.in-addr.arpa"))           // 10.1.1.11
-        assertTrue(NomsLocaux.estLocal("20.1.168.192.in-addr.arpa"))        // 192.168.1.20
+        assertTrue(NomsLocaux.estLocal("0.0.168.192.in-addr.arpa"))          // 192.168.0.0
         assertTrue(NomsLocaux.estLocal("5.0.20.172.in-addr.arpa"))          // 172.20.0.5
         assertTrue(NomsLocaux.estLocal("1.1.254.169.in-addr.arpa"))         // 169.254.1.1
         assertFalse(NomsLocaux.estLocal("5.0.40.172.in-addr.arpa"))         // 172.40.0.5 : public
