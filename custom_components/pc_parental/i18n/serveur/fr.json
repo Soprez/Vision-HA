@@ -1013,5 +1013,13 @@
   "fiche.ma_oui": "{prenom} peut ouvrir Music Assistant.",
   "fiche.ma_non": "{prenom} ne peut pas ouvrir Music Assistant.",
   "fiche.ma_role": "{prenom} suit son rôle pour Music Assistant.",
-  "fiche.ma_valeur": "Choix inconnu : suivre le rôle, oui ou non."
+  "fiche.ma_valeur": "Choix inconnu : suivre le rôle, oui ou non.",
+  "depannage.notif_titre": "Dépannage à distance",
+  "depannage.notif_texte": "Le dépannage à distance est ouvert sur {nom} jusqu'à {heure}. Chaque commande est journalisée.",
+  "depannage.pas_windows": "{nom} n'est pas un appareil Windows : le dépannage à distance passe par l'agent PC.",
+  "depannage.pas_autorise": "Le dépannage à distance n'est pas ouvert sur {nom}. Ouvrez-le d'abord avec pc_parental.depannage_autoriser.",
+  "depannage.commande_ou_diagnostic": "Donnez une commande ou un diagnostic, pas les deux.",
+  "depannage.diagnostic_inconnu": "Diagnostic inconnu : {nom}. Diagnostics disponibles : {connus}.",
+  "depannage.trop_long": "La commande dépasse {maxi} caractères.",
+  "depannage.ordre_inconnu": "Aucune commande {id} dans le journal du dépannage."
 }

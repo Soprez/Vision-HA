@@ -419,5 +419,8 @@
   "moi.tentatives_other": "{n} tentativi",
   "demande.en_route": "Richiesta in viaggio…",
   "demande.en_route_detail": "Sta partendo; Vision ti dirà quando è arrivata.",
-  "agent.demande_non_envoyee": "La tua richiesta per {nom} non è partita. Riprova più tardi."
+  "agent.demande_non_envoyee": "La tua richiesta per {nom} non è partita. Riprova più tardi.",
+  "depannage.titre": "Assistenza remota",
+  "depannage.ouvert": "Su questo computer è aperta una sessione di assistenza remota fino alle {heure}. Ogni comando viene registrato.",
+  "depannage.ferme": "La sessione di assistenza remota è terminata."
 }

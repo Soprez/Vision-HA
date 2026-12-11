@@ -1013,5 +1013,13 @@
   "fiche.ma_oui": "{prenom} puede abrir Music Assistant.",
   "fiche.ma_non": "{prenom} no puede abrir Music Assistant.",
   "fiche.ma_role": "{prenom} sigue su rol para Music Assistant.",
-  "fiche.ma_valeur": "Opción desconocida: seguir el rol, sí o no."
+  "fiche.ma_valeur": "Opción desconocida: seguir el rol, sí o no.",
+  "depannage.notif_titre": "Asistencia remota",
+  "depannage.notif_texte": "La asistencia remota está abierta en {nom} hasta las {heure}. Cada comando queda registrado.",
+  "depannage.pas_windows": "{nom} no es un dispositivo Windows: la asistencia remota pasa por el agente del PC.",
+  "depannage.pas_autorise": "La asistencia remota no está abierta en {nom}. Ábrala primero con pc_parental.depannage_autoriser.",
+  "depannage.commande_ou_diagnostic": "Indique un comando o un diagnóstico, no ambos.",
+  "depannage.diagnostic_inconnu": "Diagnóstico desconocido: {nom}. Diagnósticos disponibles: {connus}.",
+  "depannage.trop_long": "El comando supera los {maxi} caracteres.",
+  "depannage.ordre_inconnu": "No hay ningún comando {id} en el registro de asistencia."
 }

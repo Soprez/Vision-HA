@@ -843,6 +843,19 @@
         "changer": "Een nieuwe code kiezen",
         "retirer": "Code verwijderen (de beslisser kiest hem opnieuw in de app)"
       }
+    },
+    "diagnostic_depannage": {
+      "options": {
+        "systeme": "Systeem",
+        "disques": "Schijven",
+        "services": "Gestopte services",
+        "evenements": "Logfouten (24 u)",
+        "processus": "Zwaarste processen",
+        "reseau": "Netwerk",
+        "securite": "Beveiliging en antivirus",
+        "mises_a_jour": "Updates",
+        "journal_agent": "Agentlogboek"
+      }
     }
   },
   "services": {
@@ -2199,6 +2212,74 @@
     "party_arreter": {
       "name": "Feest: stoppen",
       "description": "Stopt de lopende feestmodus (alleen beheerders en automatiseringen)."
+    },
+    "depannage_autoriser": {
+      "name": "Hulp op afstand openen",
+      "description": "Staat voor beperkte tijd opdrachten op afstand toe op een Windows-apparaat. Het apparaat toont een melding; elke opdracht wordt vastgelegd.",
+      "fields": {
+        "pc": {
+          "name": "Apparaat",
+          "description": "De naam van het Windows-apparaat."
+        },
+        "minutes": {
+          "name": "Duur",
+          "description": "Hoeveel minuten de sessie open blijft (maximaal 240)."
+        }
+      }
+    },
+    "depannage_arreter": {
+      "name": "Hulp op afstand sluiten",
+      "description": "Sluit de hulpsessie van een apparaat meteen; wachtende opdrachten worden geannuleerd.",
+      "fields": {
+        "pc": {
+          "name": "Apparaat",
+          "description": "De naam van het Windows-apparaat."
+        }
+      }
+    },
+    "depannage_executer": {
+      "name": "Opdracht op afstand uitvoeren",
+      "description": "Voert een PowerShell-opdracht of een vooraf ingestelde diagnose uit op een apparaat met open hulp op afstand en geeft uitvoer, fouten en afsluitcode terug. Aanroepen met een antwoord.",
+      "fields": {
+        "pc": {
+          "name": "Apparaat",
+          "description": "De naam van het Windows-apparaat."
+        },
+        "commande": {
+          "name": "Opdracht",
+          "description": "Het PowerShell-script dat wordt uitgevoerd (als SYSTEM)."
+        },
+        "diagnostic": {
+          "name": "Diagnose",
+          "description": "Een vooraf ingestelde diagnose, in plaats van een opdracht."
+        },
+        "delai": {
+          "name": "Tijdslimiet",
+          "description": "Daarna wordt de opdracht op het apparaat gestopt."
+        },
+        "attendre": {
+          "name": "Wachten",
+          "description": "Hoeveel seconden op het resultaat wachten; daarna lezen met depannage_resultat."
+        }
+      }
+    },
+    "depannage_resultat": {
+      "name": "Resultaat van hulp op afstand",
+      "description": "Geeft het resultaat van een opdracht terug, of zonder id de open sessies en de laatste opdrachten.",
+      "fields": {
+        "id": {
+          "name": "Id",
+          "description": "Het id dat depannage_executer teruggaf."
+        },
+        "pc": {
+          "name": "Apparaat",
+          "description": "Alleen de opdrachten van dit apparaat."
+        },
+        "attendre": {
+          "name": "Wachten",
+          "description": "Hoeveel seconden wachten op het resultaat van een opdracht die nog loopt."
+        }
+      }
     }
   },
   "entity": {

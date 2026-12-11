@@ -843,6 +843,19 @@
         "changer": "Neuen Code wählen",
         "retirer": "Code entfernen (der Entscheider wählt ihn in der App neu)"
       }
+    },
+    "diagnostic_depannage": {
+      "options": {
+        "systeme": "System",
+        "disques": "Datenträger",
+        "services": "Angehaltene Dienste",
+        "evenements": "Protokollfehler (24 h)",
+        "processus": "Ressourcenhungrige Prozesse",
+        "reseau": "Netzwerk",
+        "securite": "Sicherheit und Virenschutz",
+        "mises_a_jour": "Updates",
+        "journal_agent": "Agentenprotokoll"
+      }
     }
   },
   "services": {
@@ -2199,6 +2212,74 @@
     "party_arreter": {
       "name": "Party: beenden",
       "description": "Beendet den laufenden Party-Modus (nur Administratoren und Automationen)."
+    },
+    "depannage_autoriser": {
+      "name": "Fernwartung öffnen",
+      "description": "Erlaubt für begrenzte Zeit Fernbefehle auf einem Windows-Gerät. Das Gerät zeigt eine Benachrichtigung; jeder Befehl wird protokolliert.",
+      "fields": {
+        "pc": {
+          "name": "Gerät",
+          "description": "Der Name des Windows-Geräts."
+        },
+        "minutes": {
+          "name": "Dauer",
+          "description": "Wie viele Minuten die Sitzung offen bleibt (höchstens 240)."
+        }
+      }
+    },
+    "depannage_arreter": {
+      "name": "Fernwartung schließen",
+      "description": "Schließt die Fernwartungssitzung eines Geräts sofort; wartende Befehle werden abgebrochen.",
+      "fields": {
+        "pc": {
+          "name": "Gerät",
+          "description": "Der Name des Windows-Geräts."
+        }
+      }
+    },
+    "depannage_executer": {
+      "name": "Fernbefehl ausführen",
+      "description": "Führt einen PowerShell-Befehl oder eine vordefinierte Diagnose auf einem Gerät mit offener Fernwartung aus und gibt Ausgabe, Fehler und Rückgabecode zurück. Mit Antwort aufrufen.",
+      "fields": {
+        "pc": {
+          "name": "Gerät",
+          "description": "Der Name des Windows-Geräts."
+        },
+        "commande": {
+          "name": "Befehl",
+          "description": "Das auszuführende PowerShell-Skript (als SYSTEM)."
+        },
+        "diagnostic": {
+          "name": "Diagnose",
+          "description": "Eine vordefinierte Diagnose statt eines Befehls."
+        },
+        "delai": {
+          "name": "Zeitlimit",
+          "description": "Danach wird der Befehl auf dem Gerät beendet."
+        },
+        "attendre": {
+          "name": "Warten",
+          "description": "Wie viele Sekunden auf das Ergebnis gewartet wird; danach mit depannage_resultat lesen."
+        }
+      }
+    },
+    "depannage_resultat": {
+      "name": "Fernwartungsergebnis",
+      "description": "Gibt das Ergebnis eines Befehls zurück, ohne Kennung die offenen Sitzungen und die letzten Befehle.",
+      "fields": {
+        "id": {
+          "name": "Kennung",
+          "description": "Die von depannage_executer zurückgegebene Kennung."
+        },
+        "pc": {
+          "name": "Gerät",
+          "description": "Nur die Befehle dieses Geräts."
+        },
+        "attendre": {
+          "name": "Warten",
+          "description": "Wie viele Sekunden auf das Ergebnis eines noch laufenden Befehls gewartet wird."
+        }
+      }
     }
   },
   "entity": {

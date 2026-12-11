@@ -843,6 +843,19 @@
         "changer": "Choose a new code",
         "retirer": "Remove the code (the Decider will choose it again in the app)"
       }
+    },
+    "diagnostic_depannage": {
+      "options": {
+        "systeme": "System",
+        "disques": "Disks",
+        "services": "Stopped services",
+        "evenements": "Log errors (24 h)",
+        "processus": "Heaviest processes",
+        "reseau": "Network",
+        "securite": "Security and antivirus",
+        "mises_a_jour": "Updates",
+        "journal_agent": "Agent log"
+      }
     }
   },
   "services": {
@@ -2199,6 +2212,74 @@
     "party_arreter": {
       "name": "Party: stop",
       "description": "Stops the running Party mode (administrators and automations only)."
+    },
+    "depannage_autoriser": {
+      "name": "Open remote troubleshooting",
+      "description": "Allows, for a limited time, remote commands on a Windows device. The device shows a notification; every command is logged.",
+      "fields": {
+        "pc": {
+          "name": "Device",
+          "description": "The name of the Windows device."
+        },
+        "minutes": {
+          "name": "Duration",
+          "description": "How many minutes the session stays open (240 at most)."
+        }
+      }
+    },
+    "depannage_arreter": {
+      "name": "Close remote troubleshooting",
+      "description": "Closes a device's troubleshooting session right away; pending commands are cancelled.",
+      "fields": {
+        "pc": {
+          "name": "Device",
+          "description": "The name of the Windows device."
+        }
+      }
+    },
+    "depannage_executer": {
+      "name": "Run a remote command",
+      "description": "Runs a PowerShell command or a predefined diagnostic on a device whose troubleshooting is open, and returns the output, errors and exit code. Call it asking for a response.",
+      "fields": {
+        "pc": {
+          "name": "Device",
+          "description": "The name of the Windows device."
+        },
+        "commande": {
+          "name": "Command",
+          "description": "The PowerShell script to run (as SYSTEM)."
+        },
+        "diagnostic": {
+          "name": "Diagnostic",
+          "description": "A predefined diagnostic, instead of a command."
+        },
+        "delai": {
+          "name": "Timeout",
+          "description": "Past this, the command is stopped on the device."
+        },
+        "attendre": {
+          "name": "Wait",
+          "description": "How many seconds to wait for the result; after that, read it with depannage_resultat."
+        }
+      }
+    },
+    "depannage_resultat": {
+      "name": "Troubleshooting result",
+      "description": "Returns a command's result, or without an id the open sessions and the latest commands.",
+      "fields": {
+        "id": {
+          "name": "Id",
+          "description": "The id returned by depannage_executer."
+        },
+        "pc": {
+          "name": "Device",
+          "description": "Only this device's commands."
+        },
+        "attendre": {
+          "name": "Wait",
+          "description": "How many seconds to wait for the result of a command still running."
+        }
+      }
     }
   },
   "entity": {

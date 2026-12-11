@@ -843,6 +843,19 @@
         "changer": "Elegir un código nuevo",
         "retirer": "Quitar el código (el responsable lo volverá a elegir en la app)"
       }
+    },
+    "diagnostic_depannage": {
+      "options": {
+        "systeme": "Sistema",
+        "disques": "Discos",
+        "services": "Servicios detenidos",
+        "evenements": "Errores del registro (24 h)",
+        "processus": "Procesos que más consumen",
+        "reseau": "Red",
+        "securite": "Seguridad y antivirus",
+        "mises_a_jour": "Actualizaciones",
+        "journal_agent": "Registro del agente"
+      }
     }
   },
   "services": {
@@ -2199,6 +2212,74 @@
     "party_arreter": {
       "name": "Fiesta: detener",
       "description": "Detiene el modo fiesta en curso (solo administradores y automatizaciones)."
+    },
+    "depannage_autoriser": {
+      "name": "Abrir la asistencia remota",
+      "description": "Permite, durante un tiempo limitado, comandos remotos en un dispositivo Windows. El dispositivo muestra una notificación; cada comando queda registrado.",
+      "fields": {
+        "pc": {
+          "name": "Dispositivo",
+          "description": "El nombre del dispositivo Windows."
+        },
+        "minutes": {
+          "name": "Duración",
+          "description": "Cuántos minutos queda abierta la sesión (240 como máximo)."
+        }
+      }
+    },
+    "depannage_arreter": {
+      "name": "Cerrar la asistencia remota",
+      "description": "Cierra de inmediato la sesión de asistencia de un dispositivo; los comandos pendientes se cancelan.",
+      "fields": {
+        "pc": {
+          "name": "Dispositivo",
+          "description": "El nombre del dispositivo Windows."
+        }
+      }
+    },
+    "depannage_executer": {
+      "name": "Ejecutar un comando remoto",
+      "description": "Ejecuta un comando PowerShell o un diagnóstico predefinido en un dispositivo con la asistencia abierta y devuelve la salida, los errores y el código de salida. Llamar pidiendo una respuesta.",
+      "fields": {
+        "pc": {
+          "name": "Dispositivo",
+          "description": "El nombre del dispositivo Windows."
+        },
+        "commande": {
+          "name": "Comando",
+          "description": "El script PowerShell que se ejecuta (como SYSTEM)."
+        },
+        "diagnostic": {
+          "name": "Diagnóstico",
+          "description": "Un diagnóstico predefinido, en lugar de un comando."
+        },
+        "delai": {
+          "name": "Tiempo límite",
+          "description": "Pasado este tiempo, el comando se detiene en el dispositivo."
+        },
+        "attendre": {
+          "name": "Esperar",
+          "description": "Cuántos segundos esperar el resultado; después, leerlo con depannage_resultat."
+        }
+      }
+    },
+    "depannage_resultat": {
+      "name": "Resultado de la asistencia",
+      "description": "Devuelve el resultado de un comando o, sin identificador, las sesiones abiertas y los últimos comandos.",
+      "fields": {
+        "id": {
+          "name": "Identificador",
+          "description": "El identificador devuelto por depannage_executer."
+        },
+        "pc": {
+          "name": "Dispositivo",
+          "description": "Solo los comandos de este dispositivo."
+        },
+        "attendre": {
+          "name": "Esperar",
+          "description": "Cuántos segundos esperar el resultado de un comando aún en curso."
+        }
+      }
     }
   },
   "entity": {
