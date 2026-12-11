@@ -24,7 +24,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-$script:Version           = '1.93.6'
+$script:Version           = '1.94.0'
 $script:Racine            = Split-Path -Parent $ConfigPath
 $script:JournalPath       = Join-Path $script:Racine 'agent.log'
 $script:EtatPath          = Join-Path $script:Racine 'etat.json'
@@ -57,6 +57,16 @@ $script:FlushDnsDemande   = $false
 $script:ChargePrecedente  = $null
 $script:DernierVu         = @()
 $script:Recents           = @()   # derniers refus (apps et sites), pour « Bloqué récemment »
+# 1.94.0 : dépannage à distance (depannage.py côté Home Assistant). Fermé tant que HA ne l'a pas ouvert pour ce PC.
+$script:DepDossier        = Join-Path $script:Racine 'depannage'
+$script:DepJournal        = Join-Path $script:Racine 'depannage.log'
+$script:DepActif          = $false
+$script:DepJusqua         = [int64]0
+$script:DepEnCours        = @{}   # id -> processus lancé, début, délai, fichiers
+$script:DepResultats      = @{}   # id -> résultat à rendre, renvoyé tant que HA ne l'a pas acquitté
+$script:DepFaits          = @{}   # id -> date : un ordre n'est jamais lancé deux fois
+$script:DepProchain       = [datetime]::MinValue
+$script:DepErreurDite     = $false
 # Quand chaque domaine a ete remonte pour la derniere fois. Sert a faire
 # tourner le choix, pour qu'aucun ne reste invisible.
 $script:VusEnvoyes        = @{}
@@ -5597,6 +5607,9 @@ function Wait-Tour {
     while ((Get-Date) -lt $fin) {
         $restant = [int][Math]::Ceiling(($fin - (Get-Date)).TotalSeconds)
         if ($restant -lt 1) { break }
+        # Dépannage ouvert : l'attente ne dure jamais plus de 2 s, pour prendre les commandes sans tarder.
+        try { Invoke-EchangeDepannage -Config $script:ConfigCourante } catch { }
+        if ($script:DepActif -or $script:DepEnCours.Count -gt 0) { $restant = [Math]::Min(2, $restant) }
         if ($script:VeilleActive) {
             $annonce = Wait-Event -SourceIdentifier $script:VeilleApps -Timeout $restant
             if ($annonce) {
@@ -7063,6 +7076,166 @@ function Invoke-TourProcessus {
 }
 
 
+# ------------------------------------------------------- Dépannage à distance
+
+function Write-JournalDepannage {
+    <# Le journal du dépannage sur ce PC (depannage.log, lisible par SYSTEM et les administrateurs) : chaque
+       ouverture, fermeture, commande complète et résultat. #>
+    param([string]$Ligne)
+    try {
+        if ((Test-Path -LiteralPath $script:DepJournal) -and ((Get-Item -LiteralPath $script:DepJournal).Length -gt 5MB)) {
+            Move-Item -LiteralPath $script:DepJournal "$($script:DepJournal).1" -Force
+        }
+        Add-Content -LiteralPath $script:DepJournal -Value ('{0} {1}' -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $Ligne) -Encoding UTF8
+    } catch { }
+}
+
+function Sync-Depannage {
+    <#
+        Le relevé dit si Home Assistant a ouvert le dépannage pour ce PC. À l'ouverture et à la fermeture, la
+        personne devant l'écran est prévenue : une session à distance n'est jamais discrète.
+    #>
+    param($Decision)
+    $d = Get-PropOrDefault $Decision 'depannage' $null
+    $actif = ($null -ne $d) -and [bool](Get-PropOrDefault $d 'actif' $false)
+    if ($actif) {
+        $script:DepJusqua = [int64](Get-PropOrDefault $d 'jusqua' 0)
+        if (-not $script:DepActif) {
+            $script:DepActif = $true
+            $heure = Format-Heure ([DateTimeOffset]::FromUnixTimeSeconds($script:DepJusqua))
+            Write-Journal "Dépannage à distance ouvert par Home Assistant jusqu'à $heure." 'WARN'
+            Write-JournalDepannage "SESSION OPEN until $heure"
+            [void](Send-Message -Texte (T 'depannage.ouvert' @{ heure = $heure }) -Titre (T 'depannage.titre') -Secondes 15)
+        }
+    } elseif ($script:DepActif) {
+        Stop-Depannage
+    }
+}
+
+function Stop-Depannage {
+    foreach ($id in @($script:DepEnCours.Keys)) { Stop-OrdreDepannage -Id $id -Etat 'annule' }
+    $script:DepActif = $false
+    Write-Journal 'Dépannage à distance fermé.' 'WARN'
+    Write-JournalDepannage 'SESSION CLOSED'
+    [void](Send-Message -Texte (T 'depannage.ferme') -Titre (T 'depannage.titre') -Secondes 10)
+}
+
+function Start-OrdreDepannage {
+    <#
+        Lance un ordre dans un PowerShell à part (compte SYSTEM, comme l'agent), sans attendre : l'agent continue
+        son travail, le résultat est ramassé aux tours suivants. Sortie et erreurs vont dans deux fichiers du
+        dossier de l'agent, protégé comme lui (SYSTEM et administrateurs).
+    #>
+    param($Ordre)
+    $id = [string](Get-PropOrDefault $Ordre 'id' '')
+    if ($id -notmatch '^[0-9a-f]{6,32}$' -or $script:DepFaits.ContainsKey($id)) { return }
+    $script:DepFaits[$id] = Get-Date
+    $code = [string](Get-PropOrDefault $Ordre 'script' '')
+    $delai = [Math]::Max(5, [Math]::Min(900, [int](Get-PropOrDefault $Ordre 'delai' 60)))
+    $ps1 = Join-Path $script:DepDossier "$id.ps1"
+    $out = Join-Path $script:DepDossier "$id.out"
+    $err = Join-Path $script:DepDossier "$id.err"
+    Write-JournalDepannage ("COMMAND {0} (timeout {1} s):`r`n{2}" -f $id, $delai, $code)
+    try {
+        if (-not (Test-Path -LiteralPath $script:DepDossier)) { New-Item -ItemType Directory -Path $script:DepDossier -Force | Out-Null }
+        # Les erreurs vont à part (stderr) ; le reste est mis en forme en texte large, en UTF-8.
+        $enveloppe = @(
+            '$ProgressPreference = ''SilentlyContinue'''
+            '[Console]::OutputEncoding = [Text.Encoding]::UTF8'
+            '$global:LASTEXITCODE = 0'
+            'try {'
+            '& {'
+            $code
+            '} 2>&1 | ForEach-Object { if ($_ -is [System.Management.Automation.ErrorRecord]) { [Console]::Error.WriteLine(($_ | Out-String).TrimEnd()) } else { $_ } } | Out-String -Width 220 -Stream'
+            '} catch { [Console]::Error.WriteLine(($_ | Out-String).TrimEnd()); exit 1 }'
+            'if ($LASTEXITCODE) { exit $LASTEXITCODE } else { exit 0 }'
+        ) -join "`r`n"
+        [IO.File]::WriteAllText($ps1, $enveloppe, (New-Object Text.UTF8Encoding($true)))
+        $exe = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+        $p = Start-Process -FilePath $exe -PassThru -WindowStyle Hidden `
+            -ArgumentList @('-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', ('"{0}"' -f $ps1)) `
+            -RedirectStandardOutput $out -RedirectStandardError $err
+        $null = $p.Handle   # sans cette lecture, ExitCode reste vide une fois le processus fini
+        $script:DepEnCours[$id] = @{ p = $p; debut = Get-Date; delai = $delai; ps1 = $ps1; out = $out; err = $err }
+        Write-Journal "Dépannage : commande $id lancée."
+    } catch {
+        $script:DepResultats[$id] = @{ id = $id; etat = 'erreur'; code = $null; sortie = ''; erreur = [string]$_; duree_s = 0 }
+        Write-JournalDepannage "RESULT $id : launch failed: $_"
+        Remove-Item -LiteralPath $ps1, $out, $err -Force -ErrorAction SilentlyContinue
+    }
+}
+
+function Read-SortieDepannage([string]$Chemin) {
+    if (-not (Test-Path -LiteralPath $Chemin)) { return '' }
+    try { $texte = [IO.File]::ReadAllText($Chemin, [Text.Encoding]::UTF8) } catch { return '' }
+    if ($texte.Length -gt 60000) { $texte = $texte.Substring(0, 20000) + "`n[...]`n" + $texte.Substring($texte.Length - 40000) }
+    return $texte
+}
+
+function Stop-OrdreDepannage {
+    <# Ramasse un ordre fini, ou l'arrête (délai dépassé, session fermée) avec tout ce qu'il a lancé. #>
+    param([string]$Id, [string]$Etat)
+    $o = $script:DepEnCours[$Id]
+    $script:DepEnCours.Remove($Id)
+    if ($null -eq $o) { return }
+    if (-not $o.p.HasExited) {
+        try { & taskkill.exe /T /F /PID $o.p.Id 2>&1 | Out-Null } catch { }
+        try { $o.p.WaitForExit(3000) | Out-Null } catch { }
+    }
+    $code = $null
+    try { if ($o.p.HasExited) { $code = $o.p.ExitCode } } catch { }
+    $resultat = @{
+        id = $Id; etat = $Etat; code = $code
+        sortie = (Read-SortieDepannage $o.out); erreur = (Read-SortieDepannage $o.err)
+        duree_s = [Math]::Round(((Get-Date) - $o.debut).TotalSeconds, 1)
+    }
+    $script:DepResultats[$Id] = $resultat
+    Write-JournalDepannage ('RESULT {0} : {1}, exit code {2}, {3} s, {4} + {5} chars' -f $Id, $Etat, $code, $resultat.duree_s,
+        $resultat.sortie.Length, $resultat.erreur.Length)
+    Remove-Item -LiteralPath $o.ps1, $o.out, $o.err -Force -ErrorAction SilentlyContinue
+}
+
+function Update-OrdresDepannage {
+    foreach ($id in @($script:DepEnCours.Keys)) {
+        $o = $script:DepEnCours[$id]
+        if ($o.p.HasExited) { Stop-OrdreDepannage -Id $id -Etat 'termine' }
+        elseif (((Get-Date) - $o.debut).TotalSeconds -gt $o.delai) { Stop-OrdreDepannage -Id $id -Etat 'delai_depasse' }
+    }
+    # On oublie après un jour les ordres déjà lancés (HA ne les redonne plus depuis longtemps).
+    foreach ($id in @($script:DepFaits.Keys)) {
+        if (((Get-Date) - $script:DepFaits[$id]).TotalHours -gt 24) { $script:DepFaits.Remove($id) }
+    }
+}
+
+function Invoke-EchangeDepannage {
+    <#
+        Toutes les 2 s tant qu'une session est ouverte (ou qu'un résultat attend) : rendre les résultats, prendre
+        les ordres. Rien ne se passe quand le dépannage est fermé : pas un appel de plus vers Home Assistant.
+    #>
+    param($Config)
+    if ($null -eq $Config) { return }
+    if (-not $script:DepActif -and $script:DepResultats.Count -eq 0 -and $script:DepEnCours.Count -eq 0) { return }
+    if ((Get-Date) -lt $script:DepProchain) { return }
+    $script:DepProchain = (Get-Date).AddSeconds(2)
+    Update-OrdresDepannage
+    $corps = @{ id = $Config.id; secret = $Config.secret; resultats = @($script:DepResultats.Values) }
+    try {
+        $r = Invoke-Ha -Chemin '/api/pc_parental/depannage' -Corps $corps -Config $Config
+        $script:DepErreurDite = $false
+    } catch {
+        if (-not $script:DepErreurDite) { Write-Journal "Dépannage : échange impossible : $_" 'WARN'; $script:DepErreurDite = $true }
+        return
+    }
+    if ($null -eq $r) { return }
+    foreach ($a in @(Get-PropOrDefault $r 'acquittes' @())) { $script:DepResultats.Remove([string]$a) }
+    if (-not [bool](Get-PropOrDefault $r 'actif' $false)) {
+        if ($script:DepActif) { Stop-Depannage }
+        return
+    }
+    foreach ($o in @(Get-PropOrDefault $r 'ordres' @())) { Start-OrdreDepannage -Ordre $o }
+}
+
+
 function Start-Agent {
     Write-Journal "Agent $($script:Version) démarré."
     # 1.93.2 (perte d'images par seconde chez un Demandeur) : l'agent passe après les jeux et les applis.
@@ -7123,6 +7296,7 @@ function Start-Agent {
             }
             if ($decision.PSObject.Properties['poll']) { $attente = [int]$decision.poll }
             Read-Modules -Decision $decision
+            try { Sync-Depannage -Decision $decision } catch { Write-Journal "Dépannage : $_" 'WARN' }
             Save-Etat -Decision $decision
             Read-Raisons -Decision $decision
             Write-Fermes -Decision $decision
@@ -7272,6 +7446,7 @@ function Start-Agent {
                 $fin = (Get-Date).AddSeconds($attente)
                 while ((Get-Date) -lt $fin) {
                     Lock-Poste | Out-Null
+                    try { Invoke-EchangeDepannage -Config $config } catch { }
                     Start-Sleep -Seconds 2
                     Stop-LogicielsInterdits -Noms $script:AppsInterdites
                 }

@@ -1013,5 +1013,13 @@
   "fiche.ma_oui": "{prenom} can open Music Assistant.",
   "fiche.ma_non": "{prenom} cannot open Music Assistant.",
   "fiche.ma_role": "{prenom} follows their role for Music Assistant.",
-  "fiche.ma_valeur": "Unknown choice: follow the role, yes or no."
+  "fiche.ma_valeur": "Unknown choice: follow the role, yes or no.",
+  "depannage.notif_titre": "Remote troubleshooting",
+  "depannage.notif_texte": "Remote troubleshooting is open on {nom} until {heure}. Every command is logged.",
+  "depannage.pas_windows": "{nom} is not a Windows device: remote troubleshooting goes through the PC agent.",
+  "depannage.pas_autorise": "Remote troubleshooting is not open on {nom}. Open it first with pc_parental.depannage_autoriser.",
+  "depannage.commande_ou_diagnostic": "Give a command or a diagnostic, not both.",
+  "depannage.diagnostic_inconnu": "Unknown diagnostic: {nom}. Available diagnostics: {connus}.",
+  "depannage.trop_long": "The command exceeds {maxi} characters.",
+  "depannage.ordre_inconnu": "No command {id} in the troubleshooting log."
 }

@@ -1013,5 +1013,13 @@
   "fiche.ma_oui": "{prenom} kan Music Assistant openen.",
   "fiche.ma_non": "{prenom} kan Music Assistant niet openen.",
   "fiche.ma_role": "{prenom} volgt de rol voor Music Assistant.",
-  "fiche.ma_valeur": "Onbekende keuze: de rol volgen, ja of nee."
+  "fiche.ma_valeur": "Onbekende keuze: de rol volgen, ja of nee.",
+  "depannage.notif_titre": "Hulp op afstand",
+  "depannage.notif_texte": "Hulp op afstand staat open op {nom} tot {heure}. Elke opdracht wordt vastgelegd.",
+  "depannage.pas_windows": "{nom} is geen Windows-apparaat: hulp op afstand loopt via de pc-agent.",
+  "depannage.pas_autorise": "Hulp op afstand staat niet open op {nom}. Open die eerst met pc_parental.depannage_autoriser.",
+  "depannage.commande_ou_diagnostic": "Geef een opdracht of een diagnose, niet allebei.",
+  "depannage.diagnostic_inconnu": "Onbekende diagnose: {nom}. Beschikbare diagnoses: {connus}.",
+  "depannage.trop_long": "De opdracht is langer dan {maxi} tekens.",
+  "depannage.ordre_inconnu": "Geen opdracht {id} in het logboek van hulp op afstand."
 }

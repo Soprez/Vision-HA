@@ -843,6 +843,19 @@
         "changer": "Choisir un nouveau code",
         "retirer": "Retirer le code (le Décideur le rechoisira dans l'appli)"
       }
+    },
+    "diagnostic_depannage": {
+      "options": {
+        "systeme": "Système",
+        "disques": "Disques",
+        "services": "Services arrêtés",
+        "evenements": "Erreurs du journal (24 h)",
+        "processus": "Processus gourmands",
+        "reseau": "Réseau",
+        "securite": "Sécurité et antivirus",
+        "mises_a_jour": "Mises à jour",
+        "journal_agent": "Journal de l'agent"
+      }
     }
   },
   "services": {
@@ -2199,6 +2212,74 @@
     "party_arreter": {
       "name": "Soirée : arrêter",
       "description": "Arrête le Mode Party en cours (réservé aux administrateurs et aux automatisations)."
+    },
+    "depannage_autoriser": {
+      "name": "Ouvrir le dépannage à distance",
+      "description": "Autorise, pour une durée limitée, l'exécution de commandes à distance sur un appareil Windows. L'appareil affiche une notification ; chaque commande est journalisée.",
+      "fields": {
+        "pc": {
+          "name": "Appareil",
+          "description": "Le nom de l'appareil Windows."
+        },
+        "minutes": {
+          "name": "Durée",
+          "description": "Combien de minutes la session reste ouverte (240 au plus)."
+        }
+      }
+    },
+    "depannage_arreter": {
+      "name": "Fermer le dépannage à distance",
+      "description": "Referme tout de suite la session de dépannage d'un appareil ; les commandes en attente sont annulées.",
+      "fields": {
+        "pc": {
+          "name": "Appareil",
+          "description": "Le nom de l'appareil Windows."
+        }
+      }
+    },
+    "depannage_executer": {
+      "name": "Exécuter une commande à distance",
+      "description": "Lance une commande PowerShell ou un diagnostic prédéfini sur un appareil dont le dépannage est ouvert, et rend la sortie, les erreurs et le code retour. Appeler en demandant une réponse.",
+      "fields": {
+        "pc": {
+          "name": "Appareil",
+          "description": "Le nom de l'appareil Windows."
+        },
+        "commande": {
+          "name": "Commande",
+          "description": "Le script PowerShell à lancer (en compte SYSTEM)."
+        },
+        "diagnostic": {
+          "name": "Diagnostic",
+          "description": "Un diagnostic prédéfini, à la place d'une commande."
+        },
+        "delai": {
+          "name": "Délai",
+          "description": "Au-delà, la commande est arrêtée sur l'appareil."
+        },
+        "attendre": {
+          "name": "Attendre",
+          "description": "Combien de secondes attendre le résultat ; ensuite, le lire avec depannage_resultat."
+        }
+      }
+    },
+    "depannage_resultat": {
+      "name": "Résultat du dépannage",
+      "description": "Rend le résultat d'une commande, ou sans identifiant les sessions ouvertes et les dernières commandes.",
+      "fields": {
+        "id": {
+          "name": "Identifiant",
+          "description": "L'identifiant rendu par depannage_executer."
+        },
+        "pc": {
+          "name": "Appareil",
+          "description": "Seulement les commandes de cet appareil."
+        },
+        "attendre": {
+          "name": "Attendre",
+          "description": "Combien de secondes attendre le résultat d'une commande encore en cours."
+        }
+      }
     }
   },
   "entity": {

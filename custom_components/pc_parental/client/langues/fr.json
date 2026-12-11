@@ -419,5 +419,8 @@
   "moi.tentatives_other": "{n} tentatives",
   "demande.en_route": "Demande en route…",
   "demande.en_route_detail": "Elle part tout de suite ; Vision te dira quand elle sera arrivée.",
-  "agent.demande_non_envoyee": "Ta demande pour {nom} n'a pas pu partir. Réessaie plus tard."
+  "agent.demande_non_envoyee": "Ta demande pour {nom} n'a pas pu partir. Réessaie plus tard.",
+  "depannage.titre": "Dépannage à distance",
+  "depannage.ouvert": "Une session de dépannage à distance est ouverte sur cet ordinateur jusqu'à {heure}. Chaque commande est enregistrée.",
+  "depannage.ferme": "La session de dépannage à distance est terminée."
 }

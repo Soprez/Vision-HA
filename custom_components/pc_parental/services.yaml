@@ -1231,3 +1231,74 @@ party_lancer:
           domain: media_player
 party_arreter:
   fields: {}
+depannage_autoriser:
+  fields:
+    pc:
+      required: true
+      selector:
+        text: null
+    minutes:
+      default: 60
+      selector:
+        number:
+          min: 5
+          max: 240
+          unit_of_measurement: min
+depannage_arreter:
+  fields:
+    pc:
+      required: true
+      selector:
+        text: null
+depannage_executer:
+  fields:
+    pc:
+      required: true
+      selector:
+        text: null
+    commande:
+      selector:
+        text:
+          multiline: true
+    diagnostic:
+      selector:
+        select:
+          options:
+          - systeme
+          - disques
+          - services
+          - evenements
+          - processus
+          - reseau
+          - securite
+          - mises_a_jour
+          - journal_agent
+          translation_key: diagnostic_depannage
+    delai:
+      selector:
+        number:
+          min: 5
+          max: 900
+          unit_of_measurement: s
+    attendre:
+      default: 90
+      selector:
+        number:
+          min: 0
+          max: 300
+          unit_of_measurement: s
+depannage_resultat:
+  fields:
+    id:
+      selector:
+        text: null
+    pc:
+      selector:
+        text: null
+    attendre:
+      default: 0
+      selector:
+        number:
+          min: 0
+          max: 300
+          unit_of_measurement: s

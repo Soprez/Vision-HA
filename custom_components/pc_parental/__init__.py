@@ -398,6 +398,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             "Processus : module non charge, le reste de Vision continue."
         )
         coordinator.processus = None
+    # Dépannage à distance des appareils Windows (depannage.py) : fermé par défaut, ouvert appareil par appareil.
+    try:
+        from . import depannage
+
+        await depannage.async_installer(hass)
+    except Exception:  # noqa: BLE001
+        logging.getLogger(__name__).exception("Dépannage : module non chargé, le reste de Vision continue.")
     # Les cartes et le panneau voyagent avec l'intégration : servis avant que le panneau
     # de l'écran de veille ne soit déclaré (il en prend l'adresse).
     from . import cartes

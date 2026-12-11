@@ -1,0 +1,46 @@
+{
+  "version": "2.5.12.27",
+  "date": "2026-12-11",
+  "points": [
+    {
+      "cibles": [
+        "ha",
+        "pc"
+      ],
+      "texte": {
+        "fr": "Dépannage à distance d'un ordinateur Windows : ouvert pour un temps limité, il lance une commande et en rend la sortie.",
+        "en": "Remote troubleshooting of a Windows computer: opened for a limited time, it runs a command and returns its output.",
+        "de": "Fernwartung eines Windows-Computers: für begrenzte Zeit geöffnet, führt sie einen Befehl aus und liefert die Ausgabe.",
+        "es": "Asistencia remota de un ordenador Windows: abierta por un tiempo limitado, ejecuta un comando y devuelve su salida.",
+        "it": "Assistenza remota di un computer Windows: aperta per un tempo limitato, esegue un comando e ne restituisce l'output.",
+        "nl": "Hulp op afstand voor een Windows-computer: voor beperkte tijd open, voert een opdracht uit en geeft de uitvoer terug."
+      }
+    },
+    {
+      "cibles": [
+        "ha"
+      ],
+      "texte": {
+        "fr": "Neuf diagnostics prêts : système, disques, services, erreurs, processus, réseau, sécurité, mises à jour, journal.",
+        "en": "Nine ready-made diagnostics: system, disks, services, errors, processes, network, security, updates, agent log.",
+        "de": "Neun fertige Diagnosen: System, Datenträger, Dienste, Fehler, Prozesse, Netzwerk, Sicherheit, Updates, Protokoll.",
+        "es": "Nueve diagnósticos listos: sistema, discos, servicios, errores, procesos, red, seguridad, actualizaciones, registro.",
+        "it": "Nove diagnostiche pronte: sistema, dischi, servizi, errori, processi, rete, sicurezza, aggiornamenti, registro.",
+        "nl": "Negen kant-en-klare diagnoses: systeem, schijven, services, fouten, processen, netwerk, beveiliging, updates, log."
+      }
+    },
+    {
+      "cibles": [
+        "pc"
+      ],
+      "texte": {
+        "fr": "L'ordinateur prévient à l'ouverture et à la fin d'une session de dépannage, et garde chaque commande dans son journal.",
+        "en": "The computer announces when a troubleshooting session opens and ends, and keeps every command in its log.",
+        "de": "Der Computer meldet Beginn und Ende einer Fernwartungssitzung und speichert jeden Befehl in seinem Protokoll.",
+        "es": "El ordenador avisa al abrirse y al terminar una sesión de asistencia, y guarda cada comando en su registro.",
+        "it": "Il computer avvisa all'apertura e alla fine di una sessione di assistenza e conserva ogni comando nel suo registro.",
+        "nl": "De computer meldt het begin en einde van een hulpsessie en bewaart elke opdracht in zijn logboek."
+      }
+    }
+  ]
+}
