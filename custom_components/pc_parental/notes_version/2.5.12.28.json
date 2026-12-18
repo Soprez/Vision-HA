@@ -1,0 +1,32 @@
+{
+  "version": "2.5.12.28",
+  "date": "2026-12-18",
+  "points": [
+    {
+      "cibles": [
+        "ha"
+      ],
+      "texte": {
+        "fr": "Une automatisation peut fermer une catégorie sur certains types d'appareil seulement, par exemple sur les PC et pas sur le téléphone.",
+        "en": "An automation can close a category on some device types only, for example on PCs and not on the phone.",
+        "de": "Eine Automatisierung kann eine Kategorie nur auf bestimmten Gerätetypen sperren, zum Beispiel auf PCs und nicht auf dem Telefon.",
+        "es": "Una automatización puede cerrar una categoría solo en algunos tipos de dispositivo, por ejemplo en los PC y no en el teléfono.",
+        "it": "Un'automazione può chiudere una categoria solo su alcuni tipi di dispositivo, ad esempio sui PC e non sul telefono.",
+        "nl": "Een automatisering kan een categorie alleen op bepaalde apparaattypes sluiten, bijvoorbeeld op pc's en niet op de telefoon."
+      }
+    },
+    {
+      "cibles": [
+        "ha"
+      ],
+      "texte": {
+        "fr": "Verrouiller, ouvrir ou rendre au planning tous les appareils d'une personne, ou seulement ceux d'un type, sans les nommer un par un.",
+        "en": "Lock, open or return to the schedule all of a person's devices, or only those of one type, without naming them one by one.",
+        "de": "Alle Geräte einer Person sperren, öffnen oder dem Zeitplan zurückgeben, oder nur die eines Typs, ohne sie einzeln zu nennen.",
+        "es": "Bloquear, abrir o devolver al horario todos los dispositivos de una persona, o solo los de un tipo, sin nombrarlos uno a uno.",
+        "it": "Bloccare, aprire o riportare al programma tutti i dispositivi di una persona, o solo quelli di un tipo, senza nominarli uno per uno.",
+        "nl": "Alle apparaten van een persoon vergrendelen, openen of terug naar het schema zetten, of alleen die van één type, zonder ze een voor een te noemen."
+      }
+    }
+  ]
+}

@@ -856,6 +856,14 @@
         "mises_a_jour": "Updates",
         "journal_agent": "Agentlogboek"
       }
+    },
+    "type_appareil": {
+      "options": {
+        "pc": "Pc",
+        "telephone": "Telefoon",
+        "tablette": "Tablet",
+        "tv": "Tv"
+      }
     }
   },
   "services": {
@@ -865,11 +873,19 @@
       "fields": {
         "pc": {
           "name": "Apparaat",
-          "description": "Naam van het apparaat zoals het in Home Assistant staat."
+          "description": "Naam van het apparaat zoals in Home Assistant. Anders een persoon kiezen."
         },
         "minutes": {
           "name": "Duur",
           "description": "Duur in minuten. Laat 0 staan om het vol te houden tot de volgende wissel in de planning."
+        },
+        "personne": {
+          "name": "Persoon",
+          "description": "Alle apparaten van deze persoon (niet de gedeelde), in plaats van een genoemd apparaat."
+        },
+        "types": {
+          "name": "Apparaattypes",
+          "description": "Alleen deze apparaattypes. Leeg: alle."
         }
       }
     },
@@ -879,11 +895,19 @@
       "fields": {
         "pc": {
           "name": "Apparaat",
-          "description": "Naam van het apparaat zoals het in Home Assistant staat."
+          "description": "Naam van het apparaat zoals in Home Assistant. Anders een persoon kiezen."
         },
         "minutes": {
           "name": "Duur",
           "description": "Duur in minuten. Laat 0 staan om het vol te houden tot de volgende wissel in de planning."
+        },
+        "personne": {
+          "name": "Persoon",
+          "description": "Alle apparaten van deze persoon (niet de gedeelde), in plaats van een genoemd apparaat."
+        },
+        "types": {
+          "name": "Apparaattypes",
+          "description": "Alleen deze apparaattypes. Leeg: alle."
         }
       }
     },
@@ -893,7 +917,15 @@
       "fields": {
         "pc": {
           "name": "Apparaat",
-          "description": "Naam van het apparaat zoals het in Home Assistant staat."
+          "description": "Naam van het apparaat zoals in Home Assistant. Anders een persoon kiezen."
+        },
+        "personne": {
+          "name": "Persoon",
+          "description": "Alle apparaten van deze persoon (niet de gedeelde), in plaats van een genoemd apparaat."
+        },
+        "types": {
+          "name": "Apparaattypes",
+          "description": "Alleen deze apparaattypes. Leeg: alle."
         }
       }
     },
@@ -1306,6 +1338,10 @@
         "source": {
           "name": "Bron",
           "description": "De naam van wat blokkeert (“gemiddelde”, “huiswerk”). Een categorie blijft geblokkeerd zolang een bron haar blokkeert; “Categorie weer toestaan” met dezelfde bron heft alleen die bron op. Leeg: de standaardbron."
+        },
+        "types": {
+          "name": "Apparaattypes",
+          "description": "Alleen op deze apparaattypes sluiten (bijvoorbeeld pc's). Leeg: al zijn apparaten."
         }
       }
     },

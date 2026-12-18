@@ -856,6 +856,14 @@
         "mises_a_jour": "Mises à jour",
         "journal_agent": "Journal de l'agent"
       }
+    },
+    "type_appareil": {
+      "options": {
+        "pc": "PC",
+        "telephone": "Téléphone",
+        "tablette": "Tablette",
+        "tv": "Télé"
+      }
     }
   },
   "services": {
@@ -865,11 +873,19 @@
       "fields": {
         "pc": {
           "name": "Appareil",
-          "description": "Nom de l'appareil tel qu'il apparaît dans Home Assistant."
+          "description": "Nom de l'appareil tel qu'il apparaît dans Home Assistant. Sinon, choisir une personne."
         },
         "minutes": {
           "name": "Durée",
           "description": "Durée en minutes. Laisse 0 pour tenir jusqu'au prochain basculement du planning."
+        },
+        "personne": {
+          "name": "Personne",
+          "description": "Tous les appareils de cette personne (pas ceux qu'on lui partage), à la place d'un appareil nommé."
+        },
+        "types": {
+          "name": "Types d'appareil",
+          "description": "Seulement ces types d'appareil. Vide : tous."
         }
       }
     },
@@ -879,11 +895,19 @@
       "fields": {
         "pc": {
           "name": "Appareil",
-          "description": "Nom de l'appareil tel qu'il apparaît dans Home Assistant."
+          "description": "Nom de l'appareil tel qu'il apparaît dans Home Assistant. Sinon, choisir une personne."
         },
         "minutes": {
           "name": "Durée",
           "description": "Durée en minutes. Laisse 0 pour tenir jusqu'au prochain basculement du planning."
+        },
+        "personne": {
+          "name": "Personne",
+          "description": "Tous les appareils de cette personne (pas ceux qu'on lui partage), à la place d'un appareil nommé."
+        },
+        "types": {
+          "name": "Types d'appareil",
+          "description": "Seulement ces types d'appareil. Vide : tous."
         }
       }
     },
@@ -893,7 +917,15 @@
       "fields": {
         "pc": {
           "name": "Appareil",
-          "description": "Nom de l'appareil tel qu'il apparaît dans Home Assistant."
+          "description": "Nom de l'appareil tel qu'il apparaît dans Home Assistant. Sinon, choisir une personne."
+        },
+        "personne": {
+          "name": "Personne",
+          "description": "Tous les appareils de cette personne (pas ceux qu'on lui partage), à la place d'un appareil nommé."
+        },
+        "types": {
+          "name": "Types d'appareil",
+          "description": "Seulement ces types d'appareil. Vide : tous."
         }
       }
     },
@@ -1306,6 +1338,10 @@
         "source": {
           "name": "Source",
           "description": "Le nom de ce qui ferme (« moyenne », « devoirs »). Une catégorie reste fermée tant qu'une source la ferme ; « Rouvrir » avec la même source ne lève que celle-là. Vide : la source par défaut."
+        },
+        "types": {
+          "name": "Types d'appareil",
+          "description": "Fermer seulement sur ces types d'appareil (par exemple les PC). Vide : tous ses appareils."
         }
       }
     },

@@ -856,6 +856,14 @@
         "mises_a_jour": "Updates",
         "journal_agent": "Agent log"
       }
+    },
+    "type_appareil": {
+      "options": {
+        "pc": "PC",
+        "telephone": "Phone",
+        "tablette": "Tablet",
+        "tv": "TV"
+      }
     }
   },
   "services": {
@@ -865,11 +873,19 @@
       "fields": {
         "pc": {
           "name": "Device",
-          "description": "Device name as shown in Home Assistant."
+          "description": "Device name as shown in Home Assistant. Otherwise, pick a person."
         },
         "minutes": {
           "name": "Duration",
           "description": "Duration in minutes. Leave 0 to hold until the schedule's next change."
+        },
+        "personne": {
+          "name": "Person",
+          "description": "All devices of this person (not those shared with them), instead of a named device."
+        },
+        "types": {
+          "name": "Device types",
+          "description": "Only these device types. Empty: all."
         }
       }
     },
@@ -879,11 +895,19 @@
       "fields": {
         "pc": {
           "name": "Device",
-          "description": "Device name as shown in Home Assistant."
+          "description": "Device name as shown in Home Assistant. Otherwise, pick a person."
         },
         "minutes": {
           "name": "Duration",
           "description": "Duration in minutes. Leave 0 to hold until the schedule's next change."
+        },
+        "personne": {
+          "name": "Person",
+          "description": "All devices of this person (not those shared with them), instead of a named device."
+        },
+        "types": {
+          "name": "Device types",
+          "description": "Only these device types. Empty: all."
         }
       }
     },
@@ -893,7 +917,15 @@
       "fields": {
         "pc": {
           "name": "Device",
-          "description": "Device name as shown in Home Assistant."
+          "description": "Device name as shown in Home Assistant. Otherwise, pick a person."
+        },
+        "personne": {
+          "name": "Person",
+          "description": "All devices of this person (not those shared with them), instead of a named device."
+        },
+        "types": {
+          "name": "Device types",
+          "description": "Only these device types. Empty: all."
         }
       }
     },
@@ -1306,6 +1338,10 @@
         "source": {
           "name": "Source",
           "description": "The name of what is blocking (“average”, “homework”). A category stays blocked as long as one source blocks it; “Unblock” with the same source only lifts that one. Empty: the default source."
+        },
+        "types": {
+          "name": "Device types",
+          "description": "Close only on these device types (for example PCs). Empty: all their devices."
         }
       }
     },
