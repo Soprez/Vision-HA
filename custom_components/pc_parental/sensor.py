@@ -136,6 +136,8 @@ class PcStateSensor(PcEntity, SensorEntity):
                 dt_util.utc_from_timestamp(fin).isoformat() if fin else None
             ),
             "agent_en_ligne": self.coordinator.agent_online(self.pc_id),
+            # 2.5.12.28 : le type de l'appareil (« pc », « telephone », « tablette », « tv »), pour les automatisations.
+            "type_appareil": str(self.pc.get("type") or ""),
             # Les catégories fermées en plus par une règle (planning, automatisation) :
             # l'interrupteur de l'étiquette est à « non », et pourtant c'est coupé.
             "categories_coupees": self._categories_coupees(),
@@ -859,6 +861,7 @@ class FermeturesSensor(HubEntity, SensorEntity):
                     "categorie": f.get("etiquette"),
                     "raison": f.get("raison") or "",
                     "source": f.get("source") or "",
+                    "types": list(f.get("types") or []),
                     "depuis": dt_util.utc_from_timestamp(f["depuis"]).isoformat() if f.get("depuis") else None,
                 }
                 for f in self._fermetures()

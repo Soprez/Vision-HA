@@ -14,12 +14,18 @@ Vision fournit les **primitives** ; l'automatisation décide.
 |---|---|---|
 | `pc_parental.fermer_categorie` | `personne` (entité `person.*` ou prénom), `categorie` (une ou plusieurs étiquettes), `raison`, `source` | Ferme ces catégories sur **tous** les appareils de la personne. La `raison` est ce que la personne lit sur son écran, et ce que le gestionnaire voit. |
 | `pc_parental.ouvrir_categorie` | `personne`, `categorie` (vide = toutes), `source` | Rouvre ce que **cette source** a fermé. Les fermetures des autres sources restent. |
+| `pc_parental.lock` / `unlock` / `reset` | `pc`, **ou** `personne` avec `types` ; `minutes` | Verrouille, ouvre ou rend au planning un appareil nommé, ou tous les appareils de la personne (pas ceux qu'on lui partage), éventuellement d'un type seulement. |
 
 - **`source`** : le nom que l'automatisation se donne (`moyenne`, `devoirs`…). Une catégorie reste
   fermée tant qu'une source au moins la ferme. Sans `source`, tout se range sous la source par
   défaut, comme avant la 1.60.0 — c'est ce que font les automatisations écrites avant.
 - **Rang** : une fermeture par automatisation passe derrière les exceptions et le « toujours
   autorisé » posé sur un nom ; le planning reste plus fort qu'elle.
+- **Par type d'appareil** (2.5.12.28) : `types` (`pc`, `telephone`, `tablette`, `tv`) limite une
+  fermeture ou un verrouillage à ces types. Vide : tous les appareils de la personne. Une
+  catégorie refermée avec la même source remplace les types précédents. Un appareil dont le type
+  n'est pas encore connu (aucun relevé) n'est pas visé quand `types` est donné. Le type de chaque
+  appareil se lit dans l'attribut `type_appareil` de son capteur d'état.
 - **Refus** : une personne ou une catégorie inconnue est refusée avec un message (avant la 1.60.0,
   elle était enregistrée sans rien fermer).
 - **Lecture** : le capteur « Fermetures par automatisation <prénom> » (par exemple
@@ -105,3 +111,10 @@ assistants la règlent : la règle allumée ou non, « passer outre », et le se
 - **Plusieurs règles sur les mêmes catégories** (les notes, les devoirs, le temps dehors) : donner à
   chacune sa `source` dans **les deux** services. Chacune ne rouvre alors que ce qu'elle a fermé.
 - **Une autre condition que les notes** : seul le `choose` change ; les primitives sont les mêmes.
+- **Selon l'appareil** : ajouter `types: [pc]` à `fermer_categorie` pour ne fermer que sur les PC ;
+  `pc_parental.lock` avec `personne` et `types` verrouille ses appareils d'un type sans les nommer :
+
+  ```yaml
+  - action: pc_parental.lock
+    data: {personne: person.lou, types: [pc], minutes: 120}
+  ```

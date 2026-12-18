@@ -85,4 +85,18 @@ verifier("une personne sans fermeture : rien", m.fermeture_de({"person": "person
 verifier("une raison changée met à jour, « depuis » est gardé",
          (lambda d: m.fermer_categorie(LOU, "Vidéos", "c", "devoirs") and m.fermetures_de(LOU)[0]["depuis"] == d)(
              m.fermetures_de(LOU)[0]["depuis"]))
+# 5. 2.5.12.28 : fermer sur certains types d'appareil seulement.
+m = charger({})
+PC_LOU, TEL_LOU, TV_LOU = ({"person": LOU, "type": t} for t in ("pc", "telephone", "tv"))
+m.fermer_categorie(LOU, "Jeux", "Vacances", "vacances", ["pc"])
+verifier("types [pc] : Jeux fermé sur le PC", m.fermeture_de(PC_LOU, ["Jeux"]) is not None)
+verifier("types [pc] : Jeux ouvert sur le téléphone et la télé",
+         m.fermeture_de(TEL_LOU, ["Jeux"]) is None and m.fermeture_de(TV_LOU, ["Jeux"]) is None)
+verifier("types [pc] : un appareil sans type relevé n'est pas fermé", m.fermeture_de(PC, ["Jeux"]) is None)
+verifier("les types sont gardés dans la fermeture", m.fermetures_de(LOU)[0].get("types") == ["pc"])
+verifier("refermer sans types : tous les appareils", m.fermer_categorie(LOU, "Jeux", "Vacances", "vacances")
+         and m.fermeture_de(TEL_LOU, ["Jeux"]) is not None and "types" not in m.fermetures_de(LOU)[0])
+verifier("types en majuscules ou en double : rangés une fois, en minuscules",
+         m.fermer_categorie(LOU, "Jeux", "Vacances", "vacances", ["PC", "pc", " tv "])
+         and m.fermetures_de(LOU)[0]["types"] == ["pc", "tv"] and m.fermeture_de(TEL_LOU, ["Jeux"]) is None)
 print(rates, "raté(s)")

@@ -856,6 +856,14 @@
         "mises_a_jour": "Aggiornamenti",
         "journal_agent": "Registro dell'agente"
       }
+    },
+    "type_appareil": {
+      "options": {
+        "pc": "PC",
+        "telephone": "Telefono",
+        "tablette": "Tablet",
+        "tv": "TV"
+      }
     }
   },
   "services": {
@@ -865,11 +873,19 @@
       "fields": {
         "pc": {
           "name": "Dispositivo",
-          "description": "Nome del dispositivo come appare in Home Assistant."
+          "description": "Nome del dispositivo come appare in Home Assistant. Altrimenti, scegliere una persona."
         },
         "minutes": {
           "name": "Durata",
           "description": "Durata in minuti. Lascia 0 per mantenerlo fino al prossimo cambio del programma."
+        },
+        "personne": {
+          "name": "Persona",
+          "description": "Tutti i dispositivi di questa persona (non quelli condivisi con lei), al posto di un dispositivo indicato."
+        },
+        "types": {
+          "name": "Tipi di dispositivo",
+          "description": "Solo questi tipi di dispositivo. Vuoto: tutti."
         }
       }
     },
@@ -879,11 +895,19 @@
       "fields": {
         "pc": {
           "name": "Dispositivo",
-          "description": "Nome del dispositivo come appare in Home Assistant."
+          "description": "Nome del dispositivo come appare in Home Assistant. Altrimenti, scegliere una persona."
         },
         "minutes": {
           "name": "Durata",
           "description": "Durata in minuti. Lascia 0 per mantenerlo fino al prossimo cambio del programma."
+        },
+        "personne": {
+          "name": "Persona",
+          "description": "Tutti i dispositivi di questa persona (non quelli condivisi con lei), al posto di un dispositivo indicato."
+        },
+        "types": {
+          "name": "Tipi di dispositivo",
+          "description": "Solo questi tipi di dispositivo. Vuoto: tutti."
         }
       }
     },
@@ -893,7 +917,15 @@
       "fields": {
         "pc": {
           "name": "Dispositivo",
-          "description": "Nome del dispositivo come appare in Home Assistant."
+          "description": "Nome del dispositivo come appare in Home Assistant. Altrimenti, scegliere una persona."
+        },
+        "personne": {
+          "name": "Persona",
+          "description": "Tutti i dispositivi di questa persona (non quelli condivisi con lei), al posto di un dispositivo indicato."
+        },
+        "types": {
+          "name": "Tipi di dispositivo",
+          "description": "Solo questi tipi di dispositivo. Vuoto: tutti."
         }
       }
     },
@@ -1306,6 +1338,10 @@
         "source": {
           "name": "Origine",
           "description": "Il nome di ciò che blocca («media», «compiti»). Una categoria resta bloccata finché un'origine la blocca; «Sblocca» con la stessa origine toglie solo quella. Vuoto: l'origine predefinita."
+        },
+        "types": {
+          "name": "Tipi di dispositivo",
+          "description": "Chiudere solo su questi tipi di dispositivo (ad esempio i PC). Vuoto: tutti i suoi dispositivi."
         }
       }
     },
