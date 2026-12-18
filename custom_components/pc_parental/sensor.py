@@ -796,10 +796,10 @@ class PcPlagesSensor(PcEntity, SensorEntity):
         son_bloc = None
         if _son.visible(self.coordinator.store, pc):
             r = _son.reglages(pc)
-            son_bloc = {"mode": r["seuil_mode"], "general_dbfs": r["seuil_db"] - 100}
+            son_bloc = {"mode": r["seuil_mode"], "general": r["seuil_db"]}
             for p in plages:
                 v = r["seuils_plages"].get(str(p["id"]))
-                p["seuil_sonore_dbfs"] = None if v is None else v - 100
+                p["seuil_sonore"] = v
         attributs = {
             "pc": self.coordinator.pc_name(self.pc_id),
             # Les appareils de la personne : une plage peut en épargner certains.
@@ -867,7 +867,8 @@ class FermeturesSensor(HubEntity, SensorEntity):
 
 
 class NiveauSonoreSensor(PcEntity, SensorEntity):
-    """Niveau sonore de la pièce en dBFS (0 = pleine échelle du micro), mesuré par le micro de l'appareil ; jamais d'audio.
+    """Niveau sonore de la pièce, de 0 (silence) à 100 (pleine échelle du micro), mesuré par le micro de l'appareil ;
+    jamais d'audio. 2.5.12.28 : cette échelle remplace les dBFS (niveau = dBFS + 100).
 
     Indisponible quand la mesure est éteinte sur l'appareil ou sans relevé depuis cinq minutes. Attributs : le maximum
     de la dernière minute, le pic des 10 dernières secondes, l'instant, le seuil du moment (jour ou nuit), les alertes
@@ -878,8 +879,9 @@ class NiveauSonoreSensor(PcEntity, SensorEntity):
     _attr_icon = "mdi:volume-vibrate"
     # 2.5.12.11 : un vrai capteur pour l'historique et les statistiques longues natives de Home Assistant (moyenne,
     # minimum et maximum horaires, gardés au-delà de la purge du recorder). Classe « pression acoustique » et unité dB
-    # (la seule que cette classe accepte, et celle des statistiques déjà enregistrées) ; la valeur reste en dBFS
-    # (0 = pleine échelle du micro), comme le dit l'attribut « echelle ».
+    # (la seule que cette classe accepte, et celle des statistiques déjà enregistrées). 2.5.12.28 : la valeur passe de
+    # dBFS (−100 à 0) à l'échelle 0 à 100 (dBFS + 100), comme le dit l'attribut « echelle » ; avant, l'historique
+    # garde les dBFS.
     _attr_device_class = SensorDeviceClass.SOUND_PRESSURE
     _attr_native_unit_of_measurement = UnitOfSoundPressure.DECIBEL
     _attr_state_class = SensorStateClass.MEASUREMENT
@@ -909,11 +911,10 @@ class NiveauSonoreSensor(PcEntity, SensorEntity):
 
     @property
     def native_value(self):
-        # 2.5.12.3 (retour d'essai) : le capteur parle en dBFS (0 = pleine échelle du micro) ; l'appareil mesure en dB relatifs
-        # (0 à 100 = dBFS + 100), gardés dans l'attribut « niveau_relatif ».
+        # 2.5.12.28 : le capteur parle sur l'échelle de l'appareil, 0 (silence) à 100 (pleine échelle du micro) = dBFS + 100.
         from . import son
 
-        return son.dbfs(self._etat().get("niveau"))
+        return son.affiche(self._etat().get("niveau"))
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
@@ -928,18 +929,18 @@ class NiveauSonoreSensor(PcEntity, SensorEntity):
         plancher = son.plancher_effectif_db(pc, e) if self.pc else None
         mesure = son.plancher_mesure_db(e)
         return {
-            "echelle": "dBFS",
-            "maximum": son.dbfs(e.get("maximum")), "pic_10s": son.dbfs(e.get("pic")), "instant": son.dbfs(e.get("instant")),
+            "echelle": "0-100 (dBFS + 100)",
+            "maximum": son.affiche(e.get("maximum")), "pic_10s": son.affiche(e.get("pic")), "instant": son.affiche(e.get("instant")),
             "niveau_relatif": e.get("niveau"), "micros": e.get("micros"),
             "micros_actifs": e.get("micros_actifs"), "micros_pris_en_compte": list(e.get("micros_liste") or []),
             "par_micro": son.par_micro(e),
             "reagir": r["reagir"], "micros_exclus": r["micros_exclus"], "journal": son.journal_lisible(e),
             # 2.5.12.10 : seuil général ou par plage ; le seuil du moment et d'où il vient ; le plancher de la pièce.
-            "seuil": seuil - 100, "seuil_mode": r["seuil_mode"], "seuil_general": r["seuil_db"] - 100,
+            "seuil": seuil, "seuil_mode": r["seuil_mode"], "seuil_general": r["seuil_db"],
             "seuil_source": source.get("nom") or source["type"], "seuils_plages": son.seuils_plages_lisibles(pc),
-            "plancher_dbfs": None if plancher is None else round(plancher - 100, 1),
-            "plancher_mesure_dbfs": None if mesure is None else round(mesure - 100, 1),
-            "plancher_manuel_dbfs": r["plancher_manuel_dbfs"], "nuit": nuit,
+            "plancher": None if plancher is None else round(plancher, 1),
+            "plancher_mesure": None if mesure is None else round(mesure, 1),
+            "plancher_manuel": son.de_dbfs(r["plancher_manuel_dbfs"]), "nuit": nuit,
             "alertes": e.get("alertes", 0), "alertes_avant_coupure": r["alertes_avant_coupure"],
             "aujourd_hui": e.get("aujourd_hui", 0), "gradation": e.get("niveau_alerte", 0),
         }

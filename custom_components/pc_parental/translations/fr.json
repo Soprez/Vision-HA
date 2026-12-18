@@ -2165,9 +2165,21 @@
           "name": "Mode du seuil",
           "description": "Général : un seul seuil toute la journée. Par plage : chaque plage Vision peut avoir le sien ; la plus stricte des plages actives s’applique, sinon le général."
         },
+        "seuil": {
+          "name": "Seuil général",
+          "description": "Niveau maximum autorisé, de 0 (silence) à 100 (pleine échelle du micro) = dBFS + 100."
+        },
+        "seuil_nuit": {
+          "name": "Seuil de nuit",
+          "description": "Seuil de nuit de 0 à 100, appliqué aux plages de session de l'appareil."
+        },
+        "plancher": {
+          "name": "Plancher de la pièce",
+          "description": "Saisi à la main, de 0 à 100 ; il remplace le plancher mesuré sur 24 h."
+        },
         "seuil_dbfs": {
-          "name": "Seuil général (dBFS)",
-          "description": "Niveau maximum autorisé, en dBFS (0 = pleine échelle du micro)."
+          "name": "Seuil général (dBFS, ancienne échelle)",
+          "description": "Ancienne échelle, toujours acceptée : dBFS = niveau − 100."
         },
         "marge_plancher_db": {
           "name": "Seuil général au-dessus du plancher",
@@ -2175,23 +2187,23 @@
         },
         "seuils_plages": {
           "name": "Seuils par plage",
-          "description": "Liste de plage : nom ou identifiant, seuil_dbfs ou marge_plancher_db."
+          "description": "Liste de plage : nom ou identifiant, seuil (0 à 100) ou marge_plancher_db."
         },
         "plage_effacer": {
           "name": "Effacer des seuils de plage",
           "description": "Ces plages suivent de nouveau le seuil général."
         },
         "plancher_dbfs": {
-          "name": "Plancher de la pièce (dBFS)",
-          "description": "Saisi à la main ; il remplace le plancher mesuré sur 24 h."
+          "name": "Plancher de la pièce (dBFS, ancienne échelle)",
+          "description": "Ancienne échelle, toujours acceptée : dBFS = niveau − 100."
         },
         "plancher_auto": {
           "name": "Plancher mesuré",
           "description": "Oublier le plancher saisi et reprendre celui mesuré sur 24 h."
         },
         "seuil_nuit_dbfs": {
-          "name": "Seuil de nuit (dBFS)",
-          "description": "Seuil de nuit en dBFS (−70 à 0), appliqué aux plages de session de l'appareil. Remplace le seuil de nuit relatif (seuil_nuit_db), qui reste accepté mais est obsolète."
+          "name": "Seuil de nuit (dBFS, ancienne échelle)",
+          "description": "Ancienne échelle, toujours acceptée : dBFS = niveau − 100."
         }
       }
     },

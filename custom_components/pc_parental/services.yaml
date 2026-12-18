@@ -1181,6 +1181,27 @@ son_regler:
           options:
             - general
             - plages
+    seuil:
+      selector:
+        number:
+          min: 30
+          max: 100
+          unit_of_measurement: dB
+          mode: box
+    seuil_nuit:
+      selector:
+        number:
+          min: 30
+          max: 100
+          unit_of_measurement: dB
+          mode: box
+    plancher:
+      selector:
+        number:
+          min: 0
+          max: 90
+          unit_of_measurement: dB
+          mode: box
     seuil_dbfs:
       selector:
         number:

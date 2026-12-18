@@ -4,7 +4,8 @@ Module activable, **coupé par défaut** (INACTIFS_PAR_DEFAUT), puis activé app
 
 - L'appareil mesure **sur place** un niveau en dB relatifs (0 à 100, calibrable) ; il n'enregistre et n'envoie
   **jamais d'audio** : seuls des nombres remontent dans le relevé (`son` : niveau, maximum, pic, dépassements).
-  100 = pleine échelle du micro (0 dBFS) : le capteur et les réglages de Home Assistant parlent en dBFS (niveau − 100).
+  100 = pleine échelle du micro (0 dBFS). 2.5.12.28 : le capteur et les réglages de Home Assistant parlent sur cette
+  même échelle (0 = silence, monte avec le bruit) ; les champs en dBFS du service son_regler restent acceptés.
 - L'appareil détecte lui-même un dépassement (au-dessus du seuil pendant la durée de « sensibilité » : un pic court
   ne compte pas) et l'affiche aussitôt ; Home Assistant compte les alertes, pendant les plages actives seulement.
 - 2.5.12.3 (l'auteur, 19/10 : « un membre crie dans sa chambre, parfois le jour, parfois la nuit ») :
@@ -193,13 +194,20 @@ def plage_id(pc: dict[str, Any], plage: Any) -> str | None:
 
 
 def regler_service(pc: dict[str, Any], e: dict[str, Any], data: dict[str, Any]) -> dict[str, Any]:
-    """Le service son_regler (2.5.12.10) : les champs historiques, plus le mode, les seuils en dBFS, les seuils par
-    plage (en dBFS ou en marge au-dessus du plancher) et le plancher saisi à la main. ValueError : plage inconnue."""
+    """Le service son_regler (2.5.12.10) : les champs historiques, plus le mode, les seuils, les seuils par plage (ou
+    en marge au-dessus du plancher) et le plancher saisi à la main. ValueError : plage inconnue.
+
+    2.5.12.28 : seuil, seuil_nuit, plancher et seuils_plages[].seuil sur l'échelle 0 à 100 ; les mêmes champs en dBFS
+    (suffixe _dbfs, −100 à 0) restent acceptés."""
     changements = {k: v for k, v in data.items() if k in REGLAGES_DEFAUT}
     if "seuil_dbfs" in data:
         changements["seuil_db"] = int(round(float(data["seuil_dbfs"]))) + 100
+    if "seuil" in data:
+        changements["seuil_db"] = int(round(float(data["seuil"])))
     if "plancher_dbfs" in data:
         changements["plancher_manuel_dbfs"] = data["plancher_dbfs"]
+    if "plancher" in data:
+        changements["plancher_manuel_dbfs"] = int(round(float(data["plancher"]))) - 100
     if data.get("plancher_auto"):
         changements["plancher_manuel_dbfs"] = None
     seuils = dict(reglages(pc)["seuils_plages"])
@@ -208,6 +216,8 @@ def regler_service(pc: dict[str, Any], e: dict[str, Any], data: dict[str, Any]) 
     nuit_db = data.get("seuil_nuit_db")
     if "seuil_nuit_dbfs" in data:
         nuit_db = int(round(float(data["seuil_nuit_dbfs"]))) + 100
+    if "seuil_nuit" in data:
+        nuit_db = int(round(float(data["seuil_nuit"])))
     if nuit_db is not None:
         # Compatibilité : « la nuit » = les plages de session de l'appareil.
         for r in _plages_session(pc):
@@ -219,7 +229,9 @@ def regler_service(pc: dict[str, Any], e: dict[str, Any], data: dict[str, Any]) 
         ident = plage_id(pc, item.get("plage"))
         if ident is None:
             raise ValueError(str(item.get("plage")))
-        if item.get("seuil_dbfs") is not None:
+        if item.get("seuil") is not None:
+            seuils[ident] = int(round(float(item["seuil"])))
+        elif item.get("seuil_dbfs") is not None:
             seuils[ident] = int(round(float(item["seuil_dbfs"]))) + 100
         elif item.get("marge_plancher_db") is not None:
             if plancher is None:
@@ -256,8 +268,8 @@ def migrer(store) -> int:
             continue
         if "seuil_mode" not in brut and str(brut.get("nuit")) == "heures" and r["seuil_nuit_db"] != r["seuil_db"]:
             _LOGGER.warning("Vision : niveau sonore de « %s » : la nuit par heures (%s → %s) n'existe plus ; seuil général "
-                            "%s dBFS. Créez une plage pour un seuil de nuit.", pc.get("name"), r["nuit_debut"], r["nuit_fin"],
-                            r["seuil_db"] - 100)
+                            "%s. Créez une plage pour un seuil de nuit.", pc.get("name"), r["nuit_debut"], r["nuit_fin"],
+                            r["seuil_db"])
         r["seuils_plages"] = propres
         pc.setdefault("son", {})["reglages"] = r
         n += 1
@@ -317,8 +329,9 @@ def pour_fiche(store, pc: dict[str, Any], maintenant: float | None = None) -> di
             coupure = {"fin": int(float(override["until"]))}
     frais = t - float(e.get("maj") or 0) < 300
     return {
-        "niveau_dbfs": dbfs(e.get("niveau")) if frais else None,
-        "seuil_dbfs": seuil - 100,
+        # 2.5.12.28 : l'échelle 0 à 100 (0 = silence, 100 = pleine échelle du micro).
+        "niveau": affiche(e.get("niveau")) if frais else None,
+        "seuil": seuil,
         "source": source.get("nom") or "",
         "mode": r["seuil_mode"],
         "reagir": r["reagir"],
@@ -400,10 +413,10 @@ def seuil_effectif(store, pc: dict[str, Any], moment: datetime | None = None) ->
 
 
 def seuils_plages_lisibles(pc: dict[str, Any]) -> list[dict[str, Any]]:
-    """Chaque plage de l'appareil avec son seuil en dBFS (None : le seuil général s'applique)."""
+    """Chaque plage de l'appareil avec son seuil, de 0 à 100 (None : le seuil général s'applique)."""
     r = reglages(pc)
     return [{"id": str(x.get("id")), "nom": x.get("name") or str(x.get("id")),
-             "seuil_dbfs": (r["seuils_plages"][str(x.get("id"))] - 100) if str(x.get("id")) in r["seuils_plages"] else None}
+             "seuil": r["seuils_plages"].get(str(x.get("id")))}
             for x in pc.get("rules") or []]
 
 
@@ -466,14 +479,26 @@ def _nombre(v: Any, bas: float = 0, haut: float = 130) -> float | None:
 
 
 def dbfs(niveau: Any) -> float | None:
-    """dB relatifs (0 à 100) → dBFS (−100 à 0), pour le capteur et les réglages de Home Assistant."""
+    """dB relatifs (0 à 100) → dBFS (−100 à 0) : les champs techniques (par micro, événements, journal enregistré)."""
     n = _nombre(niveau)
     return None if n is None else round(n - 100.0, 1)
 
 
+def affiche(valeur: Any) -> float | None:
+    """2.5.12.28 : l'échelle affichée, de 0 (silence) à 100 (pleine échelle du micro) = dBFS + 100, arrondie au dixième."""
+    n = _nombre(valeur)
+    return None if n is None else round(n, 1)
+
+
+def de_dbfs(valeur: Any) -> float | None:
+    """dBFS (−100 à 0) → échelle 0 à 100 ; None reste None."""
+    n = _nombre(valeur)
+    return None if n is None else round(n + 100.0, 1)
+
+
 def par_micro(e: dict[str, Any]) -> list[dict[str, Any]]:
-    """Agent 1.93.5 : chaque micro pour les capteurs, niveau en dBFS (None : muet, silence ou sans données)."""
-    return [{"nom": d.get("nom"), "etat": d.get("etat"), "niveau_dbfs": dbfs(d.get("niveau"))}
+    """Agent 1.93.5 : chaque micro pour les capteurs, niveau de 0 à 100 depuis 2.5.12.28 (None : muet, silence ou sans données)."""
+    return [{"nom": d.get("nom"), "etat": d.get("etat"), "niveau": affiche(d.get("niveau"))}
             for d in (e.get("micros_detail") or []) if isinstance(d, dict)]
 
 
@@ -488,7 +513,9 @@ def journal_lisible(e: dict[str, Any]) -> list[dict[str, Any]]:
     sortie = []
     for x in e.get("journal") or []:
         if isinstance(x, dict):
-            d = {k: v for k, v in x.items() if k != "ts"}
+            # 2.5.12.28 : le journal garde des dBFS ; le capteur les montre sur l'échelle 0 à 100.
+            d = {(k[:-5] if k.endswith("_dbfs") else k): (de_dbfs(v) if k.endswith("_dbfs") else v)
+                 for k, v in x.items() if k != "ts"}
             d["heure"] = dt_util.as_local(dt_util.utc_from_timestamp(float(x.get("ts") or 0))).isoformat(timespec="seconds")
             sortie.append(d)
     return sortie
@@ -510,7 +537,7 @@ def _prevenir_responsables(hass: HomeAssistant, store, pc: dict[str, Any], nivea
     from . import canaux, roles
 
     nom = str(pc.get("name") or pc.get("id"))
-    phrase = textes.Phrase(cle, nom=nom, n=n_jour, niveau=(dbfs(niveau) if niveau is not None else "?"), **champs)
+    phrase = textes.Phrase(cle, nom=nom, n=n_jour, niveau=(int(round(float(niveau))) if niveau is not None else "?"), **champs)
     langue_ha = textes.ha(hass)
     titre_ha = textes.t("son.responsable_titre", langue_ha)
     hass.async_create_task(canaux.compagnon_simple(hass, store, "alertes", titre_ha, phrase.en(langue_ha), tag=f"vision_son_{pc.get('id')}"))
@@ -608,8 +635,8 @@ def recevoir(hass: HomeAssistant, store, pc: dict[str, Any], bloc: Any, maintena
             e["aujourd_hui"] = int(e["aujourd_hui"]) + 1
             e["dernier"] = quand
             _noter(e, quand, "depassement", db, seuil_dbfs=seuil - 100)
-            _LOGGER.info("Vision : bruit sur « %s » (%s dBFS, seuil %s dBFS), sans réaction (mesure seule).",
-                         nom, dbfs(db), seuil - 100)
+            _LOGGER.info("Vision : bruit sur « %s » (niveau %s, seuil %s), sans réaction (mesure seule).",
+                         nom, affiche(db), seuil)
             continue
         rapproche = bool(dernier) and quand - dernier <= r["ferme_apres_min"] * 60
         e["niveau_alerte"] = min(NIVEAU_RESPONSABLE, int(e["niveau_alerte"]) + 1) if rapproche else NIVEAU_DOUX
@@ -634,18 +661,18 @@ def recevoir(hass: HomeAssistant, store, pc: dict[str, Any], bloc: Any, maintena
                                        minutes=r["coupure_min"], heure=textes.heure(fin_coupure, textes.ha(hass)))
             hass.bus.async_fire(EV_COUPURE, {"appareil": pc.get("id"), "nom": nom, "minutes": r["coupure_min"], "alertes": n})
             _noter(e, quand, "coupure", db, rang=n, seuil_dbfs=seuil - 100, minutes=r["coupure_min"], fin=round(fin_coupure))
-            _LOGGER.warning("Vision : trop de bruit sur « %s » : coupure %d min après %d avertissements (%s dBFS, seuil %s dBFS).",
-                            nom, r["coupure_min"], n, dbfs(db), seuil - 100)
+            _LOGGER.warning("Vision : trop de bruit sur « %s » : coupure %d min après %d avertissements (niveau %s, seuil %s).",
+                            nom, r["coupure_min"], n, affiche(db), seuil)
             e["alertes"] = 0
             e["niveau_alerte"] = 0
             continue
         # La réaction graduée. Les PC n'ont pas d'alerte locale : c'est ce message qui s'affiche.
         _message(hass, store, pc, "son.doux" if e["niveau_alerte"] == NIVEAU_DOUX else "son.ferme")
         _noter(e, quand, "avertissement", db, rang=n, seuil_dbfs=seuil - 100)
-        _LOGGER.warning("Vision : bruit sur « %s » : avertissement %d%s (%s dBFS, seuil %s dBFS).", nom, n,
-                        f"/{seuil_coupure}" if seuil_coupure else "", dbfs(db), seuil - 100)
+        _LOGGER.warning("Vision : bruit sur « %s » : avertissement %d%s (niveau %s, seuil %s).", nom, n,
+                        f"/{seuil_coupure}" if seuil_coupure else "", affiche(db), seuil)
         if e["niveau_alerte"] >= NIVEAU_RESPONSABLE and r["prevenir_responsable"]:
             _prevenir_responsables(hass, store, pc, db, e["aujourd_hui"])
-            _LOGGER.warning("Vision : trop de bruit sur « %s » (%s dBFS, %d fois aujourd'hui) : responsables prévenus.",
-                            nom, dbfs(db), e["aujourd_hui"])
+            _LOGGER.warning("Vision : trop de bruit sur « %s » (niveau %s, %d fois aujourd'hui) : responsables prévenus.",
+                            nom, affiche(db), e["aujourd_hui"])
     return change

@@ -2165,9 +2165,21 @@
           "name": "Threshold mode",
           "description": "General: one threshold all day. Per time slot: each Vision time slot can have its own; the strictest active one applies, otherwise the general one."
         },
+        "seuil": {
+          "name": "General threshold",
+          "description": "Maximum allowed level, from 0 (silence) to 100 (microphone full scale) = dBFS + 100."
+        },
+        "seuil_nuit": {
+          "name": "Night threshold",
+          "description": "Night threshold from 0 to 100, applied to the device session time slots."
+        },
+        "plancher": {
+          "name": "Room floor",
+          "description": "Entered by hand, from 0 to 100; it replaces the floor measured over 24 h."
+        },
         "seuil_dbfs": {
-          "name": "General threshold (dBFS)",
-          "description": "Maximum allowed level, in dBFS (0 = microphone full scale)."
+          "name": "General threshold (dBFS, former scale)",
+          "description": "Former scale, still accepted: dBFS = level − 100."
         },
         "marge_plancher_db": {
           "name": "General threshold above the floor",
@@ -2175,23 +2187,23 @@
         },
         "seuils_plages": {
           "name": "Thresholds per time slot",
-          "description": "List of plage: name or id, seuil_dbfs or marge_plancher_db."
+          "description": "List of plage: name or id, seuil (0 to 100) or marge_plancher_db."
         },
         "plage_effacer": {
           "name": "Clear time slot thresholds",
           "description": "These time slots follow the general threshold again."
         },
         "plancher_dbfs": {
-          "name": "Room floor (dBFS)",
-          "description": "Entered by hand; it replaces the floor measured over 24 h."
+          "name": "Room floor (dBFS, former scale)",
+          "description": "Former scale, still accepted: dBFS = level − 100."
         },
         "plancher_auto": {
           "name": "Measured floor",
           "description": "Forget the entered floor and use the one measured over 24 h."
         },
         "seuil_nuit_dbfs": {
-          "name": "Night threshold (dBFS)",
-          "description": "Night threshold in dBFS (−70 to 0), applied to the device session time slots. Replaces the relative night threshold (seuil_nuit_db), which is still accepted but obsolete."
+          "name": "Night threshold (dBFS, former scale)",
+          "description": "Former scale, still accepted: dBFS = level − 100."
         }
       }
     },

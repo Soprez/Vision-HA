@@ -107,7 +107,7 @@ async def test_alertes_coupure_et_remise_a_zero(hass, hass_storage, hass_client,
     assert (await _releve(client, ENFANT))["son"]["alertes"] == 1
     # Capteur : le niveau, le maximum et les alertes.
     etat = hass.states.get(next(e for e in hass.states.async_entity_ids("sensor") if e.endswith("niveau_sonore")))
-    assert etat is not None and float(etat.state) == -40.0 and etat.attributes["alertes"] == 1  # 2.5.12.3 : en dBFS (60 relatifs)
+    assert etat is not None and float(etat.state) == 60.0 and etat.attributes["alertes"] == 1  # 2.5.12.28 : échelle 0 à 100 (−40 dBFS)
     # Deux autres dépassements : la troisième alerte coupe l'appareil, puis le compteur repart de zéro.
     await _releve(client, ENFANT, son={"niveau": 70, "depassements": [dep(2), dep(3)]})
     await hass.async_block_till_done()

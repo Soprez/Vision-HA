@@ -2165,9 +2165,21 @@
           "name": "Modo del umbral",
           "description": "General: un solo umbral todo el día. Por franja: cada franja de Vision puede tener el suyo; se aplica la más estricta activa, si no el general."
         },
+        "seuil": {
+          "name": "Umbral general",
+          "description": "Nivel máximo permitido, de 0 (silencio) a 100 (escala completa del micrófono) = dBFS + 100."
+        },
+        "seuil_nuit": {
+          "name": "Umbral nocturno",
+          "description": "Umbral nocturno de 0 a 100, aplicado a las franjas de sesión del dispositivo."
+        },
+        "plancher": {
+          "name": "Ruido de fondo de la sala",
+          "description": "Introducido a mano, de 0 a 100; sustituye al fondo medido en 24 h."
+        },
         "seuil_dbfs": {
-          "name": "Umbral general (dBFS)",
-          "description": "Nivel máximo permitido en dBFS (0 = escala completa del micrófono)."
+          "name": "Umbral general (dBFS, escala anterior)",
+          "description": "Escala anterior, todavía aceptada: dBFS = nivel − 100."
         },
         "marge_plancher_db": {
           "name": "Umbral general sobre el fondo",
@@ -2175,23 +2187,23 @@
         },
         "seuils_plages": {
           "name": "Umbrales por franja",
-          "description": "Lista de plage: nombre o id, seuil_dbfs o marge_plancher_db."
+          "description": "Lista de plage: nombre o id, seuil (0 a 100) o marge_plancher_db."
         },
         "plage_effacer": {
           "name": "Borrar umbrales de franja",
           "description": "Estas franjas vuelven a seguir el umbral general."
         },
         "plancher_dbfs": {
-          "name": "Ruido de fondo de la sala (dBFS)",
-          "description": "Introducido a mano; sustituye al medido en 24 h."
+          "name": "Ruido de fondo de la sala (dBFS, escala anterior)",
+          "description": "Escala anterior, todavía aceptada: dBFS = nivel − 100."
         },
         "plancher_auto": {
           "name": "Fondo medido",
           "description": "Olvidar el fondo introducido y usar el medido en 24 h."
         },
         "seuil_nuit_dbfs": {
-          "name": "Umbral nocturno (dBFS)",
-          "description": "Umbral nocturno en dBFS (−70 a 0), aplicado a las franjas de sesión del dispositivo. Sustituye al umbral nocturno relativo (seuil_nuit_db), que se sigue aceptando pero está obsoleto."
+          "name": "Umbral nocturno (dBFS, escala anterior)",
+          "description": "Escala anterior, todavía aceptada: dBFS = nivel − 100."
         }
       }
     },

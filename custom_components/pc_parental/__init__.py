@@ -1374,16 +1374,22 @@ def _async_register_services(hass: HomeAssistant) -> None:
         vol.Optional("micros_exclus"): vol.All(cv.ensure_list, [vol.All(cv.string, vol.Length(min=1, max=80))], vol.Length(max=8)),
         # 2.5.12.10 : seuil général ou par plage Vision ; seuils en dBFS ou en marge au-dessus du plancher.
         vol.Optional("seuil_mode"): vol.In(["general", "plages"]),
-        vol.Optional("seuil_dbfs"): vol.All(vol.Coerce(int), vol.Range(min=-70, max=0)),
-        vol.Optional("seuil_nuit_dbfs"): vol.All(vol.Coerce(int), vol.Range(min=-70, max=0)),  # 1.94 : la nuit, en dBFS
+        # 2.5.12.28 : seuil, seuil_nuit, plancher et seuils_plages[].seuil de 0 (silence) à 100 (pleine échelle du
+        # micro) = dBFS + 100 ; les champs en dBFS restent acceptés.
+        vol.Exclusive("seuil", "seuil_general"): vol.All(vol.Coerce(int), vol.Range(min=30, max=100)),
+        vol.Exclusive("seuil_dbfs", "seuil_general"): vol.All(vol.Coerce(int), vol.Range(min=-70, max=0)),
+        vol.Exclusive("seuil_nuit", "seuil_de_nuit"): vol.All(vol.Coerce(int), vol.Range(min=30, max=100)),
+        vol.Exclusive("seuil_nuit_dbfs", "seuil_de_nuit"): vol.All(vol.Coerce(int), vol.Range(min=-70, max=0)),  # 1.94
         vol.Optional("marge_plancher_db"): vol.All(vol.Coerce(int), vol.Range(min=0, max=60)),
         vol.Optional("seuils_plages"): [vol.Schema({
             vol.Required("plage"): cv.string,
+            vol.Exclusive("seuil", "valeur"): vol.All(vol.Coerce(int), vol.Range(min=30, max=100)),
             vol.Exclusive("seuil_dbfs", "valeur"): vol.All(vol.Coerce(int), vol.Range(min=-70, max=0)),
             vol.Exclusive("marge_plancher_db", "valeur"): vol.All(vol.Coerce(int), vol.Range(min=0, max=60)),
         })],
         vol.Optional("plage_effacer"): vol.All(cv.ensure_list, [cv.string]),
-        vol.Optional("plancher_dbfs"): vol.All(vol.Coerce(int), vol.Range(min=-120, max=-10)),
+        vol.Exclusive("plancher", "plancher_saisi"): vol.All(vol.Coerce(int), vol.Range(min=0, max=90)),
+        vol.Exclusive("plancher_dbfs", "plancher_saisi"): vol.All(vol.Coerce(int), vol.Range(min=-120, max=-10)),
         vol.Optional("plancher_auto"): cv.boolean,
     }), supports_response=SupportsResponse.OPTIONAL)
 

@@ -1,0 +1,19 @@
+{
+  "version": "2.5.12.28",
+  "date": "2026-12-18",
+  "points": [
+    {
+      "cibles": [
+        "ha"
+      ],
+      "texte": {
+        "fr": "Niveau sonore sur une échelle de 0 (silence) à 100 (le micro sature) : le capteur, les seuils et les messages ne parlent plus en dBFS négatifs. Les réglages existants ne changent pas.",
+        "en": "Noise level on a scale from 0 (silence) to 100 (the microphone saturates): the sensor, thresholds and messages no longer use negative dBFS. Existing settings do not change.",
+        "de": "Lärmpegel auf einer Skala von 0 (Stille) bis 100 (das Mikrofon übersteuert): Sensor, Schwellen und Meldungen nutzen keine negativen dBFS mehr. Bestehende Einstellungen bleiben gleich.",
+        "es": "Nivel de ruido en una escala de 0 (silencio) a 100 (el micrófono satura): el sensor, los umbrales y los mensajes ya no usan dBFS negativos. Los ajustes existentes no cambian.",
+        "it": "Livello di rumore su una scala da 0 (silenzio) a 100 (il microfono satura): sensore, soglie e messaggi non usano più dBFS negativi. Le impostazioni esistenti non cambiano.",
+        "nl": "Geluidsniveau op een schaal van 0 (stilte) tot 100 (de microfoon raakt verzadigd): sensor, drempels en berichten gebruiken geen negatieve dBFS meer. Bestaande instellingen veranderen niet."
+      }
+    }
+  ]
+}

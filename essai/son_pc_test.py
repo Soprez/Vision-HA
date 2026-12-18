@@ -88,9 +88,9 @@ async def test_le_pc_remonte_dbfs_pic_et_compteur(hass, hass_storage, hass_clien
     assert d["son"]["actif"] is True and d["son"]["sensibilite_s"] == 3 and d["son"]["alertes_avant_coupure"] == 0
     await hass.async_block_till_done()
     s = hass.states.get("sensor.pc_pl_niveau_sonore")
-    assert s is not None and s.state == "-57.5"  # 42,5 dB relatifs = −57,5 dBFS
-    assert s.attributes["pic_10s"] == -41.8 and s.attributes["instant"] == -56.0 and s.attributes["micros"] == 2
-    assert s.attributes["echelle"] == "dBFS" and s.attributes["niveau_relatif"] == 42.5 and s.attributes["aujourd_hui"] == 0
+    assert s is not None and s.state == "42.5"  # 2.5.12.28 : échelle 0 à 100 (= −57,5 dBFS)
+    assert s.attributes["pic_10s"] == 58.2 and s.attributes["instant"] == 44.0 and s.attributes["micros"] == 2
+    assert s.attributes["echelle"] == "0-100 (dBFS + 100)" and s.attributes["niveau_relatif"] == 42.5 and s.attributes["aujourd_hui"] == 0
 
 
 async def test_seuil_de_jour_et_de_nuit_selon_la_plage_de_session(hass, hass_storage, hass_client):
@@ -148,7 +148,7 @@ async def test_reaction_graduee_doux_ferme_puis_responsables(hass, hass_storage,
     await hass.async_block_till_done()
     assert vus[-1]["gradation"] == 3 and vus[-1]["aujourd_hui"] == 3
     responsable = _messages(coord, "p1")
-    assert len(responsable) == 1 and "PC-PL" in responsable[0] and "-12.0 dBFS" in responsable[0] and "3 fois" in responsable[0]
+    assert len(responsable) == 1 and "PC-PL" in responsable[0] and "(88/100)" in responsable[0] and "3 fois" in responsable[0]
     # Jamais de coupure sur un PC par défaut.
     assert coord.store.pcs["pc1"].get("override") is None
     # Après la fenêtre de calme, la gradation repart du message doux.
@@ -181,11 +181,11 @@ async def test_entites_de_reglage_par_appareil(hass, hass_storage, hass_client):
     assert sw is not None and sw.state == "off"
     await hass.services.async_call("switch", "turn_on", {"entity_id": "switch.pc_pl_mesurer_le_niveau_sonore"}, blocking=True)
     assert son.reglages(pc)["actif"] is True
-    # Les seuils s'affichent en dBFS : 75 relatif = −25 dBFS ; régler −30 dBFS écrit 70 relatif.
+    # 2.5.12.28 : les seuils s'affichent sur l'échelle de l'appareil, 0 à 100 (75 = −25 dBFS).
     # 2.5.12.10 : un seuil général ; les seuils par plage passent par Réglages Vision et son_regler.
     jour = hass.states.get("number.pc_pl_seuil_sonore_general")
-    assert jour is not None and float(jour.state) == -25.0
-    await hass.services.async_call("number", "set_value", {"entity_id": "number.pc_pl_seuil_sonore_general", "value": -30}, blocking=True)
+    assert jour is not None and float(jour.state) == 75.0 and jour.attributes["min"] == 30 and jour.attributes["max"] == 100
+    await hass.services.async_call("number", "set_value", {"entity_id": "number.pc_pl_seuil_sonore_general", "value": 70}, blocking=True)
     assert son.reglages(pc)["seuil_db"] == 70
     assert hass.states.get("number.pc_pl_seuil_sonore_la_nuit") is None
     await hass.services.async_call("number", "set_value", {"entity_id": "number.pc_pl_bruit_duree_avant_alerte", "value": 4}, blocking=True)
@@ -219,7 +219,7 @@ async def test_micros_eteints_exclus_et_aucun_micro_actif_indisponible(hass, has
     assert d["son"]["micro_fige_s"] == 10
     await hass.async_block_till_done()
     s = hass.states.get("sensor.pc_pl_niveau_sonore")
-    assert s.state == "-50.0" and s.attributes["micros_actifs"] == 1 and s.attributes["micros_pris_en_compte"] == ["Micro (Razer)"]
+    assert s.state == "50.0" and s.attributes["micros_actifs"] == 1 and s.attributes["micros_pris_en_compte"] == ["Micro (Razer)"]
     m = hass.states.get("sensor.pc_pl_micros_actifs")
     assert m is not None and m.state == "1" and m.attributes["liste"] == ["Micro (Razer)"] and m.attributes["micros_ecoutes"] == 2
     # Les deux micros coupés (muet, débranché, silence numérique ou figé) : l'agent n'envoie plus de niveau.
@@ -232,12 +232,12 @@ async def test_micros_eteints_exclus_et_aucun_micro_actif_indisponible(hass, has
     # Un micro revient : le capteur aussi.
     await _releve(client, son={"niveau": 47, "micros": 2, "micros_actifs": 1, "micros_liste": ["Micro (Razer)"], "depassements": []})
     await hass.async_block_till_done()
-    assert hass.states.get("sensor.pc_pl_niveau_sonore").state == "-53.0"
+    assert hass.states.get("sensor.pc_pl_niveau_sonore").state == "47.0"
     # Un appareil qui ne dit rien des micros actifs (l'appli Android) garde l'ancien comportement.
     son.etat(pc)["micros_actifs"] = None
     await _releve(client, son={"niveau": 45, "depassements": []})
     await hass.async_block_till_done()
-    assert hass.states.get("sensor.pc_pl_niveau_sonore").state == "-55.0"
+    assert hass.states.get("sensor.pc_pl_niveau_sonore").state == "45.0"
     assert hass.states.get("sensor.pc_pl_micros_actifs").state == "unavailable"
     # Les noms sont bornés : 16 au plus, 80 caractères, chaînes seulement.
     son.recevoir(hass, coord.store, pc, {"micros_actifs": 3, "micros_liste": ["x" * 200, 42, *["m"] * 30]})
@@ -254,7 +254,7 @@ def test_sonde_agent_exclut_micros_muets_silencieux_figes():
 
 
 async def test_detail_par_micro(hass, hass_storage, hass_client):
-    """Agent 1.93.5 : chaque micro remonte avec son état et son niveau ; HA les montre en dBFS, bornés."""
+    """Agent 1.93.5 : chaque micro remonte avec son état et son niveau ; HA les montre de 0 à 100 (2.5.12.28), bornés."""
     coord = await _monter(hass, hass_storage)
     from custom_components.pc_parental import son
     pc = coord.store.pcs["pc1"]
@@ -266,9 +266,9 @@ async def test_detail_par_micro(hass, hass_storage, hass_client):
     await _releve(client, son={"niveau": 55, "micros": 3, "micros_actifs": 1, "micros_liste": ["Microphone (Cirrus Logic)"],
                                "micros_detail": detail, "depassements": []})
     await hass.async_block_till_done()
-    attendu = [{"nom": "Microphone (Cirrus Logic)", "etat": "actif", "niveau_dbfs": -45.0},
-               {"nom": "Micro casque (Corsair)", "etat": "silence", "niveau_dbfs": None},
-               {"nom": "Micro figé", "etat": "fige", "niveau_dbfs": -70.0}]
+    attendu = [{"nom": "Microphone (Cirrus Logic)", "etat": "actif", "niveau": 55.0},
+               {"nom": "Micro casque (Corsair)", "etat": "silence", "niveau": None},
+               {"nom": "Micro figé", "etat": "fige", "niveau": 30.0}]
     assert hass.states.get("sensor.pc_pl_niveau_sonore").attributes["par_micro"] == attendu
     assert hass.states.get("sensor.pc_pl_micros_actifs").attributes["par_micro"] == attendu
     # Aucun micro actif : le niveau est indisponible, mais « Micros actifs » dit encore micro par micro pourquoi.
@@ -277,7 +277,7 @@ async def test_detail_par_micro(hass, hass_storage, hass_client):
     await hass.async_block_till_done()
     assert hass.states.get("sensor.pc_pl_niveau_sonore").state == "unavailable"
     assert hass.states.get("sensor.pc_pl_micros_actifs").attributes["par_micro"] == [
-        {"nom": "Micro casque (Corsair)", "etat": "muet", "niveau_dbfs": None}]
+        {"nom": "Micro casque (Corsair)", "etat": "muet", "niveau": None}]
     # Bornes : 16 micros au plus, noms de 80 caractères, état inconnu = « sans_donnees », rien d'autre gardé.
     son.recevoir(hass, coord.store, pc, {"micros_actifs": 1, "micros_detail": [
         {"nom": "x" * 200, "etat": "pirate", "niveau": 50, "audio": "AAAA"}, "texte", {"etat": "actif"},
@@ -303,8 +303,8 @@ async def test_plancher_micro_reglable(hass, hass_storage, hass_client):
     assert hass.states.get("sensor.pc_pl_niveau_sonore").state == "unavailable"
     m = hass.states.get("sensor.pc_pl_micros_actifs")
     assert m.state == "0" and m.attributes["par_micro"] == [
-        {"nom": "Réseau de micros (Realtek)", "etat": "sous_plancher", "niveau_dbfs": -99.0},
-        {"nom": "Casque (Corsair)", "etat": "sous_plancher", "niveau_dbfs": -99.5}]
+        {"nom": "Réseau de micros (Realtek)", "etat": "sous_plancher", "niveau": 1.0},
+        {"nom": "Casque (Corsair)", "etat": "sous_plancher", "niveau": 0.5}]
     # Réglable par appareil, borné entre -120 et -40 dBFS.
     rep = await hass.services.async_call(DOMAIN, "son_regler", {"pc": "PC-PL", "micro_plancher_dbfs": -100},
                                          blocking=True, return_response=True)
@@ -340,7 +340,7 @@ async def test_trois_avertissements_puis_coupure_une_heure(hass, hass_storage, h
     assert o and o["mode"] == "locked" and 3590 <= o["until"] - avant <= 3610   # fermé une heure
     assert _messages(coord)[-1].startswith("Trop de bruit (3 avertissements) : l'appareil est fermé 60 min, jusqu'à")
     responsable = _messages(coord, "p1")
-    assert len(responsable) == 1 and "PC-PL" in responsable[0] and "fermé 60 min" in responsable[0] and "-15.0 dBFS" in responsable[0]
+    assert len(responsable) == 1 and "PC-PL" in responsable[0] and "fermé 60 min" in responsable[0] and "(85/100)" in responsable[0]
     assert coupures == [{"appareil": "pc1", "nom": "PC-PL", "minutes": 60, "alertes": 3}]
     e = son.etat(pc)
     assert e["alertes"] == 0 and e["niveau_alerte"] == 0

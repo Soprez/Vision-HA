@@ -47,7 +47,7 @@ ou, quand le module est allumé ET la mesure activée pour cet appareil :
 - **Agent 1.93.5**, facultatif : `micros_detail`, chaque micro ouvert
   `{"nom": "...", "etat": "actif|muet|silence|sous_plancher|fige|sans_donnees", "niveau": 55.0}` (dB relatifs sur les 5 dernières
   secondes ; absent pour un micro muet, silencieux ou sans données). Home Assistant en garde 16, noms de 80
-  caractères, état inconnu = `sans_donnees`, et les montre dans l'attribut `par_micro` (`niveau_dbfs`) des capteurs
+  caractères, état inconnu = `sans_donnees`, et les montre dans l'attribut `par_micro` (`niveau`, de 0 à 100 depuis 2.5.12.28) des capteurs
   « Niveau sonore » et « Micros actifs ».
 - `depassements` : ceux qui n'ont pas encore été remis (`ts` en millisecondes). Home Assistant ignore un
   dépassement déjà reçu : l'appareil peut renvoyer la liste tant qu'un relevé n'a pas abouti.
@@ -59,17 +59,22 @@ ou, quand le module est allumé ET la mesure activée pour cet appareil :
   toute la journée ; `plages` = un seuil par plage Vision de l'appareil (`seuils_plages` : identifiant de plage →
   seuil), la **plus stricte** des plages actives qui en ont un, sinon le général. Le relevé envoie toujours le seuil
   **du moment** (`seuil_db`) : rien ne change pour les appareils. Migration : un appareil réglé jour/nuit garde sa
-  règle (général = jour, plages de session = nuit). Passer en mode par plage propose −28 dBFS aux plages de session.
+  règle (général = jour, plages de session = nuit). Passer en mode par plage propose 72 (−28 dBFS) aux plages de session.
 - **2.5.12.10, plancher de la pièce** : HA garde un échantillon de la moyenne sur 1 min toutes les 5 min pendant
   24 h ; le plancher mesuré est le bas (10 %) de ces moyennes, après une heure de mesure. `plancher_manuel_dbfs`
   (saisi) passe avant. Un seuil peut être donné en marge (`marge_plancher_db`) : il est enregistré en absolu.
-- Service `son_regler` : `seuil_mode`, `seuil_dbfs`, `marge_plancher_db`, `seuils_plages` (liste de `plage` : nom ou
-  identifiant, puis `seuil_dbfs` ou `marge_plancher_db`), `plage_effacer`, `plancher_dbfs`, `plancher_auto` ;
+- Service `son_regler` : `seuil_mode`, `seuil`, `seuil_nuit`, `marge_plancher_db`, `seuils_plages` (liste de `plage` :
+  nom ou identifiant, puis `seuil` ou `marge_plancher_db`), `plage_effacer`, `plancher`, `plancher_auto` ;
   `seuil_nuit_db` reste accepté (il remplit les plages de session). Réglages Vision : section « Niveau sonore ».
+  Les champs en dBFS (`seuil_dbfs`, `seuil_nuit_dbfs`, `plancher_dbfs`, `seuils_plages[].seuil_dbfs`) restent acceptés.
+- **2.5.12.28, une seule échelle** : Home Assistant affiche le niveau, les seuils et le plancher sur l'échelle des
+  appareils, de 0 (silence numérique) à 100 (pleine échelle du micro) = dBFS + 100, et non plus en dBFS négatifs. Rien
+  ne change dans le stockage ni pour les appareils : l'échelle était déjà la leur. Seule conséquence visible :
+  l'historique du capteur « Niveau sonore » d'avant la mise à jour reste en dBFS (valeurs négatives).
 - **2.5.12.11, interface** (règle du module) : rien n'apparaît si le module est coupé ou la mesure éteinte sur
-  l'appareil (ni attribut, ni bloc, ni calcul). Sinon : `sensor.<pc>_plages` porte `son` (`mode`, `general_dbfs`) et
-  `seuil_sonore_dbfs` par plage (détail de plage, modifiable) ; la fiche d'appareil de la carte des appareils porte `son`
-  (`niveau_dbfs`, `seuil_dbfs`, `source`, `aujourd_hui`, `coupure.fin`), montré dans le résumé de la personne et dans
+  l'appareil (ni attribut, ni bloc, ni calcul). Sinon : `sensor.<pc>_plages` porte `son` (`mode`, `general`) et
+  `seuil_sonore` par plage (détail de plage, modifiable) ; la fiche d'appareil de la carte des appareils porte `son`
+  (`niveau`, `seuil`, `source`, `aujourd_hui`, `coupure.fin`), montré dans le résumé de la personne et dans
   « Détail de l'appareil » (avec `agent_version`, `machine` et le lien vers l'appareil Home Assistant).
 - Correctif 2.5.12.10 : la nuit (attribut `nuit`) reconnaît enfin les plages de session ; avant, elle retombait
   toujours sur la plage de repli 22:00 → 07:00.

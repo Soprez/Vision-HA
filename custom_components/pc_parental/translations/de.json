@@ -2165,9 +2165,21 @@
           "name": "Schwellenmodus",
           "description": "Allgemein: eine Schwelle für den ganzen Tag. Je Zeitplan: jeder Vision-Zeitplan kann eine eigene haben; die strengste aktive gilt, sonst die allgemeine."
         },
+        "seuil": {
+          "name": "Allgemeine Schwelle",
+          "description": "Höchster erlaubter Pegel, von 0 (Stille) bis 100 (Vollaussteuerung des Mikrofons) = dBFS + 100."
+        },
+        "seuil_nuit": {
+          "name": "Nachtschwelle",
+          "description": "Nachtschwelle von 0 bis 100, gilt für die Sitzungs-Zeitpläne des Geräts."
+        },
+        "plancher": {
+          "name": "Grundpegel des Raums",
+          "description": "Von Hand eingegeben, von 0 bis 100; ersetzt den über 24 h gemessenen Grundpegel."
+        },
         "seuil_dbfs": {
-          "name": "Allgemeine Schwelle (dBFS)",
-          "description": "Höchster erlaubter Pegel in dBFS (0 = Vollaussteuerung des Mikrofons)."
+          "name": "Allgemeine Schwelle (dBFS, alte Skala)",
+          "description": "Alte Skala, weiterhin angenommen: dBFS = Pegel − 100."
         },
         "marge_plancher_db": {
           "name": "Allgemeine Schwelle über dem Grundpegel",
@@ -2175,23 +2187,23 @@
         },
         "seuils_plages": {
           "name": "Schwellen je Zeitplan",
-          "description": "Liste aus plage: Name oder ID, seuil_dbfs oder marge_plancher_db."
+          "description": "Liste von plage: Name oder ID, seuil (0 bis 100) oder marge_plancher_db."
         },
         "plage_effacer": {
           "name": "Zeitplan-Schwellen löschen",
           "description": "Diese Zeitpläne folgen wieder der allgemeinen Schwelle."
         },
         "plancher_dbfs": {
-          "name": "Grundpegel des Raums (dBFS)",
-          "description": "Von Hand eingegeben; ersetzt den über 24 h gemessenen."
+          "name": "Grundpegel des Raums (dBFS, alte Skala)",
+          "description": "Alte Skala, weiterhin angenommen: dBFS = Pegel − 100."
         },
         "plancher_auto": {
           "name": "Gemessener Grundpegel",
           "description": "Eingegebenen Grundpegel vergessen und den 24-h-Messwert nutzen."
         },
         "seuil_nuit_dbfs": {
-          "name": "Nachtschwelle (dBFS)",
-          "description": "Nachtschwelle in dBFS (−70 bis 0), angewendet auf die Sitzungszeiten des Geräts. Ersetzt die relative Nachtschwelle (seuil_nuit_db), die weiter akzeptiert wird, aber veraltet ist."
+          "name": "Nachtschwelle (dBFS, alte Skala)",
+          "description": "Alte Skala, weiterhin angenommen: dBFS = Pegel − 100."
         }
       }
     },

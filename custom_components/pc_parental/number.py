@@ -257,7 +257,6 @@ class _SonNumber(EntityIdFige, PcEntity, NumberEntity):
     _attr_entity_category = EntityCategory.CONFIG
     _attr_mode = NumberMode.BOX
     _cle = ""        # la clé de son.REGLAGES_DEFAUT
-    _decalage = 0    # dBFS affiché = relatif + décalage (les seuils) ; 0 pour les durées
 
     def __init__(self, coordinator: PcParentalCoordinator, pc_id: str, suffixe: str) -> None:
         super().__init__(coordinator, pc_id)
@@ -267,26 +266,25 @@ class _SonNumber(EntityIdFige, PcEntity, NumberEntity):
     def native_value(self) -> float | None:
         from . import son as _son
 
-        return float(_son.reglages(self.pc)[self._cle] + self._decalage) if self.pc else None
+        return float(_son.reglages(self.pc)[self._cle]) if self.pc else None
 
     async def async_set_native_value(self, value: float) -> None:
         from . import son as _son
 
         def _faire() -> None:
-            _son.regler(self.pc, {self._cle: int(round(value)) - self._decalage})
+            _son.regler(self.pc, {self._cle: int(round(value))})
 
         await appliquer(self.coordinator, _faire)
 
 
 class SonSeuilNumber(_SonNumber):
-    """2.5.12.10 : le seuil général, en dBFS (0 = pleine échelle du micro ; l'appareil reçoit le seuil du moment en dB
-    relatifs + 100). Les seuils par plage se règlent dans Réglages Vision ou par son_regler. L'identifiant unique reste
-    celui de l'ancien seuil « le jour » : l'entité et son historique sont gardés."""
+    """2.5.12.10 : le seuil général. 2.5.12.28 : de 0 (silence) à 100 (pleine échelle du micro), l'échelle de l'appareil
+    (dBFS + 100) ; avant, en dBFS. Les seuils par plage se règlent dans Réglages Vision ou par son_regler. L'identifiant
+    unique reste celui de l'ancien seuil « le jour » : l'entité et son historique sont gardés."""
 
     _attr_icon = "mdi:volume-high"
     _attr_native_unit_of_measurement = "dB"
     _attr_native_step = 1
-    _decalage = -100
     _cle = "seuil_db"
     _attr_translation_key = "seuil_sonore_general"
 
@@ -295,7 +293,7 @@ class SonSeuilNumber(_SonNumber):
 
         super().__init__(coordinator, pc_id, "seuil_jour")
         bas, haut = _son.BORNES[self._cle]
-        self._attr_native_min_value, self._attr_native_max_value = bas - 100, haut - 100
+        self._attr_native_min_value, self._attr_native_max_value = bas, haut
 
 
 class SonDureeNumber(_SonNumber):

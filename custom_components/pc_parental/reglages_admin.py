@@ -74,13 +74,14 @@ def _son_etat(store) -> list[dict[str, Any]] | None:
         mesure = son.plancher_mesure_db(e)
         sortie.append({
             "id": pid, "nom": str(pc.get("name") or pid), "actif": r["actif"], "reagir": r["reagir"],
-            "mode": r["seuil_mode"], "general_dbfs": r["seuil_db"] - 100,
+            # 2.5.12.28 : tout sur l'échelle 0 (silence) à 100 (pleine échelle du micro) = dBFS + 100.
+            "mode": r["seuil_mode"], "general": r["seuil_db"],
             "plages": son.seuils_plages_lisibles(pc),
-            "moment_dbfs": seuil - 100, "source": source.get("nom") or "",
-            "plancher_dbfs": None if plancher is None else round(plancher - 100, 1),
-            "plancher_mesure_dbfs": None if mesure is None else round(mesure - 100, 1),
-            "plancher_manuel_dbfs": r["plancher_manuel_dbfs"],
-            "niveau_dbfs": son.dbfs(e.get("niveau")),
+            "moment": seuil, "source": source.get("nom") or "",
+            "plancher": None if plancher is None else round(plancher, 1),
+            "plancher_mesure": None if mesure is None else round(mesure, 1),
+            "plancher_manuel": son.de_dbfs(r["plancher_manuel_dbfs"]),
+            "niveau": son.affiche(e.get("niveau")),
         })
     return sortie
 
@@ -142,19 +143,26 @@ async def regler(hass: HomeAssistant, coord, corps: dict[str, Any], par: str) ->
         if corps.get("mode") in son.MODES_SEUIL:
             donnees["seuil_mode"] = corps["mode"]
         try:
-            if corps.get("general_dbfs") is not None:
-                donnees["seuil_dbfs"] = max(-70, min(0, int(round(float(corps["general_dbfs"])))))
+            # 2.5.12.28 : la carte envoie l'échelle 0 à 100 (echelle = "0-100") ; une carte restée en cache envoie
+            # encore des dBFS (general_dbfs, plancher_manuel_dbfs, plages en dBFS).
+            decalage = 0 if corps.get("echelle") == "0-100" else 100
+            bas, haut = son.BORNES["seuil_db"]
+            general = corps.get("general", corps.get("general_dbfs"))
+            if general is not None:
+                donnees["seuil"] = max(bas, min(haut, int(round(float(general))) + decalage))
             plages = corps.get("plages")
             if isinstance(plages, dict):
-                donnees["seuils_plages"] = [{"plage": k, "seuil_dbfs": max(-70, min(0, int(round(float(v)))))}
+                donnees["seuils_plages"] = [{"plage": k, "seuil": max(bas, min(haut, int(round(float(v))) + decalage))}
                                             for k, v in plages.items() if v not in (None, "")]
                 donnees["plage_effacer"] = [k for k, v in plages.items() if v in (None, "")]
-            if "plancher_manuel_dbfs" in corps:
-                v = corps["plancher_manuel_dbfs"]
-                if v in (None, ""):
-                    donnees["plancher_auto"] = True
-                else:
-                    donnees["plancher_dbfs"] = max(-120, min(-10, int(round(float(v)))))
+            for cle in ("plancher_manuel", "plancher_manuel_dbfs"):
+                if cle in corps:
+                    v = corps[cle]
+                    if v in (None, ""):
+                        donnees["plancher_auto"] = True
+                    else:
+                        donnees["plancher"] = max(0, min(90, int(round(float(v))) + decalage))
+                    break
             son.regler_service(pc, son.etat(pc), donnees)
         except (TypeError, ValueError) as err:
             raise textes.Erreur("son.plage_inconnue", plage=str(err)) from err

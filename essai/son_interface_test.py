@@ -44,7 +44,7 @@ async def test_module_coupe_aucune_trace(hass, hass_storage, hass_client, monkey
     assert _entites_son(hass) == []
     assert "son" not in _fiche(hass, coord)
     plages = hass.states.get("sensor.pc_pl_plages").attributes
-    assert "son" not in plages and all("seuil_sonore_dbfs" not in p for p in plages["plages"])
+    assert "son" not in plages and all("seuil_sonore" not in p for p in plages["plages"])
     admin = await hass_client()
     r = await admin.get("/api/pc_parental/reglages/admin")
     assert (await r.json())["son"] is None
@@ -57,7 +57,7 @@ async def test_module_allume_mesure_eteinte_aucune_trace_pour_cet_appareil(hass,
     coord = await _monter(hass, hass_storage)
     assert "son" not in _fiche(hass, coord)
     plages = hass.states.get("sensor.pc_pl_plages").attributes
-    assert "son" not in plages and all("seuil_sonore_dbfs" not in p for p in plages["plages"])
+    assert "son" not in plages and all("seuil_sonore" not in p for p in plages["plages"])
 
 
 async def test_module_et_mesure_allumes_tout_apparait(hass, hass_storage, hass_client):
@@ -72,11 +72,11 @@ async def test_module_et_mesure_allumes_tout_apparait(hass, hass_storage, hass_c
     await hass.async_block_till_done()
     # Détail de plage : le seuil de chaque plage (vide = général) et le seuil général, lus par la carte planning.
     plages = hass.states.get("sensor.pc_pl_plages").attributes
-    assert plages["son"] == {"mode": "plages", "general_dbfs": -25}
-    assert {p["nom"]: p["seuil_sonore_dbfs"] for p in plages["plages"]} == {"Nuit": -28}
+    assert plages["son"] == {"mode": "plages", "general": 75}
+    assert {p["nom"]: p["seuil_sonore"] for p in plages["plages"]} == {"Nuit": 72}
     # Fiche de l'appareil (résumé de la personne, détail de l'appareil).
     f = _fiche(hass, coord)
-    assert f["son"]["niveau_dbfs"] == -47.5 and f["son"]["seuil_dbfs"] in (-25, -28) and f["son"]["aujourd_hui"] == 0
+    assert f["son"]["niveau"] == 52.5 and f["son"]["seuil"] in (75, 72) and f["son"]["aujourd_hui"] == 0
     assert f["son"]["coupure"] is None and f["son"]["reagir"] is True
     assert f["appareil_ha"] and f["agent_version"].startswith("1.93.")
     # Une coupure pour bruit en cours apparaît, avec son heure de fin.
@@ -116,7 +116,7 @@ async def test_capteur_son_pour_l_historique_et_les_statistiques(hass, hass_stor
     s = hass.states.get("sensor.pc_pl_niveau_sonore")
     assert s.attributes["state_class"] == SensorStateClass.MEASUREMENT
     assert s.attributes["device_class"] == SensorDeviceClass.SOUND_PRESSURE and s.attributes["unit_of_measurement"] == "dB"
-    assert s.attributes["echelle"] == "dBFS"
+    assert s.attributes["echelle"] == "0-100 (dBFS + 100)"
     non = NiveauSonoreSensor._unrecorded_attributes
     assert {"journal", "par_micro", "seuils_plages"} <= non and "seuil" not in non and "pic_10s" not in non
 
