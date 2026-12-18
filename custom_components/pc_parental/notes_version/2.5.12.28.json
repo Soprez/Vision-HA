@@ -7,12 +7,38 @@
         "ha"
       ],
       "texte": {
-        "fr": "Niveau sonore sur une échelle de 0 (silence) à 100 (le micro sature) : le capteur, les seuils et les messages ne parlent plus en dBFS négatifs. Les réglages existants ne changent pas.",
-        "en": "Noise level on a scale from 0 (silence) to 100 (the microphone saturates): the sensor, thresholds and messages no longer use negative dBFS. Existing settings do not change.",
-        "de": "Lärmpegel auf einer Skala von 0 (Stille) bis 100 (das Mikrofon übersteuert): Sensor, Schwellen und Meldungen nutzen keine negativen dBFS mehr. Bestehende Einstellungen bleiben gleich.",
-        "es": "Nivel de ruido en una escala de 0 (silencio) a 100 (el micrófono satura): el sensor, los umbrales y los mensajes ya no usan dBFS negativos. Los ajustes existentes no cambian.",
-        "it": "Livello di rumore su una scala da 0 (silenzio) a 100 (il microfono satura): sensore, soglie e messaggi non usano più dBFS negativi. Le impostazioni esistenti non cambiano.",
-        "nl": "Geluidsniveau op een schaal van 0 (stilte) tot 100 (de microfoon raakt verzadigd): sensor, drempels en berichten gebruiken geen negatieve dBFS meer. Bestaande instellingen veranderen niet."
+        "fr": "Niveau sonore de 0 (silence) à 100 (le micro sature) : fini les dBFS négatifs.",
+        "en": "Noise level from 0 (silence) to 100 (the microphone saturates): no more negative dBFS.",
+        "de": "Lärmpegel von 0 (Stille) bis 100 (das Mikrofon übersteuert): keine negativen dBFS mehr.",
+        "es": "Nivel de ruido de 0 (silencio) a 100 (el micrófono satura): se acabaron los dBFS negativos.",
+        "it": "Livello di rumore da 0 (silenzio) a 100 (il microfono satura): niente più dBFS negativi.",
+        "nl": "Geluidsniveau van 0 (stilte) tot 100 (de microfoon raakt verzadigd): geen negatieve dBFS meer."
+      }
+    },
+    {
+      "cibles": [
+        "ha"
+      ],
+      "texte": {
+        "fr": "Seuils et plancher se règlent sur la même échelle ; les réglages existants ne changent pas.",
+        "en": "Thresholds and floor use the same scale; existing settings do not change.",
+        "de": "Schwellen und Grundpegel nutzen dieselbe Skala; bestehende Einstellungen bleiben gleich.",
+        "es": "Umbrales y fondo usan la misma escala; los ajustes existentes no cambian.",
+        "it": "Soglie e rumore di fondo usano la stessa scala; le impostazioni esistenti non cambiano.",
+        "nl": "Drempels en achtergrondniveau gebruiken dezelfde schaal; bestaande instellingen blijven gelijk."
+      }
+    },
+    {
+      "cibles": [
+        "ha"
+      ],
+      "texte": {
+        "fr": "Le service son_regler accepte seuil, seuil_nuit et plancher ; les champs en dBFS restent acceptés.",
+        "en": "The son_regler service takes seuil, seuil_nuit and plancher; dBFS fields are still accepted.",
+        "de": "Der Dienst son_regler nimmt seuil, seuil_nuit und plancher; dBFS-Felder gelten weiter.",
+        "es": "El servicio son_regler acepta seuil, seuil_nuit y plancher; los campos en dBFS siguen valiendo.",
+        "it": "Il servizio son_regler accetta seuil, seuil_nuit e plancher; i campi in dBFS restano validi.",
+        "nl": "De dienst son_regler neemt seuil, seuil_nuit en plancher; dBFS-velden blijven geldig."
       }
     }
   ]
