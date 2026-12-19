@@ -1028,6 +1028,6 @@
   "ecran_verrou.raison_ha": "Locked by a {decideur} from Home Assistant.",
   "ecran_verrou.raison_automatisation": "Locked by an automatic rule.",
   "ecran_verrou.raison_bruit": "Too loud: locked for {minutes} min.",
-  "ecran_verrou.raison_pause": "General break.",
+  "ecran_verrou.raison_pause": "“Block everything” is on.",
   "ecran_verrou.raison_inconnue": "Locked by a {decideur}."
 }

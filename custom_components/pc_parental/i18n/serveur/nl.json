@@ -1028,6 +1028,6 @@
   "ecran_verrou.raison_ha": "Vergrendeld door een {decideur} via Home Assistant.",
   "ecran_verrou.raison_automatisation": "Vergrendeld door een automatische regel.",
   "ecran_verrou.raison_bruit": "Te veel lawaai: {minutes} min vergrendeld.",
-  "ecran_verrou.raison_pause": "Algemene pauze.",
+  "ecran_verrou.raison_pause": "„Alles blokkeren” staat aan.",
   "ecran_verrou.raison_inconnue": "Vergrendeld door een {decideur}."
 }

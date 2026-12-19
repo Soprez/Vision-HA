@@ -471,7 +471,7 @@
   "verrou_ecran.son_coupe": "Sound off",
   "verrou_ecran.theme": "Theme",
   "verrou_ecran.fermer": "Close",
-  "verrou_ecran.ctrl": "Ctrl + Alt + Del still works (Task Manager, sign out)",
+  "verrou_ecran.ctrl": "Ctrl + Alt + Del still works (running tasks, sign out)",
   "verrou_ecran.protege": "Vision looks after this computer",
   "compteur.titre": "Closing in",
   "reglages.preavis": "Warn before a lock",

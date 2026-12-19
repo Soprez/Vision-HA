@@ -1028,6 +1028,6 @@
   "ecran_verrou.raison_ha": "Von einem {decideur} in Home Assistant gesperrt.",
   "ecran_verrou.raison_automatisation": "Durch eine automatische Regel gesperrt.",
   "ecran_verrou.raison_bruit": "Zu laut: {minutes} Min. gesperrt.",
-  "ecran_verrou.raison_pause": "Allgemeine Pause.",
+  "ecran_verrou.raison_pause": "„Alles sperren“ ist aktiv.",
   "ecran_verrou.raison_inconnue": "Von einem {decideur} gesperrt."
 }

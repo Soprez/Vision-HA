@@ -1028,6 +1028,6 @@
   "ecran_verrou.raison_ha": "Fermé par un {decideur} depuis Home Assistant.",
   "ecran_verrou.raison_automatisation": "Fermé par une règle automatique.",
   "ecran_verrou.raison_bruit": "Trop de bruit : coupure de {minutes} min.",
-  "ecran_verrou.raison_pause": "Pause générale.",
+  "ecran_verrou.raison_pause": "« Tout fermer » est en cours.",
   "ecran_verrou.raison_inconnue": "Fermé par un {decideur}."
 }

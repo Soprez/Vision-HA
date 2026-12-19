@@ -20,12 +20,12 @@
         "pc"
       ],
       "texte": {
-        "fr": "L'écran dit toujours pourquoi : plage horaire, Décideur, règle, bruit ou pause générale.",
-        "en": "The screen always says why: time slot, Decider, rule, noise or general break.",
-        "de": "Der Bildschirm sagt immer warum: Zeitfenster, Entscheider, Regel, Lärm oder allgemeine Pause.",
-        "es": "La pantalla siempre dice por qué: franja horaria, Decisor, regla, ruido o pausa general.",
-        "it": "La schermata dice sempre perché: fascia oraria, Decisore, regola, rumore o pausa generale.",
-        "nl": "Het scherm zegt altijd waarom: tijdvak, Beslisser, regel, lawaai of algemene pauze."
+        "fr": "L'écran dit toujours pourquoi : plage horaire, Décideur, règle, bruit ou « Tout fermer ».",
+        "en": "The screen always says why: time slot, Decider, rule, noise or “Block everything”.",
+        "de": "Der Bildschirm sagt immer warum: Zeitfenster, Entscheider, Regel, Lärm oder „Alles sperren“.",
+        "es": "La pantalla siempre dice por qué: franja horaria, Decisor, regla, ruido o «Bloquear todo».",
+        "it": "La schermata dice sempre perché: fascia oraria, Decisore, regola, rumore o «Bloquear todo»e.",
+        "nl": "Het scherm zegt altijd waarom: tijdvak, Beslisser, regel, lawaai of „Alles blokkeren”."
       }
     },
     {
@@ -33,8 +33,8 @@
         "pc"
       ],
       "texte": {
-        "fr": "Code de gestion pour ouvrir sur place. Écran protégé, Gestionnaire des tâches accessible.",
-        "en": "Management code to open on site. Protected screen, Task Manager still reachable.",
+        "fr": "Code de gestion pour ouvrir sur place. Écran protégé, liste des tâches accessible.",
+        "en": "Management code to open on site. Protected screen, task list still reachable.",
         "de": "Verwaltungscode zum Öffnen vor Ort. Geschützter Bildschirm, Task-Manager erreichbar.",
         "es": "Código de gestión para abrir allí mismo. Pantalla protegida, Administrador de tareas accesible.",
         "it": "Codice di gestione per aprire sul posto. Schermata protetta, Gestione attività accessibile.",

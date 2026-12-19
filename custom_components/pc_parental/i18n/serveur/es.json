@@ -1028,6 +1028,6 @@
   "ecran_verrou.raison_ha": "Bloqueado por un {decideur} desde Home Assistant.",
   "ecran_verrou.raison_automatisation": "Bloqueado por una regla automática.",
   "ecran_verrou.raison_bruit": "Demasiado ruido: bloqueado {minutes} min.",
-  "ecran_verrou.raison_pause": "Pausa general.",
+  "ecran_verrou.raison_pause": "«Bloquear todo» está activo.",
   "ecran_verrou.raison_inconnue": "Bloqueado por un {decideur}."
 }
