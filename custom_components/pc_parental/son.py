@@ -477,10 +477,14 @@ def pour_releve(store, pc: dict[str, Any]) -> dict[str, Any]:
         "micros_exclus": r["micros_exclus"],
         "alertes": int(e["alertes"]), "alertes_avant_coupure": r["alertes_avant_coupure"],
     }
-    if est_pc(pc):
-        # 2.5.12.29 : l'animation « trop de bruit » (agent PC 1.95.0), seulement quand l'appareil réagit au bruit.
-        bloc["animation"] = {"actif": bool(r["reagir"] and r["animation"]), "son": r["animation_son"],
-                             "volume": r["animation_volume"], "repos_s": r["animation_repos_s"]}
+    # 2.5.12.29 : l'animation « trop de bruit » (agent PC 1.95.0), seulement quand l'appareil réagit au bruit.
+    # 2.5.12.34 : aussi les télés et téléphones (appli 1.96.0), qui jouent la planche « colere » (animations.py) :
+    # le PC garde son propre dessin et ignore la recette.
+    bloc["animation"] = {"actif": bool(r["reagir"] and r["animation"]), "son": r["animation_son"],
+                         "volume": r["animation_volume"], "repos_s": r["animation_repos_s"]}
+    if not est_pc(pc):
+        from . import animations as _animations
+        bloc["animation"]["recette"] = _animations.recette("colere", pc.get("langue"))
     return bloc
 
 

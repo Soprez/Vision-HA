@@ -1511,7 +1511,7 @@
         },
         "animation": {
           "name": "Animatie",
-          "description": "Een klein tafereel boven wat open staat (voorlopig op pc’s): vuilnisbak, stopwatch, bravo… Er wordt niets gesloten."
+          "description": "Een klein tafereel boven wat open staat: vuilnisbak, stopwatch, bravo… Er wordt niets gesloten."
         },
         "limite": {
           "name": "Veiligheidslimiet",

@@ -426,7 +426,8 @@ async def test_entites_coupure_et_micros_exclus(hass, hass_storage, hass_client)
 
 async def test_animation_trop_de_bruit_reglages_et_releve(hass, hass_storage, hass_client):
     """2.5.12.29 / agent 1.95.0 : l'animation « trop de bruit » se règle par PC et part dans le bloc « son » du relevé ;
-    elle suit « réagir » (mesure seule : pas d'animation). Le téléphone n'a pas ces entités."""
+    elle suit « réagir » (mesure seule : pas d'animation). 2.5.12.34 (appli 1.96.0) : le téléphone a aussi ses
+    entités, et son bloc porte la recette de la planche « colere »."""
     coord = await _monter(hass, hass_storage)
     from custom_components.pc_parental import son
     pc = coord.store.pcs["pc1"]
@@ -434,7 +435,13 @@ async def test_animation_trop_de_bruit_reglages_et_releve(hass, hass_storage, ha
     d = await _releve(await hass_client(), son={"depassements": []})
     assert d["son"]["animation"] == {"actif": True, "son": True, "volume": 40, "repos_s": 60}
     assert hass.states.get("switch.pc_pl_animation_bruit").state == "on"
-    assert hass.states.get("switch.pixel_nolan_animation_bruit") is None
+    assert hass.states.get("switch.pixel_nolan_animation_bruit").state == "on"
+    tel = coord.store.pcs["p1"]
+    son.regler(tel, {"actif": True})
+    bloc = son.pour_releve(coord.store, tel)["animation"]
+    assert bloc["actif"] is True and bloc["recette"]["id"] == "colere"
+    assert bloc["recette"]["image"].startswith("/api/pc_parental/animation/colere.png?v=")
+    assert "recette" not in son.pour_releve(coord.store, pc)["animation"]  # le PC garde son propre dessin
     await hass.services.async_call("number", "set_value", {"entity_id": "number.pc_pl_volume_de_l_animation_bruit", "value": 70}, blocking=True)
     await hass.services.async_call("number", "set_value", {"entity_id": "number.pc_pl_delai_entre_deux_animations_bruit", "value": 90}, blocking=True)
     await hass.services.async_call("switch", "turn_off", {"entity_id": "switch.pc_pl_son_de_l_animation_bruit"}, blocking=True)

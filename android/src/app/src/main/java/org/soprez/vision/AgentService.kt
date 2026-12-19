@@ -171,6 +171,8 @@ class AgentService : Service() {
         Deverrouillage.directe(this, r.optJSONObject("deverrouillage"))?.let { Messages.info(this, "Vision", it) }
         synchroniserListeNoire(cfg, r.optString("liste_noire", ""))
         appliquerConsignesVpn()
+        // 1.96.0 : l'animation jointe à un message nouveau (télé et téléphone), par-dessus ce qui est ouvert.
+        try { SceneAnimee.depuisMessages(this, r.optJSONArray("notify")) } catch (_: Exception) {}
         // Messages riches (télé) d'abord ; le reste, comme avant, en notification.
         Messages.afficher(this, MessagesRiches.recevoir(this, r.optJSONArray("notify")))
         // 1.80.0 : une demande vient d'arriver (accès, temps, déverrouillage) : l'accueil la montre tout de suite,

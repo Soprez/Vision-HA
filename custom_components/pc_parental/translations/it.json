@@ -1511,7 +1511,7 @@
         },
         "animation": {
           "name": "Animazione",
-          "description": "Una piccola scena sopra ciò che è aperto (per ora sui PC): spazzatura, cronometro, bravo… Non chiude nulla."
+          "description": "Una piccola scena sopra ciò che è aperto: spazzatura, cronometro, bravo… Non chiude nulla."
         },
         "limite": {
           "name": "Limite di sicurezza",

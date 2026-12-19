@@ -24,7 +24,7 @@ nouveaux sont ignorés.
 | `bloquant` | `non` | `non` ; `lu` : plein écran jusqu'à « J'ai lu » ; `parent` : plein écran jusqu'à libération par un gestionnaire |
 | `limite` | 30 min | `bloquant: parent` seulement : au-delà, le message se lève seul (journalisé). 1 à 240 min |
 | `expire` | 15 min | le message non délivré, ou non lu, se périme ensuite. 1 min à 7 jours |
-| `animation` | aucune | 2.5.12.32 : `bravo`, `table`, `poubelle`, `chrono`, `colere`, `dodo`, `dehors`, `devoirs`, `ranger`, `viens`, `coucou`, `merci`. Une planche PNG 32 bits (4 × 4 images de 256 px, 12 images/s, cel shading) jouée dans un coin par-dessus les fenêtres, avec une bulle et un son synthétisé ; rien n'est fermé. PC pour l'instant. Refusée par l'appareil si `pc_parental.ecran_regler` `animations: false` |
+| `animation` | aucune | 2.5.12.32 : `bravo`, `table`, `poubelle`, `chrono`, `colere`, `dodo`, `dehors`, `devoirs`, `ranger`, `viens`, `coucou`, `merci`. Une planche PNG 32 bits (4 × 4 images de 256 px, 12 images/s, cel shading) jouée dans un coin par-dessus les fenêtres, avec une bulle et un son synthétisé ; rien n'est fermé. PC (agent 1.97.0), télé et téléphone (appli 1.96.0, par le service d'accessibilité ou « Afficher par-dessus les autres applis »). Refusée par l'appareil si `pc_parental.ecran_regler` `animations: false` |
 
 Un message bloquant est toujours en plein écran. Réponse du service (`response_variable`) :
 `{"messages": [{"pc": "<id>", "nom": "Télé du salon", "id": 12, "uid": "<uid>"}]}`.

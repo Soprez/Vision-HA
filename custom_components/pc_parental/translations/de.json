@@ -1511,7 +1511,7 @@
         },
         "animation": {
           "name": "Animation",
-          "description": "Eine kleine Szene über allem Geöffneten (vorerst auf PCs): Mülleimer, Stoppuhr, Bravo… Nichts wird geschlossen."
+          "description": "Eine kleine Szene über allem Geöffneten: Mülleimer, Stoppuhr, Bravo… Nichts wird geschlossen."
         },
         "limite": {
           "name": "Sicherheitslimit",

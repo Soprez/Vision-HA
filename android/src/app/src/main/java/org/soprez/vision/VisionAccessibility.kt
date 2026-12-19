@@ -28,6 +28,8 @@ class VisionAccessibility : AccessibilityService() {
         BandeauDeverrouille.connecter(this)
         // 1.95.0 : « Fermeture dans 9:42 » en bas, au délai choisi sur l'appareil.
         CompteurFermeture.connecter(this)
+        // 1.96.0 : les animations des messages et « trop de bruit », par-dessus sans autre permission.
+        SceneAnimee.connecter(this)
     }
 
     override fun onDestroy() {
@@ -35,6 +37,7 @@ class VisionAccessibility : AccessibilityService() {
         OeilAccueil.retirer(this)
         BandeauDeverrouille.retirer(this)
         CompteurFermeture.retirer(this)
+        SceneAnimee.deconnecter(this)
         super.onDestroy()
     }
 

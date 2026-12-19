@@ -89,6 +89,8 @@ object NiveauSonore {
         a.put(JSONObject().put("ts", ts).put("db", NiveauSonoreCalcul.arrondi(db)))
         while (a.length() > 20) a.remove(0)
         p(ctx).edit().putString("depassements", a.toString()).apply()
+        // 1.96.0 : l'animation « trop de bruit » tout de suite, sans attendre Home Assistant (bloc `son.animation`, 2.5.12.34).
+        try { SceneAnimee.depuisBruit(ctx, JSONObject(p(ctx).getString("reglage", "{}") ?: "{}").optJSONObject("animation")) } catch (_: Exception) {}
     }
 
     /** Le bloc `son` du relevé : des nombres seulement ; null si la mesure n'est pas voulue. */

@@ -1,0 +1,47 @@
+{
+  "version": "2.5.12.34",
+  "date": "2026-12-19",
+  "points": [
+    {
+      "cibles": [
+        "telephone",
+        "tele"
+      ],
+      "texte": {
+        "fr": "Les animations des messages (bravo, à table, poubelle…) se jouent aussi sur la télé et le téléphone, sans rien fermer.",
+        "en": "Message animations (well done, dinner time, bins…) now also play on the TV and the phone, without closing anything.",
+        "de": "Nachrichten-Animationen (Bravo, Essen, Mülleimer…) laufen jetzt auch auf Fernseher und Handy, ohne etwas zu schließen.",
+        "es": "Las animaciones de los mensajes (bravo, a comer, basura…) también se ven en la tele y el teléfono, sin cerrar nada.",
+        "it": "Le animazioni dei messaggi (bravo, a tavola, spazzatura…) si vedono anche su TV e telefono, senza chiudere nulla.",
+        "nl": "Animaties bij berichten (bravo, aan tafel, vuilnisbak…) spelen nu ook op tv en telefoon, zonder iets te sluiten."
+      }
+    },
+    {
+      "cibles": [
+        "telephone",
+        "tele"
+      ],
+      "texte": {
+        "fr": "« Trop de bruit » : au-delà du seuil, le petit bonhomme en colère apparaît aussi sur la télé et le téléphone.",
+        "en": "“Too loud”: over the threshold, the little angry character now also appears on the TV and the phone.",
+        "de": "„Zu laut“: über der Schwelle erscheint das wütende Männchen jetzt auch auf Fernseher und Handy.",
+        "es": "«Demasiado ruido»: por encima del umbral, el muñequito enfadado aparece también en la tele y el teléfono.",
+        "it": "«Troppo rumore»: oltre la soglia, l'omino arrabbiato appare anche su TV e telefono.",
+        "nl": "‘Te veel lawaai’: boven de drempel verschijnt het boze poppetje nu ook op tv en telefoon."
+      }
+    },
+    {
+      "cibles": [
+        "ha"
+      ],
+      "texte": {
+        "fr": "Les réglages de l'animation « trop de bruit » (son, volume, délai) existent aussi pour les télés et les téléphones.",
+        "en": "The “too loud” animation settings (sound, volume, delay) now also exist for TVs and phones.",
+        "de": "Die Einstellungen der „Zu laut“-Animation (Ton, Lautstärke, Abstand) gibt es jetzt auch für Fernseher und Handys.",
+        "es": "Los ajustes de la animación «demasiado ruido» (sonido, volumen, intervalo) existen también para teles y teléfonos.",
+        "it": "Le impostazioni dell'animazione «troppo rumore» (suono, volume, intervallo) ci sono anche per TV e telefoni.",
+        "nl": "De instellingen van de animatie ‘te veel lawaai’ (geluid, volume, wachttijd) bestaan nu ook voor tv’s en telefoons."
+      }
+    }
+  ]
+}

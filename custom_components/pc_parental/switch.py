@@ -51,8 +51,8 @@ async def async_setup_entry(
         if son_actif:
             entites.append(SonMesureSwitch(coordinator, pc_id))  # 2.5.12.3 : la mesure du bruit, par appareil
             entites.append(SonReagirSwitch(coordinator, pc_id))  # 2.5.12.7 : réagir (messages, coupure) ou mesurer seulement
-            if _son.est_pc(coordinator.pcs[pc_id]):  # 2.5.12.29 : l'animation « trop de bruit » (agent PC 1.95.0)
-                entites += [SonAnimationSwitch(coordinator, pc_id), SonAnimationSonSwitch(coordinator, pc_id)]
+            # 2.5.12.29 : l'animation « trop de bruit » (agent PC 1.95.0) ; 2.5.12.34 : aussi télés et téléphones (appli 1.96.0).
+            entites += [SonAnimationSwitch(coordinator, pc_id), SonAnimationSonSwitch(coordinator, pc_id)]
         for rule in coordinator.rules(pc_id):
             entites.append(RuleSwitch(coordinator, pc_id, rule["id"]))
         for etiquette in etiquettes:
@@ -65,7 +65,7 @@ async def async_setup_entry(
         | ({f"{DOMAIN}_son_{cle}_{pc}" for pc in coordinator.pcs for cle in ("mesure", "reagir")} if son_actif else set())
         # 2.5.12.31 : les deux interrupteurs de l'animation « trop de bruit » (2.5.12.29) manquaient ici : ils sortaient du
         # registre à chaque démarrage avant d'y revenir (réglages de l'entité perdus).
-        | ({f"{DOMAIN}_son_{cle}_{pc}" for pc in coordinator.pcs if _son.est_pc(coordinator.pcs[pc])
+        | ({f"{DOMAIN}_son_{cle}_{pc}" for pc in coordinator.pcs
             for cle in ("animation", "animation_son")} if son_actif else set())
         | {
             f"{DOMAIN}_rule_{pc}_{r['id']}"

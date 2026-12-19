@@ -247,8 +247,8 @@ def _son_numbers(coordinator: PcParentalCoordinator) -> list:
         sortie += [SonSeuilNumber(coordinator, pc_id),
                    SonDureeNumber(coordinator, pc_id), SonReposNumber(coordinator, pc_id),
                    SonAvertissementsNumber(coordinator, pc_id), SonCoupureNumber(coordinator, pc_id)]
-        if _son.est_pc(coordinator.pcs[pc_id]):  # 2.5.12.29 : l'animation « trop de bruit » (agent PC 1.95.0)
-            sortie += [SonAnimVolumeNumber(coordinator, pc_id), SonAnimReposNumber(coordinator, pc_id)]
+        # 2.5.12.29 : l'animation « trop de bruit » (agent PC 1.95.0) ; 2.5.12.34 : aussi télés et téléphones (appli 1.96.0).
+        sortie += [SonAnimVolumeNumber(coordinator, pc_id), SonAnimReposNumber(coordinator, pc_id)]
     return sortie
 
 

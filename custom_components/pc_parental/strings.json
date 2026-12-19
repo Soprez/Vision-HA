@@ -1511,7 +1511,7 @@
         },
         "animation": {
           "name": "Animation",
-          "description": "A small scene played over whatever is open (PCs for now): bins, stopwatch, well done… Nothing is closed."
+          "description": "A small scene played over whatever is open: bins, stopwatch, well done… Nothing is closed."
         },
         "limite": {
           "name": "Safety limit",

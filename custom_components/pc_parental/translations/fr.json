@@ -1511,7 +1511,7 @@
         },
         "animation": {
           "name": "Animation",
-          "description": "Une petite scène jouée par-dessus ce qui est ouvert (PC pour l’instant) : poubelle, chronomètre, bravo… Rien n’est fermé."
+          "description": "Une petite scène jouée par-dessus ce qui est ouvert : poubelle, chronomètre, bravo… Rien n’est fermé."
         },
         "limite": {
           "name": "Limite de sécurité",
