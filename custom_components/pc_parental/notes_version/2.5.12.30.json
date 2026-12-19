@@ -1,0 +1,48 @@
+{
+  "version": "2.5.12.30",
+  "date": "2026-12-19",
+  "points": [
+    {
+      "cibles": [
+        "ha",
+        "tele"
+      ],
+      "texte": {
+        "fr": "Le volume d'une télé avec Vision n'est plus remis à 100 % : la baisser ne la remet plus à fond.",
+        "en": "A TV running Vision no longer has its volume pushed back to 100%: turning it down no longer blasts it.",
+        "de": "Die Lautstärke eines Fernsehers mit Vision wird nicht mehr auf 100 % gesetzt: Leiserstellen hält.",
+        "es": "El volumen de un televisor con Vision ya no vuelve al 100 %: al bajarlo, se queda bajo.",
+        "it": "Il volume di un televisore con Vision non torna più al 100%: abbassato, resta basso.",
+        "nl": "Het volume van een tv met Vision gaat niet meer terug naar 100%: zachter zetten blijft zachter."
+      }
+    },
+    {
+      "cibles": [
+        "ha",
+        "tele"
+      ],
+      "texte": {
+        "fr": "À l'allumage, la télé garde son volume au lieu de partir à fond.",
+        "en": "When switched on, the TV keeps its volume instead of jumping to full.",
+        "de": "Beim Einschalten behält der Fernseher seine Lautstärke, statt auf volle Lautstärke zu springen.",
+        "es": "Al encenderse, el televisor mantiene su volumen en lugar de ponerse al máximo.",
+        "it": "All'accensione il televisore mantiene il suo volume invece di andare al massimo.",
+        "nl": "Bij het aanzetten houdt de tv zijn volume in plaats van naar vol te springen."
+      }
+    },
+    {
+      "cibles": [
+        "ha",
+        "tele"
+      ],
+      "texte": {
+        "fr": "Le son se règle uniquement avec la télécommande de la télé ; Vision n'y touche plus.",
+        "en": "Sound is set only with the TV remote; Vision no longer touches it.",
+        "de": "Der Ton wird nur mit der Fernbedienung des Fernsehers geregelt; Vision greift nicht mehr ein.",
+        "es": "El sonido se ajusta solo con el mando del televisor; Vision ya no lo toca.",
+        "it": "L'audio si regola solo con il telecomando del televisore; Vision non lo tocca più.",
+        "nl": "Het geluid regel je alleen met de afstandsbediening van de tv; Vision komt er niet meer aan."
+      }
+    }
+  ]
+}

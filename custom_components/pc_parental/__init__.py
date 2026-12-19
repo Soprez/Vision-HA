@@ -313,8 +313,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         await _mus.regler_lecteurs_vision(hass)
 
     entry.async_on_unload(async_track_time_interval(hass, _codec_vision, timedelta(minutes=1)))
-    # 2.4.0 : dès le démarrage, et à chaque changement d'un lecteur « · Vision » (nouvel identifiant, volume poussé par
-    # Music Assistant), son volume revient à 100 % sans attendre la minute suivante.
+    # 2.4.0 : dès le démarrage, et à chaque changement d'un lecteur « · Vision » (nouvel identifiant), il est repéré sans
+    # attendre la minute suivante (2.5.12.30 : son volume n'est plus touché).
     hass.async_create_task(_codec_vision())
 
     @callback
@@ -327,9 +327,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         _party.noter_pause(nouveau.entity_id, nouveau.state, dict(nouveau.attributes), _horloge.time())
         if not str(nouveau.attributes.get("friendly_name") or "").endswith(_mus.SUFFIXE_VISION):
             return
-        vol = nouveau.attributes.get("volume_level")
-        if isinstance(vol, (int, float)) and vol < _mus.VOLUME_VISION - 0.005:
-            hass.async_create_task(_mus.tenir_volume(hass, nouveau.entity_id))
+        # 2.5.12.30 : plus de volume remis à 100 % ici. Ce volume peut être celui de la télé elle-même (Music Assistant) :
+        # le remonter mettait la télé à fond à chaque baisse et à l'allumage (boucle toutes les 0,3 s).
         # 2.4.6 (l'auteur : « Play a ajouté 28 titres ») : nouveau lecteur « · Vision » (ou nouvelle file) : l'ajout
         # automatique de Music Assistant y est coupé dès sa création, comme le volume à 100 %.
         ancien = event.data.get("old_state")

@@ -424,7 +424,7 @@ SUFFIXE_VISION = " · Vision"
 # 2.3.8 : volume logiciel des lecteurs « · Vision » (la télé règle le son).
 VOLUME_VISION = 1.0
 # 2.4.0 (règle du projet : « l'appli ne gère pas le volume ») : les lecteurs « · Vision » connus de HA. Personne ne règle
-# leur volume dans Vision (widgets, Party) ; HA le tient à 100 %.
+# leur volume dans Vision (widgets, Party). 2.5.12.30 : HA ne le remet plus à 100 % (voir tenir_volume).
 _LECTEURS_VISION: set[str] = set()
 
 
@@ -445,19 +445,16 @@ def lecteurs_vision() -> set[str]:
 
 
 async def tenir_volume(hass: HomeAssistant, eid: str) -> bool:
-    """Remet à 100 % le volume logiciel d'un lecteur « · Vision » s'il n'y est pas (rien sinon)."""
-    s = hass.states.get(eid)
-    vol = s.attributes.get("volume_level") if s is not None else None
-    if not est_lecteur_vision(hass, eid) or not isinstance(vol, (int, float)) or vol >= VOLUME_VISION - 0.005:
-        return False
-    try:
-        await hass.services.async_call("media_player", "volume_set", {"entity_id": eid, "volume_level": VOLUME_VISION},
-                                       blocking=True)
-        _LOGGER.info("Music Assistant : %s remis à 100 %% (volume réglé par la télé)", eid)
-        return True
-    except Exception as err:  # noqa: BLE001 - on réessaiera au tour suivant
-        _LOGGER.warning("Music Assistant : volume de %s non remis à 100 %% : %s", eid, err)
-        return False
+    """2.5.12.30 : ne règle plus rien, renvoie toujours faux (gardée pour ses appelants).
+
+    Avant, le volume d'un lecteur « · Vision » sous 100 % y était remis (media_player.volume_set). Mais Music Assistant peut
+    relier ce volume à celui de la télé elle-même : chaque baisse à la télécommande, et le 0 qu'annonce la télé à
+    l'allumage, étaient renvoyés à 100 %, toutes les 0,3 s, et la télé partait à fond (télé du salon, 19/12/2026). L'appli
+    ignore de toute façon le volume envoyé par Music Assistant (lecteur Slim depuis 1.87.2, Sendspin : aucune commande de
+    volume) ; il n'y a donc plus rien à tenir côté HA."""
+    if est_lecteur_vision(hass, eid):
+        _LOGGER.debug("Music Assistant : volume de %s laissé tel quel (la télé règle le son)", eid)
+    return False
 
 
 # ---------------------------------------------------------------------------------------------------------------------

@@ -95,8 +95,8 @@ async def test_est_squeezelite_seulement_pour_une_adresse_mac(hass, hass_storage
 
 async def test_lecteurs_vision_reperes_par_leur_nom_et_volume_a_100(hass, hass_storage, monkeypatch):
     """2.5.12.14.2 (revue de HACS) : plus de codec, de renommage ni d'ajout automatique à régler. Les lecteurs « · Vision »
-    sont repérés par leur nom dans Home Assistant et leur volume est tenu à 100 % par media_player.volume_set ; une autre
-    enceinte n'est jamais touchée."""
+    sont repérés par leur nom dans Home Assistant ; depuis 2.5.12.30 leur volume n'est plus touché (une autre enceinte non
+    plus)."""
     from homeassistant.core import ServiceCall
     await _monter(hass, hass_storage)
     _ma(hass, monkeypatch)
@@ -112,5 +112,4 @@ async def test_lecteurs_vision_reperes_par_leur_nom_et_volume_a_100(hass, hass_s
     hass.services.async_register("media_player", "volume_set", volume_set)
     faits = await musique.regler_lecteurs_vision(hass)
     assert set(faits) == {TELE_V, "media_player.essai_natif_vision"}
-    assert (TELE_V, 1.0) in appels and not [a for a in appels if a[0] == CHAMBRE]
-    assert not [a for a in appels if a[0] == "media_player.essai_natif_vision"]  # déjà à 100 % : rien à faire
+    assert appels == []  # 2.5.12.30 : volume jamais remonté (il peut être celui de la télé)

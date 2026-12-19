@@ -452,13 +452,12 @@ async def test_lecteurs_vision_tenus_a_100_pour_cent(hass, hass_storage, hass_cl
     hass.services.async_register("media_player", "volume_set", lambda call: volumes.append((call.data["entity_id"], call.data["volume_level"])))
     faits = await musique.regler_lecteurs_vision(hass)
     assert faits == ["media_player.tele_du_bureau_vision"]  # pas « Salon »
-    assert volumes == [("media_player.tele_du_bureau_vision", 1.0)]
+    assert volumes == []  # 2.5.12.30 : volume jamais remonté (il peut être celui de la télé)
     assert musique.est_lecteur_vision(hass, "media_player.tele_du_bureau_vision") and not musique.est_lecteur_vision(hass, MA_SALON)
     assert files.supprimes == []  # ni codec, ni renommage, ni client interne
-    # Déjà à 100 % : rien à remettre.
     hass.states.async_set("media_player.tele_du_bureau_vision", "idle", {"friendly_name": "Télé du bureau · Vision", "volume_level": 1.0})
     await musique.regler_lecteurs_vision(hass)
-    assert len(volumes) == 1
+    assert volumes == []
 
 
 async def test_titre_en_cours_a_toujours_sa_pochette(hass, hass_storage, hass_client, monkeypatch, aioclient_mock):

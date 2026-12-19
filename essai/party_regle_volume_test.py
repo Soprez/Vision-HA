@@ -37,12 +37,13 @@ async def test_volume_vision_tenu_et_jamais_regle(hass, hass_storage, hass_clien
     await hass.async_block_till_done()
     assert musique.est_lecteur_vision(hass, MA_SALON) and not musique.est_lecteur_vision(hass, MA_CHAMBRE)
 
-    # Music Assistant pousse 10 % (nouvel identifiant, réglage par défaut) : HA remet 100 % sans attendre.
+    # 2.5.12.30 : le volume d'un lecteur « · Vision » qui baisse (il peut être celui de la télé) n'est plus remonté :
+    # le remonter mettait la télé à fond.
     appels.clear()
     hass.states.async_set(MA_SALON, "idle", {"friendly_name": "Télé du bureau · Vision", "volume_level": 0.1,
                                              "active_queue": "qid-salon"})
     await hass.async_block_till_done()
-    assert (MA_SALON, 1.0) in _ids(appels)
+    assert appels == []
     # Une autre enceinte qui baisse : jamais touchée.
     appels.clear()
     hass.states.async_set(MA_CHAMBRE, "idle", {"friendly_name": "Chambre", "volume_level": 0.1, "active_queue": "qid-chambre"})
@@ -53,13 +54,13 @@ async def test_volume_vision_tenu_et_jamais_regle(hass, hass_storage, hass_clien
     assert party.maintenant(hass, MA_SALON)["volume"] is None
     assert party.maintenant(hass, MA_CHAMBRE)["volume"] == 0.1
 
-    # La commande « volume » de la Party sur un lecteur « · Vision » : il reste à 100 %.
+    # La commande « volume » de la Party sur un lecteur « · Vision » : jamais réglé.
     client = await hass_client()
     s, _r = await _post(client, "commande", PARENT, action="lancer", ecran="t1", lecteur=MA_SALON)
     assert s == 200
     appels.clear()
     s, _r = await _post(client, "commande", PARENT, action="volume", volume=0.3)
-    assert s == 200 and all(v == 1.0 for _e, v in _ids(appels))
+    assert s == 200 and not [a for a in _ids(appels) if a[0] == MA_SALON]
 
 
 async def test_lecture_figee_exposee_arretee(hass, hass_storage, monkeypatch):
