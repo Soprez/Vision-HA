@@ -682,6 +682,22 @@
         "parent": "Until released (management code or administrator)"
       }
     },
+    "animation": {
+      "options": {
+        "bravo": "Well done",
+        "table": "Dinner time",
+        "poubelle": "Bins",
+        "chrono": "Stopwatch",
+        "colere": "Losing it",
+        "dodo": "Bedtime",
+        "dehors": "Go outside",
+        "devoirs": "Homework",
+        "ranger": "Tidy up",
+        "viens": "Come see me",
+        "coucou": "Thinking of you",
+        "merci": "Thank you"
+      }
+    },
     "decision_elements": {
       "options": {
         "bloquer": "Block",
@@ -1493,6 +1509,10 @@
           "name": "Blocking",
           "description": "No; until read = full screen until “I've read it”; until released = full screen until someone lifts it with the management code, or an administrator lifts it (pc_parental.liberer_message…)."
         },
+        "animation": {
+          "name": "Animation",
+          "description": "A small scene played over whatever is open (PCs for now): bins, stopwatch, well done… Nothing is closed."
+        },
         "limite": {
           "name": "Safety limit",
           "description": "Only for blocking until released; after this, it lifts by itself (logged)."
@@ -1962,6 +1982,10 @@
         "garder_allume": {
           "name": "Keep the screen on",
           "description": "Vision's home screen keeps the Android screen from going to sleep."
+        },
+        "animations": {
+          "name": "Message animations",
+          "description": "Plays the animations attached to messages. Off: the message shows on its own."
         }
       }
     },

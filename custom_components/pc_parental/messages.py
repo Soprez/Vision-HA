@@ -24,6 +24,7 @@ from homeassistant.components.http import HomeAssistantView
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import config_validation as cv
 
+from . import animations as _animations
 from . import textes
 from .const import DEFAULT_SOUND, DOMAIN, MAX_MESSAGES, PRODUIT, SOUNDS
 
@@ -84,6 +85,8 @@ SCHEMA_ENVOYER = vol.Schema(
         vol.Optional("bloquant", default="non"): vol.In(BLOQUANTS),
         vol.Optional("limite", default=30): vol.All(vol.Coerce(int), vol.Range(min=1, max=240)),
         vol.Optional("expire", default=15): vol.All(vol.Coerce(int), vol.Range(min=1, max=7 * 24 * 60)),
+        # 2.5.12.32 : une animation jointe (animations.py), jouée par-dessus ce qui est ouvert.
+        vol.Optional("animation"): cv.string,
     }
 )
 SCHEMA_LIBERER = vol.Schema({vol.Required("pc"): cv.string, vol.Optional("id"): vol.Coerce(int)})
@@ -185,6 +188,14 @@ def preparer(store, pc_id: str, donnees: dict[str, Any], media: dict[str, Any] |
         "limite": limite,
         "expire": expire,
     }
+    # 2.5.12.32 : l'animation jointe, sauf si l'appareil les refuse (ecran_regler, `animations`).
+    try:
+        anim = _animations.recette(donnees.get("animation"), pc.get("langue"))
+    except ValueError:
+        raise textes.Erreur("msg.animation_inconnue", animation=str(donnees.get("animation")),
+                            liste=", ".join(_animations.IDS)) from None
+    if anim and _animations.acceptees(pc):
+        message["animation"] = anim
     if media:
         jeton = secrets.token_urlsafe(24)
         message["media"] = {"jeton": jeton, "mime": media["mime"], "octets": media["octets"]}
@@ -409,6 +420,7 @@ async def async_envoyer(hass: HomeAssistant, coord, donnees: dict[str, Any]) -> 
 
 def enregistrer_vues(hass: HomeAssistant) -> None:
     hass.http.register_view(PcParentalMediaView(hass))
+    hass.http.register_view(_animations.PcParentalAnimationView())  # 2.5.12.32 : planches des animations
     hass.http.register_view(PcParentalAccuseView(hass))
     from .giphy import PcParentalGiphyView
 

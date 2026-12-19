@@ -682,6 +682,22 @@
         "parent": "Hasta que se libere (código de gestión o administrador)"
       }
     },
+    "animation": {
+      "options": {
+        "bravo": "Bravo",
+        "table": "A la mesa",
+        "poubelle": "Basura",
+        "chrono": "Cronómetro",
+        "colere": "Pierde los nervios",
+        "dodo": "A la cama",
+        "dehors": "Sal fuera",
+        "devoirs": "Deberes",
+        "ranger": "Ordena",
+        "viens": "Ven a verme",
+        "coucou": "Pienso en ti",
+        "merci": "Gracias"
+      }
+    },
     "decision_elements": {
       "options": {
         "bloquer": "Bloquear",
@@ -1493,6 +1509,10 @@
           "name": "Bloqueante",
           "description": "No; hasta que se lea = pantalla completa hasta «Lo he leído»; hasta que se libere = pantalla completa hasta que alguien lo quite con el código de gestión, o lo quite un administrador (pc_parental.liberer_message…)."
         },
+        "animation": {
+          "name": "Animación",
+          "description": "Una pequeña escena sobre lo que está abierto (por ahora en PC): basura, cronómetro, bravo… No cierra nada."
+        },
         "limite": {
           "name": "Límite de seguridad",
           "description": "Solo para «Hasta que se libere»; pasado ese tiempo, se quita solo (queda registrado)."
@@ -1962,6 +1982,10 @@
         "garder_allume": {
           "name": "Mantener la pantalla encendida",
           "description": "La pantalla de inicio de Vision impide que la pantalla de Android se apague."
+        },
+        "animations": {
+          "name": "Animaciones de mensajes",
+          "description": "Reproduce las animaciones adjuntas a los mensajes. Desactivado: el mensaje aparece solo."
         }
       }
     },

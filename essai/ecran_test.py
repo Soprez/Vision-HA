@@ -26,7 +26,7 @@ async def test_defauts_surs_puis_reglage_par_appareil(hass, hass_storage, hass_c
         assert r["ecran"] == {"veille_vision": True, "garder_allume": False}
     # Un réglage pour TEL-A seulement.
     rep = await _regler(hass, veille_vision=False, garder_allume=True)
-    assert rep["reglages"] == {"veille_vision": False, "garder_allume": True}
+    assert rep["reglages"] == {"veille_vision": False, "garder_allume": True, "animations": True}  # 2.5.12.32 : animations des messages
     assert (await _releve(client, ENFANT))["ecran"] == {"veille_vision": False, "garder_allume": True}
     assert (await _releve(client, ENFANT2))["ecran"] == {"veille_vision": True, "garder_allume": False}
     # Un seul réglage changé : l'autre est gardé.

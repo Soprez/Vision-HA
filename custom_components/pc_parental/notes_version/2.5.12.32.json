@@ -1,0 +1,46 @@
+{
+  "version": "2.5.12.32",
+  "date": "2026-12-19",
+  "points": [
+    {
+      "cibles": [
+        "ha",
+        "pc"
+      ],
+      "texte": {
+        "fr": "Un message peut porter une animation : bravo, à table, poubelle, chronomètre, au lit… douze au choix.",
+        "en": "A message can carry an animation: well done, dinner time, bins, stopwatch, bedtime… twelve to choose from.",
+        "de": "Eine Nachricht kann eine Animation tragen: Bravo, Essen, Mülleimer, Stoppuhr, ab ins Bett… zwölf zur Wahl.",
+        "es": "Un mensaje puede llevar una animación: bravo, a la mesa, basura, cronómetro, a la cama… doce para elegir.",
+        "it": "Un messaggio può avere un'animazione: bravo, a tavola, spazzatura, cronometro, a letto… dodici a scelta.",
+        "nl": "Een bericht kan een animatie hebben: bravo, aan tafel, vuilnisbak, stopwatch, naar bed… twaalf om uit te kiezen."
+      }
+    },
+    {
+      "cibles": [
+        "pc"
+      ],
+      "texte": {
+        "fr": "Sur le PC, elle s'anime dans un coin, en dessin façon anime, par-dessus les fenêtres, sans rien fermer.",
+        "en": "On the PC it plays in a corner, drawn anime-style, above the windows, without closing anything.",
+        "de": "Auf dem PC spielt sie in einer Ecke im Anime-Stil über den Fenstern, ohne etwas zu schließen.",
+        "es": "En el PC se anima en una esquina, con dibujo estilo anime, sobre las ventanas, sin cerrar nada.",
+        "it": "Sul PC si anima in un angolo, disegnata in stile anime, sopra le finestre, senza chiudere nulla.",
+        "nl": "Op de pc speelt ze in een hoek, getekend in animestijl, boven de vensters, zonder iets te sluiten."
+      }
+    },
+    {
+      "cibles": [
+        "ha"
+      ],
+      "texte": {
+        "fr": "Chaque appareil peut refuser les animations : le message s'affiche alors seul.",
+        "en": "Each device can turn animations off: the message then shows on its own.",
+        "de": "Jedes Gerät kann Animationen abschalten: Die Nachricht erscheint dann allein.",
+        "es": "Cada aparato puede rechazar las animaciones: el mensaje aparece entonces solo.",
+        "it": "Ogni dispositivo può rifiutare le animazioni: il messaggio appare allora da solo.",
+        "nl": "Elk apparaat kan animaties weigeren: het bericht verschijnt dan alleen."
+      }
+    }
+  ]
+}

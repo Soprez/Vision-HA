@@ -682,6 +682,22 @@
         "parent": "Bis zur Aufhebung (Verwaltungscode oder Administrator)"
       }
     },
+    "animation": {
+      "options": {
+        "bravo": "Bravo",
+        "table": "Zu Tisch",
+        "poubelle": "Mülleimer",
+        "chrono": "Stoppuhr",
+        "colere": "Platzt gleich",
+        "dodo": "Ab ins Bett",
+        "dehors": "Geh raus",
+        "devoirs": "Hausaufgaben",
+        "ranger": "Aufräumen",
+        "viens": "Komm zu mir",
+        "coucou": "Ich denk an dich",
+        "merci": "Danke"
+      }
+    },
     "decision_elements": {
       "options": {
         "bloquer": "Sperren",
@@ -1493,6 +1509,10 @@
           "name": "Blockierend",
           "description": "Nein; bis gelesen = Vollbild bis „Gelesen“; bis zur Aufhebung = Vollbild, bis jemand sie mit dem Verwaltungscode aufhebt oder ein Administrator sie aufhebt (pc_parental.liberer_message …)."
         },
+        "animation": {
+          "name": "Animation",
+          "description": "Eine kleine Szene über allem Geöffneten (vorerst auf PCs): Mülleimer, Stoppuhr, Bravo… Nichts wird geschlossen."
+        },
         "limite": {
           "name": "Sicherheitslimit",
           "description": "Nur bei „blockierend bis zur Aufhebung“; danach hebt sie sich von selbst auf (wird protokolliert)."
@@ -1962,6 +1982,10 @@
         "garder_allume": {
           "name": "Bildschirm anlassen",
           "description": "Der Startbildschirm von Vision verhindert, dass der Android-Bildschirm ausgeht."
+        },
+        "animations": {
+          "name": "Nachrichten-Animationen",
+          "description": "Spielt die an Nachrichten angehängten Animationen. Aus: Die Nachricht erscheint allein."
         }
       }
     },

@@ -682,6 +682,22 @@
         "parent": "Jusqu'à libération (code de gestion ou administrateur)"
       }
     },
+    "animation": {
+      "options": {
+        "bravo": "Bravo",
+        "table": "À table",
+        "poubelle": "Poubelle",
+        "chrono": "Chronomètre",
+        "colere": "Pète un plomb",
+        "dodo": "Au lit",
+        "dehors": "Va dehors",
+        "devoirs": "Devoirs",
+        "ranger": "Range",
+        "viens": "Viens me voir",
+        "coucou": "Je pense à toi",
+        "merci": "Merci"
+      }
+    },
     "decision_elements": {
       "options": {
         "bloquer": "Bloquer",
@@ -1493,6 +1509,10 @@
           "name": "Bloquant",
           "description": "Non ; jusqu'à lecture = plein écran jusqu'à « J'ai lu » ; jusqu'à libération = plein écran jusqu'à ce qu'on le lève avec le code de gestion, ou qu'un administrateur le lève (pc_parental.liberer_message…)."
         },
+        "animation": {
+          "name": "Animation",
+          "description": "Une petite scène jouée par-dessus ce qui est ouvert (PC pour l’instant) : poubelle, chronomètre, bravo… Rien n’est fermé."
+        },
         "limite": {
           "name": "Limite de sécurité",
           "description": "Bloquant jusqu'à libération seulement ; au-delà, il se lève seul (journalisé)."
@@ -1962,6 +1982,10 @@
         "garder_allume": {
           "name": "Garder l'écran allumé",
           "description": "L'accueil de Vision empêche la mise en veille de l'écran Android."
+        },
+        "animations": {
+          "name": "Animations des messages",
+          "description": "Joue les animations jointes aux messages. Désactivé : le message s’affiche seul."
         }
       }
     },

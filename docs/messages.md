@@ -24,6 +24,7 @@ nouveaux sont ignorés.
 | `bloquant` | `non` | `non` ; `lu` : plein écran jusqu'à « J'ai lu » ; `parent` : plein écran jusqu'à libération par un gestionnaire |
 | `limite` | 30 min | `bloquant: parent` seulement : au-delà, le message se lève seul (journalisé). 1 à 240 min |
 | `expire` | 15 min | le message non délivré, ou non lu, se périme ensuite. 1 min à 7 jours |
+| `animation` | aucune | 2.5.12.32 : `bravo`, `table`, `poubelle`, `chrono`, `colere`, `dodo`, `dehors`, `devoirs`, `ranger`, `viens`, `coucou`, `merci`. Une planche PNG 32 bits (4 × 4 images de 256 px, 12 images/s, cel shading) jouée dans un coin par-dessus les fenêtres, avec une bulle et un son synthétisé ; rien n'est fermé. PC pour l'instant. Refusée par l'appareil si `pc_parental.ecran_regler` `animations: false` |
 
 Un message bloquant est toujours en plein écran. Réponse du service (`response_variable`) :
 `{"messages": [{"pc": "<id>", "nom": "Télé du salon", "id": 12, "uid": "<uid>"}]}`.
@@ -34,6 +35,8 @@ image, 100 Mo pour un son, 500 Mo pour une vidéo.
 `pc_parental.notify` et les entités `notify.*` restent (texte).
 
 ## 2. Réglages par appareil
+
+Animations (2.5.12.32) : `pc_parental.ecran_regler` avec `animations: false` ; le message arrive alors sans animation. Planches : `GET /api/pc_parental/animation/<id>.png` (sans compte, dessins du dépôt ; l'adresse envoyée porte `?v=<version>`). Sur le PC, l'agent la télécharge une fois dans `messages\anim-<id>-<version>.png` ; la fenêtre de Vision lance `anim-message.ps1` (une fois par message, au plus une animation toutes les 30 s, à gauche si le message est à droite).
 
 Deux entités `select` par appareil : **Position des messages** (défaut `centre`) et **Taille des
 messages** (défaut `moyenne`), utilisées quand l'envoi ne précise rien.

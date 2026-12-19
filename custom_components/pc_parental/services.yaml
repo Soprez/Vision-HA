@@ -658,6 +658,25 @@ envoyer:
           - lu
           - parent
           translation_key: bloquant
+    animation:
+      example: poubelle
+      selector:
+        select:
+          custom_value: true
+          options:
+          - bravo
+          - table
+          - poubelle
+          - chrono
+          - colere
+          - dodo
+          - dehors
+          - devoirs
+          - ranger
+          - viens
+          - coucou
+          - merci
+          translation_key: animation
     limite:
       default: 30
       selector:
@@ -976,6 +995,9 @@ ecran_regler:
       selector:
         boolean: null
     garder_allume:
+      selector:
+        boolean: null
+    animations:
       selector:
         boolean: null
 veille_regler:

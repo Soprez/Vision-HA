@@ -11,7 +11,8 @@ from __future__ import annotations
 
 from typing import Any
 
-REGLAGES_DEFAUT: dict[str, Any] = {"veille_vision": True, "garder_allume": False}
+# 2.5.12.32 : ``animations`` : l'appareil joue les animations jointes aux messages (animations.py).
+REGLAGES_DEFAUT: dict[str, Any] = {"veille_vision": True, "garder_allume": False, "animations": True}
 
 
 def reglages(pc: dict[str, Any]) -> dict[str, Any]:
@@ -26,4 +27,5 @@ def regler(pc: dict[str, Any], changements: dict[str, Any]) -> dict[str, Any]:
 
 
 def pour_releve(pc: dict[str, Any]) -> dict[str, Any]:
-    return reglages(pc)
+    # `animations` reste ici : Home Assistant n'attache simplement pas l'animation (messages.preparer).
+    return {k: v for k, v in reglages(pc).items() if k != "animations"}

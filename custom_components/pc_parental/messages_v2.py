@@ -185,6 +185,8 @@ async def envoyer(hass: HomeAssistant, coord, donnees: dict[str, Any], expediteu
         "duree": 0 if important else 30,
         "expire": 60,
         **({"type": "image"} if media else {}),
+        # 2.5.12.32 : l'animation choisie à l'envoi, sinon celle du type de message (animations.py).
+        "animation": donnees.get("animation") or t.get("animation"),
     }
     plus = {"v": 2, "de": de, "reponses": _reponses(donnees.get("reponses")), "important": important,
             "pause_tele": bool(donnees.get("pause_tele")), "voix": bool(donnees.get("voix")),

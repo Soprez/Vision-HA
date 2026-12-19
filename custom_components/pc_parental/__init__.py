@@ -1200,6 +1200,7 @@ def _async_register_services(hass: HomeAssistant) -> None:
         vol.Required("pc"): cv.string,
         vol.Optional("veille_vision"): cv.boolean,
         vol.Optional("garder_allume"): cv.boolean,
+        vol.Optional("animations"): cv.boolean,
     }), supports_response=SupportsResponse.OPTIONAL)
 
     async def _veille_regler(call: ServiceCall) -> dict:

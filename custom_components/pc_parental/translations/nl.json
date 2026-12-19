@@ -682,6 +682,22 @@
         "parent": "Tot vrijgave (beheercode of beheerder)"
       }
     },
+    "animation": {
+      "options": {
+        "bravo": "Bravo",
+        "table": "Aan tafel",
+        "poubelle": "Vuilnisbak",
+        "chrono": "Stopwatch",
+        "colere": "Ontploft",
+        "dodo": "Naar bed",
+        "dehors": "Ga naar buiten",
+        "devoirs": "Huiswerk",
+        "ranger": "Opruimen",
+        "viens": "Kom even",
+        "coucou": "Ik denk aan je",
+        "merci": "Dank je"
+      }
+    },
     "decision_elements": {
       "options": {
         "bloquer": "Blokkeren",
@@ -1493,6 +1509,10 @@
           "name": "Blokkerend",
           "description": "Nee; tot het gelezen is = volledig scherm tot “Ik heb het gelezen”; tot vrijgave = volledig scherm tot iemand het opheft met de beheercode, of een beheerder het opheft (pc_parental.liberer_message…)."
         },
+        "animation": {
+          "name": "Animatie",
+          "description": "Een klein tafereel boven wat open staat (voorlopig op pc’s): vuilnisbak, stopwatch, bravo… Er wordt niets gesloten."
+        },
         "limite": {
           "name": "Veiligheidslimiet",
           "description": "Alleen bij blokkerend tot vrijgave; daarna wordt het vanzelf opgeheven (gelogd)."
@@ -1962,6 +1982,10 @@
         "garder_allume": {
           "name": "Scherm aan houden",
           "description": "Het startscherm van Vision voorkomt dat het Android-scherm uitgaat."
+        },
+        "animations": {
+          "name": "Animaties bij berichten",
+          "description": "Speelt de animaties die bij berichten horen. Uit: het bericht verschijnt alleen."
         }
       }
     },

@@ -242,3 +242,55 @@ async def test_reglages_par_appareil(hass, hass_storage):
     await hass.services.async_call("select", "select_option", {"entity_id": taille.entity_id, "option": "Grande"}, blocking=True)
     coord = next(iter(hass.data[DOMAIN].values()))
     assert coord.store.pcs[PC[0]]["msg_taille"] == "grande"
+
+
+async def test_animation_jointe_et_reglage_par_appareil(hass, hass_storage, hass_client_no_auth):
+    """2.5.12.32 / agent 1.97.0 : une animation jointe part avec le message (recette, jamais un fichier) ; un identifiant
+    inconnu est refusé ; un appareil qui refuse les animations reçoit le message seul."""
+    _entree, coord = await _monter(hass, hass_storage)
+    client = await hass_client_no_auth()
+    coord = await _rodage(hass, client)
+    await _envoyer(hass, pc=PC[1], message="Le camion passe demain", animation="poubelle")
+    (m,) = (await _relever(client, PC))["notify"]
+    anim = m["animation"]
+    assert {k: anim[k] for k in ("id", "son", "texte", "duree", "images", "colonnes", "ips")} == {
+        "id": "poubelle", "son": "pouf", "texte": "La poubelle !", "duree": 6, "images": 16, "colonnes": 4, "ips": 12}
+    assert anim["image"] == f"/api/pc_parental/animation/poubelle.png?v={anim['version']}" and len(anim["version"]) == 8
+    # La planche est servie sans compte (dessin public), en PNG 32 bits ; un identifiant hors catalogue, non.
+    r = await client.get("/api/pc_parental/animation/poubelle.png")
+    assert r.status == 200 and r.headers["Content-Type"] == "image/png" and (await r.read())[:8] == b"\x89PNG\r\n\x1a\n"
+    assert (await client.get("/api/pc_parental/animation/secret.png")).status == 404
+    await _envoyer(hass, pc=PC[1], message="Sans animation")
+    (m,) = (await _relever(client, PC))["notify"]
+    assert "animation" not in m
+    with pytest.raises(HomeAssistantError, match="licorne"):
+        await _envoyer(hass, pc=PC[1], message="?", animation="licorne")
+    await hass.services.async_call(DOMAIN, "ecran_regler", {"pc": PC[1], "animations": False}, blocking=True)
+    await _envoyer(hass, pc=PC[1], message="Bravo", animation="bravo")
+    (m,) = (await _relever(client, PC))["notify"]
+    assert "animation" not in m and m["text"] == "Bravo"
+
+
+def test_animations_connues_de_l_agent():
+    """Chaque animation du catalogue a sa planche PNG 32 bits (4 × 4 images de 256 px) et un son que l'agent sait
+    jouer ; la fenêtre reste au-dessus sans prendre le clavier, les clics passent au travers ; l'agent télécharge la
+    planche une fois et la fenêtre de Vision lance l'animation une fois par message."""
+    from PIL import Image
+
+    from custom_components.pc_parental import animations
+
+    for ident, r in animations.CATALOGUE.items():
+        with Image.open(source / "animations_images" / f"{ident}.png") as im:
+            assert im.mode == "RGBA" and im.size == (1024, 1024), ident
+        assert r["son"] in animations.SONS
+    src = (source / "client" / "ha-parental-agent.ps1").read_text(encoding="utf-8")
+    moteur = src.split("$script:AnimMsgSource = @'\n", 1)[1].split("\n'@", 1)[0]
+    for son in animations.SONS[1:]:
+        assert f"        {son} = @(" in moteur or f"$sons['{son}']" in moteur, son
+    assert 'Topmost="True"' in moteur and 'ShowActivated="False"' in moteur and "0x20" in moteur
+    assert "ShowDialog(" not in moteur and "SoundPlayer" in moteur and "ClientAreaAnimation" in moteur
+    assert "CroppedBitmap" in moteur and "CacheOption = 'OnLoad'" in moteur
+    assert "anim-{0}-{1}.png" in src and "$copieAnim['fichier'] = $cibleAnim" in src
+    tray = src.split("$script:TraySource = @'\n", 1)[1].split("\n'@", 1)[0]
+    assert "MsgAnimation $m" in tray and "anim-message.ps1" in tray and "'animA'" in tray and "-Sta" in tray
+    assert "Set-Content -Path $script:AnimMsgPath -Value $script:AnimMsgSource" in src

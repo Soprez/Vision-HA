@@ -24,7 +24,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-$script:Version           = '1.96.0'
+$script:Version           = '1.97.0'
 $script:Racine            = Split-Path -Parent $ConfigPath
 $script:JournalPath       = Join-Path $script:Racine 'agent.log'
 $script:EtatPath          = Join-Path $script:Racine 'etat.json'
@@ -122,6 +122,8 @@ $script:SonSortiePath     = Join-Path $script:SondeDir 'niveau-son.json'
 $script:SonReglagesPath   = Join-Path $script:SondeDir 'son-reglages.json'
 # 1.95.0 : l'animation « trop de bruit », lancée par la sonde du niveau sonore (à côté de son.ps1).
 $script:AnimPath          = Join-Path $script:SondeDir 'anim.ps1'
+# 1.97.0 : les animations jointes aux messages (pc_parental.envoyer, champ « animation »), lancées par la fenêtre de Vision.
+$script:AnimMsgPath       = Join-Path $script:SondeDir 'anim-message.ps1'
 # 1.96.0 : l'écran de blocage de Vision (à la place de la déconnexion de la session) et le compte à rebours avant une
 # fermeture. Scripts et états écrits par l'agent seul (lisibles, pas modifiables par l'utilisateur).
 $script:VerrouPath        = Join-Path $script:SondeDir 'verrou.ps1'
@@ -2898,6 +2900,163 @@ $f.Show()
 [System.Windows.Threading.Dispatcher]::Run()
 '@
 
+# 1.97.0 : le moteur des animations jointes aux messages (animations.py côté Home Assistant). Déposé à côté de
+# tray.ps1 ; la fenêtre de Vision le lance quand elle montre un message qui porte une animation.
+$script:AnimMsgSource = @'
+param([string]$Recette = '', [int]$Volume = 40, [string]$Coin = 'droite')
+# 1.97.0 : une animation jointe à un message (pc_parental.envoyer, champ « animation »), lancée par la fenêtre de
+# Vision dans la session de l'utilisateur, sous Windows PowerShell 5.1 en STA (WPF). Comme « trop de bruit » : une
+# fenêtre transparente dans un coin, au-dessus des autres, qui ne prend ni le clavier ni la souris (les clics
+# passent au travers) ; rien n'est fermé ni mis en pause. L'image est une planche PNG 32 bits (images × colonnes,
+# cel shading) que l'agent a téléchargée de Home Assistant ; le son est synthétisé ici, aucun fichier.
+Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
+Add-Type -Namespace VisionAnimMsg -Name Fenetre -MemberDefinition @"
+[System.Runtime.InteropServices.DllImport("user32.dll")] public static extern int GetWindowLong(System.IntPtr h, int i);
+[System.Runtime.InteropServices.DllImport("user32.dll")] public static extern int SetWindowLong(System.IntPtr h, int i, int v);
+"@
+
+try { $r = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($Recette)) | ConvertFrom-Json } catch { exit }
+function Champ([string]$nom, $defaut) { if ($r.PSObject.Properties[$nom] -and $null -ne $r.$nom) { return $r.$nom }; return $defaut }
+$fichier = [string](Champ 'fichier' '')
+if (-not $fichier -or -not (Test-Path -LiteralPath $fichier)) { exit }
+$texte = [string](Champ 'texte' ''); $son = [string](Champ 'son' 'aucun')
+$duree = [double][math]::Min(20, [math]::Max(3, [double](Champ 'duree' 6)))
+$nb = [int][math]::Max(1, [int](Champ 'images' 16)); $col = [int][math]::Max(1, [int](Champ 'colonnes' 4))
+$ips = [double][math]::Min(30, [math]::Max(1, [double](Champ 'ips' 12)))
+# « Animations de Windows » coupées (Accessibilité) : la première image seule, sans boucle.
+$bouge = [bool][System.Windows.SystemParameters]::ClientAreaAnimation
+
+# La planche, découpée une fois en images (chargée en mémoire : le fichier n'est pas verrouillé).
+$bmp = New-Object System.Windows.Media.Imaging.BitmapImage
+$bmp.BeginInit(); $bmp.CacheOption = 'OnLoad'; $bmp.UriSource = New-Object System.Uri $fichier; $bmp.EndInit(); $bmp.Freeze()
+$cote = [int]($bmp.PixelWidth / $col)
+$images = New-Object System.Collections.Generic.List[System.Windows.Media.ImageSource]
+for ($k = 0; $k -lt $nb; $k++) {
+    $x = ($k % $col) * $cote; $y = [math]::Floor($k / $col) * $cote
+    if ($x + $cote -gt $bmp.PixelWidth -or $y + $cote -gt $bmp.PixelHeight) { break }
+    $im = New-Object System.Windows.Media.Imaging.CroppedBitmap $bmp, (New-Object System.Windows.Int32Rect $x, $y, $cote, $cote)
+    $im.Freeze(); $images.Add($im)
+}
+if ($images.Count -eq 0) { exit }
+
+$xaml = @"
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent" Topmost="True" ShowInTaskbar="False"
+        ShowActivated="False" Focusable="False" ResizeMode="NoResize" Width="460" Height="300" FontFamily="Segoe UI">
+  <Grid x:Name="Scene" RenderTransformOrigin="0.8,1">
+    <Grid.RenderTransform><TransformGroup><ScaleTransform x:Name="Echelle" ScaleX="1" ScaleY="1"/><TranslateTransform x:Name="Monte" Y="0"/></TransformGroup></Grid.RenderTransform>
+    <Border x:Name="Bulle" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,30,0,0" MaxWidth="210" Background="White" CornerRadius="18" Padding="16,10" Opacity="0">
+      <Border.Effect><DropShadowEffect BlurRadius="18" ShadowDepth="4" Opacity="0.35"/></Border.Effect>
+      <TextBlock x:Name="LeTexte" FontSize="19" FontWeight="Bold" Foreground="#1D2233" TextWrapping="Wrap"/>
+    </Border>
+    <Image x:Name="Dessin" Width="250" Height="250" HorizontalAlignment="Right" VerticalAlignment="Bottom" RenderOptions.BitmapScalingMode="HighQuality"/>
+  </Grid>
+</Window>
+"@
+
+$f = [Windows.Markup.XamlReader]::Parse($xaml)
+$dessin = $f.FindName('Dessin'); $dessin.Source = $images[0]
+$f.FindName('LeTexte').Text = $texte
+if (-not $texte) { $f.FindName('Bulle').Visibility = 'Collapsed' }
+$zone = [System.Windows.SystemParameters]::WorkArea
+$f.Top = $zone.Bottom - $f.Height - 8
+if ($Coin -eq 'gauche') {
+    # Le message est déjà en bas à droite : la scène se met à gauche, en miroir (bulle à droite du dessin).
+    $f.Left = $zone.Left + 16
+    $f.FindName('Bulle').HorizontalAlignment = 'Right'; $dessin.HorizontalAlignment = 'Left'
+    $f.FindName('Scene').RenderTransformOrigin = '0.2,1'
+} else { $f.Left = $zone.Right - $f.Width - 16 }
+
+# Clics au travers, jamais au premier plan du clavier, absent d'Alt+Tab.
+$f.Add_SourceInitialized({
+    $h = (New-Object System.Windows.Interop.WindowInteropHelper $f).Handle
+    $ex = [VisionAnimMsg.Fenetre]::GetWindowLong($h, -20)
+    [void][VisionAnimMsg.Fenetre]::SetWindowLong($h, -20, ($ex -bor 0x20 -bor 0x80 -bor 0x08000000))
+})
+
+function Anim([string]$nom, [string]$prop, $de, $a, [double]$debut, [double]$duree) {
+    $d = New-Object System.Windows.Media.Animation.DoubleAnimation
+    if ($null -ne $de) { $d.From = $de }
+    $d.To = $a; $d.BeginTime = [TimeSpan]::FromSeconds($debut); $d.Duration = [TimeSpan]::FromSeconds($duree)
+    [System.Windows.Media.Animation.Storyboard]::SetTargetName($d, $nom)
+    [System.Windows.Media.Animation.Storyboard]::SetTargetProperty($d, (New-Object System.Windows.PropertyPath $prop))
+    return $d
+}
+$sb = New-Object System.Windows.Media.Animation.Storyboard
+$facile = New-Object System.Windows.Media.Animation.BackEase; $facile.Amplitude = 0.5; $facile.EasingMode = 'EaseOut'
+# Entrée : monte du bas et grossit avec un petit rebond ; la bulle apparaît. Sortie : s'efface et redescend.
+foreach ($p in 'ScaleX', 'ScaleY') { $x = Anim 'Echelle' $p 0.6 1.0 0 0.6; $x.EasingFunction = $facile; $sb.Children.Add($x) }
+$x = Anim 'Monte' 'Y' 300 0 0 0.6; $x.EasingFunction = $facile; $sb.Children.Add($x)
+$sb.Children.Add((Anim 'Bulle' 'Opacity' 0 1 0.45 0.3))
+$sb.Children.Add((Anim 'Scene' 'Opacity' 1 0 ($duree - 0.6) 0.6))
+$sb.Children.Add((Anim 'Monte' 'Y' 0 30 ($duree - 0.6) 0.6))
+
+function Son-Synth([string]$nom, [int]$Vol) {
+    # Des notes et des souffles synthétisés, en WAV 16 bits mono en mémoire : aucun fichier.
+    # Une note : fréquence de départ, d'arrivée, début (s), durée (s), sorte (sin ou bruit), décroissance.
+    $sons = @{
+        fanfare = @(@(523, 523, 0, 0.14, 'sin', 3), @(659, 659, 0.15, 0.14, 'sin', 3), @(784, 784, 0.3, 0.14, 'sin', 3), @(1047, 1047, 0.45, 0.5, 'sin', 4))
+        cloche = @(@(880, 880, 0, 1.2, 'sin', 4), @(1320, 1320, 0, 0.8, 'sin', 6))
+        carillon = @(@(1568, 1568, 0, 0.5, 'sin', 6), @(1319, 1319, 0.2, 0.5, 'sin', 6), @(1047, 1047, 0.4, 0.8, 'sin', 5))
+        pouf = @(, @(0, 0, 0, 0.4, 'bruit', 6))
+        sifflet = @(@(900, 2200, 0, 1.0, 'sin', 0), @(0, 0, 1.0, 0.4, 'bruit', 6))
+    }
+    $tic = New-Object System.Collections.ArrayList
+    for ($k = 0; $k -lt 6; $k++) { $fr = $(if ($k % 2) { 1200 } else { 1800 }); [void]$tic.Add(@($fr, $fr, (0.3 * $k), 0.03, 'sin', 60)) }
+    $sons['tictac'] = $tic.ToArray()
+    $notes = $sons[$nom]
+    if ($null -eq $notes -or -not $notes.Count) { return $null }
+    $taux = 22050; $fin = 0.0
+    foreach ($n in $notes) { $fin = [math]::Max($fin, [double]$n[2] + [double]$n[3]) }
+    $total = [int]($taux * $fin) + 1
+    $mix = New-Object 'double[]' $total
+    $alea = New-Object System.Random 7
+    foreach ($n in $notes) {
+        $f0 = [double]$n[0]; $f1 = [double]$n[1]; $deb = [int]($taux * [double]$n[2]); $len = [int]($taux * [double]$n[3])
+        $phase = 0.0; $bas = 0.0
+        for ($i = 0; $i -lt $len -and ($deb + $i) -lt $total; $i++) {
+            $t = $i / $taux; $u = $i / [double]$len
+            $env = [math]::Min(1.0, $t / 0.01) * [math]::Exp(-[double]$n[5] * $t) * [math]::Min(1.0, (1.0 - $u) / 0.1)
+            if ($n[4] -eq 'bruit') { $bas += 0.22 * (($alea.NextDouble() * 2 - 1) - $bas); $v = 2.2 * $bas }
+            else { $phase += 2 * [math]::PI * ($f0 + ($f1 - $f0) * $u) / $taux; $v = [math]::Sin($phase) }
+            $mix[$deb + $i] += $env * $v
+        }
+    }
+    $a = [math]::Min(1.0, [math]::Max(0.0, $Vol / 100.0)) * 0.6
+    $ms = New-Object System.IO.MemoryStream; $w = New-Object System.IO.BinaryWriter $ms
+    $donnees = $total * 2
+    $w.Write([Text.Encoding]::ASCII.GetBytes('RIFF')); $w.Write([int](36 + $donnees)); $w.Write([Text.Encoding]::ASCII.GetBytes('WAVEfmt '))
+    $w.Write([int]16); $w.Write([int16]1); $w.Write([int16]1); $w.Write([int]$taux); $w.Write([int]($taux * 2)); $w.Write([int16]2); $w.Write([int16]16)
+    $w.Write([Text.Encoding]::ASCII.GetBytes('data')); $w.Write([int]$donnees)
+    foreach ($s in $mix) { $w.Write([int16]([math]::Max(-1.0, [math]::Min(1.0, $s * $a)) * 32000)) }
+    $w.Flush(); $ms.Position = 0
+    return $ms
+}
+
+$f.Add_Loaded({
+    $sb.Begin($f)
+    if ($bouge -and $images.Count -gt 1) {
+        # La planche en boucle, à son rythme.
+        $script:Image = 0
+        $script:Pas = New-Object System.Windows.Threading.DispatcherTimer
+        $script:Pas.Interval = [TimeSpan]::FromSeconds(1.0 / $ips)
+        $script:Pas.Add_Tick({ $script:Image = ($script:Image + 1) % $images.Count; $dessin.Source = $images[$script:Image] })
+        $script:Pas.Start()
+    }
+    if ($son -ne 'aucun' -and $Volume -gt 0) {
+        try { $flux = Son-Synth $son $Volume; if ($flux) { $script:Lecteur = New-Object System.Media.SoundPlayer $flux; $script:Lecteur.Play() } } catch { }
+    }
+    $script:Fin = New-Object System.Windows.Threading.DispatcherTimer
+    $script:Fin.Interval = [TimeSpan]::FromSeconds($duree)
+    $script:Fin.Add_Tick({ $script:Fin.Stop(); if ($script:Pas) { $script:Pas.Stop() }; $f.Close() })
+    $script:Fin.Start()
+})
+# Show (et non ShowDialog) : la fenêtre ne prend jamais le premier plan.
+$f.Add_Closed({ [System.Windows.Threading.Dispatcher]::CurrentDispatcher.InvokeShutdown() })
+$f.Show()
+[System.Windows.Threading.Dispatcher]::Run()
+'@
+
 # Script exécuté dans la session de l'utilisateur pour afficher une vraie
 # notification Windows. Il doit tourner sous Windows PowerShell 5.1 :
 # PowerShell 7 ne sait pas parler à WinRT.
@@ -5246,6 +5405,26 @@ function MsgCodeRetour($m) {
         default { MsgCodeDire (T 'code.injoignable') 'Rouge' }
     }
 }
+# 1.97.0 : l'animation jointe au message (une fois par message, au plus une toutes les 30 s), jouée par
+# anim-message.ps1 dans un coin, par-dessus tout, sans rien fermer. À gauche si le message est déjà à droite.
+$script:MsgAnimA = [datetime]::MinValue
+function MsgAnimation($m) {
+    try {
+        $anim = Prop $m 'animation' $null
+        if ($null -eq $anim -or (MsgVal ([string]$m.uid) 'animA')) { return }
+        if (((Get-Date) - $script:MsgAnimA).TotalSeconds -lt 30) { return }
+        $moteur = Join-Path $script:Dossier 'anim-message.ps1'
+        if (-not (Test-Path $moteur)) { return }
+        $script:MsgAnimA = Get-Date
+        MsgNote ([string]$m.uid) 'animA' ([DateTimeOffset]::UtcNow.ToUnixTimeSeconds())
+        $recette = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes(($anim | ConvertTo-Json -Compress)))
+        $coin = $(if ([string]$m.position -like '*droite*') { 'gauche' } else { 'droite' })
+        $son = [string](Prop $m 'sound' '')
+        $volume = $(if (-not $son -or $son -match 'Silent|silencieux') { 0 } else { 40 })
+        $arg = ('-NoProfile -NonInteractive -Sta -WindowStyle Hidden -ExecutionPolicy Bypass -File "{0}" -Recette {1} -Volume {2} -Coin {3}') -f $moteur, $recette, $volume, $coin
+        Start-Process -FilePath 'powershell.exe' -ArgumentList $arg -WindowStyle Hidden
+    } catch { }
+}
 function MsgMontrer($m) {
     $uid = [string]$m.uid
     $bloquant = [string]$m.bloquant
@@ -5357,6 +5536,7 @@ function MsgMontrer($m) {
     $f.Show(); $f.Activate() | Out-Null
     if (-not (MsgVal $uid 'afficheA')) { MsgNote $uid 'afficheA' ([DateTimeOffset]::UtcNow.ToUnixTimeSeconds()); MsgAccuser $m 'affiche' }
     MsgNote $uid 'vuA' ([DateTimeOffset]::UtcNow.ToUnixTimeSeconds())
+    MsgAnimation $m
     $son = [string](Prop $m 'sound' '')
     if ([string]$m.type -in @('texte', 'image') -and $son -and $son -notmatch 'Silent|silencieux') { try { [System.Media.SystemSounds]::Asterisk.Play() } catch { } }
     $duree = [int](Prop $m 'duree' 0)
@@ -5603,6 +5783,12 @@ function Write-ToastScript {
         if ((Invoke-Command $norme -ArgumentList $surDisque) -ne (Invoke-Command $norme -ArgumentList $script:TraySource)) {
             Set-Content -Path $script:TrayPath -Value $script:TraySource -Encoding UTF8
             $script:TrayRenouvelee = $true
+        }
+        # 1.97.0 : le moteur des animations des messages (relu à chaque lancement : pas besoin de relancer l'icône).
+        $animMsgDisque = ''
+        if (Test-Path $script:AnimMsgPath) { $animMsgDisque = [string](Get-Content $script:AnimMsgPath -Raw -Encoding UTF8 -ErrorAction SilentlyContinue) }
+        if ((Invoke-Command $norme -ArgumentList $animMsgDisque) -ne (Invoke-Command $norme -ArgumentList $script:AnimMsgSource)) {
+            Set-Content -Path $script:AnimMsgPath -Value $script:AnimMsgSource -Encoding UTF8
         }
         return $true
     } catch {
@@ -6755,6 +6941,31 @@ function Save-MessagesRiches {
                 $copie['fichier'] = $cible
             } catch {
                 Write-Journal "Média d'un message non téléchargé : $_" 'WARN'
+            }
+        }
+        # 1.97.0 : la planche de l'animation jointe, téléchargée une fois (son nom porte la version du dessin).
+        $anim = Get-PropOrDefault $m 'animation' $null
+        if ($anim -and [string](Get-PropOrDefault $anim 'image' '')) {
+            try {
+                if (-not (Test-PasDeJonction $script:MediasDir)) { throw 'dossier des médias remplacé par une jonction' }
+                if (-not (Test-Path $script:MediasDir)) { New-Item -ItemType Directory -Path $script:MediasDir -Force | Out-Null }
+                $nomAnim = ('anim-{0}-{1}.png' -f (([string]$anim.id) -replace '[^a-z0-9_]', ''), (([string]$anim.version) -replace '[^0-9a-f]', ''))
+                $cibleAnim = Join-Path $script:MediasDir $nomAnim
+                if (-not (Test-Path $cibleAnim)) {
+                    $parametres = @{ Uri = ($Config.url.TrimEnd('/')) + [string]$anim.image; OutFile = $cibleAnim; UseBasicParsing = $true; TimeoutSec = 120 }
+                    if (Get-PropOrDefault $Config 'insecure' $false) {
+                        if ($PSVersionTable.PSVersion.Major -ge 6) { $parametres['SkipCertificateCheck'] = $true }
+                        else { [System.Net.ServicePointManager]::ServerCertificateValidationCallback = { $true } }
+                    }
+                    Invoke-WebRequest @parametres
+                }
+                $copieAnim = [ordered]@{}
+                foreach ($p in $anim.PSObject.Properties) { $copieAnim[$p.Name] = $p.Value }
+                $copieAnim['fichier'] = $cibleAnim
+                $copie['animation'] = [pscustomobject]$copieAnim
+            } catch {
+                Write-Journal "Animation d'un message non téléchargée : $_" 'WARN'
+                $copie.Remove('animation')
             }
         }
         $liste += [pscustomobject]$copie

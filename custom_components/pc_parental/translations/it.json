@@ -682,6 +682,22 @@
         "parent": "Fino allo sblocco (codice di gestione o amministratore)"
       }
     },
+    "animation": {
+      "options": {
+        "bravo": "Bravo",
+        "table": "A tavola",
+        "poubelle": "Spazzatura",
+        "chrono": "Cronometro",
+        "colere": "Fuori di sé",
+        "dodo": "A letto",
+        "dehors": "Vai fuori",
+        "devoirs": "Compiti",
+        "ranger": "Metti in ordine",
+        "viens": "Vieni da me",
+        "coucou": "Ti penso",
+        "merci": "Grazie"
+      }
+    },
     "decision_elements": {
       "options": {
         "bloquer": "Blocca",
@@ -1493,6 +1509,10 @@
           "name": "Bloccante",
           "description": "No; fino alla lettura = schermo intero fino a «Ho letto»; fino allo sblocco = schermo intero finché qualcuno non lo toglie con il codice di gestione, o un amministratore lo toglie (pc_parental.liberer_message…)."
         },
+        "animation": {
+          "name": "Animazione",
+          "description": "Una piccola scena sopra ciò che è aperto (per ora sui PC): spazzatura, cronometro, bravo… Non chiude nulla."
+        },
         "limite": {
           "name": "Limite di sicurezza",
           "description": "Solo per «bloccante fino allo sblocco»; oltre questo tempo si toglie da solo (registrato)."
@@ -1962,6 +1982,10 @@
         "garder_allume": {
           "name": "Tenere lo schermo acceso",
           "description": "La schermata iniziale di Vision impedisce allo schermo Android di spegnersi."
+        },
+        "animations": {
+          "name": "Animazioni dei messaggi",
+          "description": "Riproduce le animazioni allegate ai messaggi. Disattivato: il messaggio appare da solo."
         }
       }
     },
