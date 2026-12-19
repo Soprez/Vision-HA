@@ -20,7 +20,8 @@ import sys
 import zipfile
 from pathlib import Path
 
-EMPREINTE = "a77cd3e3a2a91eda5e8ed3b458d990d04737cba7a58469d3968ebc3b10fec1b7"
+# 19/12/2026 : nouvelle clé de signature (l'ancienne est perdue) ; les appareils réinstallent l'appli une fois.
+EMPREINTE = "4086e48cf1948fca79d47160c5e79ac06554e878cbf9f34460dbe0533aef418f"
 SDK = Path(os.environ.get("ANDROID_HOME", Path.home() / "AppData/Local/Android/Sdk"))
 JAVA = Path(os.environ.get("JAVA_HOME", "C:/Program Files/Android/Android Studio/jbr"))
 
