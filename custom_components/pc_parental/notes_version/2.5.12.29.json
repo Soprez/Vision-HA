@@ -1,0 +1,45 @@
+{
+  "version": "2.5.12.29",
+  "date": "2026-12-19",
+  "points": [
+    {
+      "cibles": [
+        "pc"
+      ],
+      "texte": {
+        "fr": "Trop de bruit : un petit bonhomme fâché apparaît en bas à droite de l'écran, par-dessus les fenêtres.",
+        "en": "Too loud: a small angry character pops up at the bottom right of the screen, above the windows.",
+        "de": "Zu laut: ein kleines wütendes Männchen erscheint unten rechts, über den Fenstern.",
+        "es": "Demasiado ruido: un muñequito enfadado aparece abajo a la derecha, encima de las ventanas.",
+        "it": "Troppo rumore: un omino arrabbiato compare in basso a destra, sopra le finestre.",
+        "nl": "Te veel lawaai: een boos poppetje verschijnt rechtsonder, boven de vensters."
+      }
+    },
+    {
+      "cibles": [
+        "pc"
+      ],
+      "texte": {
+        "fr": "Rien n'est fermé ni réduit : les clics passent au travers et l'animation part seule après 5 s.",
+        "en": "Nothing is closed or minimised: clicks go through and the animation leaves on its own after 5 s.",
+        "de": "Nichts wird geschlossen oder minimiert: Klicks gehen durch, die Animation endet nach 5 s.",
+        "es": "No se cierra ni minimiza nada: los clics la atraviesan y se va sola a los 5 s.",
+        "it": "Nulla viene chiuso o ridotto: i clic passano attraverso e sparisce da sola dopo 5 s.",
+        "nl": "Er wordt niets gesloten of geminimaliseerd: klikken gaan erdoor en na 5 s verdwijnt ze."
+      }
+    },
+    {
+      "cibles": [
+        "ha"
+      ],
+      "texte": {
+        "fr": "Réglages par PC : animation, son, volume et délai entre deux animations (une par minute par défaut).",
+        "en": "Per-PC settings: animation, sound, volume and delay between animations (one a minute by default).",
+        "de": "Je PC einstellbar: Animation, Ton, Lautstärke und Abstand (standardmäßig eine pro Minute).",
+        "es": "Ajustes por PC: animación, sonido, volumen e intervalo (una por minuto por defecto).",
+        "it": "Impostazioni per PC: animazione, suono, volume e intervallo (una al minuto di default).",
+        "nl": "Per pc in te stellen: animatie, geluid, volume en pauze (standaard één per minuut)."
+      }
+    }
+  ]
+}

@@ -422,3 +422,41 @@ async def test_entites_coupure_et_micros_exclus(hass, hass_storage, hass_client)
     son.recevoir(hass, coord.store, pc, {"micros_actifs": 1, "micros_detail": [{"nom": "Casque (CORSAIR VOID)", "etat": "exclu", "niveau": 80}]})
     assert son.etat(pc)["micros_detail"][0]["etat"] == "exclu"
 
+
+
+async def test_animation_trop_de_bruit_reglages_et_releve(hass, hass_storage, hass_client):
+    """2.5.12.29 / agent 1.95.0 : l'animation « trop de bruit » se règle par PC et part dans le bloc « son » du relevé ;
+    elle suit « réagir » (mesure seule : pas d'animation). Le téléphone n'a pas ces entités."""
+    coord = await _monter(hass, hass_storage)
+    from custom_components.pc_parental import son
+    pc = coord.store.pcs["pc1"]
+    son.regler(pc, {"actif": True})
+    d = await _releve(await hass_client(), son={"depassements": []})
+    assert d["son"]["animation"] == {"actif": True, "son": True, "volume": 40, "repos_s": 60}
+    assert hass.states.get("switch.pc_pl_animation_bruit").state == "on"
+    assert hass.states.get("switch.pixel_nolan_animation_bruit") is None
+    await hass.services.async_call("number", "set_value", {"entity_id": "number.pc_pl_volume_de_l_animation_bruit", "value": 70}, blocking=True)
+    await hass.services.async_call("number", "set_value", {"entity_id": "number.pc_pl_delai_entre_deux_animations_bruit", "value": 90}, blocking=True)
+    await hass.services.async_call("switch", "turn_off", {"entity_id": "switch.pc_pl_son_de_l_animation_bruit"}, blocking=True)
+    r = son.reglages(pc)
+    assert r["animation_volume"] == 70 and r["animation_repos_s"] == 90 and r["animation_son"] is False
+    assert son.regler(pc, {"animation_repos_s": 1})["animation_repos_s"] == 10  # 10 s au moins
+    # Mesure seule : l'appareil ne montre pas l'animation.
+    rep = await hass.services.async_call(DOMAIN, "son_regler", {"pc": "PC-PL", "reagir": False, "animation_volume": 30},
+                                         blocking=True, return_response=True)
+    assert rep["reglages"]["animation_volume"] == 30
+    d = await _releve(await hass_client(), son={"depassements": []})
+    assert d["son"]["animation"]["actif"] is False
+    await hass.services.async_call("switch", "turn_off", {"entity_id": "switch.pc_pl_animation_bruit"}, blocking=True)
+    assert son.reglages(pc)["animation"] is False
+
+
+def test_agent_animation_trop_de_bruit():
+    """Agent 1.95.0 : la sonde lance l'animation (fenêtre au-dessus, clics au travers, son en mémoire) sans attendre HA."""
+    src = (pathlib.Path(__file__).resolve().parents[1] / "custom_components/pc_parental/client/ha-parental-agent.ps1").read_text(encoding="utf-8")
+    anim = src.split("$script:AnimSource = @'\n", 1)[1].split("\n'@", 1)[0]
+    assert 'Topmost="True"' in anim and 'ShowActivated="False"' in anim and "0x20" in anim and "SoundPlayer" in anim
+    assert "ShowDialog(" not in anim  # jamais au premier plan du clavier
+    sonde = src.split("$script:SonSource = @'\n", 1)[1].split("\n'@", 1)[0]
+    assert "$config.animRepos" in sonde and "anim.ps1" in sonde and "-Sta" in sonde
+    assert "animation      = $animation" in src and "T 'son.anim_titre'" in src

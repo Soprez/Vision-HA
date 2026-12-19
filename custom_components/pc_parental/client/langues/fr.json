@@ -422,5 +422,7 @@
   "agent.demande_non_envoyee": "Ta demande pour {nom} n'a pas pu partir. Réessaie plus tard.",
   "depannage.titre": "Dépannage à distance",
   "depannage.ouvert": "Une session de dépannage à distance est ouverte sur cet ordinateur jusqu'à {heure}. Chaque commande est enregistrée.",
-  "depannage.ferme": "La session de dépannage à distance est terminée."
+  "depannage.ferme": "La session de dépannage à distance est terminée.",
+  "son.anim_titre": "Trop de bruit !",
+  "son.anim_texte": "On baisse d'un cran ?"
 }

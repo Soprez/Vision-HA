@@ -2204,6 +2204,22 @@
         "seuil_nuit_dbfs": {
           "name": "Soglia notturna (dBFS, scala precedente)",
           "description": "Scala precedente, ancora accettata: dBFS = livello − 100."
+        },
+        "animation": {
+          "name": "Animazione rumore",
+          "description": "Mostrare l'animazione rumore sullo schermo del PC (se la reazione è attiva)."
+        },
+        "animation_son": {
+          "name": "Suono dell'animazione",
+          "description": "Riprodurre il breve suono con l'animazione."
+        },
+        "animation_volume": {
+          "name": "Volume dell'animazione",
+          "description": "Volume del suono, da 0 a 100."
+        },
+        "animation_repos_s": {
+          "name": "Intervallo tra animazioni",
+          "description": "Al massimo un'animazione ogni tanti secondi (da 10 a 600)."
         }
       }
     },
@@ -2469,6 +2485,12 @@
       },
       "seuil_sonore_general": {
         "name": "Soglia di rumore generale"
+      },
+      "bruit_animation_volume": {
+        "name": "Volume dell'animazione rumore"
+      },
+      "bruit_animation_repos": {
+        "name": "Intervallo tra animazioni rumore"
       }
     },
     "select": {
@@ -2690,6 +2712,12 @@
       },
       "bruit_reagir": {
         "name": "Reagire al rumore"
+      },
+      "bruit_animation": {
+        "name": "Animazione rumore"
+      },
+      "bruit_animation_son": {
+        "name": "Suono dell'animazione rumore"
       }
     },
     "text": {

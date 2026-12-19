@@ -1391,6 +1391,11 @@ def _async_register_services(hass: HomeAssistant) -> None:
         vol.Exclusive("plancher", "plancher_saisi"): vol.All(vol.Coerce(int), vol.Range(min=0, max=90)),
         vol.Exclusive("plancher_dbfs", "plancher_saisi"): vol.All(vol.Coerce(int), vol.Range(min=-120, max=-10)),
         vol.Optional("plancher_auto"): cv.boolean,
+        # 2.5.12.29 : l'animation « trop de bruit » (agent PC 1.95.0).
+        vol.Optional("animation"): cv.boolean,
+        vol.Optional("animation_son"): cv.boolean,
+        vol.Optional("animation_volume"): vol.All(vol.Coerce(int), vol.Range(min=0, max=100)),
+        vol.Optional("animation_repos_s"): vol.All(vol.Coerce(int), vol.Range(min=10, max=600)),
     }), supports_response=SupportsResponse.OPTIONAL)
 
     # Module Réveil — services pc_parental.reveil_* (droits du Réveil, pas « administrateurs seulement »).

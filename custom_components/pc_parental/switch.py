@@ -49,6 +49,8 @@ async def async_setup_entry(
         if son_actif:
             entites.append(SonMesureSwitch(coordinator, pc_id))  # 2.5.12.3 : la mesure du bruit, par appareil
             entites.append(SonReagirSwitch(coordinator, pc_id))  # 2.5.12.7 : réagir (messages, coupure) ou mesurer seulement
+            if _son.est_pc(coordinator.pcs[pc_id]):  # 2.5.12.29 : l'animation « trop de bruit » (agent PC 1.95.0)
+                entites += [SonAnimationSwitch(coordinator, pc_id), SonAnimationSonSwitch(coordinator, pc_id)]
         for rule in coordinator.rules(pc_id):
             entites.append(RuleSwitch(coordinator, pc_id, rule["id"]))
         for etiquette in etiquettes:
@@ -613,3 +615,53 @@ class SonReagirSwitch(PcEntity, SwitchEntity):
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         await self._poser(False)
+
+
+class _SonReglageSwitch(PcEntity, SwitchEntity):
+    """2.5.12.29 : un réglage oui/non du niveau sonore de cet appareil (son.reglages[_cle]). Administrateurs."""
+
+    _attr_entity_category = EntityCategory.CONFIG
+    _cle = ""
+
+    def __init__(self, coordinator: PcParentalCoordinator, pc_id: str, suffixe: str) -> None:
+        super().__init__(coordinator, pc_id)
+        self._attr_unique_id = f"{DOMAIN}_son_{suffixe}_{pc_id}"
+
+    @property
+    def is_on(self) -> bool:
+        from . import son as _son
+
+        return bool(self.pc and _son.reglages(self.pc)[self._cle])
+
+    async def _poser(self, actif: bool) -> None:
+        from . import son as _son
+
+        await appliquer(self.coordinator, lambda: _son.regler(self.pc, {self._cle: actif}))
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        await self._poser(True)
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        await self._poser(False)
+
+
+class SonAnimationSwitch(_SonReglageSwitch):
+    """2.5.12.29 : l'animation « trop de bruit » sur l'écran du PC (agent 1.95.0), quand « réagir » est allumé."""
+
+    _attr_translation_key = "bruit_animation"
+    _attr_icon = "mdi:emoticon-angry-outline"
+    _cle = "animation"
+
+    def __init__(self, coordinator: PcParentalCoordinator, pc_id: str) -> None:
+        super().__init__(coordinator, pc_id, "animation")
+
+
+class SonAnimationSonSwitch(_SonReglageSwitch):
+    """2.5.12.29 : le petit son de l'animation « trop de bruit »."""
+
+    _attr_translation_key = "bruit_animation_son"
+    _attr_icon = "mdi:volume-high"
+    _cle = "animation_son"
+
+    def __init__(self, coordinator: PcParentalCoordinator, pc_id: str) -> None:
+        super().__init__(coordinator, pc_id, "animation_son")

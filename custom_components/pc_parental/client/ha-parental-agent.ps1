@@ -24,7 +24,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-$script:Version           = '1.94.0'
+$script:Version           = '1.95.0'
 $script:Racine            = Split-Path -Parent $ConfigPath
 $script:JournalPath       = Join-Path $script:Racine 'agent.log'
 $script:EtatPath          = Join-Path $script:Racine 'etat.json'
@@ -120,6 +120,8 @@ $script:IdlePath          = Join-Path $script:SondeDir 'inactivite.json'
 $script:SonPath           = Join-Path $script:SondeDir 'son.ps1'
 $script:SonSortiePath     = Join-Path $script:SondeDir 'niveau-son.json'
 $script:SonReglagesPath   = Join-Path $script:SondeDir 'son-reglages.json'
+# 1.95.0 : l'animation « trop de bruit », lancée par la sonde du niveau sonore (à côté de son.ps1).
+$script:AnimPath          = Join-Path $script:SondeDir 'anim.ps1'
 $script:SonVoulu          = $false
 $script:SonReglagesJson   = ''
 $script:LangueSession     = ''
@@ -1335,7 +1337,8 @@ namespace VisionSon
 
 function Lire-Config {
     param([string]$Chemin)
-    $c = @{ seuil = 75; sensibilite = 3; calibration = 0; fige = 10; plancher = -90; exclus = @(); plages = @() }
+    $c = @{ seuil = 75; sensibilite = 3; calibration = 0; fige = 10; plancher = -90; exclus = @(); plages = @()
+            anim = $false; animSon = $true; animVolume = 40; animRepos = 60; animTitre = ''; animTexte = '' }
     if (-not $Chemin -or -not (Test-Path $Chemin)) { return $c }
     try {
         $j = Get-Content -LiteralPath $Chemin -Raw -Encoding UTF8 | ConvertFrom-Json
@@ -1347,6 +1350,16 @@ function Lire-Config {
             $c.exclus = @(@($j.micros_exclus) | ForEach-Object { [string]$_ } | Where-Object { $_ })
         }
         if ($j.PSObject.Properties['micro_plancher_dbfs']) { $c.plancher = [math]::Min(-40.0, [math]::Max(-120.0, [double]$j.micro_plancher_dbfs)) }
+        # 1.95.0 : l'animation « trop de bruit » (absente : aucune animation).
+        if ($j.PSObject.Properties['animation'] -and $null -ne $j.animation) {
+            $a = $j.animation
+            $c.anim = [bool]$a.actif
+            if ($a.PSObject.Properties['son']) { $c.animSon = [bool]$a.son }
+            if ($a.PSObject.Properties['volume']) { $c.animVolume = [int][math]::Min(100, [math]::Max(0, [double]$a.volume)) }
+            if ($a.PSObject.Properties['repos_s']) { $c.animRepos = [math]::Max(10.0, [double]$a.repos_s) }
+            if ($a.PSObject.Properties['titre']) { $c.animTitre = ([string]$a.titre) -replace '"', '' }
+            if ($a.PSObject.Properties['texte']) { $c.animTexte = ([string]$a.texte) -replace '"', '' }
+        }
         if ($j.PSObject.Properties['plages'] -and $null -ne $j.plages) {
             $c.plages = @(@($j.plages) | ForEach-Object {
                 $d = ([string]$_.debut).Split(':'); $f = ([string]$_.fin).Split(':')
@@ -1450,6 +1463,8 @@ $vusActifs = @{}    # par micro (Id) : derniere fois qu'il a compte dans la moye
 $parMicro = @{}     # par micro (Id) : etat et energie de la fenetre en cours (niveau par micro, 1.93.5)
 $auDessusDepuis = $null   # depuis quand le niveau depasse le seuil sans interruption
 $armee = $true            # une alerte par passage au-dessus du seuil
+$derniereAnim = [datetime]::MinValue   # 1.95.0 : au plus une animation par « repos » (animation.repos_s)
+$animScript = Join-Path (Split-Path -Parent $Reglages) 'anim.ps1'
 $debut = Get-Date
 
 while ($true) {
@@ -1479,6 +1494,16 @@ while ($true) {
                 if (Dans-Plages -Plages $config.plages -Minute ($maintenant.Hour * 60 + $maintenant.Minute)) {
                     $ts = [long]([DateTimeOffset]::new($maintenant.ToUniversalTime())).ToUnixTimeMilliseconds()
                     [void]$depassements.Add(@{ ts = $ts; db = [math]::Round($db, 1) })
+                    # 1.95.0 : l'animation « trop de bruit », tout de suite, sans attendre Home Assistant.
+                    if ($config.anim -and ($maintenant - $derniereAnim).TotalSeconds -ge $config.animRepos -and (Test-Path $animScript)) {
+                        $derniereAnim = $maintenant
+                        try {
+                            $arg = ('-NoProfile -NonInteractive -Sta -WindowStyle Hidden -ExecutionPolicy Bypass -File "{0}" ' +
+                                    '-Titre "{1}" -Texte "{2}" -Volume {3} -Son {4}') -f $animScript, $config.animTitre,
+                                    $config.animTexte, $config.animVolume, [int][bool]$config.animSon
+                            Start-Process -FilePath 'powershell.exe' -ArgumentList $arg -WindowStyle Hidden
+                        } catch { }
+                    }
                 }
             }
         } else { $auDessusDepuis = $null; $armee = $true }
@@ -1521,6 +1546,166 @@ while ($true) {
     Start-Sleep -Milliseconds 100
 }
 foreach ($m in $micros) { try { $m.Fermer() } catch { } }
+'@
+
+# 1.95.0 : l'animation « trop de bruit » (validée sur maquette). Lancée par la sonde du niveau sonore, dans la session
+# de l'utilisateur, sous Windows PowerShell 5.1 en STA (WPF).
+$script:AnimSource = @'
+param([string]$Titre = '', [string]$Texte = '', [int]$Volume = 40, [int]$Son = 1, [int]$DureeS = 5)
+# 1.95.0 : l'animation « trop de bruit », lancée par la sonde du niveau sonore dans la session de l'utilisateur.
+# Une petite fenêtre transparente en bas à droite, au-dessus des autres, qui ne prend ni le clavier ni la souris
+# (les clics passent au travers) : rien n'est fermé ni réduit. Un petit son synthétisé (sifflet puis « pouf »),
+# aucun fichier. Elle se ferme seule au bout de $DureeS secondes.
+Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
+Add-Type -Namespace VisionAnim -Name Fenetre -MemberDefinition @"
+[System.Runtime.InteropServices.DllImport("user32.dll")] public static extern int GetWindowLong(System.IntPtr h, int i);
+[System.Runtime.InteropServices.DllImport("user32.dll")] public static extern int SetWindowLong(System.IntPtr h, int i, int v);
+"@
+
+function Son-Bruit([int]$Vol) {
+    # Sifflet de bouilloire qui monte (1 s), puis un « pouf » de bruit filtré (0,4 s) : WAV 16 bits mono en mémoire.
+    $taux = 22050; $n1 = [int]($taux * 1.0); $n2 = [int]($taux * 0.4)
+    $a = [math]::Min(1.0, [math]::Max(0.0, $Vol / 100.0)) * 0.6
+    $ech = New-Object 'System.Int16[]' ($n1 + $n2)
+    $phase = 0.0
+    for ($i = 0; $i -lt $n1; $i++) {
+        $t = $i / $taux
+        $f = 900.0 * [math]::Pow(2200.0 / 900.0, $t / 0.9) + 40.0 * [math]::Sin(2 * [math]::PI * 18 * $t)
+        $phase += 2 * [math]::PI * $f / $taux
+        $env = [math]::Min(1.0, $t / 0.15) * [math]::Min(1.0, [math]::Max(0.0, (1.0 - $t) / 0.2))
+        $ech[$i] = [int16](32000 * $a * $env * [math]::Sin($phase))
+    }
+    $alea = New-Object System.Random 7; $bas = 0.0
+    for ($i = 0; $i -lt $n2; $i++) {
+        $bas += 0.22 * (($alea.NextDouble() * 2 - 1) - $bas)
+        $ech[$n1 + $i] = [int16](32000 * [math]::Min(1.0, $a * 2.2) * $bas * (1.0 - $i / $n2))
+    }
+    $ms = New-Object System.IO.MemoryStream; $w = New-Object System.IO.BinaryWriter $ms
+    $donnees = $ech.Length * 2
+    $w.Write([Text.Encoding]::ASCII.GetBytes('RIFF')); $w.Write([int](36 + $donnees)); $w.Write([Text.Encoding]::ASCII.GetBytes('WAVEfmt '))
+    $w.Write([int]16); $w.Write([int16]1); $w.Write([int16]1); $w.Write([int]$taux); $w.Write([int]($taux * 2)); $w.Write([int16]2); $w.Write([int16]16)
+    $w.Write([Text.Encoding]::ASCII.GetBytes('data')); $w.Write([int]$donnees)
+    foreach ($s in $ech) { $w.Write($s) }
+    $w.Flush(); $ms.Position = 0
+    return $ms
+}
+
+$xaml = @"
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent" Topmost="True" ShowInTaskbar="False"
+        ShowActivated="False" Focusable="False" ResizeMode="NoResize" Width="470" Height="320" FontFamily="Segoe UI">
+  <Grid x:Name="Scene" RenderTransformOrigin="0.8,1">
+    <Grid.RenderTransform><TransformGroup><ScaleTransform x:Name="Echelle" ScaleX="1" ScaleY="1"/><TranslateTransform x:Name="Monte" Y="0"/></TransformGroup></Grid.RenderTransform>
+    <Border x:Name="Bulle" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,24,0,0" Width="200" Background="White" CornerRadius="18" Padding="14,10" Opacity="0">
+      <Border.Effect><DropShadowEffect BlurRadius="18" ShadowDepth="4" Opacity="0.35"/></Border.Effect>
+      <StackPanel>
+        <TextBlock x:Name="LeTitre" FontSize="19" FontWeight="Bold" Foreground="#1D2233" TextWrapping="Wrap"/>
+        <TextBlock x:Name="LeTexte" FontSize="15" Foreground="#1D2233" TextWrapping="Wrap"/>
+      </StackPanel>
+    </Border>
+    <Viewbox Width="300" Height="300" HorizontalAlignment="Right" VerticalAlignment="Bottom">
+      <Canvas Width="240" Height="260">
+        <Canvas x:Name="Fumees">
+          <Ellipse x:Name="G1" Width="32" Height="32" Canvas.Left="28" Canvas.Top="104" Fill="#F2F2F2" Opacity="0" RenderTransformOrigin="0.5,0.5"><Ellipse.RenderTransform><TransformGroup><ScaleTransform/><TranslateTransform/></TransformGroup></Ellipse.RenderTransform></Ellipse>
+          <Ellipse x:Name="G2" Width="26" Height="26" Canvas.Left="31" Canvas.Top="107" Fill="#F2F2F2" Opacity="0" RenderTransformOrigin="0.5,0.5"><Ellipse.RenderTransform><TransformGroup><ScaleTransform/><TranslateTransform/></TransformGroup></Ellipse.RenderTransform></Ellipse>
+          <Ellipse x:Name="G3" Width="36" Height="36" Canvas.Left="26" Canvas.Top="102" Fill="#F2F2F2" Opacity="0" RenderTransformOrigin="0.5,0.5"><Ellipse.RenderTransform><TransformGroup><ScaleTransform/><TranslateTransform/></TransformGroup></Ellipse.RenderTransform></Ellipse>
+          <Ellipse x:Name="D1" Width="32" Height="32" Canvas.Left="180" Canvas.Top="104" Fill="#F2F2F2" Opacity="0" RenderTransformOrigin="0.5,0.5"><Ellipse.RenderTransform><TransformGroup><ScaleTransform/><TranslateTransform/></TransformGroup></Ellipse.RenderTransform></Ellipse>
+          <Ellipse x:Name="D2" Width="26" Height="26" Canvas.Left="183" Canvas.Top="107" Fill="#F2F2F2" Opacity="0" RenderTransformOrigin="0.5,0.5"><Ellipse.RenderTransform><TransformGroup><ScaleTransform/><TranslateTransform/></TransformGroup></Ellipse.RenderTransform></Ellipse>
+          <Ellipse x:Name="D3" Width="36" Height="36" Canvas.Left="178" Canvas.Top="102" Fill="#F2F2F2" Opacity="0" RenderTransformOrigin="0.5,0.5"><Ellipse.RenderTransform><TransformGroup><ScaleTransform/><TranslateTransform/></TransformGroup></Ellipse.RenderTransform></Ellipse>
+        </Canvas>
+        <Canvas x:Name="Tete">
+          <Canvas.RenderTransform><TransformGroup><RotateTransform x:Name="Penche" CenterX="120" CenterY="150"/><TranslateTransform x:Name="Secoue"/></TransformGroup></Canvas.RenderTransform>
+          <Path Data="M70,250 Q70,200 120,196 Q170,200 170,250 Z" Fill="#2F6FD6"/>
+          <Path Data="M100,200 L120,228 L140,200 Z" Fill="White"/>
+          <Ellipse Canvas.Left="38" Canvas.Top="110" Width="28" Height="36"><Ellipse.Fill><SolidColorBrush x:Name="Peau1" Color="#FFD9B8"/></Ellipse.Fill></Ellipse>
+          <Ellipse Canvas.Left="174" Canvas.Top="110" Width="28" Height="36"><Ellipse.Fill><SolidColorBrush x:Name="Peau2" Color="#FFD9B8"/></Ellipse.Fill></Ellipse>
+          <Ellipse Canvas.Left="50" Canvas.Top="55" Width="140" Height="140"><Ellipse.Fill><SolidColorBrush x:Name="Peau3" Color="#FFD9B8"/></Ellipse.Fill></Ellipse>
+          <Path Data="M50,110 Q46,50 96,42 L104,22 L116,40 L132,18 L138,42 L160,30 L156,52 Q194,66 190,110 Q170,80 120,78 Q72,80 50,110 Z" Fill="#1D1D2B"/>
+          <Rectangle Canvas.Left="52" Canvas.Top="86" Width="136" Height="16" RadiusX="6" RadiusY="6" Fill="White"/>
+          <Ellipse Canvas.Left="114" Canvas.Top="88" Width="12" Height="12" Fill="#E63946"/>
+          <Path Data="M188,92 L214,80 L210,100 Z" Fill="White"/>
+          <Path Data="M80,112 L108,124 M160,112 L132,124" Stroke="#1D1D2B" StrokeThickness="7" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+          <Ellipse Canvas.Left="89" Canvas.Top="129" Width="14" Height="14" Fill="#1D1D2B"/>
+          <Ellipse Canvas.Left="137" Canvas.Top="129" Width="14" Height="14" Fill="#1D1D2B"/>
+          <Rectangle Canvas.Left="92" Canvas.Top="160" Width="56" Height="24" RadiusX="8" RadiusY="8" Fill="White" Stroke="#1D1D2B" StrokeThickness="4"/>
+          <Path Data="M106,160 V184 M120,160 V184 M134,160 V184 M92,172 H148" Stroke="#1D1D2B" StrokeThickness="3"/>
+          <Path x:Name="Eclair" Data="M182,54 L196,46 M188,66 L204,64 M178,42 L184,28" Stroke="#E63946" StrokeThickness="6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Opacity="0"/>
+        </Canvas>
+      </Canvas>
+    </Viewbox>
+  </Grid>
+</Window>
+"@
+
+$f = [Windows.Markup.XamlReader]::Parse($xaml)
+$f.FindName('LeTitre').Text = $Titre
+$f.FindName('LeTexte').Text = $Texte
+if (-not $Texte) { $f.FindName('LeTexte').Visibility = 'Collapsed' }
+$zone = [System.Windows.SystemParameters]::WorkArea
+$f.Left = $zone.Right - $f.Width - 16; $f.Top = $zone.Bottom - $f.Height - 8
+
+# Clics au travers, jamais au premier plan du clavier, absent d'Alt+Tab.
+$f.Add_SourceInitialized({
+    $h = (New-Object System.Windows.Interop.WindowInteropHelper $f).Handle
+    $ex = [VisionAnim.Fenetre]::GetWindowLong($h, -20)
+    [void][VisionAnim.Fenetre]::SetWindowLong($h, -20, ($ex -bor 0x20 -bor 0x80 -bor 0x08000000))
+})
+
+function Anim([string]$nom, [string]$prop, $de, $a, [double]$debut, [double]$duree, [int]$fois = 1, [bool]$retour = $false) {
+    $d = New-Object System.Windows.Media.Animation.DoubleAnimation
+    if ($null -ne $de) { $d.From = $de }
+    $d.To = $a; $d.BeginTime = [TimeSpan]::FromSeconds($debut); $d.Duration = [TimeSpan]::FromSeconds($duree)
+    $d.AutoReverse = $retour
+    if ($fois -gt 1) { $d.RepeatBehavior = New-Object System.Windows.Media.Animation.RepeatBehavior ([double]$fois) }
+    [System.Windows.Media.Animation.Storyboard]::SetTargetName($d, $nom)
+    [System.Windows.Media.Animation.Storyboard]::SetTargetProperty($d, (New-Object System.Windows.PropertyPath $prop))
+    return $d
+}
+$sb = New-Object System.Windows.Media.Animation.Storyboard
+$facile = New-Object System.Windows.Media.Animation.BackEase; $facile.Amplitude = 0.5; $facile.EasingMode = 'EaseOut'
+# Entrée : monte du bas et grossit avec un petit rebond.
+foreach ($p in 'ScaleX', 'ScaleY') { $x = Anim 'Echelle' $p 0.6 1.0 0 0.6; $x.EasingFunction = $facile; $sb.Children.Add($x) }
+$x = Anim 'Monte' 'Y' 320 0 0 0.6; $x.EasingFunction = $facile; $sb.Children.Add($x)
+# Le visage rougit, la bulle apparaît, la tête tremble, les éclairs clignotent.
+foreach ($b in 'Peau1', 'Peau2', 'Peau3') {
+    $c = New-Object System.Windows.Media.Animation.ColorAnimation
+    $c.To = [Windows.Media.ColorConverter]::ConvertFromString('#FF6B5A'); $c.BeginTime = [TimeSpan]::FromSeconds(0.3); $c.Duration = [TimeSpan]::FromSeconds(0.9)
+    [System.Windows.Media.Animation.Storyboard]::SetTargetName($c, $b)
+    [System.Windows.Media.Animation.Storyboard]::SetTargetProperty($c, (New-Object System.Windows.PropertyPath 'Color'))
+    $sb.Children.Add($c)
+}
+$sb.Children.Add((Anim 'Bulle' 'Opacity' 0 1 0.45 0.3))
+$sb.Children.Add((Anim 'Secoue' 'X' -3 3 0.7 0.09 20 $true))
+$sb.Children.Add((Anim 'Penche' 'Angle' -2 2 0.7 0.09 20 $true))
+$sb.Children.Add((Anim 'Eclair' 'Opacity' 0 1 0.8 0.25 6 $true))
+# La fumée : trois bouffées par oreille, qui montent en grossissant puis s'effacent, en boucle.
+$i = 0
+foreach ($nom in 'G1', 'G2', 'G3', 'D1', 'D2', 'D3') {
+    $retard = 0.9 + 0.35 * ($i % 3); $sens = $(if ($nom.StartsWith('G')) { -46 } else { 46 }); $i++
+    $sb.Children.Add((Anim $nom '(UIElement.RenderTransform).(TransformGroup.Children)[1].(TranslateTransform.X)' 0 $sens $retard 1.1 3))
+    $sb.Children.Add((Anim $nom '(UIElement.RenderTransform).(TransformGroup.Children)[1].(TranslateTransform.Y)' 0 -70 $retard 1.1 3))
+    $sb.Children.Add((Anim $nom '(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleX)' 0.3 1.5 $retard 1.1 3))
+    $sb.Children.Add((Anim $nom '(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleY)' 0.3 1.5 $retard 1.1 3))
+    $sb.Children.Add((Anim $nom 'Opacity' 0.95 0 $retard 1.1 3))
+}
+# Sortie : s'efface et redescend.
+$sb.Children.Add((Anim 'Scene' 'Opacity' 1 0 ($DureeS - 0.6) 0.6))
+$sb.Children.Add((Anim 'Monte' 'Y' 0 30 ($DureeS - 0.6) 0.6))
+
+$f.Add_Loaded({
+    $sb.Begin($f)
+    if ($Son -and $Volume -gt 0) {
+        try { $script:Lecteur = New-Object System.Media.SoundPlayer (Son-Bruit $Volume); $script:Lecteur.Play() } catch { }
+    }
+    $script:Fin = New-Object System.Windows.Threading.DispatcherTimer
+    $script:Fin.Interval = [TimeSpan]::FromSeconds($DureeS)
+    $script:Fin.Add_Tick({ $script:Fin.Stop(); $f.Close() })
+    $script:Fin.Start()
+})
+# Show (et non ShowDialog) : la fenêtre ne prend jamais le premier plan.
+$f.Add_Closed({ [System.Windows.Threading.Dispatcher]::CurrentDispatcher.InvokeShutdown() })
+$f.Show()
+[System.Windows.Threading.Dispatcher]::Run()
 '@
 
 # Script exécuté dans la session de l'utilisateur pour afficher une vraie
@@ -4388,6 +4573,12 @@ function Start-SondeSon {
             Set-Content -Path $script:SonPath -Value $script:SonSource -Encoding UTF8
             $renouvelee = $true
         }
+        # 1.95.0 : l'animation « trop de bruit », que la sonde lance (pas besoin de relancer la sonde).
+        $animDisque = ''
+        if (Test-Path $script:AnimPath) { $animDisque = [string](Get-Content $script:AnimPath -Raw -Encoding UTF8 -ErrorAction SilentlyContinue) }
+        if ((& $norme $animDisque) -ne (& $norme $script:AnimSource)) {
+            Set-Content -Path $script:AnimPath -Value $script:AnimSource -Encoding UTF8
+        }
     } catch { Write-Journal "Sonde son non écrite : $_" 'WARN'; return }
     $vivantes = @(Get-SondesSon -Session $session.Id)
     if ($renouvelee -and $vivantes.Count -gt 0) { Stop-SondesSon $vivantes; $vivantes = @() }
@@ -4430,6 +4621,19 @@ function Sync-Son {
     if ($bloc.PSObject.Properties['plages'] -and $null -ne $bloc.plages) {
         $plages = @(@($bloc.plages) | ForEach-Object { @{ debut = [string]$_.debut; fin = [string]$_.fin } })
     }
+    # 1.95.0 : l'animation « trop de bruit » (Home Assistant 2.5.12.29), avec ses textes dans la langue de la session.
+    $animation = $null
+    $a = Get-PropOrDefault $bloc 'animation' $null
+    if ($null -ne $a) {
+        $animation = @{
+            actif   = [bool](Get-PropOrDefault $a 'actif' $false)
+            son     = [bool](Get-PropOrDefault $a 'son' $true)
+            volume  = [int](Get-PropOrDefault $a 'volume' 40)
+            repos_s = [int](Get-PropOrDefault $a 'repos_s' 60)
+            titre   = (T 'son.anim_titre')
+            texte   = (T 'son.anim_texte')
+        }
+    }
     $reglages = @{
         seuil_db       = [double](Get-PropOrDefault $bloc 'seuil_db' 75)
         sensibilite_s  = [double](Get-PropOrDefault $bloc 'sensibilite_s' 3)
@@ -4438,6 +4642,7 @@ function Sync-Son {
         micro_plancher_dbfs = [double](Get-PropOrDefault $bloc 'micro_plancher_dbfs' -90)
         micros_exclus  = @(@(Get-PropOrDefault $bloc 'micros_exclus' @()) | ForEach-Object { [string]$_ } | Where-Object { $_ })
         plages         = $plages
+        animation      = $animation
     } | ConvertTo-Json -Compress -Depth 4
     if ($reglages -ne $script:SonReglagesJson) {
         try {

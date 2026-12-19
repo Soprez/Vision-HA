@@ -247,6 +247,8 @@ def _son_numbers(coordinator: PcParentalCoordinator) -> list:
         sortie += [SonSeuilNumber(coordinator, pc_id),
                    SonDureeNumber(coordinator, pc_id), SonReposNumber(coordinator, pc_id),
                    SonAvertissementsNumber(coordinator, pc_id), SonCoupureNumber(coordinator, pc_id)]
+        if _son.est_pc(coordinator.pcs[pc_id]):  # 2.5.12.29 : l'animation « trop de bruit » (agent PC 1.95.0)
+            sortie += [SonAnimVolumeNumber(coordinator, pc_id), SonAnimReposNumber(coordinator, pc_id)]
     return sortie
 
 
@@ -357,3 +359,36 @@ class SonCoupureNumber(_SonNumber):
 
         super().__init__(coordinator, pc_id, "coupure")
         self._attr_native_min_value, self._attr_native_max_value = _son.BORNES["coupure_min"]
+
+
+class SonAnimVolumeNumber(_SonNumber):
+    """2.5.12.29 : volume du petit son de l'animation « trop de bruit » (0 à 100)."""
+
+    _attr_translation_key = "bruit_animation_volume"
+    _attr_icon = "mdi:volume-medium"
+    _attr_native_unit_of_measurement = "%"
+    _attr_native_step = 5
+    _attr_mode = NumberMode.SLIDER
+    _cle = "animation_volume"
+
+    def __init__(self, coordinator: PcParentalCoordinator, pc_id: str) -> None:
+        from . import son as _son
+
+        super().__init__(coordinator, pc_id, "animation_volume")
+        self._attr_native_min_value, self._attr_native_max_value = _son.BORNES[self._cle]
+
+
+class SonAnimReposNumber(_SonNumber):
+    """2.5.12.29 : au plus une animation « trop de bruit » par ce délai (secondes)."""
+
+    _attr_translation_key = "bruit_animation_repos"
+    _attr_icon = "mdi:timer-refresh-outline"
+    _attr_native_unit_of_measurement = "s"
+    _attr_native_step = 5
+    _cle = "animation_repos_s"
+
+    def __init__(self, coordinator: PcParentalCoordinator, pc_id: str) -> None:
+        from . import son as _son
+
+        super().__init__(coordinator, pc_id, "animation_repos")
+        self._attr_native_min_value, self._attr_native_max_value = _son.BORNES[self._cle]

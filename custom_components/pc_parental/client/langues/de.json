@@ -422,5 +422,7 @@
   "agent.demande_non_envoyee": "Deine Anfrage für {nom} konnte nicht gesendet werden. Versuch es später noch einmal.",
   "depannage.titre": "Fernwartung",
   "depannage.ouvert": "Auf diesem Computer ist bis {heure} eine Fernwartungssitzung geöffnet. Jeder Befehl wird protokolliert.",
-  "depannage.ferme": "Die Fernwartungssitzung ist beendet."
+  "depannage.ferme": "Die Fernwartungssitzung ist beendet.",
+  "son.anim_titre": "Zu laut!",
+  "son.anim_texte": "Etwas leiser bitte?"
 }

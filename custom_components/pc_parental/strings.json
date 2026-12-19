@@ -2204,6 +2204,22 @@
         "seuil_nuit_dbfs": {
           "name": "Night threshold (dBFS, former scale)",
           "description": "Former scale, still accepted: dBFS = level − 100."
+        },
+        "animation": {
+          "name": "Noise animation",
+          "description": "Show the noise animation on the PC screen (when reacting is on)."
+        },
+        "animation_son": {
+          "name": "Animation sound",
+          "description": "Play the short sound with the animation."
+        },
+        "animation_volume": {
+          "name": "Animation volume",
+          "description": "Sound volume, 0 to 100."
+        },
+        "animation_repos_s": {
+          "name": "Delay between animations",
+          "description": "At most one animation per this many seconds (10 to 600)."
         }
       }
     },
@@ -2469,6 +2485,12 @@
       },
       "seuil_sonore_general": {
         "name": "Noise threshold (general)"
+      },
+      "bruit_animation_volume": {
+        "name": "Noise animation volume"
+      },
+      "bruit_animation_repos": {
+        "name": "Delay between noise animations"
       }
     },
     "select": {
@@ -2690,6 +2712,12 @@
       },
       "bruit_reagir": {
         "name": "React to noise"
+      },
+      "bruit_animation": {
+        "name": "Noise animation"
+      },
+      "bruit_animation_son": {
+        "name": "Noise animation sound"
       }
     },
     "text": {

@@ -2204,6 +2204,22 @@
         "seuil_nuit_dbfs": {
           "name": "Nachtdrempel (dBFS, oude schaal)",
           "description": "Oude schaal, nog steeds geaccepteerd: dBFS = niveau − 100."
+        },
+        "animation": {
+          "name": "Lawaai-animatie",
+          "description": "De lawaai-animatie op het pc-scherm tonen (als reageren aan staat)."
+        },
+        "animation_son": {
+          "name": "Geluid van de animatie",
+          "description": "Het korte geluid bij de animatie afspelen."
+        },
+        "animation_volume": {
+          "name": "Volume van de animatie",
+          "description": "Volume van het geluid, 0 tot 100."
+        },
+        "animation_repos_s": {
+          "name": "Pauze tussen animaties",
+          "description": "Hoogstens één animatie per zoveel seconden (10 tot 600)."
         }
       }
     },
@@ -2469,6 +2485,12 @@
       },
       "seuil_sonore_general": {
         "name": "Algemene geluidsdrempel"
+      },
+      "bruit_animation_volume": {
+        "name": "Volume van de lawaai-animatie"
+      },
+      "bruit_animation_repos": {
+        "name": "Pauze tussen lawaai-animaties"
       }
     },
     "select": {
@@ -2690,6 +2712,12 @@
       },
       "bruit_reagir": {
         "name": "Reageren op lawaai"
+      },
+      "bruit_animation": {
+        "name": "Lawaai-animatie"
+      },
+      "bruit_animation_son": {
+        "name": "Geluid van de lawaai-animatie"
       }
     },
     "text": {

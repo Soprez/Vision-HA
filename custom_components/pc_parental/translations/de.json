@@ -2204,6 +2204,22 @@
         "seuil_nuit_dbfs": {
           "name": "Nachtschwelle (dBFS, alte Skala)",
           "description": "Alte Skala, weiterhin angenommen: dBFS = Pegel − 100."
+        },
+        "animation": {
+          "name": "Lärm-Animation",
+          "description": "Die Lärm-Animation auf dem PC-Bildschirm zeigen (wenn Reagieren an ist)."
+        },
+        "animation_son": {
+          "name": "Ton der Animation",
+          "description": "Den kurzen Ton mit der Animation abspielen."
+        },
+        "animation_volume": {
+          "name": "Lautstärke der Animation",
+          "description": "Lautstärke des Tons, 0 bis 100."
+        },
+        "animation_repos_s": {
+          "name": "Abstand zwischen Animationen",
+          "description": "Höchstens eine Animation pro so vielen Sekunden (10 bis 600)."
         }
       }
     },
@@ -2469,6 +2485,12 @@
       },
       "seuil_sonore_general": {
         "name": "Lärmschwelle (allgemein)"
+      },
+      "bruit_animation_volume": {
+        "name": "Lautstärke der Lärm-Animation"
+      },
+      "bruit_animation_repos": {
+        "name": "Abstand zwischen Lärm-Animationen"
       }
     },
     "select": {
@@ -2690,6 +2712,12 @@
       },
       "bruit_reagir": {
         "name": "Auf Lärm reagieren"
+      },
+      "bruit_animation": {
+        "name": "Lärm-Animation"
+      },
+      "bruit_animation_son": {
+        "name": "Ton der Lärm-Animation"
       }
     },
     "text": {

@@ -71,6 +71,12 @@ REGLAGES_DEFAUT: dict[str, Any] = {
     "seuils_plages": {},         # {id de la plage Vision : seuil relatif (0 à 100)}
     "plancher_manuel_dbfs": None,  # plancher de la pièce saisi à la main (dBFS) ; None : le plancher mesuré (24 h)
     "micro_plancher_dbfs": -90,  # un micro plus bas que ça (avant calibration) ne capte rien : compté comme éteint (l'auteur, agent 1.93.5)
+    # 2.5.12.29 (agent PC 1.95.0) : l'animation « trop de bruit » en bas à droite de l'écran, par-dessus les fenêtres,
+    # lancée par l'appareil dès qu'il détecte un dépassement du seuil du moment (seulement si « réagir » est allumé).
+    "animation": True,           # montrer l'animation
+    "animation_son": True,       # avec son petit son (sifflet puis « pouf »)
+    "animation_volume": 40,      # volume du son, 0 à 100
+    "animation_repos_s": 60,     # au plus une animation par ce délai (secondes)
 }
 # Un PC (agent Windows, 2.5.12.3) : des alertes et des messages, jamais de coupure par défaut ; 3 s suffisent.
 DEFAUTS_PC: dict[str, Any] = {"alertes_avant_coupure": 0, "sensibilite_s": 3, "repos_min": 2}
@@ -78,6 +84,7 @@ BORNES: dict[str, tuple[float, float]] = {
     "seuil_db": (30, 100), "seuil_nuit_db": (30, 100), "sensibilite_s": (1, 120), "repos_min": (0, 120),
     "ferme_apres_min": (1, 120), "alertes_avant_coupure": (0, 10), "coupure_min": (1, 240), "calme_min": (1, 240),
     "calibration_db": (-30, 30), "micro_fige_s": (2, 300), "micro_plancher_dbfs": (-120, -40),
+    "animation_volume": (0, 100), "animation_repos_s": (10, 600),
 }
 ETATS_MICRO = ("actif", "muet", "silence", "sous_plancher", "exclu", "fige", "sans_donnees")  # état d'un micro (agent 1.93.5)
 MODES_SEUIL = ("general", "plages")
@@ -145,6 +152,8 @@ def reglages(pc: dict[str, Any]) -> dict[str, Any]:
     r["actif"] = bool(r["actif"])
     r["prevenir_responsable"] = bool(r["prevenir_responsable"])
     r["reagir"] = bool(r["reagir"])
+    r["animation"] = bool(r["animation"])
+    r["animation_son"] = bool(r["animation_son"])
     exclus = r["micros_exclus"] if isinstance(r["micros_exclus"], list) else []
     r["micros_exclus"] = [str(x).strip()[:80] for x in exclus if isinstance(x, str) and str(x).strip()][:EXCLUS_MAX]
     r["nuit"] = "heures" if str(r.get("nuit")) == "heures" else "plages"
@@ -461,13 +470,18 @@ def pour_releve(store, pc: dict[str, Any]) -> dict[str, Any]:
     r = reglages(pc)
     e = etat(pc)
     nuit = est_nuit(store, pc)
-    return {
+    bloc = {
         "actif": True, "seuil_db": seuil_effectif(store, pc), "nuit": nuit,
         "sensibilite_s": r["sensibilite_s"], "plages": r["plages"], "calibration_db": r["calibration_db"],
         "micro_fige_s": r["micro_fige_s"], "micro_plancher_dbfs": r["micro_plancher_dbfs"],
         "micros_exclus": r["micros_exclus"],
         "alertes": int(e["alertes"]), "alertes_avant_coupure": r["alertes_avant_coupure"],
     }
+    if est_pc(pc):
+        # 2.5.12.29 : l'animation « trop de bruit » (agent PC 1.95.0), seulement quand l'appareil réagit au bruit.
+        bloc["animation"] = {"actif": bool(r["reagir"] and r["animation"]), "son": r["animation_son"],
+                             "volume": r["animation_volume"], "repos_s": r["animation_repos_s"]}
+    return bloc
 
 
 def _nombre(v: Any, bas: float = 0, haut: float = 130) -> float | None:

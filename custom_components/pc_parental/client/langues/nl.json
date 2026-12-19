@@ -422,5 +422,7 @@
   "agent.demande_non_envoyee": "Je verzoek voor {nom} kon niet worden verstuurd. Probeer het later opnieuw.",
   "depannage.titre": "Hulp op afstand",
   "depannage.ouvert": "Op deze computer staat tot {heure} een sessie voor hulp op afstand open. Elke opdracht wordt vastgelegd.",
-  "depannage.ferme": "De sessie voor hulp op afstand is beëindigd."
+  "depannage.ferme": "De sessie voor hulp op afstand is beëindigd.",
+  "son.anim_titre": "Te veel lawaai!",
+  "son.anim_texte": "Kan het wat zachter?"
 }

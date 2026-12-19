@@ -1240,6 +1240,25 @@ son_regler:
     plancher_auto:
       selector:
         boolean: null
+    animation:
+      selector:
+        boolean: null
+    animation_son:
+      selector:
+        boolean: null
+    animation_volume:
+      selector:
+        number:
+          min: 0
+          max: 100
+          mode: slider
+    animation_repos_s:
+      selector:
+        number:
+          min: 10
+          max: 600
+          unit_of_measurement: s
+          mode: box
 party_lancer:
   fields:
     ecran:

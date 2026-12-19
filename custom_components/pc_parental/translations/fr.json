@@ -2204,6 +2204,22 @@
         "seuil_nuit_dbfs": {
           "name": "Seuil de nuit (dBFS, ancienne échelle)",
           "description": "Ancienne échelle, toujours acceptée : dBFS = niveau − 100."
+        },
+        "animation": {
+          "name": "Animation bruit",
+          "description": "Montrer l'animation bruit sur l'écran du PC (quand la réaction est allumée)."
+        },
+        "animation_son": {
+          "name": "Son de l'animation",
+          "description": "Jouer le petit son avec l'animation."
+        },
+        "animation_volume": {
+          "name": "Volume de l'animation",
+          "description": "Volume du son, de 0 à 100."
+        },
+        "animation_repos_s": {
+          "name": "Délai entre deux animations",
+          "description": "Au plus une animation par ce nombre de secondes (10 à 600)."
         }
       }
     },
@@ -2469,6 +2485,12 @@
       },
       "seuil_sonore_general": {
         "name": "Seuil sonore général"
+      },
+      "bruit_animation_volume": {
+        "name": "Volume de l'animation bruit"
+      },
+      "bruit_animation_repos": {
+        "name": "Délai entre deux animations bruit"
       }
     },
     "select": {
@@ -2690,6 +2712,12 @@
       },
       "bruit_reagir": {
         "name": "Réagir au bruit"
+      },
+      "bruit_animation": {
+        "name": "Animation bruit"
+      },
+      "bruit_animation_son": {
+        "name": "Son de l'animation bruit"
       }
     },
     "text": {

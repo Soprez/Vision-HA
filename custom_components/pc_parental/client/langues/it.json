@@ -422,5 +422,7 @@
   "agent.demande_non_envoyee": "La tua richiesta per {nom} non è partita. Riprova più tardi.",
   "depannage.titre": "Assistenza remota",
   "depannage.ouvert": "Su questo computer è aperta una sessione di assistenza remota fino alle {heure}. Ogni comando viene registrato.",
-  "depannage.ferme": "La sessione di assistenza remota è terminata."
+  "depannage.ferme": "La sessione di assistenza remota è terminata.",
+  "son.anim_titre": "Troppo rumore!",
+  "son.anim_texte": "Abbassiamo un po'?"
 }

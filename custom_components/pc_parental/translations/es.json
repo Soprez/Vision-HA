@@ -2204,6 +2204,22 @@
         "seuil_nuit_dbfs": {
           "name": "Umbral nocturno (dBFS, escala anterior)",
           "description": "Escala anterior, todavía aceptada: dBFS = nivel − 100."
+        },
+        "animation": {
+          "name": "Animación de ruido",
+          "description": "Mostrar la animación de ruido en la pantalla del PC (si la reacción está activada)."
+        },
+        "animation_son": {
+          "name": "Sonido de la animación",
+          "description": "Reproducir el sonido corto con la animación."
+        },
+        "animation_volume": {
+          "name": "Volumen de la animación",
+          "description": "Volumen del sonido, de 0 a 100."
+        },
+        "animation_repos_s": {
+          "name": "Intervalo entre animaciones",
+          "description": "Como mucho una animación por este número de segundos (10 a 600)."
         }
       }
     },
@@ -2469,6 +2485,12 @@
       },
       "seuil_sonore_general": {
         "name": "Umbral de ruido general"
+      },
+      "bruit_animation_volume": {
+        "name": "Volumen de la animación de ruido"
+      },
+      "bruit_animation_repos": {
+        "name": "Intervalo entre animaciones de ruido"
       }
     },
     "select": {
@@ -2690,6 +2712,12 @@
       },
       "bruit_reagir": {
         "name": "Reaccionar al ruido"
+      },
+      "bruit_animation": {
+        "name": "Animación de ruido"
+      },
+      "bruit_animation_son": {
+        "name": "Sonido de la animación de ruido"
       }
     },
     "text": {
