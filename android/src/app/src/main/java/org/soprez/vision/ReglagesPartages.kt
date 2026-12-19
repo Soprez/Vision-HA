@@ -162,6 +162,15 @@ object ReglagesPartages {
             .setNegativeButton(a.getString(R.string.commun_lot2_annuler), null).show()
     }
 
+    /** 1.95.0 : le délai du compte à rebours « Fermeture dans », choisi sur cet appareil (téléphone et télé). */
+    fun nomPreavisCompteur(ctx: Context): String = ctx.getString(R.string.compteur_minutes, Local.preavisCompteur(ctx))
+
+    fun choisirPreavisCompteur(a: Activity, apres: () -> Unit) {
+        val l = CompteurFermeture.CHOIX_MIN
+        choisirParmi(a, a.getString(R.string.compteur_reglage), l.map { a.getString(R.string.compteur_minutes, it) },
+            l.indexOf(Local.preavisCompteur(a))) { k -> Local.poserPreavisCompteur(a, l[k]); apres() }
+    }
+
     /** Le mode de cet appareil (affiché seulement) : « Gestion · Décideurs », « Demandeurs », ou à venir. */
     fun nomModeAppareil(ctx: Context): String = when ((ctx.getSharedPreferences("lanceur", Context.MODE_PRIVATE).getString("profil", "") ?: "").ifEmpty { if (Etat.parent) "parent" else "" }) {
         "parent" -> ctx.getString(R.string.lanceur_gestion) + " · " + Vocabulaire.decideurs(ctx)

@@ -469,7 +469,10 @@ class ReglagesTvActivity : Activity(), ZoneSure.Geree {
             getString(R.string.reglagestv_mode_nuit) to { ligne(getString(R.string.reglagestv_mode_nuit), if (nuit.isEmpty()) getString(R.string.reglagestv_jamais) else libelleNuit(nuit), "nuit") { choisirNuit() } },
             // 1.94 (point 4) : le cache des images (messages riches, GIF) : ce qu'il tient, et le vider.
             getString(R.string.cache_images_titre) to { ligne(getString(R.string.cache_images_titre), CacheImages.libelle(this), "cache_images") { CacheImages.proposerVider(this) { repeindre() } } },
-        ) + (if (!ReglagesTvActivity.estTele(this)) emptyList() else listOf<Pair<String, () -> View>>(
+        ) + (if (!Modules.actif(this, Modules.PREAVIS)) emptyList() else listOf<Pair<String, () -> View>>(
+            // 1.95.0 : le compte à rebours « Fermeture dans », au délai choisi sur cette télé.
+            getString(R.string.compteur_reglage) to { ligne(getString(R.string.compteur_reglage), ReglagesPartages.nomPreavisCompteur(this), "preavis_compteur") { ReglagesPartages.choisirPreavisCompteur(this) { repeindre() } } },
+        )) + (if (!ReglagesTvActivity.estTele(this)) emptyList() else listOf<Pair<String, () -> View>>(
             // 17-10 (l'auteur, point 12) : la zone sûre de CETTE télé (les bords que l'écran rogne), réglée au cadre à flèches.
             getString(R.string.zonesure_titre) to { ligne(getString(R.string.zonesure_titre), getString(R.string.zonesure_court, ZoneSure.pourcentX(this), ZoneSure.pourcentY(this)) + "  ›", "zone_sure") { AjusterEcranActivity.ouvrir(this) } },
         ))

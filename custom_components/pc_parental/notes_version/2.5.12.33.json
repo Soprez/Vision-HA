@@ -1,0 +1,48 @@
+{
+  "version": "2.5.12.33",
+  "date": "2026-12-19",
+  "points": [
+    {
+      "cibles": [
+        "telephone",
+        "tele"
+      ],
+      "texte": {
+        "fr": "L'écran de blocage dit toujours pourquoi l'appareil est fermé : plage horaire, Décideur, règle, bruit.",
+        "en": "The block screen always says why the device is closed: time slot, Decider, rule, noise.",
+        "de": "Der Sperrbildschirm sagt immer, warum das Gerät gesperrt ist: Zeitfenster, Entscheider, Regel, Lärm.",
+        "es": "La pantalla de bloqueo siempre dice por qué el aparato está cerrado: franja horaria, Decisor, regla, ruido.",
+        "it": "La schermata di blocco dice sempre perché il dispositivo è chiuso: fascia oraria, Decisore, regola, rumore.",
+        "nl": "Het blokkeerscherm zegt altijd waarom het apparaat dicht is: tijdvak, Beslisser, regel, lawaai."
+      }
+    },
+    {
+      "cibles": [
+        "telephone",
+        "tele"
+      ],
+      "texte": {
+        "fr": "« Fermeture dans 9:42 » s'affiche en bas avant une fermeture, au délai choisi dans les réglages de l'appareil.",
+        "en": "“Closing in 9:42” shows at the bottom before a closing, at the lead time chosen in the device settings.",
+        "de": "„Schließt in 9:42“ erscheint unten vor einer Sperre, mit der in den Geräteeinstellungen gewählten Vorlaufzeit.",
+        "es": "«Cierre en 9:42» aparece abajo antes de un cierre, con la antelación elegida en los ajustes del aparato.",
+        "it": "«Chiusura tra 9:42» appare in basso prima di una chiusura, con l'anticipo scelto nelle impostazioni del dispositivo.",
+        "nl": "‘Sluit over 9:42’ verschijnt onderaan vóór een sluiting, met de tijd die in de apparaatinstellingen is gekozen."
+      }
+    },
+    {
+      "cibles": [
+        "telephone",
+        "tele"
+      ],
+      "texte": {
+        "fr": "21 nouveaux thèmes, les mêmes que sur le PC, à choisir dans Couleurs.",
+        "en": "21 new themes, the same as on the PC, to pick in Colours.",
+        "de": "21 neue Themen, dieselben wie auf dem PC, wählbar unter Farben.",
+        "es": "21 temas nuevos, los mismos que en el PC, para elegir en Colores.",
+        "it": "21 nuovi temi, gli stessi del PC, da scegliere in Colori.",
+        "nl": "21 nieuwe thema's, dezelfde als op de pc, te kiezen bij Kleuren."
+      }
+    }
+  ]
+}

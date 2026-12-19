@@ -77,7 +77,7 @@ async def test_releve_d_un_pc_ferme(hass, hass_storage, hass_client_no_auth):
     ecran = rep["ecran_verrou"]
     assert ecran["mode"] == "vision" and ecran["source"] == "override" and ecran["couper_son"] is True
     assert ecran["reouverture"] > 0 and ecran["demande"] is None
-    # Un téléphone n'a pas d'écran de blocage de PC.
+    # Le téléphone, lui, reste ouvert : rien.
     assert "ecran_verrou" not in await _relever(client, TEL)
 
 
@@ -196,7 +196,7 @@ async def test_fermeture_prevue_dans_l_heure(hass, hass_storage, hass_client_no_
     assert rep["action"] == "none"
     prevue = rep["fermeture_prevue"]
     assert 30 * 60 < prevue["fin"] - dt_util.now().timestamp() <= 41 * 60 and prevue["motif"]
-    # Le préavis de l'administrateur (5 min par défaut) ne parle pas encore ; un téléphone ne reçoit rien de neuf.
+    # Le préavis de l'administrateur (5 min par défaut) ne parle pas encore ; un téléphone sans plage ne reçoit rien.
     assert "preavis" not in rep and "fermeture_prevue" not in await _relever(client, TEL)
 
 
@@ -247,3 +247,34 @@ def test_textes_dans_les_six_langues():
         cles = a
     for cle in re.findall(r"T '((?:verrou_ecran|compteur|reglages\.preavis)[.a-z_]*)'", AGENT):
         assert cle in cles, cle
+
+
+@banc
+async def test_telephone_ferme_recoit_la_raison(hass, hass_storage, hass_client_no_auth):
+    """2.5.12.33 : l'écran de blocage d'Android dit la même raison que le PC, avec « l'appareil »."""
+    from datetime import timedelta
+
+    from homeassistant.util import dt as dt_util
+
+    from custom_components.pc_parental.const import MODE_LOCKED
+
+    await _monter(hass, hass_storage)
+    client = await hass_client_no_auth()
+    await _rodage(hass, client)
+    coord = _coord(hass)
+    tel = coord.store.pcs[TEL[0]]
+    coord.store.set_override(tel, MODE_LOCKED, 30, raison={"cle": "ecran_verrou.raison_decideur", "qui": "Sam"})
+    await coord.async_ecrire()
+    ecran = (await _relever(client, TEL))["ecran_verrou"]
+    assert ecran["motif"] == "Sam a fermé l'appareil." and ecran["source"] == "override" and ecran["reouverture"] > 0
+    await hass.services.async_call(DOMAIN, "lock", {"pc": TEL[1], "minutes": 30, "motif": "Moyenne sous 12"}, blocking=True)
+    assert (await _relever(client, TEL))["ecran_verrou"]["motif"] == "Moyenne sous 12"
+    # La prochaine fermeture dans l'heure part aussi au téléphone : son compteur suit le délai choisi sur lui.
+    coord.store.clear_override(tel)
+    debut = dt_util.now() + timedelta(minutes=40)
+    s = debut.hour * 3600 + debut.minute * 60
+    tel["rules"] = [{"id": 1, "name": "Soir", "start": s, "end": (s + 3600) % 86400, "weekdays": [True] * 7, "enabled": True}]
+    await coord.async_ecrire()
+    rep = await _relever(client, TEL)
+    assert rep["action"] == "none" and "ecran_verrou" not in rep
+    assert 30 * 60 < rep["fermeture_prevue"]["fin"] - dt_util.now().timestamp() <= 41 * 60

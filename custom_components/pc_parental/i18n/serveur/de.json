@@ -1038,6 +1038,7 @@
   "ecran_verrou.raison_plage": "Zeitfenster „{nom}“ ({debut} – {fin}).",
   "ecran_verrou.raison_plage_sans_nom": "Zeitfenster ({debut} – {fin}).",
   "ecran_verrou.raison_decideur": "{qui} hat den Computer gesperrt.",
+  "ecran_verrou.raison_decideur_appareil": "{qui} hat das Gerät gesperrt.",
   "ecran_verrou.raison_ha": "Von einem {decideur} in Home Assistant gesperrt.",
   "ecran_verrou.raison_automatisation": "Durch eine automatische Regel gesperrt.",
   "ecran_verrou.raison_bruit": "Zu laut: {minutes} Min. gesperrt.",

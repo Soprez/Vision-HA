@@ -1038,6 +1038,7 @@
   "ecran_verrou.raison_plage": "Franja horaria «{nom}» ({debut} – {fin}).",
   "ecran_verrou.raison_plage_sans_nom": "Franja horaria ({debut} – {fin}).",
   "ecran_verrou.raison_decideur": "{qui} ha bloqueado el ordenador.",
+  "ecran_verrou.raison_decideur_appareil": "{qui} ha bloqueado el dispositivo.",
   "ecran_verrou.raison_ha": "Bloqueado por un {decideur} desde Home Assistant.",
   "ecran_verrou.raison_automatisation": "Bloqueado por una regla automática.",
   "ecran_verrou.raison_bruit": "Demasiado ruido: bloqueado {minutes} min.",

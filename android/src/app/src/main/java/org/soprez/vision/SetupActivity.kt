@@ -1035,6 +1035,10 @@ class SetupActivity : Activity(), ZoneSure.Geree {
         if (Modules.actif(this, Modules.MESSAGES)) racine.addView(ligneReglage(getString(R.string.reglagestv_son_des_messages), MessagesV2.nomSon(MessagesV2.sonAppareil(this))) {
             ReglagesPartages.choisirSonMessages(this, apres)
         }.apply { tag = "son_messages" })
+        // 1.95.0 : le compte à rebours avant une fermeture, au délai choisi ici (module « Préavis »).
+        if (Modules.actif(this, Modules.PREAVIS)) racine.addView(ligneReglage(getString(R.string.compteur_reglage), ReglagesPartages.nomPreavisCompteur(this)) {
+            ReglagesPartages.choisirPreavisCompteur(this, apres)
+        }.apply { tag = "preavis_compteur" })
         // 1.93.06.1 (l'auteur, tablette tableau de bord) : « Afficher la liste des applications » ; désactivée, l'accueil ne
         // montre que les widgets. La note dit comment revenir ici (appui long sur l'heure).
         if (Modules.actif(this, Modules.ACCUEIL)) {

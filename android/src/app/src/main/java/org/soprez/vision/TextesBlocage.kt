@@ -91,9 +91,11 @@ object TextesBlocage {
     /**
      * [reouverture] : l'heure déjà mise en forme par [heure] (vide s'il n'y en a pas). [raisonPassee] : la raison avec
      * laquelle l'écran a été ouvert (APP-33 : gardée quand le relevé n'en dit pas plus, au lieu d'un texte générique).
+     * [motifVerrou] (1.95.0) : la raison de la fermeture de tout l'appareil (bloc `ecran_verrou` de Home Assistant
+     * 2.5.12.33 : plage, Décideur, règle, bruit) ; elle passe avant le message du relevé, qui ne dit que l'heure.
      */
     fun de(verrouille: Boolean, message: String, reglageProtege: Boolean, appli: String,
-           motif: String, codeMotif: String, reouverture: String, raisonPassee: String = ""): Textes {
+           motif: String, codeMotif: String, reouverture: String, raisonPassee: String = "", motifVerrou: String = ""): Textes {
         val aUneHeure = reouverture.isNotEmpty()
         val jusquaAppareil = if (aUneHeure) reouverture else Tr.s(R.string.blocage_pas_de_reouverture, Vocabulaire.decideur())
         val passee = raisonPassee.trim().takeIf { it.isNotEmpty() && !generique(it.lowercase()) }
@@ -104,7 +106,8 @@ object TextesBlocage {
         val msg = message.trim()
         if (verrouille) return Textes(
             Tr.s(R.string.blocage_appareil_titre),
-            msg.takeIf { it.isNotEmpty() && !generique(it.lowercase()) }?.let { phrase(it) }
+            motifVerrou.trim().takeIf { it.isNotEmpty() }?.let { phrase(it) }
+                ?: msg.takeIf { it.isNotEmpty() && !generique(it.lowercase()) }?.let { phrase(it) }
                 ?: passee?.let { phrase(it) }
                 ?: Tr.s(R.string.blocage_appareil_pourquoi),
             "", jusquaAppareil, aUneHeure, appli = false)

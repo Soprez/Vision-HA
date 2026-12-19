@@ -9,8 +9,19 @@ import org.junit.Test
 /** L'écran de blocage dit ce qui est fermé, pourquoi et jusqu'à quand, en mots neutres. */
 class TextesBlocageTest {
     private fun de(verrouille: Boolean = false, message: String = "", reglage: Boolean = false, appli: String = "",
-                   motif: String = "", code: String = "", reouverture: String = "", passee: String = "") =
-        TextesBlocage.de(verrouille, message, reglage, appli, motif, code, reouverture, passee)
+                   motif: String = "", code: String = "", reouverture: String = "", passee: String = "", motifVerrou: String = "") =
+        TextesBlocage.de(verrouille, message, reglage, appli, motif, code, reouverture, passee, motifVerrou)
+
+    /** 1.95.0 : la raison de Home Assistant (bloc `ecran_verrou`) passe avant le message du relevé, qui ne dit que l'heure. */
+    @Test fun raison_de_l_appareil_ferme() {
+        val t = de(verrouille = true, message = "Accès fermé jusqu'à 21:30", reouverture = "21:30", motifVerrou = "Moyenne sous 12")
+        assertEquals("Moyenne sous 12.", t.fermePar)
+        assertEquals("Fermé par : Moyenne sous 12, jusqu'à 21:30", t.resume())
+        // Sans bloc (Home Assistant d'avant) : comme avant.
+        assertEquals("Pause du dîner.", de(verrouille = true, message = "pause du dîner", motifVerrou = " ").fermePar)
+        // Une appli fermée garde sa propre raison.
+        assertEquals("Fermée pendant les devoirs.", de(appli = "YouTube", passee = "fermée pendant les devoirs", motifVerrou = "Moyenne sous 12").fermePar)
+    }
 
     @Test fun appareil_ferme_avec_raison_et_heure() {
         val t = de(verrouille = true, message = "temps d'écran écoulé", reouverture = "demain 07h00")

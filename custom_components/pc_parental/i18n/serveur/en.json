@@ -1038,6 +1038,7 @@
   "ecran_verrou.raison_plage": "Time slot “{nom}” ({debut} – {fin}).",
   "ecran_verrou.raison_plage_sans_nom": "Time slot ({debut} – {fin}).",
   "ecran_verrou.raison_decideur": "{qui} locked the computer.",
+  "ecran_verrou.raison_decideur_appareil": "{qui} locked the device.",
   "ecran_verrou.raison_ha": "Locked by a {decideur} from Home Assistant.",
   "ecran_verrou.raison_automatisation": "Locked by an automatic rule.",
   "ecran_verrou.raison_bruit": "Too loud: locked for {minutes} min.",

@@ -1038,6 +1038,7 @@
   "ecran_verrou.raison_plage": "Fascia oraria «{nom}» ({debut} – {fin}).",
   "ecran_verrou.raison_plage_sans_nom": "Fascia oraria ({debut} – {fin}).",
   "ecran_verrou.raison_decideur": "{qui} ha bloccato il computer.",
+  "ecran_verrou.raison_decideur_appareil": "{qui} ha bloccato il dispositivo.",
   "ecran_verrou.raison_ha": "Bloccato da un {decideur} da Home Assistant.",
   "ecran_verrou.raison_automatisation": "Bloccato da una regola automatica.",
   "ecran_verrou.raison_bruit": "Troppo rumore: bloccato per {minutes} min.",

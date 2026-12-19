@@ -500,15 +500,13 @@ class PcParentalPollView(HomeAssistantView):
         # reconstruit son fichier hosts. Tant que cette version ne bouge pas, l'agent n'a rien à refaire.
         reponse["hosts_version"] = hosts_version(reponse)
         # 2.5.12.31 : l'écran Vision qui remplace la déconnexion sur un PC verrouillé (ecran_verrou.py).
-        from . import son as _son_pc
-
-        if _son_pc.est_pc(pc):
-            try:
-                _ecran = ecran_verrou.pour_releve(coord.store, pc, etat, textes.pour(self.hass, pc))
-                if _ecran:
-                    reponse["ecran_verrou"] = _ecran
-            except Exception:  # noqa: BLE001  un écran raté ne bloque jamais le relevé
-                _LOGGER.debug("Vision : écran de blocage non calculé.", exc_info=True)
+        # 2.5.12.33 : aussi aux téléphones et aux télés, dont l'écran de blocage dit la même raison.
+        try:
+            _ecran = ecran_verrou.pour_releve(coord.store, pc, etat, textes.pour(self.hass, pc))
+            if _ecran:
+                reponse["ecran_verrou"] = _ecran
+        except Exception:  # noqa: BLE001  un écran raté ne bloque jamais le relevé
+            _LOGGER.debug("Vision : écran de blocage non calculé.", exc_info=True)
         # Profils (1.73.0) : la personne voit son temps du jour, cumulé sur ses appareils.
         if pc.get("person") and roles.a(coord.store, pc, "temps") and not modules.coupe(coord.store, "temps"):
             from .parent import temps_personne
@@ -672,11 +670,9 @@ class PcParentalPollView(HomeAssistantView):
         # 1.85.0 : décompte X / 5 / 1 min avant une fermeture (module « Préavis » ; X = warn_minutes).
         try:
             reponse.update(preavis.calcul(coord.store, pc, maintenant))
-            # 2.5.12.31 : sur un PC, la prochaine fermeture dans l'heure ; l'agent 1.96.0 en tire le compte à rebours
-            # au délai que l'utilisateur a choisi sur ce PC.
-            from . import son as _son_pv
-
-            if _son_pv.est_pc(pc) and (_prevue := preavis.prevue(coord.store, pc, maintenant)):
+            # 2.5.12.31 : la prochaine fermeture dans l'heure ; l'agent PC 1.96.0 et l'appli Android 1.95.0
+            # (2.5.12.33) en tirent le compte à rebours au délai que l'utilisateur a choisi sur l'appareil.
+            if _prevue := preavis.prevue(coord.store, pc, maintenant):
                 reponse["fermeture_prevue"] = _prevue
         except Exception:  # noqa: BLE001 - un préavis raté ne doit jamais casser le relevé
             _LOGGER.exception("%s : calcul du préavis", PRODUIT)

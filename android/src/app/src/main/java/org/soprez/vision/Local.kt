@@ -47,6 +47,13 @@ object Local {
     /** Choisir un thème, c'est repartir de lui : les couleurs à la carte (y compris celles d'avant 1.27) s'effacent. */
     fun poserTheme(ctx: Context, nom: String) { p(ctx).edit().putString("theme", nom).apply(); Palette.ecrire(ctx, Palette.APPLI, null); toucher() }
 
+    /**
+     * 1.95.0 : le compte à rebours « Fermeture dans » paraît ce nombre de minutes avant une fermeture annoncée
+     * (1 à 60, 10 par défaut), choisi sur l'appareil comme sur le PC, jamais par Home Assistant.
+     */
+    fun preavisCompteur(ctx: Context): Int = p(ctx).getInt("preavis_compteur", CompteurFermeture.DEFAUT_MIN).coerceIn(1, 60)
+    fun poserPreavisCompteur(ctx: Context, minutes: Int) { p(ctx).edit().putInt("preavis_compteur", minutes.coerceIn(1, 60)).apply(); toucher(); CompteurFermeture.maintenant() }
+
     fun nuit(ctx: Context): String = p(ctx).getString("nuit", "23:00-07:00") ?: "23:00-07:00"
     fun poserNuit(ctx: Context, plage: String) { p(ctx).edit().putString("nuit", plage).apply(); toucher() }
 

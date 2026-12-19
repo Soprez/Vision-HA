@@ -1038,6 +1038,7 @@
   "ecran_verrou.raison_plage": "Plage horaire « {nom} » ({debut} – {fin}).",
   "ecran_verrou.raison_plage_sans_nom": "Plage horaire ({debut} – {fin}).",
   "ecran_verrou.raison_decideur": "{qui} a fermé l'ordinateur.",
+  "ecran_verrou.raison_decideur_appareil": "{qui} a fermé l'appareil.",
   "ecran_verrou.raison_ha": "Fermé par un {decideur} depuis Home Assistant.",
   "ecran_verrou.raison_automatisation": "Fermé par une règle automatique.",
   "ecran_verrou.raison_bruit": "Trop de bruit : coupure de {minutes} min.",

@@ -19,6 +19,12 @@ object Etat {
     @Volatile var message = ""
     @Volatile var avertissement = 0
     @Volatile var prochainChangement: Long = 0
+    /** 1.95.0 (Home Assistant 2.5.12.33, bloc `ecran_verrou`) : pourquoi l'appareil entier est fermé (plage, Décideur,
+     *  règle, bruit, « Tout fermer »), et l'heure de réouverture en ms (0 : inconnue). Vides avec un Home Assistant d'avant. */
+    @Volatile var motifVerrou = ""
+    @Volatile var reouvertureVerrou: Long = 0
+    /** 1.95.0 : la prochaine fermeture annoncée dans l'heure (`fermeture_prevue`, sinon `preavis`), en ms ; 0 : aucune. */
+    @Volatile var fermeturePrevue: Long = 0
     @Volatile var poll = 20
     @Volatile var apps: Set<String> = emptySet()
     /** Applis que les parents laissent ouvertes même appareil fermé (étiquette « Toujours autorisé »). */
@@ -139,6 +145,11 @@ object Etat {
         parent = r.optBoolean("parent", false)
         soutien = Soutien.lire(r.optJSONObject("soutien"))
         prochainChangement = r.optString("next_change", "").let { lireDate(it) }
+        r.optJSONObject("ecran_verrou").let { e ->
+            motifVerrou = e?.optString("motif", "")?.trim() ?: ""
+            reouvertureVerrou = (e?.optLong("reouverture", 0L) ?: 0L) * 1000
+        }
+        fermeturePrevue = ((r.optJSONObject("fermeture_prevue") ?: r.optJSONObject("preavis"))?.optLong("fin", 0L) ?: 0L) * 1000
         derniereReponse = System.currentTimeMillis()
         sauver?.etat = r.toString()
     }

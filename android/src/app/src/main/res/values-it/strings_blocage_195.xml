@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 1.95.0 : écran de blocage (raison, compte à rebours, préavis choisi sur l'appareil) et thèmes du PC. -->
+<resources>
+    <string name="compteur_fermeture">Chiusura tra %1$s</string>
+    <string name="compteur_reglage">Avvisa prima di un blocco</string>
+    <string name="compteur_minutes">%1$d min</string>
+    <string name="theme_vision">Vision</string>
+    <string name="theme_arene">Arena</string>
+    <string name="theme_cubique">Cubico</string>
+    <string name="theme_archipel">Arcipelago</string>
+    <string name="theme_tempete">Tempesta</string>
+    <string name="theme_turbo">Turbo</string>
+    <string name="theme_equipage">Equipaggio</string>
+    <string name="theme_legende">Leggenda</string>
+    <string name="theme_dresseur">Allenatore</string>
+    <string name="theme_stade">Stadio</string>
+    <string name="theme_faille">Faglia</string>
+    <string name="theme_heros">Eroi</string>
+    <string name="theme_bagarre">Rissa</string>
+    <string name="theme_voyageur">Viaggiatore</string>
+    <string name="theme_vice">Vice</string>
+    <string name="theme_rythme">Ritmo</string>
+    <string name="theme_bonbon">Caramella</string>
+    <string name="theme_direct">Diretta</string>
+    <string name="theme_studio">Studio</string>
+    <string name="theme_serveur">Server</string>
+    <string name="theme_platine">Giradischi</string>
+</resources>

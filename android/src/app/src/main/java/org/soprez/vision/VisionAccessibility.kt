@@ -26,12 +26,15 @@ class VisionAccessibility : AccessibilityService() {
         OeilAccueil.connecter(this)
         // 1.93.06 (Déverrouillage simplifié) : « Déverrouillé, reste X min · Reverrouiller » pendant l'accès total.
         BandeauDeverrouille.connecter(this)
+        // 1.95.0 : « Fermeture dans 9:42 » en bas, au délai choisi sur l'appareil.
+        CompteurFermeture.connecter(this)
     }
 
     override fun onDestroy() {
         actif = false
         OeilAccueil.retirer(this)
         BandeauDeverrouille.retirer(this)
+        CompteurFermeture.retirer(this)
         super.onDestroy()
     }
 

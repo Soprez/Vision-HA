@@ -322,8 +322,11 @@ class BlockActivity : Activity(), ZoneSure.Geree {
             appli = if (pkg.isEmpty()) "" else Usage.libelle(this, pkg),
             motif = if (pkg.isEmpty()) "" else Etat.raisonDe(pkg),
             codeMotif = if (pkg.isEmpty()) "" else Etat.codeRaisonDe(pkg),
-            reouverture = Etat.prochainChangement.takeIf { it > System.currentTimeMillis() }?.let { TextesBlocage.heure(it) } ?: "",
+            // 1.95.0 : l'heure du bloc `ecran_verrou` (dérogation comprise), sinon le prochain changement du planning.
+            reouverture = (Etat.reouvertureVerrou.takeIf { pkg.isEmpty() && it > System.currentTimeMillis() } ?: Etat.prochainChangement)
+                .takeIf { it > System.currentTimeMillis() }?.let { TextesBlocage.heure(it) } ?: "",
             raisonPassee = if (raison.startsWith(RAISON_REGLAGE)) "" else raison,
+            motifVerrou = Etat.motifVerrou,
         )
         titre.text = Ui.coupable(t.titre)
         etiquetteFerme.text = t.etiquette()

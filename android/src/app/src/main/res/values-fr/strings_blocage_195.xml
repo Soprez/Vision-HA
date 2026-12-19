@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 1.95.0 : écran de blocage (raison, compte à rebours, préavis choisi sur l'appareil) et thèmes du PC. -->
+<resources>
+    <string name="compteur_fermeture">Fermeture dans %1$s</string>
+    <string name="compteur_reglage">Prévenir avant une fermeture</string>
+    <string name="compteur_minutes">%1$d min</string>
+    <string name="theme_vision">Vision</string>
+    <string name="theme_arene">Arène</string>
+    <string name="theme_cubique">Cubique</string>
+    <string name="theme_archipel">Archipel</string>
+    <string name="theme_tempete">Tempête</string>
+    <string name="theme_turbo">Turbo</string>
+    <string name="theme_equipage">Équipage</string>
+    <string name="theme_legende">Légende</string>
+    <string name="theme_dresseur">Dresseur</string>
+    <string name="theme_stade">Stade</string>
+    <string name="theme_faille">Faille</string>
+    <string name="theme_heros">Héros</string>
+    <string name="theme_bagarre">Bagarre</string>
+    <string name="theme_voyageur">Voyageur</string>
+    <string name="theme_vice">Vice</string>
+    <string name="theme_rythme">Rythme</string>
+    <string name="theme_bonbon">Bonbon</string>
+    <string name="theme_direct">Direct</string>
+    <string name="theme_studio">Studio</string>
+    <string name="theme_serveur">Serveur</string>
+    <string name="theme_platine">Platine</string>
+</resources>

@@ -1038,6 +1038,7 @@
   "ecran_verrou.raison_plage": "Tijdvak „{nom}” ({debut} – {fin}).",
   "ecran_verrou.raison_plage_sans_nom": "Tijdvak ({debut} – {fin}).",
   "ecran_verrou.raison_decideur": "{qui} heeft de computer vergrendeld.",
+  "ecran_verrou.raison_decideur_appareil": "{qui} heeft het apparaat vergrendeld.",
   "ecran_verrou.raison_ha": "Vergrendeld door een {decideur} via Home Assistant.",
   "ecran_verrou.raison_automatisation": "Vergrendeld door een automatische regel.",
   "ecran_verrou.raison_bruit": "Te veel lawaai: {minutes} min vergrendeld.",

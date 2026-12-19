@@ -181,6 +181,8 @@ class AgentService : Service() {
         // Préavis : « le PC se verrouille à 21h00 » et plages d'étiquettes.
         // 1.69.0 : le décompte X / 5 / 1 min (module « Préavis » ; X réglé dans HA) remplace alors l'avertissement unique.
         val decompte = Preavis.releve(this, r)
+        // 1.95.0 : le compte à rebours « Fermeture dans » suit tout de suite la fermeture annoncée.
+        CompteurFermeture.maintenant()
         Messages.preavis(this,
             if (r.optInt("warn", 0) > 0 && !decompte) r.optString("message", "") else "",
             r.optJSONArray("avertissements"))

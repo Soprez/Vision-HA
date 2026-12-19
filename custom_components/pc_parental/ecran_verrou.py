@@ -11,6 +11,9 @@ Ce module dit à l'agent, au relevé d'un PC fermé (`ecran_verrou`) :
 - `demande` / `redemander` : la demande de temps en attente, ou l'heure à partir de laquelle on peut redemander ;
 - `couper_son` : l'écran coupe le son tant qu'il est là.
 
+2.5.12.33 : le même bloc part aussi aux téléphones et aux télés (appli Android 1.95.0), pour que leur écran de
+blocage dise la vraie raison ; `mode` et `couper_son` n'y servent pas.
+
 Un agent plus ancien ignore ce bloc ; un agent 1.96.0 face à un Home Assistant plus ancien (pas de bloc) garde la
 déconnexion. Le code tapé sur l'écran passe par `POST /api/pc_parental/code` avec `ouvrir` (code_gestion.py).
 """
@@ -51,7 +54,7 @@ def _hhmm(secondes: int) -> str:
 def raison(store, pc: dict[str, Any], etat: dict[str, Any], langue: str | None = None) -> str:
     """Pourquoi ce PC est fermé, en une phrase, toujours (JA, 19/12) : la plage horaire, le Décideur, la règle
     (motif d'une automatisation), le bruit ou la pause générale."""
-    from . import textes
+    from . import son as _son, textes
 
     override = etat.get("override") or None
     if etat.get("source") == SOURCE_OVERRIDE and override:
@@ -60,8 +63,12 @@ def raison(store, pc: dict[str, Any], etat: dict[str, Any], langue: str | None =
             return str(r["texte"])[:200]
         if r.get("cle"):
             champs = {k: v for k, v in r.items() if k != "cle"}
+            cle = str(r["cle"])
+            # 2.5.12.33 : un téléphone ou une télé n'est pas « l'ordinateur ».
+            if cle == "ecran_verrou.raison_decideur" and not _son.est_pc(pc):
+                cle = "ecran_verrou.raison_decideur_appareil"
             try:
-                return textes.t(str(r["cle"]), langue, **champs)
+                return textes.t(cle, langue, **champs)
             except Exception:  # noqa: BLE001  (une clé d'une version future : la phrase générale)
                 pass
         if override.get("pause_generale"):  # pause_generale.MARQUE, posée avant la 2.5.12.31
