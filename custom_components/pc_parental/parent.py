@@ -684,7 +684,7 @@ async def agir(
                 pass
         dit("parent.ouvert_pour" if minutes else "parent.ouvert", qui=qui, minutes=minutes)
     elif action == "fermer":
-        coord.store.set_override(cible, MODE_LOCKED, minutes)
+        coord.store.set_override(cible, MODE_LOCKED, minutes, raison={"cle": "ecran_verrou.raison_decideur", "qui": qui})
         dit("parent.ferme_pour" if minutes else "parent.ferme", qui=qui, minutes=minutes)
     elif action == "annuler":
         coord.store.clear_override(cible)

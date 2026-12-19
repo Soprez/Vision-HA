@@ -135,7 +135,7 @@ EXCEPTIONS = (
     "Controle parental Home Assistant", "HA Controle Parental",
     # Formats, commandes, requêtes, registre, chemins, polices, XAML : du code, pas du texte.
     "yyyy-MM-dd", "powershell.exe", "-ExecutionPolicy", "SELECT * FROM", "WHERE TargetInstance", "URL:Vision",
-    "URL Protocol", "<audio", "<image", "DllImport", "using System", "StaticResource", "TemplateBinding",
+    "URL Protocol", "<audio", "<image", "DllImport", "using System", "StaticResource", "DynamicResource", "TemplateBinding",
     "Segoe UI", "Georgia, Times", "Bahnschrift", "Consolas, Courier", "Arial", "HKCU:", "Registry::",
     "Microsoft\\Windows", "AppData\\Roaming", "Program Files", "program files", "Unregister-ScheduledTask",
     "Remove-Item -LiteralPath", "haparental|ha parental", "microsoft windows",

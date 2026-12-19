@@ -46,6 +46,8 @@ async def async_setup_entry(
     son_actif = _son.actif_module(coordinator.store)
     for pc_id in coordinator.pcs:
         entites.append(PcAccessSwitch(coordinator, pc_id))
+        if _son.est_pc(coordinator.pcs[pc_id]):  # 2.5.12.31 : l'écran de blocage de Vision (agent PC 1.96.0)
+            entites.append(EcranVerrouSwitch(coordinator, pc_id))
         if son_actif:
             entites.append(SonMesureSwitch(coordinator, pc_id))  # 2.5.12.3 : la mesure du bruit, par appareil
             entites.append(SonReagirSwitch(coordinator, pc_id))  # 2.5.12.7 : réagir (messages, coupure) ou mesurer seulement
@@ -59,7 +61,12 @@ async def async_setup_entry(
             )
     valides = (
         {f"{DOMAIN}_acces_{pc}" for pc in coordinator.pcs}
+        | {f"{DOMAIN}_ecran_verrou_{pc}" for pc in coordinator.pcs if _son.est_pc(coordinator.pcs[pc])}
         | ({f"{DOMAIN}_son_{cle}_{pc}" for pc in coordinator.pcs for cle in ("mesure", "reagir")} if son_actif else set())
+        # 2.5.12.31 : les deux interrupteurs de l'animation « trop de bruit » (2.5.12.29) manquaient ici : ils sortaient du
+        # registre à chaque démarrage avant d'y revenir (réglages de l'entité perdus).
+        | ({f"{DOMAIN}_son_{cle}_{pc}" for pc in coordinator.pcs if _son.est_pc(coordinator.pcs[pc])
+            for cle in ("animation", "animation_son")} if son_actif else set())
         | {
             f"{DOMAIN}_rule_{pc}_{r['id']}"
             for pc in coordinator.pcs
@@ -144,7 +151,7 @@ class PcAccessSwitch(PcEntity, SwitchEntity):
     async def async_turn_off(self, **kwargs: Any) -> None:
         await appliquer(
             self.coordinator,
-            lambda: self.coordinator.store.set_override(self.pc, MODE_LOCKED),
+            lambda: self.coordinator.store.set_override(self.pc, MODE_LOCKED, raison={"cle": "ecran_verrou.raison_ha"}),
         )
 
 
@@ -555,6 +562,36 @@ class ListeNoireSwitch(HubEntity, SwitchEntity):
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         await self._regler(False)
+
+
+class EcranVerrouSwitch(PcEntity, SwitchEntity):
+    """2.5.12.31 : sur ce PC fermé, l'écran de Vision (allumé, par défaut) ou la déconnexion de la session vers
+    l'écran de connexion de Windows (éteint, comme avant l'agent 1.96.0). Administrateurs."""
+
+    _attr_translation_key = "ecran_verrou"
+    _attr_icon = "mdi:monitor-lock"
+    _attr_entity_category = EntityCategory.CONFIG
+
+    def __init__(self, coordinator: PcParentalCoordinator, pc_id: str) -> None:
+        super().__init__(coordinator, pc_id)
+        self._attr_unique_id = f"{DOMAIN}_ecran_verrou_{pc_id}"
+
+    @property
+    def is_on(self) -> bool:
+        from . import ecran_verrou
+
+        return bool(self.pc) and ecran_verrou.mode(self.pc) == "vision"
+
+    async def _poser(self, vision: bool) -> None:
+        from . import ecran_verrou
+
+        await appliquer(self.coordinator, lambda: ecran_verrou.regler(self.pc, vision))
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        await self._poser(True)
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        await self._poser(False)
 
 
 class SonMesureSwitch(PcEntity, SwitchEntity):

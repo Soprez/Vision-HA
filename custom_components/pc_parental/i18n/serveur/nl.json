@@ -1021,5 +1021,13 @@
   "depannage.commande_ou_diagnostic": "Geef een opdracht of een diagnose, niet allebei.",
   "depannage.diagnostic_inconnu": "Onbekende diagnose: {nom}. Beschikbare diagnoses: {connus}.",
   "depannage.trop_long": "De opdracht is langer dan {maxi} tekens.",
-  "depannage.ordre_inconnu": "Geen opdracht {id} in het logboek van hulp op afstand."
+  "depannage.ordre_inconnu": "Geen opdracht {id} in het logboek van hulp op afstand.",
+  "ecran_verrou.raison_plage": "Tijdvak „{nom}” ({debut} – {fin}).",
+  "ecran_verrou.raison_plage_sans_nom": "Tijdvak ({debut} – {fin}).",
+  "ecran_verrou.raison_decideur": "{qui} heeft de computer vergrendeld.",
+  "ecran_verrou.raison_ha": "Vergrendeld door een {decideur} via Home Assistant.",
+  "ecran_verrou.raison_automatisation": "Vergrendeld door een automatische regel.",
+  "ecran_verrou.raison_bruit": "Te veel lawaai: {minutes} min vergrendeld.",
+  "ecran_verrou.raison_pause": "Algemene pauze.",
+  "ecran_verrou.raison_inconnue": "Vergrendeld door een {decideur}."
 }

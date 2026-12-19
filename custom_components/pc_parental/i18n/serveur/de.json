@@ -1021,5 +1021,13 @@
   "depannage.commande_ou_diagnostic": "Geben Sie einen Befehl oder eine Diagnose an, nicht beides.",
   "depannage.diagnostic_inconnu": "Unbekannte Diagnose: {nom}. Verfügbare Diagnosen: {connus}.",
   "depannage.trop_long": "Der Befehl überschreitet {maxi} Zeichen.",
-  "depannage.ordre_inconnu": "Kein Befehl {id} im Fernwartungsprotokoll."
+  "depannage.ordre_inconnu": "Kein Befehl {id} im Fernwartungsprotokoll.",
+  "ecran_verrou.raison_plage": "Zeitfenster „{nom}“ ({debut} – {fin}).",
+  "ecran_verrou.raison_plage_sans_nom": "Zeitfenster ({debut} – {fin}).",
+  "ecran_verrou.raison_decideur": "{qui} hat den Computer gesperrt.",
+  "ecran_verrou.raison_ha": "Von einem {decideur} in Home Assistant gesperrt.",
+  "ecran_verrou.raison_automatisation": "Durch eine automatische Regel gesperrt.",
+  "ecran_verrou.raison_bruit": "Zu laut: {minutes} Min. gesperrt.",
+  "ecran_verrou.raison_pause": "Allgemeine Pause.",
+  "ecran_verrou.raison_inconnue": "Von einem {decideur} gesperrt."
 }

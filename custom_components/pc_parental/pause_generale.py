@@ -114,7 +114,7 @@ def poser(hass: HomeAssistant, store, minutes: int, par: str) -> dict[str, Any]:
             avant = precedente["appareils"][pc_id]
         elif _encore_valable(avant, maintenant) and (not float(avant.get("until") or 0) or float(avant["until"]) >= fin):
             continue  # déjà fermé à la main au moins aussi longtemps : on n'y touche pas
-        store.set_override(pc, MODE_LOCKED, minutes)
+        store.set_override(pc, MODE_LOCKED, minutes, raison={"cle": "ecran_verrou.raison_pause"})
         pc["override"]["until"] = fin
         pc["override"][MARQUE] = True
         appareils[pc_id] = dict(avant) if _encore_valable(avant, maintenant) else None

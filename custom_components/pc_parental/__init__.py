@@ -91,7 +91,7 @@ STRUCTURELS = {
 PC = vol.Schema({vol.Required("pc"): cv.string})
 MINUTES = {vol.Optional("minutes", default=0): vol.Coerce(float)}
 
-SCHEMA_LOCK = PC.extend(MINUTES)
+SCHEMA_LOCK = PC.extend(MINUTES).extend({vol.Optional("motif", default=""): cv.string})
 SCHEMA_UNLOCK = PC.extend(MINUTES)
 SCHEMA_RESET = PC
 SCHEMA_CREATE_PC = vol.Schema({vol.Required("nom"): cv.string})
@@ -683,8 +683,11 @@ def _async_register_services(hass: HomeAssistant) -> None:
         data = call.data
         try:
             if service == SERVICE_LOCK:
+                # 2.5.12.31 : le motif s'affiche sur l'écran de blocage du PC ; sans motif, « une règle automatique ».
+                _motif = str(data.get("motif") or "").strip()[:200]
                 coord.store.set_override(
-                    _pc(coord, data["pc"]), MODE_LOCKED, data.get("minutes", 0)
+                    _pc(coord, data["pc"]), MODE_LOCKED, data.get("minutes", 0),
+                    raison={"texte": _motif} if _motif else {"cle": "ecran_verrou.raison_automatisation"},
                 )
             elif service == SERVICE_UNLOCK:
                 coord.store.set_override(

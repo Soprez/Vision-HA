@@ -870,6 +870,10 @@
         "minutes": {
           "name": "Duración",
           "description": "Duración en minutos. Deja 0 para que dure hasta el próximo cambio del horario."
+        },
+        "motif": {
+          "name": "Motivo",
+          "description": "Se muestra en la pantalla de bloqueo del dispositivo (p. ej. «Media por debajo de 12»). Vacío: «una regla automática»."
         }
       }
     },
@@ -2718,6 +2722,9 @@
       },
       "bruit_animation_son": {
         "name": "Sonido de la animación de ruido"
+      },
+      "ecran_verrou": {
+        "name": "Pantalla de bloqueo de Vision"
       }
     },
     "text": {

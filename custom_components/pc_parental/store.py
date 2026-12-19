@@ -4751,12 +4751,14 @@ class PcStore:
         }
 
     def set_override(
-        self, pc: dict[str, Any], mode: str, minutes: float = 0
+        self, pc: dict[str, Any], mode: str, minutes: float = 0, raison: dict[str, Any] | None = None
     ) -> None:
         """Pose une dérogation.
 
         Sans durée, elle est bornée au prochain basculement du planning :
         une dérogation sans fin neutraliserait le planning indéfiniment.
+        2.5.12.31 : `raison` dit pourquoi elle ferme ({"cle": …, champs} ou {"texte": …}) ; l'écran de blocage du
+        PC l'affiche (ecran_verrou.raison).
         """
         maintenant = time.time()
         if minutes:
@@ -4768,6 +4770,8 @@ class PcStore:
             if fin and fin <= maintenant + 30:
                 fin = 0
         pc["override"] = {"mode": mode, "until": fin}
+        if raison:
+            pc["override"]["raison"] = dict(raison)
 
     def clear_override(self, pc: dict[str, Any]) -> None:
         pc["override"] = None

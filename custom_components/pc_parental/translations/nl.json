@@ -870,6 +870,10 @@
         "minutes": {
           "name": "Duur",
           "description": "Duur in minuten. Laat 0 staan om het vol te houden tot de volgende wissel in de planning."
+        },
+        "motif": {
+          "name": "Reden",
+          "description": "Getoond op het vergrendelscherm van het apparaat (bv. „Gemiddelde onder 12”). Leeg: „een automatische regel”."
         }
       }
     },
@@ -2718,6 +2722,9 @@
       },
       "bruit_animation_son": {
         "name": "Geluid van de lawaai-animatie"
+      },
+      "ecran_verrou": {
+        "name": "Vision-vergrendelscherm"
       }
     },
     "text": {

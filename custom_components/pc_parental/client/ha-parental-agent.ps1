@@ -24,7 +24,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-$script:Version           = '1.95.0'
+$script:Version           = '1.96.0'
 $script:Racine            = Split-Path -Parent $ConfigPath
 $script:JournalPath       = Join-Path $script:Racine 'agent.log'
 $script:EtatPath          = Join-Path $script:Racine 'etat.json'
@@ -122,6 +122,25 @@ $script:SonSortiePath     = Join-Path $script:SondeDir 'niveau-son.json'
 $script:SonReglagesPath   = Join-Path $script:SondeDir 'son-reglages.json'
 # 1.95.0 : l'animation « trop de bruit », lancée par la sonde du niveau sonore (à côté de son.ps1).
 $script:AnimPath          = Join-Path $script:SondeDir 'anim.ps1'
+# 1.96.0 : l'écran de blocage de Vision (à la place de la déconnexion de la session) et le compte à rebours avant une
+# fermeture. Scripts et états écrits par l'agent seul (lisibles, pas modifiables par l'utilisateur).
+$script:VerrouPath        = Join-Path $script:SondeDir 'verrou.ps1'
+$script:VerrouEtatPath    = Join-Path $script:SondeDir 'verrou.json'
+$script:VerrouVivantPath  = Join-Path $script:SondeDir 'verrou-vivant.txt'
+$script:CompteurPath      = Join-Path $script:SondeDir 'compteur.ps1'
+$script:CompteurEtatPath  = Join-Path $script:SondeDir 'compteur.json'
+$script:VerrouPid         = 0
+$script:VerrouLance       = [datetime]::MinValue
+$script:VerrouLancements  = @()
+$script:VerrouRepli       = $false
+$script:VerrouActif       = $false
+$script:VerrouJson        = ''
+$script:VerrouCodeRetour  = $null
+$script:VerrouRelever     = $false
+$script:VerrouScriptsJson = ''
+$script:CompteurFin       = 0
+$script:CompteurJson      = ''
+$script:DemandeTempsMotif = ''
 $script:SonVoulu          = $false
 $script:SonReglagesJson   = ''
 $script:LangueSession     = ''
@@ -431,6 +450,14 @@ public static class Wts
     const uint MAXIMUM_ALLOWED = 0x02000000;
     const uint CREATE_UNICODE_ENVIRONMENT = 0x00000400;
     const uint CREATE_NO_WINDOW = 0x08000000;
+    const uint CREATE_SUSPENDED = 0x00000004;
+
+    [DllImport("advapi32.dll", SetLastError = true)]
+    static extern uint SetSecurityInfo(IntPtr handle, int objectType, uint securityInfo,
+        IntPtr owner, IntPtr group, byte[] dacl, IntPtr sacl);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    static extern uint ResumeThread(IntPtr hThread);
 
     /// <summary>
     /// Démarre une ligne de commande dans la session indiquée, sous le
@@ -439,13 +466,28 @@ public static class Wts
     /// </summary>
     public static bool RunAsUser(uint sessionId, string commandLine)
     {
+        return Lancer(sessionId, commandLine, false) > 0;
+    }
+
+    /// <summary>
+    /// 1.96.0 : comme RunAsUser, mais le processus ne peut pas être arrêté par l'utilisateur (gestionnaire des
+    /// tâches, taskkill) : seuls SYSTEM et les administrateurs ont tous les droits dessus. Il démarre suspendu, reçoit
+    /// ses droits, puis repart. Renvoie son numéro, 0 si Windows refuse.
+    /// </summary>
+    public static int RunAsUserProtege(uint sessionId, string commandLine)
+    {
+        return Lancer(sessionId, commandLine, true);
+    }
+
+    static int Lancer(uint sessionId, string commandLine, bool proteger)
+    {
         IntPtr jeton = IntPtr.Zero, copie = IntPtr.Zero, env = IntPtr.Zero;
         try
         {
-            if (!WTSQueryUserToken(sessionId, out jeton)) return false;
+            if (!WTSQueryUserToken(sessionId, out jeton)) return 0;
             // 2 = SecurityImpersonation, 1 = TokenPrimary
             if (!DuplicateTokenEx(jeton, MAXIMUM_ALLOWED, IntPtr.Zero, 2, 1, out copie))
-                return false;
+                return 0;
             if (!CreateEnvironmentBlock(out env, copie, false)) env = IntPtr.Zero;
 
             STARTUPINFO si = new STARTUPINFO();
@@ -453,18 +495,30 @@ public static class Wts
             si.lpDesktop = "winsta0\\default";
 
             PROCESS_INFORMATION pi;
+            uint drapeaux = CREATE_UNICODE_ENVIRONMENT | CREATE_NO_WINDOW;
+            if (proteger) drapeaux |= CREATE_SUSPENDED;
             bool ok = CreateProcessAsUserW(copie, null, commandLine,
                 IntPtr.Zero, IntPtr.Zero, false,
-                CREATE_UNICODE_ENVIRONMENT | CREATE_NO_WINDOW,
-                env, null, ref si, out pi);
-            if (ok)
+                drapeaux, env, null, ref si, out pi);
+            if (!ok) return 0;
+            if (proteger)
             {
-                CloseHandle(pi.hProcess);
-                CloseHandle(pi.hThread);
+                // SYSTEM et Administrateurs : tous les droits. Utilisateur interactif : SYNCHRONIZE et
+                // PROCESS_QUERY_LIMITED_INFORMATION seulement, donc aucun arrêt possible.
+                System.Security.AccessControl.RawSecurityDescriptor sd =
+                    new System.Security.AccessControl.RawSecurityDescriptor("D:P(A;;0x1FFFFF;;;SY)(A;;0x1FFFFF;;;BA)(A;;0x101000;;;IU)");
+                byte[] acl = new byte[sd.DiscretionaryAcl.BinaryLength];
+                sd.DiscretionaryAcl.GetBinaryForm(acl, 0);
+                // 6 = SE_KERNEL_OBJECT ; 0x4 = DACL_SECURITY_INFORMATION, 0x80000000 = PROTECTED_DACL_SECURITY_INFORMATION
+                SetSecurityInfo(pi.hProcess, 6, 0x80000004, IntPtr.Zero, IntPtr.Zero, acl, IntPtr.Zero);
+                ResumeThread(pi.hThread);
             }
-            return ok;
+            int numero = pi.dwProcessId;
+            CloseHandle(pi.hProcess);
+            CloseHandle(pi.hThread);
+            return numero;
         }
-        catch { return false; }
+        catch { return 0; }
         finally
         {
             if (env != IntPtr.Zero) DestroyEnvironmentBlock(env);
@@ -887,8 +941,13 @@ function Get-Decision {
     }
     if ($script:DemandeTemps -gt 0) {
         # Module Demandes coupé entre le clic et le relevé : la demande ne part pas.
-        if (Module-Actif 'demandes') { $corps.demande_temps = $script:DemandeTemps }
+        if (Module-Actif 'demandes') {
+            $corps.demande_temps = $script:DemandeTemps
+            # 1.96.0 : le motif tapé sur l'écran de blocage.
+            if ($script:DemandeTempsMotif) { $corps.demande_temps_motif = $script:DemandeTempsMotif }
+        }
         $script:DemandeTemps = 0
+        $script:DemandeTempsMotif = ''
     }
     # Ce qui tourne et ce qui se lance tout seul : lourd a relever, donc
     # toutes les dix minutes, pas a chaque tour. Ce que l'agent a deja
@@ -919,6 +978,238 @@ function Lock-Poste {
         Write-Journal "Échec du verrouillage de la session $($session.Id)." 'WARN'
     }
     return $ok
+}
+
+# 1.96.0 : l'écran de blocage de Vision. Au lieu de déconnecter la session (l'utilisateur tombait sur l'écran de
+# connexion et ne pouvait plus rien demander), l'agent lance dans la session un écran plein écran, au-dessus des
+# fenêtres, protégé contre l'arrêt, d'où l'on peut demander du temps ou ouvrir avec le code de gestion. Repli sur la
+# déconnexion : réglage « Écran de blocage Vision » éteint dans Home Assistant, Home Assistant plus ancien (pas de bloc
+# « ecran_verrou »), écran impossible à lancer, ou arrêté / figé quatre fois en cinq minutes.
+
+function Write-FichierSysteme {
+    <# Écrit un fichier que les utilisateurs peuvent lire mais ni modifier ni supprimer (SYSTEM et Administrateurs seuls). #>
+    param([string]$Chemin, [string]$Texte)
+    $tmp = '{0}.{1}.tmp' -f $Chemin, ([guid]::NewGuid().ToString('N'))
+    $sec = New-Object System.Security.AccessControl.FileSecurity
+    $sec.SetAccessRuleProtection($true, $false)
+    foreach ($sid in @('S-1-5-18', 'S-1-5-32-544')) {
+        $sec.AddAccessRule((New-Object System.Security.AccessControl.FileSystemAccessRule((New-Object System.Security.Principal.SecurityIdentifier($sid)), 'FullControl', 'Allow')))
+    }
+    $sec.AddAccessRule((New-Object System.Security.AccessControl.FileSystemAccessRule((New-Object System.Security.Principal.SecurityIdentifier('S-1-5-32-545')), 'ReadAndExecute', 'Allow')))
+    $fs = New-Object System.IO.FileStream($tmp, [System.IO.FileMode]::CreateNew, [System.Security.AccessControl.FileSystemRights]::Write, [System.IO.FileShare]::None, 4096, [System.IO.FileOptions]::None, $sec)
+    try {
+        $enc = New-Object System.Text.UTF8Encoding($true)
+        $o = $enc.GetPreamble() + $enc.GetBytes($Texte)
+        $fs.Write($o, 0, $o.Length)
+    } finally { $fs.Dispose() }
+    if (Test-Path -LiteralPath $Chemin) { Remove-Item -LiteralPath $Chemin -Force }
+    Move-Item -LiteralPath $tmp -Destination $Chemin -Force
+}
+
+function Get-ThemesSource {
+    # La table des thèmes de la fenêtre Vision (TraySource), glissée dans l'écran de blocage et le compteur : une seule source.
+    $m = [regex]::Match($script:TraySource, '(?s)\$script:Themes = \[ordered\]@\{.*?\r?\n\}\r?\n')
+    if ($m.Success) { return $m.Value }
+    return ''
+}
+
+function Write-VerrouScripts {
+    <# Écrit verrou.ps1 et compteur.ps1 s'ils ont changé (ou si quelqu'un y a touché). Rend $true s'ils sont en place. #>
+    try {
+        $themes = Get-ThemesSource
+        $sources = @(@($script:VerrouPath, $script:VerrouSource.Replace('# @@THEMES@@', $themes)),
+                     @($script:CompteurPath, $script:CompteurSource.Replace('# @@THEMES@@', $themes)))
+        $norme = { param($t) ([string]$t -replace "`r`n", "`n").Trim() }
+        foreach ($s in $sources) {
+            $surDisque = ''
+            if (Test-Path $s[0]) { $surDisque = [string](Get-Content $s[0] -Raw -Encoding UTF8 -ErrorAction SilentlyContinue) }
+            if ((& $norme $surDisque) -ne (& $norme $s[1])) { Write-FichierSysteme -Chemin $s[0] -Texte $s[1] }
+        }
+        return $true
+    } catch { Write-Journal "Écran de blocage non écrit : $_" 'WARN'; return $false }
+}
+
+function Get-ModeVerrou {
+    param($Decision)
+    $e = Get-PropOrDefault $Decision 'ecran_verrou' $null
+    # Home Assistant d'avant 2.5.12.31 : pas de bloc, le verrou reste celui de Windows.
+    if ($null -eq $e) { return 'windows' }
+    if ([string](Get-PropOrDefault $e 'mode' 'vision') -eq 'windows') { return 'windows' }
+    return 'vision'
+}
+
+function Get-TextesVerrou {
+    $t = @{}
+    foreach ($c in @('titre', 'reouverture', 'sans_reouverture', 'dans', 'duree_h', 'duree_m', 'min', 'autre', 'demander_titre',
+                     'demander_aide', 'motif_indice', 'envoyer', 'envoyee', 'attente', 'redemander', 'ouvrir_titre', 'ouvrir_aide',
+                     'code_indice', 'ouvrir_bouton', 'son_coupe', 'theme', 'fermer', 'ctrl', 'protege')) {
+        $t['verrou_ecran.' + $c] = T ('verrou_ecran.' + $c)
+    }
+    $t['code.verification'] = T 'code.verification'
+    return $t
+}
+
+function Get-NomsThemes {
+    $n = @{}
+    foreach ($m in [regex]::Matches((Get-ThemesSource), "Horloge = '([a-z0-9-]+)'")) {
+        $h = $m.Groups[1].Value
+        $n[$h] = T ('theme.' + ($h -replace '-', '_'))
+    }
+    return $n
+}
+
+function Write-VerrouEtat {
+    param($Decision)
+    $e = Get-PropOrDefault $Decision 'ecran_verrou' $null
+    $maintenant = [DateTimeOffset]::Now.ToUnixTimeSeconds()
+    $r = [int64](Get-PropOrDefault $e 'reouverture' 0)
+    $motif = [string](Get-PropOrDefault $e 'motif' '')
+    if (-not $motif) {
+        $motif = $(if ([string](Get-PropOrDefault $e 'source' '') -eq 'override') { T 'verrou_ecran.motif_derogation' } else { T 'verrou_ecran.motif_defaut' })
+    }
+    $demande = $null
+    $d = Get-PropOrDefault $e 'demande' $null
+    if ($null -ne $d) {
+        $demande = @{ minutes = [int](Get-PropOrDefault $d 'minutes' 0)
+                      heure = (Format-Heure ([DateTimeOffset]::FromUnixTimeSeconds([int64](Get-PropOrDefault $d 'ts' $maintenant)))) }
+    }
+    $redemander = [int64](Get-PropOrDefault $e 'redemander' 0)
+    $code = $null
+    if ($null -ne $script:VerrouCodeRetour -and ((Get-Date) - $script:VerrouCodeRetour.quand).TotalSeconds -lt 60) {
+        $code = @{ t = $script:VerrouCodeRetour.t; ok = $script:VerrouCodeRetour.ok; texte = $script:VerrouCodeRetour.texte }
+    }
+    $etat = [ordered]@{
+        actif = $true
+        motif = $motif
+        reouverture = $(if ($r -gt $maintenant) { $r } else { 0 })
+        reouverture_texte = $(if ($r -gt $maintenant) { Format-Heure ([DateTimeOffset]::FromUnixTimeSeconds($r)) } else { '' })
+        demande = $demande
+        redemander_texte = $(if ($redemander -gt $maintenant) { Format-Heure ([DateTimeOffset]::FromUnixTimeSeconds($redemander)) } else { '' })
+        demandes = (Module-Actif 'demandes')
+        couper_son = [bool](Get-PropOrDefault $e 'couper_son' $true)
+        choix = @(15, 30, 60, 120)
+        code = $code
+        appareil = $env:COMPUTERNAME
+        version = $script:Version
+        textes = (Get-TextesVerrou)
+        noms_themes = (Get-NomsThemes)
+    }
+    $json = $etat | ConvertTo-Json -Compress -Depth 5
+    if ($json -ne $script:VerrouJson -or -not (Test-Path $script:VerrouEtatPath)) {
+        Write-FichierSysteme -Chemin $script:VerrouEtatPath -Texte $json
+        $script:VerrouJson = $json
+    }
+}
+
+function Get-VerrouProcessus {
+    # Les écrans de blocage en vie (toutes sessions, ou une seule), reconnus à leur ligne de commande.
+    param([int]$Session = -1)
+    return @(
+        Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" -ErrorAction SilentlyContinue |
+            Where-Object { ($Session -lt 0 -or $_.SessionId -eq $Session) -and $_.CommandLine -like '*HAParental-session\verrou.ps1*' } |
+            Sort-Object CreationDate
+    )
+}
+
+function Set-EcranVerrou {
+    <# Le PC est fermé : l'écran de Vision dans la session active (ou, en repli, la déconnexion d'avant). #>
+    param($Decision)
+    $session = Get-SessionConsole
+    if ($null -eq $session -or $session.Etat -ne $script:WTS_ACTIVE) { return }
+    if ((Get-ModeVerrou $Decision) -eq 'windows' -or $script:VerrouRepli) { Lock-Poste | Out-Null; return }
+    if (-not (Grant-DossierSonde) -or -not (Write-VerrouScripts)) { Lock-Poste | Out-Null; return }
+    Write-VerrouEtat -Decision $Decision
+    $script:VerrouActif = $true
+    $vivant = $null
+    if ($script:VerrouPid) {
+        $vivant = Get-Process -Id $script:VerrouPid -ErrorAction SilentlyContinue
+        if ($null -ne $vivant -and $vivant.SessionId -ne $session.Id) {
+            # L'utilisateur a changé : l'écran part avec l'ancienne session, un autre vient dans la nouvelle.
+            Stop-Process -Id $script:VerrouPid -Force -ErrorAction SilentlyContinue
+            $vivant = $null
+        }
+    }
+    if ($null -eq $vivant) {
+        # Un écran déjà là (agent redémarré pendant un blocage) : on le reprend au lieu d'en lancer un second.
+        $deja = @(Get-VerrouProcessus -Session $session.Id)
+        if ($deja.Count -gt 0) { $script:VerrouPid = [int]$deja[-1].ProcessId; $script:VerrouLance = Get-Date; return }
+    } else {
+        # Figé : plus de signe de vie depuis 20 s, passé les 30 premières secondes.
+        $age = 9999
+        if (Test-Path $script:VerrouVivantPath) { $age = ((Get-Date) - (Get-Item $script:VerrouVivantPath).LastWriteTime).TotalSeconds }
+        if ($age -lt 20 -or ((Get-Date) - $script:VerrouLance).TotalSeconds -lt 30) { return }
+        Write-Journal "Écran de blocage muet depuis $([int]$age) s : relancé." 'WARN'
+        Stop-Process -Id $script:VerrouPid -Force -ErrorAction SilentlyContinue
+    }
+    $script:VerrouLancements = @(@($script:VerrouLancements) | Where-Object { ((Get-Date) - $_).TotalMinutes -lt 5 })
+    if ($script:VerrouLancements.Count -ge 4) {
+        $script:VerrouRepli = $true
+        Write-Journal "Écran de blocage arrêté ou figé quatre fois en cinq minutes : verrou de Windows jusqu'à la fin du blocage." 'WARN'
+        Lock-Poste | Out-Null
+        return
+    }
+    $ligne = ('powershell.exe -NoProfile -NonInteractive -Sta -WindowStyle Hidden ' +
+              '-ExecutionPolicy Bypass -File "{0}" -Dossier "{1}"') -f $script:VerrouPath, $script:SondeDir
+    $script:VerrouLancements = @($script:VerrouLancements) + (Get-Date)
+    $numero = [Wts]::RunAsUserProtege($session.Id, $ligne)
+    if ($numero -gt 0) {
+        $script:VerrouPid = $numero; $script:VerrouLance = Get-Date
+        Write-Journal "Écran de blocage lancé dans la session $($session.Id) (processus $numero, protégé)."
+    } else {
+        Write-Journal "Écran de blocage impossible à lancer : verrou de Windows." 'WARN'
+        Lock-Poste | Out-Null
+    }
+}
+
+function Stop-EcranVerrou {
+    <# Le PC rouvre : l'écran se ferme de lui-même (et rend le son) ; de force s'il traîne plus de 5 s. #>
+    if (-not $script:VerrouActif) { return }
+    $script:VerrouActif = $false; $script:VerrouRepli = $false; $script:VerrouLancements = @(); $script:VerrouCodeRetour = $null
+    try { Write-FichierSysteme -Chemin $script:VerrouEtatPath -Texte '{"actif":false}' } catch { }
+    $script:VerrouJson = ''
+    $fin = (Get-Date).AddSeconds(5)
+    while ((Get-Date) -lt $fin -and @(Get-VerrouProcessus).Count -gt 0) { Start-Sleep -Milliseconds 500 }
+    foreach ($p in @(Get-VerrouProcessus)) {
+        try { Stop-Process -Id $p.ProcessId -Force -ErrorAction Stop } catch { Write-Journal "Écran de blocage $($p.ProcessId) non arrêté : $_" 'WARN' }
+    }
+    $script:VerrouPid = 0
+    Write-Journal "Écran de blocage retiré."
+}
+
+function Sync-Compteur {
+    <#
+        1.96.0 : « Fermeture dans 4:59 » en bas à droite avant une fermeture annoncée par Home Assistant (module
+        « Préavis ») : `fermeture_prevue` jusqu'à une heure avant (Home Assistant 2.5.12.31), sinon `preavis`.
+        Le compteur se lance dans l'heure et ne paraît qu'au délai choisi sur ce PC (réglages de la fenêtre
+        Vision, 10 min par défaut). Rien pendant un blocage ni quand rien n'est annoncé.
+    #>
+    param($Decision)
+    $fin = 0; $motif = ''
+    if ($null -ne $Decision -and $Decision.action -ne 'lock' -and (Module-Actif 'preavis')) {
+        $pre = Get-PropOrDefault $Decision 'fermeture_prevue' $null
+        if ($null -eq $pre) { $pre = Get-PropOrDefault $Decision 'preavis' $null }
+        if ($null -ne $pre) { $fin = [int64](Get-PropOrDefault $pre 'fin' 0); $motif = [string](Get-PropOrDefault $pre 'motif' '') }
+    }
+    $maintenant = [DateTimeOffset]::Now.ToUnixTimeSeconds()
+    if ($fin -le $maintenant -or ($fin - $maintenant) -gt 3630) {
+        if ($script:CompteurFin -ne 0) {
+            try { Write-FichierSysteme -Chemin $script:CompteurEtatPath -Texte '{"fin":0}' } catch { }
+            $script:CompteurFin = 0; $script:CompteurJson = ''
+        }
+        return
+    }
+    $session = Get-SessionConsole
+    if ($null -eq $session -or $session.Etat -ne $script:WTS_ACTIVE) { return }
+    if (-not (Grant-DossierSonde) -or -not (Write-VerrouScripts)) { return }
+    $json = @{ fin = $fin; titre = (T 'compteur.titre'); motif = $motif } | ConvertTo-Json -Compress
+    if ($json -ne $script:CompteurJson) { Write-FichierSysteme -Chemin $script:CompteurEtatPath -Texte $json; $script:CompteurJson = $json }
+    $script:CompteurFin = $fin
+    $vivants = @(Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" -ErrorAction SilentlyContinue |
+        Where-Object { $_.SessionId -eq $session.Id -and $_.CommandLine -like '*HAParental-session\compteur.ps1*' })
+    if ($vivants.Count -gt 0) { return }
+    $ligne = ('powershell.exe -NoProfile -NonInteractive -Sta -WindowStyle Hidden ' +
+              '-ExecutionPolicy Bypass -File "{0}" -Dossier "{1}"') -f $script:CompteurPath, $script:SondeDir
+    if ([Wts]::RunAsUser($session.Id, $ligne)) { Write-Journal "Compte à rebours avant fermeture affiché." }
 }
 
 # Sonde d'inactivité, exécutée dans la session de l'utilisateur.
@@ -1708,6 +1999,905 @@ $f.Show()
 [System.Windows.Threading.Dispatcher]::Run()
 '@
 
+# 1.96.0 : l'écran de blocage de Vision (Set-EcranVerrou), sous Windows PowerShell 5.1 en STA (WPF).
+$script:VerrouSource = @'
+param([string]$Dossier)
+# 1.96.0 : l'écran de blocage de Vision, à la place de l'écran de connexion de Windows. Lancé par l'agent (SYSTEM)
+# dans la session de l'utilisateur, protégé contre l'arrêt depuis le gestionnaire des tâches, relancé s'il disparaît.
+# Il couvre chaque écran, reste au-dessus des fenêtres, coupe le son, et laisse demander du temps ou ouvrir avec le
+# code de gestion (vérifié par Home Assistant, jamais ici). Il lit verrou.json, que seul l'agent peut écrire, et ne
+# s'arrête que lorsque ce fichier dit « actif = faux » (l'agent l'arrête de force sinon).
+
+$verrou = New-Object Threading.Mutex($false, 'Local\VisionVerrou')
+try { $tenu = $verrou.WaitOne(0) } catch [Threading.AbandonedMutexException] { $tenu = $true }
+if (-not $tenu) { exit 0 }
+
+Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms
+Add-Type -Namespace VisionVerrou -Name Natif -MemberDefinition @"
+[DllImport("user32.dll", SetLastError = true)] public static extern bool SetWindowPos(IntPtr h, IntPtr apres, int x, int y, int cx, int cy, uint f);
+[DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+[DllImport("user32.dll")] public static extern int GetWindowThreadProcessId(IntPtr h, out int pid);
+"@
+if (-not ('VisionVerrouSon.Volume' -as [type])) {
+    Add-Type -TypeDefinition @"
+using System;
+using System.Runtime.InteropServices;
+namespace VisionVerrouSon {
+    [ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")] class MMDeviceEnumerator { }
+    [Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IMMDeviceEnumerator {
+        int EnumAudioEndpoints();
+        [PreserveSig] int GetDefaultAudioEndpoint(int flux, int role, out IMMDevice appareil);
+    }
+    [Guid("D666063F-1587-4E43-81F1-B948E807363F"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IMMDevice {
+        [PreserveSig] int Activate(ref Guid iid, int contexte, IntPtr parametres, [MarshalAs(UnmanagedType.IUnknown)] out object interfaceObtenue);
+    }
+    [Guid("5CDF2C82-841E-4546-9722-0CF74078229A"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IAudioEndpointVolume {
+        int R0(); int R1(); int R2(); int R3(); int R4(); int R5(); int R6(); int R7(); int R8(); int R9(); int R10();
+        [PreserveSig] int SetMute([MarshalAs(UnmanagedType.Bool)] bool muet, ref Guid contexte);
+        [PreserveSig] int GetMute([MarshalAs(UnmanagedType.Bool)] out bool muet);
+    }
+    public static class Volume {
+        static IAudioEndpointVolume Sortie() {
+            IMMDeviceEnumerator e = (IMMDeviceEnumerator)(new MMDeviceEnumerator());
+            IMMDevice d;
+            if (e.GetDefaultAudioEndpoint(0, 1, out d) != 0 || d == null) return null;
+            Guid iid = typeof(IAudioEndpointVolume).GUID;
+            object o;
+            if (d.Activate(ref iid, 23, IntPtr.Zero, out o) != 0) return null;
+            return (IAudioEndpointVolume)o;
+        }
+        // 1 : muet, 0 : son ouvert, -1 : aucune sortie ou erreur.
+        public static int Muet() {
+            try { IAudioEndpointVolume v = Sortie(); if (v == null) return -1; bool m; if (v.GetMute(out m) != 0) return -1; return m ? 1 : 0; }
+            catch { return -1; }
+        }
+        public static bool Couper(bool muet) {
+            try { IAudioEndpointVolume v = Sortie(); if (v == null) return false; Guid g = Guid.Empty; return v.SetMute(muet, ref g) == 0; }
+            catch { return false; }
+        }
+    }
+}
+"@
+}
+
+# Les thèmes de Vision, glissés ici par l'agent (la même table que la fenêtre Vision).
+# @@THEMES@@
+if (-not (Get-Variable -Scope Script -Name Themes -ErrorAction SilentlyContinue)) {
+    $script:Themes = [ordered]@{ 'Vision' = @{ Fond = '#FF120609'; Carte = '#FF27111A'; Haute = '#FF361724'; Ligne = '#FF4C2231'; Or = '#FFF2C14E'; OrSombre = '#FF1E1605'; Vert = '#FF4CC38A'; Rouge = '#FFFF6B6B'; Texte = '#FFFBF3EE'; Texte2 = '#FFCDA8A6'; Texte3 = '#FF8C666C'; Horloge = 'defaut' } }
+}
+
+$script:Etat = $null
+$script:EtatDate = [datetime]::MinValue
+$script:EtatChemin = Join-Path $Dossier 'verrou.json'
+$script:VivantChemin = Join-Path $Dossier 'verrou-vivant.txt'
+$script:SonChemin = Join-Path $Dossier 'verrou-son.txt'
+# Le thème est celui de Vision sur ce PC, choisi par chaque utilisateur (Réglages de la fenêtre Vision, ou ici).
+$script:ThemeChemin = Join-Path $env:APPDATA 'Vision\veille.json'
+$script:Sortie = $false
+$script:Fenetres = @()
+$script:Principale = $null
+$script:EnvoiA = [datetime]::MinValue
+$script:CodeA = [datetime]::MinValue
+$script:ChoixTemps = 30
+$script:ChoixOuvrir = 30
+$script:Tours = 0
+# Peu de ressources (deux cœurs, ou rendu sans accélération) : moins de particules, ni halos ni reflets.
+$script:Leger = ([Environment]::ProcessorCount -le 2) -or (([System.Windows.Media.RenderCapability]::Tier -shr 16) -lt 2)
+$script:Alea = New-Object System.Random
+
+function Prop($o, [string]$n, $d = $null) {
+    if ($null -ne $o -and $o.PSObject.Properties[$n] -and $null -ne $o.$n) { return $o.$n }
+    return $d
+}
+function Txt([string]$cle, [hashtable]$champs = $null) {
+    $t = [string](Prop (Prop $script:Etat 'textes' $null) $cle $cle)
+    if ($champs) { foreach ($k in $champs.Keys) { $t = $t.Replace('{' + $k + '}', [string]$champs[$k]) } }
+    return $t
+}
+function LireEtat {
+    try {
+        $f = Get-Item -LiteralPath $script:EtatChemin -ErrorAction Stop
+        if ($f.LastWriteTimeUtc -eq $script:EtatDate -and $null -ne $script:Etat) { return $false }
+        $script:Etat = Get-Content -LiteralPath $script:EtatChemin -Raw -Encoding UTF8 | ConvertFrom-Json
+        $script:EtatDate = $f.LastWriteTimeUtc
+        return $true
+    } catch { return $false }
+}
+
+# ------------------------------------------------------------------ Couleurs et thème
+function Coul([string]$argb, [int]$alpha = -1) {
+    $c = [System.Windows.Media.ColorConverter]::ConvertFromString($argb)
+    if ($alpha -ge 0) { $c.A = [byte]$alpha }
+    return $c
+}
+function Pinceau([string]$argb, [int]$alpha = -1) {
+    $b = New-Object System.Windows.Media.SolidColorBrush (Coul $argb $alpha)
+    $b.Freeze()
+    return $b
+}
+function ThemeVoulu {
+    $nom = ''
+    try { $nom = [string](Prop (Get-Content $script:ThemeChemin -Raw -Encoding UTF8 | ConvertFrom-Json) 'theme' '') } catch { }
+    if (-not $nom -or -not $script:Themes.Contains($nom)) { $nom = 'Vision' }
+    return $nom
+}
+function ThemeGarder([string]$nom) {
+    # Seul le champ « theme » change : les autres réglages de Vision sur ce PC restent tels quels.
+    try {
+        $v = $null
+        if (Test-Path $script:ThemeChemin) { $v = Get-Content $script:ThemeChemin -Raw -Encoding UTF8 | ConvertFrom-Json }
+        if ($null -eq $v) { $v = New-Object psobject }
+        if ($v.PSObject.Properties['theme']) { $v.theme = $nom } else { $v | Add-Member -NotePropertyName theme -NotePropertyValue $nom }
+        $d = Split-Path $script:ThemeChemin -Parent
+        if (-not (Test-Path $d)) { New-Item -ItemType Directory -Path $d -Force | Out-Null }
+        Set-Content -Path $script:ThemeChemin -Value ($v | ConvertTo-Json -Depth 8 -Compress) -Encoding UTF8
+    } catch { }
+}
+function EffetDe([string]$nom) {
+    $p = $script:Themes[$nom]
+    if ($p.ContainsKey('Fx') -and $p.Fx) { return [string]$p.Fx }
+    switch ($nom) {
+        'Galaxie' { return 'etoiles' } 'Féerie' { return 'etoiles' } 'Royale' { return 'etoiles' }
+        'Banquise' { return 'neige' } 'Sommet' { return 'neige' } 'Grimoire' { return 'braises' } 'Rétro 85' { return 'vitesse' }
+        'Code' { return 'pluie' } 'Tactique' { return 'braises' } 'Circuit' { return 'vitesse' } 'Cockpit' { return 'vitesse' }
+        'Briques' { return 'pixels' } 'Lagon' { return 'bulles' } 'Corsaire' { return 'bulles' } 'Large' { return 'bulles' }
+        'Étincelle' { return 'confettis' } 'Prairie' { return 'lucioles' } 'Sous-bois' { return 'lucioles' }
+    }
+    return 'halos'
+}
+function AppliquerTheme([string]$nom) {
+    $script:ThemeNom = $nom
+    $p = $script:Themes[$nom]
+    foreach ($f in $script:Fenetres) {
+        foreach ($k in 'Fond', 'Carte', 'Haute', 'Ligne', 'Or', 'OrSombre', 'Vert', 'Rouge', 'Texte', 'Texte2', 'Texte3') {
+            $f.Resources[$k] = Pinceau ([string]$p[$k])
+        }
+        $f.Resources['Voile'] = Pinceau ([string]$p.Or) 0x22
+        $f.Background = $f.Resources['Fond']
+        $decor = $f.FindName('Decor')
+        if ($decor -and $f.IsLoaded) { Effets $decor $p (EffetDe $nom) $f }
+    }
+}
+
+# ------------------------------------------------------------------ Effets : halos, reflet, particules
+# Tout est confié aux animations de WPF (fil de rendu) : rien n'est recalculé ici image par image.
+function Anim($cible, [string]$prop, $de, $a, [double]$debut, [double]$duree, [bool]$retour = $false, [bool]$toujours = $true) {
+    $d = New-Object System.Windows.Media.Animation.DoubleAnimation
+    if ($null -ne $de) { $d.From = [double]$de }
+    $d.To = [double]$a; $d.BeginTime = [TimeSpan]::FromSeconds($debut); $d.Duration = [TimeSpan]::FromSeconds($duree)
+    $d.AutoReverse = $retour
+    if ($toujours) { $d.RepeatBehavior = [System.Windows.Media.Animation.RepeatBehavior]::Forever }
+    [System.Windows.Media.Animation.Storyboard]::SetTarget($d, $cible)
+    [System.Windows.Media.Animation.Storyboard]::SetTargetProperty($d, (New-Object System.Windows.PropertyPath $prop))
+    return $d
+}
+function Entre([double]$a, [double]$b) { return $a + $script:Alea.NextDouble() * ($b - $a) }
+function Transfo($el) {
+    $g = New-Object System.Windows.Media.TransformGroup
+    $g.Children.Add((New-Object System.Windows.Media.ScaleTransform)); $g.Children.Add((New-Object System.Windows.Media.RotateTransform))
+    $g.Children.Add((New-Object System.Windows.Media.TranslateTransform))
+    $el.RenderTransform = $g; $el.RenderTransformOrigin = New-Object System.Windows.Point(0.5, 0.5)
+}
+$script:PX = '(UIElement.RenderTransform).(TransformGroup.Children)[2].(TranslateTransform.X)'
+$script:PY = '(UIElement.RenderTransform).(TransformGroup.Children)[2].(TranslateTransform.Y)'
+$script:PR = '(UIElement.RenderTransform).(TransformGroup.Children)[1].(RotateTransform.Angle)'
+$script:PSX = '(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleX)'
+$script:PSY = '(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleY)'
+function Poser($canvas, $el, [double]$x, [double]$y) {
+    [System.Windows.Controls.Canvas]::SetLeft($el, $x); [System.Windows.Controls.Canvas]::SetTop($el, $y)
+    $canvas.Children.Add($el) | Out-Null
+}
+function Effets($canvas, $p, [string]$fx, $fenetre) {
+    if ($canvas.Tag -is [System.Windows.Media.Animation.Storyboard]) { try { $canvas.Tag.Stop($fenetre) } catch { } }
+    $canvas.Children.Clear()
+    $L = [double]$fenetre.ActualWidth; $H = [double]$fenetre.ActualHeight
+    if ($L -lt 100 -or $H -lt 100) { $L = [double][System.Windows.SystemParameters]::PrimaryScreenWidth; $H = [double][System.Windows.SystemParameters]::PrimaryScreenHeight }
+    $sb = New-Object System.Windows.Media.Animation.Storyboard
+    $or = [string]$p.Or; $t2 = [string]$p.Texte2; $vert = [string]$p.Vert; $rouge = [string]$p.Rouge
+    # Le fond : un dégradé doux vers l'accent, en haut.
+    $voile = New-Object System.Windows.Shapes.Rectangle
+    $voile.Width = $L; $voile.Height = $H
+    $rg = New-Object System.Windows.Media.RadialGradientBrush
+    $rg.Center = New-Object System.Windows.Point(0.5, 0.3); $rg.GradientOrigin = $rg.Center; $rg.RadiusX = 0.75; $rg.RadiusY = 0.7
+    $rg.GradientStops.Add((New-Object System.Windows.Media.GradientStop((Coul $or 0x26), 0))); $rg.GradientStops.Add((New-Object System.Windows.Media.GradientStop((Coul $or 0), 1)))
+    $voile.Fill = $rg
+    Poser $canvas $voile 0 0
+    if (-not $script:Leger) {
+        # Halos : trois grandes lueurs qui dérivent lentement.
+        for ($i = 0; $i -lt 3; $i++) {
+            $d = $H * (Entre 0.45 0.75)
+            $e = New-Object System.Windows.Shapes.Ellipse
+            $e.Width = $d; $e.Height = $d
+            $b = New-Object System.Windows.Media.RadialGradientBrush
+            $c = @($or, $t2, $or)[$i]
+            $b.GradientStops.Add((New-Object System.Windows.Media.GradientStop((Coul $c 0x40), 0))); $b.GradientStops.Add((New-Object System.Windows.Media.GradientStop((Coul $c 0), 1)))
+            $e.Fill = $b; Transfo $e
+            Poser $canvas $e ((Entre 0.05 0.75) * $L) ((Entre 0.0 0.6) * $H)
+            $sb.Children.Add((Anim $e $script:PX 0 (Entre -160 160) 0 (Entre 11 17) $true))
+            $sb.Children.Add((Anim $e $script:PY 0 (Entre -110 110) 0 (Entre 13 19) $true))
+            $sb.Children.Add((Anim $e 'Opacity' 0.45 1.0 0 (Entre 5 9) $true))
+        }
+        # Reflet : un trait de lumière qui traverse l'écran, de temps en temps.
+        $r = New-Object System.Windows.Shapes.Rectangle
+        $r.Width = $L * 0.22; $r.Height = $H * 2.2
+        $lg = New-Object System.Windows.Media.LinearGradientBrush
+        $lg.StartPoint = New-Object System.Windows.Point(0, 0.5); $lg.EndPoint = New-Object System.Windows.Point(1, 0.5)
+        $lg.GradientStops.Add((New-Object System.Windows.Media.GradientStop((Coul '#FFFFFFFF' 0), 0)))
+        $lg.GradientStops.Add((New-Object System.Windows.Media.GradientStop((Coul '#FFFFFFFF' 0x1C), 0.5)))
+        $lg.GradientStops.Add((New-Object System.Windows.Media.GradientStop((Coul '#FFFFFFFF' 0), 1)))
+        $r.Fill = $lg; Transfo $r
+        Poser $canvas $r (-$L * 0.3) (-$H * 0.6)
+        $r.RenderTransform.Children[1].Angle = 18
+        $g = New-Object System.Windows.Media.Animation.ParallelTimeline
+        $g.Duration = [TimeSpan]::FromSeconds(11); $g.RepeatBehavior = [System.Windows.Media.Animation.RepeatBehavior]::Forever
+        $g.Children.Add((Anim $r $script:PX 0 ($L * 1.6) 2 2.6 $false $false))
+        $sb.Children.Add($g)
+    }
+    # Particules, selon l'effet du thème.
+    $n = $(if ($script:Leger) { 14 } else { 38 })
+    $couleurs = @($or, $t2, $vert, $rouge)
+    for ($i = 0; $i -lt $n; $i++) {
+        $x = Entre 0 $L; $debut = Entre 0 8
+        switch ($fx) {
+            'braises' {
+                $s = Entre 3 7; $e = New-Object System.Windows.Shapes.Ellipse; $e.Width = $s; $e.Height = $s
+                $e.Fill = Pinceau $(if ($i % 3) { $or } else { $rouge }) 0xE0; Transfo $e; Poser $canvas $e $x ($H + 10)
+                $du = Entre 4 8
+                $sb.Children.Add((Anim $e $script:PY 0 (-(Entre 0.4 0.9) * $H) $debut $du))
+                $sb.Children.Add((Anim $e $script:PX 0 (Entre -60 60) $debut $du))
+                $sb.Children.Add((Anim $e 'Opacity' 1 0 $debut $du))
+            }
+            'pixels' {
+                $s = Entre 6 13; $e = New-Object System.Windows.Shapes.Rectangle; $e.Width = $s; $e.Height = $s
+                $e.Fill = Pinceau $(if ($i % 2) { $or } else { $t2 }) 0x90; Transfo $e; Poser $canvas $e ([math]::Round($x / 16) * 16) ($H + 10)
+                $du = Entre 9 16
+                $sb.Children.Add((Anim $e $script:PY 0 (-$H - 40) $debut $du))
+                $sb.Children.Add((Anim $e 'Opacity' 0.9 0.1 $debut $du))
+            }
+            'bulles' {
+                $s = Entre 10 42; $e = New-Object System.Windows.Shapes.Ellipse; $e.Width = $s; $e.Height = $s
+                $e.Stroke = Pinceau $or 0x80; $e.StrokeThickness = 2; $e.Fill = Pinceau $or 0x14; Transfo $e; Poser $canvas $e $x ($H + 50)
+                $du = Entre 8 15
+                $sb.Children.Add((Anim $e $script:PY 0 (-$H - 100) $debut $du))
+                $sb.Children.Add((Anim $e $script:PX (Entre -25 0) (Entre 0 25) 0 (Entre 1.6 3) $true))
+            }
+            'etoiles' {
+                $s = Entre 6 16
+                $e = New-Object System.Windows.Shapes.Path
+                $e.Data = [System.Windows.Media.Geometry]::Parse(('M {0},0 L {1},{1} L {2},{0} L {1},{3} L {0},{2} L {4},{3} L 0,{0} L {4},{1} Z' -f ($s / 2), ($s * 0.4), $s, ($s * 0.6), ($s * 0.4)))
+                $e.Fill = Pinceau $(if ($i % 3) { '#FFFFFFFF' } else { $or }) 0xE0; Transfo $e; Poser $canvas $e $x (Entre 0 $H)
+                $sb.Children.Add((Anim $e 'Opacity' 0.08 1 $debut (Entre 1.5 4) $true))
+                $sb.Children.Add((Anim $e $script:PR 0 90 0 (Entre 6 12)))
+            }
+            'lucioles' {
+                $s = Entre 14 26; $e = New-Object System.Windows.Shapes.Ellipse; $e.Width = $s; $e.Height = $s
+                $b = New-Object System.Windows.Media.RadialGradientBrush
+                $b.GradientStops.Add((New-Object System.Windows.Media.GradientStop((Coul $or 0xF0), 0))); $b.GradientStops.Add((New-Object System.Windows.Media.GradientStop((Coul $or 0x40), 0.25)))
+                $b.GradientStops.Add((New-Object System.Windows.Media.GradientStop((Coul $or 0), 1)))
+                $e.Fill = $b; Transfo $e; Poser $canvas $e $x (Entre ($H * 0.15) $H)
+                $sb.Children.Add((Anim $e $script:PX 0 (Entre -90 90) 0 (Entre 4 9) $true))
+                $sb.Children.Add((Anim $e $script:PY 0 (Entre -70 70) 0 (Entre 5 10) $true))
+                $sb.Children.Add((Anim $e 'Opacity' 0.15 1 $debut (Entre 1.5 3.5) $true))
+            }
+            'confettis' {
+                $e = New-Object System.Windows.Shapes.Rectangle; $e.Width = Entre 6 10; $e.Height = Entre 12 18
+                $e.Fill = Pinceau $couleurs[$i % 4] 0xD0; Transfo $e; Poser $canvas $e $x -30
+                $du = Entre 5 9
+                $sb.Children.Add((Anim $e $script:PY 0 ($H + 60) $debut $du))
+                $sb.Children.Add((Anim $e $script:PR 0 (Entre 240 720) $debut $du))
+                $sb.Children.Add((Anim $e $script:PX (Entre -30 0) (Entre 0 30) 0 (Entre 1 2) $true))
+            }
+            'pluie' {
+                $e = New-Object System.Windows.Shapes.Rectangle; $e.Width = 2; $e.Height = Entre 40 90
+                $e.Fill = Pinceau $(if ($i % 4) { $t2 } else { $or }) 0x60; Transfo $e; Poser $canvas $e ($x + $H * 0.25) -120
+                $e.RenderTransform.Children[1].Angle = 15
+                $du = Entre 0.8 1.6
+                $sb.Children.Add((Anim $e $script:PY 0 ($H + 200) $debut $du))
+                $sb.Children.Add((Anim $e $script:PX 0 (-($H + 200) * 0.27) $debut $du))
+            }
+            'vitesse' {
+                $e = New-Object System.Windows.Shapes.Rectangle; $e.Width = Entre 80 260; $e.Height = 2
+                $e.Fill = Pinceau $(if ($i % 3) { $t2 } else { $or }) 0x70; Transfo $e; Poser $canvas $e ($L + 20) (Entre 0 $H)
+                $sb.Children.Add((Anim $e $script:PX 0 (-$L - 320) $debut (Entre 0.7 1.6)))
+            }
+            'neige' {
+                $s = Entre 3 8; $e = New-Object System.Windows.Shapes.Ellipse; $e.Width = $s; $e.Height = $s
+                $e.Fill = Pinceau '#FFFFFFFF' 0xD0; Transfo $e; Poser $canvas $e $x -20
+                $du = Entre 8 14
+                $sb.Children.Add((Anim $e $script:PY 0 ($H + 40) $debut $du))
+                $sb.Children.Add((Anim $e $script:PX (Entre -30 0) (Entre 0 30) 0 (Entre 2 4) $true))
+            }
+            default {
+                $s = Entre 3 6; $e = New-Object System.Windows.Shapes.Ellipse; $e.Width = $s; $e.Height = $s
+                $e.Fill = Pinceau $or 0x90; Transfo $e; Poser $canvas $e $x ($H + 10)
+                $du = Entre 10 18
+                $sb.Children.Add((Anim $e $script:PY 0 (-$H - 20) $debut $du))
+                $sb.Children.Add((Anim $e 'Opacity' 0.9 0 $debut $du))
+            }
+        }
+    }
+    $canvas.Tag = $sb
+    $sb.Begin($fenetre, $true)
+}
+
+# ------------------------------------------------------------------ Fenêtres
+$xamlPrincipale = @"
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None" ResizeMode="NoResize" Topmost="True" ShowInTaskbar="False" FontFamily="Segoe UI" Width="1280" Height="800">
+  <Window.Resources>
+    <Style x:Key="Puce" TargetType="ToggleButton">
+      <Setter Property="Foreground" Value="{DynamicResource Texte}"/><Setter Property="FontSize" Value="18"/><Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Margin" Value="0,0,10,0"/><Setter Property="MinWidth" Value="92"/><Setter Property="Height" Value="46"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ToggleButton">
+        <Border x:Name="B" CornerRadius="12" Background="{DynamicResource Haute}" BorderBrush="{DynamicResource Ligne}" BorderThickness="1" Padding="14,0">
+          <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsChecked" Value="True"><Setter TargetName="B" Property="Background" Value="{DynamicResource Or}"/><Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource Or}"/><Setter Property="Foreground" Value="{DynamicResource OrSombre}"/><Setter Property="FontWeight" Value="SemiBold"/></Trigger>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource Or}"/></Trigger>
+        </ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="Bouton" TargetType="Button">
+      <Setter Property="Foreground" Value="{DynamicResource OrSombre}"/><Setter Property="FontSize" Value="20"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Cursor" Value="Hand"/><Setter Property="Height" Value="54"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+        <Border x:Name="B" CornerRadius="14" Background="{DynamicResource Or}"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Opacity" Value="0.88"/></Trigger>
+          <Trigger Property="IsEnabled" Value="False"><Setter TargetName="B" Property="Opacity" Value="0.45"/></Trigger>
+        </ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="Bouton2" TargetType="Button" BasedOn="{StaticResource Bouton}">
+      <Setter Property="Foreground" Value="{DynamicResource Texte}"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+        <Border x:Name="B" CornerRadius="14" Background="{DynamicResource Haute}" BorderBrush="{DynamicResource Ligne}" BorderThickness="1"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource Or}"/></Trigger>
+          <Trigger Property="IsEnabled" Value="False"><Setter TargetName="B" Property="Opacity" Value="0.45"/></Trigger>
+        </ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="Pastille" TargetType="Border">
+      <Setter Property="Background" Value="{DynamicResource Carte}"/><Setter Property="BorderBrush" Value="{DynamicResource Ligne}"/><Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="999"/><Setter Property="Padding" Value="18,8"/><Setter Property="Margin" Value="12,0,0,0"/>
+    </Style>
+    <Style x:Key="CarteS" TargetType="Border">
+      <Setter Property="Background" Value="{DynamicResource Carte}"/><Setter Property="BorderBrush" Value="{DynamicResource Ligne}"/><Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="22"/><Setter Property="Padding" Value="30,26"/>
+    </Style>
+  </Window.Resources>
+  <Grid>
+    <Canvas x:Name="Decor" IsHitTestVisible="False" ClipToBounds="True"/>
+    <Grid Margin="48,34,48,30">
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+      <DockPanel>
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <Grid Width="44" Height="28"><Ellipse Stroke="{DynamicResource Or}" StrokeThickness="3"/><Ellipse Width="12" Height="12" Fill="{DynamicResource Or}"/></Grid>
+          <TextBlock Text="Vision" Margin="14,0,0,0" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" VerticalAlignment="Center"/>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+          <Border x:Name="PastilleSon" Style="{StaticResource Pastille}"><TextBlock x:Name="TexteSon" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource Texte}"/></Border>
+          <Button x:Name="BoutonTheme" Style="{StaticResource Bouton2}" Height="40" FontSize="17" Margin="12,0,0,0" Padding="0"><TextBlock x:Name="TexteTheme" Margin="20,0"/></Button>
+          <Border Style="{StaticResource Pastille}"><TextBlock FontSize="17" Foreground="{DynamicResource Texte2}"><Run x:Name="Appareil"/><Run Text=" · "/><Run x:Name="Heure" FontWeight="SemiBold" Foreground="{DynamicResource Texte}"/></TextBlock></Border>
+        </StackPanel>
+      </DockPanel>
+      <Viewbox Grid.Row="1" StretchDirection="DownOnly" Margin="0,10">
+        <StackPanel Width="1180" HorizontalAlignment="Center" VerticalAlignment="Center">
+          <Grid Width="140" Height="140" HorizontalAlignment="Center" Margin="0,0,0,6">
+            <Ellipse x:Name="Anneau" Width="96" Height="96" Stroke="{DynamicResource Or}" StrokeThickness="3" RenderTransformOrigin="0.5,0.5"><Ellipse.RenderTransform><ScaleTransform/></Ellipse.RenderTransform></Ellipse>
+            <Ellipse Width="90" Height="90" Fill="{DynamicResource Haute}"/>
+            <Path Fill="{DynamicResource Or}" Data="M 8,18 H 36 A 4,4 0 0 1 40,22 V 40 A 4,4 0 0 1 36,44 H 8 A 4,4 0 0 1 4,40 V 22 A 4,4 0 0 1 8,18 Z" Width="44" Height="46" Stretch="None" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,4,0,0"/>
+            <Path Stroke="{DynamicResource Or}" StrokeThickness="5" Data="M 11,19 V 13 A 11,11 0 0 1 33,13 V 19" Width="44" Height="46" Stretch="None" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,4,0,0"/>
+          </Grid>
+          <TextBlock x:Name="Titre" FontSize="58" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"/>
+          <TextBlock x:Name="Motif" FontSize="24" Foreground="{DynamicResource Texte2}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="0,10,0,0"/>
+          <Border Style="{StaticResource CarteS}" HorizontalAlignment="Center" Margin="0,30,0,0" Padding="34,16">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock x:Name="ReouvertureTexte" FontSize="22" Foreground="{DynamicResource Texte2}" VerticalAlignment="Bottom" Margin="0,0,18,12"/>
+              <TextBlock x:Name="ReouvertureHeure" FontSize="64" FontWeight="SemiBold" Foreground="{DynamicResource Or}"/>
+              <TextBlock x:Name="ReouvertureDans" FontSize="22" Foreground="{DynamicResource Texte3}" VerticalAlignment="Bottom" Margin="18,0,0,12"/>
+            </StackPanel>
+          </Border>
+          <Grid Margin="0,30,0,0">
+            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="28"/><ColumnDefinition/></Grid.ColumnDefinitions>
+            <Border x:Name="CarteDemande" Style="{StaticResource CarteS}">
+              <StackPanel>
+                <TextBlock x:Name="DemanderTitre" FontSize="24" FontWeight="SemiBold" Foreground="{DynamicResource Texte}"/>
+                <TextBlock x:Name="DemanderAide" FontSize="17" Foreground="{DynamicResource Texte2}" TextWrapping="Wrap" Margin="0,6,0,18"/>
+                <WrapPanel x:Name="ChoixTemps" Margin="0,0,0,14"/>
+                <TextBox x:Name="AutreMinutes" Visibility="Collapsed" FontSize="18" Padding="12,10" Margin="0,0,0,12" MaxLength="3" Background="{DynamicResource Fond}" Foreground="{DynamicResource Texte}" BorderBrush="{DynamicResource Ligne}" CaretBrush="{DynamicResource Or}"/>
+                <Grid Margin="0,0,0,16">
+                  <TextBox x:Name="MotifDemande" FontSize="18" Padding="14,12" MaxLength="140" Background="{DynamicResource Fond}" Foreground="{DynamicResource Texte}" BorderBrush="{DynamicResource Ligne}" CaretBrush="{DynamicResource Or}"/>
+                  <TextBlock x:Name="MotifIndice" FontSize="18" Margin="17,13,0,0" Foreground="{DynamicResource Texte3}" IsHitTestVisible="False"/>
+                </Grid>
+                <Button x:Name="Envoyer" Style="{StaticResource Bouton}"><TextBlock x:Name="EnvoyerTexte"/></Button>
+                <Border x:Name="EtatDemande" Visibility="Collapsed" Margin="0,16,0,0" Background="{DynamicResource Fond}" BorderBrush="{DynamicResource Ligne}" BorderThickness="1" CornerRadius="12" Padding="16,12">
+                  <StackPanel Orientation="Horizontal">
+                    <Ellipse x:Name="Point" Width="10" Height="10" Fill="{DynamicResource Or}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                    <TextBlock x:Name="EtatDemandeTexte" FontSize="17" Foreground="{DynamicResource Texte2}" TextWrapping="Wrap" MaxWidth="440"/>
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+            </Border>
+            <Border Grid.Column="2" Style="{StaticResource CarteS}">
+              <StackPanel>
+                <TextBlock x:Name="OuvrirTitre" FontSize="24" FontWeight="SemiBold" Foreground="{DynamicResource Texte}"/>
+                <TextBlock x:Name="OuvrirAide" FontSize="17" Foreground="{DynamicResource Texte2}" TextWrapping="Wrap" Margin="0,6,0,18"/>
+                <WrapPanel x:Name="ChoixOuvrir" Margin="0,0,0,14"/>
+                <Grid Margin="0,0,0,16">
+                  <PasswordBox x:Name="Code" FontSize="22" Padding="14,10" MaxLength="32" Background="{DynamicResource Fond}" Foreground="{DynamicResource Or}" BorderBrush="{DynamicResource Ligne}" CaretBrush="{DynamicResource Or}"/>
+                  <TextBlock x:Name="CodeIndice" FontSize="18" Margin="17,13,0,0" Foreground="{DynamicResource Texte3}" IsHitTestVisible="False"/>
+                </Grid>
+                <Button x:Name="Ouvrir" Style="{StaticResource Bouton2}"><TextBlock x:Name="OuvrirTexte"/></Button>
+                <TextBlock x:Name="CodeNote" Visibility="Collapsed" FontSize="17" TextWrapping="Wrap" Margin="2,14,0,0"/>
+              </StackPanel>
+            </Border>
+          </Grid>
+        </StackPanel>
+      </Viewbox>
+      <DockPanel Grid.Row="2">
+        <TextBlock x:Name="Protege" DockPanel.Dock="Right" FontSize="16" Foreground="{DynamicResource Texte3}"/>
+        <TextBlock x:Name="Ctrl" FontSize="16" Foreground="{DynamicResource Texte3}"/>
+      </DockPanel>
+    </Grid>
+    <Border x:Name="Themes" Visibility="Collapsed" Background="#CC000000">
+      <Border Style="{StaticResource CarteS}" MaxWidth="1100" MaxHeight="760" Margin="60" VerticalAlignment="Center">
+        <DockPanel>
+          <DockPanel DockPanel.Dock="Top" Margin="0,0,0,18">
+            <Button x:Name="FermerThemes" DockPanel.Dock="Right" Style="{StaticResource Bouton2}" Height="42" FontSize="17"><TextBlock x:Name="FermerThemesTexte" Margin="20,0"/></Button>
+            <TextBlock x:Name="ThemesTitre" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" VerticalAlignment="Center"/>
+          </DockPanel>
+          <ScrollViewer VerticalScrollBarVisibility="Auto"><WrapPanel x:Name="ListeThemes"/></ScrollViewer>
+        </DockPanel>
+      </Border>
+    </Border>
+  </Grid>
+</Window>
+"@
+$xamlAutre = @"
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None" ResizeMode="NoResize" Topmost="True" ShowInTaskbar="False" ShowActivated="False" FontFamily="Segoe UI" Width="800" Height="600">
+  <Grid>
+    <Canvas x:Name="Decor" IsHitTestVisible="False" ClipToBounds="True"/>
+    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+      <Grid Width="66" Height="42" HorizontalAlignment="Center"><Ellipse Stroke="{DynamicResource Or}" StrokeThickness="4"/><Ellipse Width="18" Height="18" Fill="{DynamicResource Or}"/></Grid>
+      <TextBlock x:Name="Titre" FontSize="40" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" Margin="0,18,0,0" HorizontalAlignment="Center"/>
+      <TextBlock x:Name="Heure" FontSize="30" Foreground="{DynamicResource Or}" Margin="0,8,0,0" HorizontalAlignment="Center"/>
+    </StackPanel>
+  </Grid>
+</Window>
+"@
+
+function Puce($panneau, [string]$texte, $valeur, [scriptblock]$choisi) {
+    $t = New-Object System.Windows.Controls.Primitives.ToggleButton
+    $t.Style = $script:Principale.Resources['Puce']; $t.Content = $texte; $t.Tag = $valeur
+    $t.Add_Click({
+        param($s, $e)
+        foreach ($autre in $s.Parent.Children) { $autre.IsChecked = ($autre -eq $s) }
+        & $choisi $s.Tag
+    }.GetNewClosure())
+    $panneau.Children.Add($t) | Out-Null
+    return $t
+}
+function Duree([double]$secondes) {
+    $m = [int][math]::Ceiling([math]::Max(0, $secondes) / 60)
+    if ($m -ge 60) { return (Txt 'verrou_ecran.duree_h' @{ h = [int][math]::Floor($m / 60); m = ('{0:00}' -f ($m % 60)) }) }
+    return (Txt 'verrou_ecran.duree_m' @{ m = $m })
+}
+
+# Le code de gestion part à Home Assistant par l'agent (SYSTEM), dans un fichier que son auteur ne peut ni relire ni
+# rouvrir (comme pour les messages bloquants). Rien n'est vérifié ici.
+function CodeFichier([string]$json) {
+    $nom = Join-Path $Dossier ('code-{0}.json' -f [DateTime]::UtcNow.Ticks)
+    $sec = New-Object System.Security.AccessControl.FileSecurity
+    $sec.SetAccessRuleProtection($true, $false)
+    foreach ($sid in @('S-1-5-18', 'S-1-5-32-544')) {
+        $sec.AddAccessRule((New-Object System.Security.AccessControl.FileSystemAccessRule((New-Object System.Security.Principal.SecurityIdentifier($sid)), 'FullControl', 'Allow')))
+    }
+    $sec.AddAccessRule((New-Object System.Security.AccessControl.FileSystemAccessRule((New-Object System.Security.Principal.SecurityIdentifier('S-1-3-4')), 'ReadAttributes', 'Allow')))
+    $fs = New-Object System.IO.FileStream($nom, [System.IO.FileMode]::CreateNew, [System.Security.AccessControl.FileSystemRights]::Write, [System.IO.FileShare]::None, 4096, [System.IO.FileOptions]::None, $sec)
+    try { $o = [System.Text.Encoding]::UTF8.GetBytes($json); $fs.Write($o, 0, $o.Length) } finally { $fs.Dispose() }
+}
+
+function Textes {
+    $f = $script:Principale
+    $f.FindName('Titre').Text = Txt 'verrou_ecran.titre'
+    $f.FindName('TexteSon').Text = [char]::ConvertFromUtf32(0x1F507) + ' ' + (Txt 'verrou_ecran.son_coupe')
+    $f.FindName('TexteTheme').Text = Txt 'verrou_ecran.theme'
+    $f.FindName('DemanderTitre').Text = Txt 'verrou_ecran.demander_titre'
+    $f.FindName('DemanderAide').Text = Txt 'verrou_ecran.demander_aide'
+    $f.FindName('MotifIndice').Text = Txt 'verrou_ecran.motif_indice'
+    $f.FindName('EnvoyerTexte').Text = Txt 'verrou_ecran.envoyer'
+    $f.FindName('OuvrirTitre').Text = Txt 'verrou_ecran.ouvrir_titre'
+    $f.FindName('OuvrirAide').Text = Txt 'verrou_ecran.ouvrir_aide'
+    $f.FindName('CodeIndice').Text = Txt 'verrou_ecran.code_indice'
+    $f.FindName('OuvrirTexte').Text = Txt 'verrou_ecran.ouvrir_bouton'
+    $f.FindName('Ctrl').Text = Txt 'verrou_ecran.ctrl'
+    $f.FindName('Protege').Text = (Txt 'verrou_ecran.protege') + ' · Vision ' + [string](Prop $script:Etat 'version' '')
+    $f.FindName('ThemesTitre').Text = Txt 'verrou_ecran.theme'
+    $f.FindName('FermerThemesTexte').Text = Txt 'verrou_ecran.fermer'
+    $f.FindName('Appareil').Text = [string](Prop $script:Etat 'appareil' $env:COMPUTERNAME)
+    $f.FindName('CarteDemande').Visibility = $(if ([bool](Prop $script:Etat 'demandes' $true)) { 'Visible' } else { 'Collapsed' })
+    $f.FindName('PastilleSon').Visibility = $(if ([bool](Prop $script:Etat 'couper_son' $true)) { 'Visible' } else { 'Collapsed' })
+    $p = $f.FindName('ChoixTemps'); $p.Children.Clear()
+    foreach ($m in @(Prop $script:Etat 'choix' @(15, 30, 60, 120))) {
+        $t = Puce $p (Txt 'verrou_ecran.min' @{ n = [int]$m }) ([int]$m) { param($v) $script:ChoixTemps = [int]$v; $script:Principale.FindName('AutreMinutes').Visibility = 'Collapsed' }
+        if ([int]$m -eq $script:ChoixTemps) { $t.IsChecked = $true }
+    }
+    [void](Puce $p (Txt 'verrou_ecran.autre') 0 { param($v) $script:ChoixTemps = 0; $b = $script:Principale.FindName('AutreMinutes'); $b.Visibility = 'Visible'; [void]$b.Focus() })
+    $p = $f.FindName('ChoixOuvrir'); $p.Children.Clear()
+    foreach ($m in @(15, 30, 60)) {
+        $t = Puce $p (Txt 'verrou_ecran.min' @{ n = $m }) $m { param($v) $script:ChoixOuvrir = [int]$v }
+        if ($m -eq $script:ChoixOuvrir) { $t.IsChecked = $true }
+    }
+    foreach ($a in $script:Fenetres) { if ($a -ne $f) { $a.FindName('Titre').Text = Txt 'verrou_ecran.titre' } }
+}
+
+function Rafraichir {
+    $f = $script:Principale
+    $maintenant = [DateTimeOffset]::Now.ToUnixTimeSeconds()
+    $heure = (Get-Date).ToString('t')
+    $f.FindName('Heure').Text = $heure
+    $motif = [string](Prop $script:Etat 'motif' '')
+    $f.FindName('Motif').Text = $motif
+    $f.FindName('Motif').Visibility = $(if ($motif) { 'Visible' } else { 'Collapsed' })
+    $r = [double](Prop $script:Etat 'reouverture' 0)
+    if ($r -gt $maintenant) {
+        $f.FindName('ReouvertureTexte').Text = Txt 'verrou_ecran.reouverture'
+        $f.FindName('ReouvertureHeure').Text = [string](Prop $script:Etat 'reouverture_texte' '')
+        $f.FindName('ReouvertureDans').Text = Txt 'verrou_ecran.dans' @{ duree = (Duree ($r - $maintenant)) }
+        $f.FindName('ReouvertureHeure').Visibility = 'Visible'; $f.FindName('ReouvertureDans').Visibility = 'Visible'
+    } else {
+        $f.FindName('ReouvertureTexte').Text = Txt 'verrou_ecran.sans_reouverture'
+        $f.FindName('ReouvertureTexte').Margin = '0'
+        $f.FindName('ReouvertureHeure').Visibility = 'Collapsed'; $f.FindName('ReouvertureDans').Visibility = 'Collapsed'
+    }
+    foreach ($a in $script:Fenetres) {
+        if ($a -ne $f) { $a.FindName('Heure').Text = $(if ($r -gt $maintenant) { (Txt 'verrou_ecran.reouverture') + ' ' + [string](Prop $script:Etat 'reouverture_texte' '') } else { $heure }) }
+    }
+    # La demande en cours, ou l'attente avant de redemander, ou celle que l'on vient d'envoyer.
+    $d = Prop $script:Etat 'demande' $null
+    $texte = ''
+    if ($null -ne $d) { $texte = Txt 'verrou_ecran.attente' @{ min = [int](Prop $d 'minutes' 0); heure = [string](Prop $d 'heure' '') } }
+    elseif ([string](Prop $script:Etat 'redemander_texte' '')) { $texte = Txt 'verrou_ecran.redemander' @{ heure = [string](Prop $script:Etat 'redemander_texte' '') } }
+    elseif (((Get-Date) - $script:EnvoiA).TotalSeconds -lt 90) { $texte = Txt 'verrou_ecran.envoyee' }
+    $f.FindName('EtatDemandeTexte').Text = $texte
+    $f.FindName('EtatDemande').Visibility = $(if ($texte) { 'Visible' } else { 'Collapsed' })
+    $f.FindName('Envoyer').IsEnabled = (-not $texte -or $null -eq $d) -and -not [string](Prop $script:Etat 'redemander_texte' '') -and ((Get-Date) - $script:EnvoiA).TotalSeconds -ge 20
+    # La réponse au code, déposée par l'agent (texte déjà dans la bonne langue).
+    $c = Prop $script:Etat 'code' $null
+    $note = $f.FindName('CodeNote')
+    if ($null -ne $c -and [string](Prop $c 'texte' '')) {
+        $note.Text = [string]$c.texte
+        $note.Foreground = $script:Principale.Resources[$(if ([bool](Prop $c 'ok' $false)) { 'Vert' } else { 'Rouge' })]
+        $note.Visibility = 'Visible'
+    } elseif (((Get-Date) - $script:CodeA).TotalSeconds -lt 30) {
+        $note.Text = [string](Prop (Prop $script:Etat 'textes' $null) 'code.verification' '')
+        $note.Foreground = $script:Principale.Resources['Texte2']; $note.Visibility = 'Visible'
+    } else { $note.Visibility = 'Collapsed' }
+}
+
+function Envoyer {
+    $f = $script:Principale
+    $m = $script:ChoixTemps
+    if ($m -le 0) { $n = 0; [void][int]::TryParse(([string]$f.FindName('AutreMinutes').Text).Trim(), [ref]$n); $m = $n }
+    if ($m -le 0) { [void]$f.FindName('AutreMinutes').Focus(); return }
+    $m = [math]::Min(240, [math]::Max(5, $m))
+    $motif = ([string]$f.FindName('MotifDemande').Text).Trim()
+    try {
+        $json = @{ genre = 'temps'; minutes = $m; motif = $motif } | ConvertTo-Json -Compress
+        Set-Content -Path (Join-Path $Dossier ('demande-{0}.json' -f [DateTime]::UtcNow.Ticks)) -Value $json -Encoding UTF8
+        $script:EnvoiA = Get-Date
+        $f.FindName('MotifDemande').Text = ''
+    } catch { }
+    Rafraichir
+}
+function OuvrirCode {
+    $pb = $script:Principale.FindName('Code')
+    $code = $pb.Password; $pb.Clear()
+    if (-not $code -or ((Get-Date) - $script:CodeA).TotalSeconds -lt 15) { return }
+    try {
+        CodeFichier ((@{ ouvrir = [int]$script:ChoixOuvrir; code = $code } | ConvertTo-Json -Compress))
+        $script:CodeA = Get-Date
+    } catch { }
+    $code = $null
+    Rafraichir
+}
+
+function ListeThemes {
+    $liste = $script:Principale.FindName('ListeThemes'); $liste.Children.Clear()
+    $noms = Prop $script:Etat 'noms_themes' $null
+    foreach ($cle in $script:Themes.Keys) {
+        $p = $script:Themes[$cle]
+        $b = New-Object System.Windows.Controls.Button
+        $b.Style = $script:Principale.Resources['Bouton2']; $b.Width = 190; $b.Height = 112; $b.Margin = '0,0,14,14'; $b.Tag = $cle
+        $g = New-Object System.Windows.Controls.Grid
+        $fond = New-Object System.Windows.Controls.Border
+        $fond.Width = 160; $fond.Height = 56; $fond.CornerRadius = 10; $fond.Background = Pinceau ([string]$p.Fond)
+        $fond.BorderBrush = Pinceau $(if ($cle -eq $script:ThemeNom) { [string]$p.Or } else { [string]$p.Ligne }); $fond.BorderThickness = $(if ($cle -eq $script:ThemeNom) { 3 } else { 1 })
+        $rang = New-Object System.Windows.Controls.StackPanel; $rang.Orientation = 'Horizontal'; $rang.HorizontalAlignment = 'Center'; $rang.VerticalAlignment = 'Center'
+        foreach ($k in 'Carte', 'Or', 'Texte') {
+            $e = New-Object System.Windows.Shapes.Ellipse; $e.Width = 22; $e.Height = 22; $e.Margin = '4,0'; $e.Fill = Pinceau ([string]$p[$k]); $rang.Children.Add($e) | Out-Null
+        }
+        $fond.Child = $rang
+        $pile = New-Object System.Windows.Controls.StackPanel
+        $pile.Children.Add($fond) | Out-Null
+        $nom = New-Object System.Windows.Controls.TextBlock
+        $affiche = [string](Prop $noms ([string]$p.Horloge) $cle)
+        $nom.Text = $affiche; $nom.FontSize = 16; $nom.Margin = '0,8,0,0'; $nom.HorizontalAlignment = 'Center'
+        $pile.Children.Add($nom) | Out-Null
+        $b.Content = $pile
+        $b.Add_Click({
+            param($s, $e)
+            AppliquerTheme ([string]$s.Tag)
+            ThemeGarder ([string]$s.Tag)
+            $script:Principale.FindName('Themes').Visibility = 'Collapsed'
+        })
+        $liste.Children.Add($b) | Out-Null
+    }
+}
+
+function Sortir {
+    $script:Sortie = $true
+    try {
+        if (Test-Path $script:SonChemin) {
+            if (([string](Get-Content $script:SonChemin -Raw)).Trim() -eq '0') { [void][VisionVerrouSon.Volume]::Couper($false) }
+            Remove-Item $script:SonChemin -Force -ErrorAction SilentlyContinue
+        }
+    } catch { }
+    foreach ($f in $script:Fenetres) { try { $f.Close() } catch { } }
+    [System.Windows.Threading.Dispatcher]::CurrentDispatcher.InvokeShutdown()
+}
+
+function AuDessus {
+    $pas = [uint32](0x0001 -bor 0x0002 -bor 0x0010)
+    foreach ($f in $script:Fenetres) {
+        $h = (New-Object System.Windows.Interop.WindowInteropHelper $f).Handle
+        if ($h -ne [IntPtr]::Zero) { [void][VisionVerrou.Natif]::SetWindowPos($h, [IntPtr](-1), 0, 0, 0, 0, $pas) }
+    }
+    # Le gestionnaire des tâches, l'écran de sécurité et les demandes d'élévation gardent la main : on ne leur vole pas.
+    $premier = [VisionVerrou.Natif]::GetForegroundWindow()
+    $pid2 = 0; [void][VisionVerrou.Natif]::GetWindowThreadProcessId($premier, [ref]$pid2)
+    if ($pid2 -eq $PID) { return }
+    $nom = ''
+    try { $nom = (Get-Process -Id $pid2 -ErrorAction Stop).ProcessName.ToLowerInvariant() } catch { }
+    if (@('taskmgr', 'logonui', 'consent', 'lockapp', 'credentialuibroker') -contains $nom) { return }
+    try { [void]$script:Principale.Activate() } catch { }
+}
+
+function Tour {
+    if ($script:Sortie) { return }
+    $script:Tours++
+    $nouveau = LireEtat
+    if ($null -ne $script:Etat -and -not [bool](Prop $script:Etat 'actif' $true)) { Sortir; return }
+    if ($nouveau) { Textes }
+    Rafraichir
+    AuDessus
+    # Le son reste coupé tant que l'écran est là (sauf si Home Assistant ne le veut pas).
+    if ([bool](Prop $script:Etat 'couper_son' $true)) {
+        $m = [VisionVerrouSon.Volume]::Muet()
+        if ($m -eq 0) {
+            if (-not (Test-Path $script:SonChemin)) { try { Set-Content -Path $script:SonChemin -Value '0' -Encoding ASCII } catch { } }
+            [void][VisionVerrouSon.Volume]::Couper($true)
+        }
+    }
+    if ($script:Tours % 2 -eq 0) { try { Set-Content -Path $script:VivantChemin -Value ([DateTime]::UtcNow.Ticks) -Encoding ASCII } catch { } }
+}
+
+# ------------------------------------------------------------------ Démarrage
+[void](LireEtat)
+$script:Principale = [Windows.Markup.XamlReader]::Parse($xamlPrincipale)
+$script:Fenetres = @($script:Principale)
+$ecrans = @([System.Windows.Forms.Screen]::AllScreens)
+$primaire = @($ecrans | Where-Object { $_.Primary })[0]
+if ($null -eq $primaire) { $primaire = $ecrans[0] }
+foreach ($e in $ecrans) {
+    if ($e -eq $primaire) { continue }
+    $script:Fenetres += [Windows.Markup.XamlReader]::Parse($xamlAutre)
+}
+$script:ThemeNom = ThemeVoulu
+foreach ($k in 'Fond', 'Carte', 'Haute', 'Ligne', 'Or', 'OrSombre', 'Vert', 'Rouge', 'Texte', 'Texte2', 'Texte3') {
+    foreach ($f in $script:Fenetres) { $f.Resources[$k] = Pinceau ([string]$script:Themes[$script:ThemeNom][$k]) }
+}
+Textes
+$f = $script:Principale
+$f.FindName('Envoyer').Add_Click({ Envoyer })
+$f.FindName('Ouvrir').Add_Click({ OuvrirCode })
+$f.FindName('Code').Add_KeyDown({ param($s, $e) if ($e.Key -eq 'Return') { OuvrirCode } })
+$f.FindName('Code').Add_PasswordChanged({ param($s, $e) $script:Principale.FindName('CodeIndice').Visibility = $(if ($s.Password) { 'Collapsed' } else { 'Visible' }) })
+$f.FindName('MotifDemande').Add_TextChanged({ param($s, $e) $script:Principale.FindName('MotifIndice').Visibility = $(if ($s.Text) { 'Collapsed' } else { 'Visible' }) })
+$f.FindName('BoutonTheme').Add_Click({ ListeThemes; $script:Principale.FindName('Themes').Visibility = 'Visible' })
+$f.FindName('FermerThemes').Add_Click({ $script:Principale.FindName('Themes').Visibility = 'Collapsed' })
+# L'anneau du cadenas respire.
+$anneau = $f.FindName('Anneau')
+$sbA = New-Object System.Windows.Media.Animation.Storyboard
+$sbA.Children.Add((Anim $anneau '(UIElement.RenderTransform).(ScaleTransform.ScaleX)' 1 1.55 0 2.4))
+$sbA.Children.Add((Anim $anneau '(UIElement.RenderTransform).(ScaleTransform.ScaleY)' 1 1.55 0 2.4))
+$sbA.Children.Add((Anim $anneau 'Opacity' 0.7 0 0 2.4))
+
+$i = 0
+foreach ($w in $script:Fenetres) {
+    $ecran = $(if ($w -eq $script:Principale) { $primaire } else { @($ecrans | Where-Object { $_ -ne $primaire })[$i++] })
+    $w.Tag = $ecran
+    $w.Add_Closing({ param($s, $e) if (-not $script:Sortie) { $e.Cancel = $true } })
+    $w.Add_SourceInitialized({
+        param($s, $e)
+        $b = $s.Tag.Bounds
+        $h = (New-Object System.Windows.Interop.WindowInteropHelper $s).Handle
+        [void][VisionVerrou.Natif]::SetWindowPos($h, [IntPtr](-1), $b.X, $b.Y, $b.Width, $b.Height, [uint32]0x0040)
+    })
+    $w.Add_ContentRendered({ param($s, $e) Effets ($s.FindName('Decor')) $script:Themes[$script:ThemeNom] (EffetDe $script:ThemeNom) $s })
+    $w.Show()
+}
+$sbA.Begin($script:Principale, $true)
+[void]$script:Principale.Activate()
+
+$minuterie = New-Object System.Windows.Threading.DispatcherTimer
+$minuterie.Interval = [TimeSpan]::FromSeconds(1)
+$minuterie.Add_Tick({ try { Tour } catch { } })
+$minuterie.Start()
+try { Tour } catch { }
+[System.Windows.Threading.Dispatcher]::Run()
+'@
+
+# 1.96.0 : le compte à rebours avant une fermeture (Sync-Compteur).
+$script:CompteurSource = @'
+param([string]$Dossier)
+# 1.96.0 : le compte à rebours avant une fermeture, en bas à droite de l'écran (à la place du bonhomme « trop de
+# bruit »). Lancé par l'agent dans la session de l'utilisateur ; il lit compteur.json (écrit par l'agent seul) chaque
+# seconde et s'en va de lui-même quand l'heure est passée ou que la fermeture n'est plus annoncée. Il ne prend ni le
+# clavier ni la souris (les clics passent au travers) et n'apparaît pas dans Alt+Tab.
+
+$verrou = New-Object Threading.Mutex($false, 'Local\VisionCompteur')
+try { $tenu = $verrou.WaitOne(0) } catch [Threading.AbandonedMutexException] { $tenu = $true }
+if (-not $tenu) { exit 0 }
+
+Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
+Add-Type -Namespace VisionCompteur -Name Fenetre -MemberDefinition @"
+[System.Runtime.InteropServices.DllImport("user32.dll")] public static extern int GetWindowLong(System.IntPtr h, int i);
+[System.Runtime.InteropServices.DllImport("user32.dll")] public static extern int SetWindowLong(System.IntPtr h, int i, int v);
+"@
+
+# Les thèmes de Vision, glissés ici par l'agent : le compteur prend celui que l'utilisateur a choisi sur ce PC.
+# @@THEMES@@
+if (-not (Get-Variable -Scope Script -Name Themes -ErrorAction SilentlyContinue)) { $script:Themes = [ordered]@{} }
+$chemin = Join-Path $Dossier 'compteur.json'
+function Lire {
+    try { return (Get-Content -LiteralPath $chemin -Raw -Encoding UTF8 | ConvertFrom-Json) } catch { return $null }
+}
+function Pinceau([string]$c, [string]$defaut) {
+    if (-not $c) { $c = $defaut }
+    try { return New-Object System.Windows.Media.SolidColorBrush ([System.Windows.Media.ColorConverter]::ConvertFromString($c)) }
+    catch { return New-Object System.Windows.Media.SolidColorBrush ([System.Windows.Media.ColorConverter]::ConvertFromString($defaut)) }
+}
+$etat = Lire
+if ($null -eq $etat -or [double]$etat.fin -le [DateTimeOffset]::Now.ToUnixTimeSeconds()) { exit 0 }
+
+# 1.96.0 : combien de minutes avant une fermeture le compte à rebours paraît, choisi sur ce PC dans les réglages
+# de la fenêtre Vision (veille.json, « preavis », 10 par défaut). L'agent l'annonce jusqu'à une heure avant :
+# d'ici là, rien ne s'affiche.
+function Preavis {
+    $m = 10
+    try {
+        $v = (Get-Content (Join-Path $env:APPDATA 'Vision\veille.json') -Raw -Encoding UTF8 | ConvertFrom-Json).preavis
+        if ($null -ne $v -and [int]$v -ge 1) { $m = [math]::Min(60, [int]$v) }
+    } catch { }
+    return $m
+}
+$script:Fenetre = 60 * (Preavis)
+while ($true) {
+    $etat = Lire
+    $maintenant = [DateTimeOffset]::Now.ToUnixTimeSeconds()
+    if ($null -eq $etat -or [double]$etat.fin -le $maintenant) { exit 0 }
+    if (([double]$etat.fin - $maintenant) -le $script:Fenetre) { break }
+    Start-Sleep -Seconds 2
+    $script:Fenetre = 60 * (Preavis)
+}
+
+$xaml = @"
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent" Topmost="True" ShowInTaskbar="False"
+        ShowActivated="False" Focusable="False" ResizeMode="NoResize" Width="340" Height="120" FontFamily="Segoe UI">
+  <Grid x:Name="Scene" RenderTransformOrigin="0.5,0.5" Opacity="0">
+    <Grid.RenderTransform><TransformGroup><ScaleTransform x:Name="Echelle"/><TranslateTransform x:Name="Monte" Y="40"/></TransformGroup></Grid.RenderTransform>
+    <Ellipse x:Name="Halo" Width="150" Height="150" HorizontalAlignment="Left" Margin="-30,-15,0,-15" Opacity="0.5" IsHitTestVisible="False"/>
+    <Border x:Name="Bulle" CornerRadius="20" BorderThickness="1" Padding="16,12" Margin="8">
+      <Border.Effect><DropShadowEffect BlurRadius="18" ShadowDepth="3" Opacity="0.35"/></Border.Effect>
+      <StackPanel Orientation="Horizontal">
+        <Grid Width="62" Height="62">
+          <Ellipse x:Name="Piste" StrokeThickness="6"/>
+          <Path x:Name="Arc" StrokeThickness="6" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+          <TextBlock x:Name="Icone" FontSize="24" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Grid>
+        <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+          <TextBlock x:Name="Titre" FontSize="15"/>
+          <TextBlock x:Name="Reste" FontSize="32" FontWeight="SemiBold"/>
+          <TextBlock x:Name="Motif" FontSize="13" TextTrimming="CharacterEllipsis" MaxWidth="210"/>
+        </StackPanel>
+      </StackPanel>
+    </Border>
+  </Grid>
+</Window>
+"@
+$f = [Windows.Markup.XamlReader]::Parse($xaml)
+$c = @{}
+try {
+    $nom = [string]((Get-Content (Join-Path $env:APPDATA 'Vision\veille.json') -Raw -Encoding UTF8 | ConvertFrom-Json).theme)
+    if ($nom -and $script:Themes.Contains($nom)) { $c = $script:Themes[$nom] }
+} catch { }
+if (-not $c.Count -and $script:Themes.Contains('Vision')) { $c = $script:Themes['Vision'] }
+$or = Pinceau ([string]$c.Or) '#FFF2C14E'
+$f.FindName('Bulle').Background = Pinceau ([string]$c.Carte) '#FF27111A'
+$f.FindName('Bulle').BorderBrush = Pinceau ([string]$c.Ligne) '#FF4C2231'
+$f.FindName('Piste').Stroke = Pinceau ([string]$c.Haute) '#FF361724'
+$f.FindName('Arc').Stroke = $or
+$f.FindName('Reste').Foreground = $or
+$f.FindName('Icone').Foreground = $or
+$f.FindName('Icone').Text = [char]::ConvertFromUtf32(0x23F3)
+$f.FindName('Titre').Foreground = Pinceau ([string]$c.Texte2) '#FFCDA8A6'
+$f.FindName('Motif').Foreground = Pinceau ([string]$c.Texte3) '#FF8C666C'
+$halo = New-Object System.Windows.Media.RadialGradientBrush
+$couleurOr = $or.Color; $transparent = $or.Color; $transparent.A = 0
+$halo.GradientStops.Add((New-Object System.Windows.Media.GradientStop($couleurOr, 0))); $halo.GradientStops.Add((New-Object System.Windows.Media.GradientStop($transparent, 1)))
+$f.FindName('Halo').Fill = $halo
+
+$zone = [System.Windows.SystemParameters]::WorkArea
+$f.Left = $zone.Right - $f.Width - 12; $f.Top = $zone.Bottom - $f.Height - 8
+$f.Add_SourceInitialized({
+    $h = (New-Object System.Windows.Interop.WindowInteropHelper $f).Handle
+    $ex = [VisionCompteur.Fenetre]::GetWindowLong($h, -20)
+    [void][VisionCompteur.Fenetre]::SetWindowLong($h, -20, ($ex -bor 0x20 -bor 0x80 -bor 0x08000000))
+})
+
+function Anim([string]$nom, [string]$prop, $de, $a, [double]$duree, [bool]$retour = $false, [bool]$toujours = $false) {
+    $d = New-Object System.Windows.Media.Animation.DoubleAnimation
+    if ($null -ne $de) { $d.From = [double]$de }
+    $d.To = [double]$a; $d.Duration = [TimeSpan]::FromSeconds($duree); $d.AutoReverse = $retour
+    if ($toujours) { $d.RepeatBehavior = [System.Windows.Media.Animation.RepeatBehavior]::Forever }
+    $e = New-Object System.Windows.Media.Animation.BackEase; $e.Amplitude = 0.4; $e.EasingMode = 'EaseOut'
+    if (-not $retour) { $d.EasingFunction = $e }
+    [System.Windows.Media.Animation.Storyboard]::SetTargetName($d, $nom)
+    [System.Windows.Media.Animation.Storyboard]::SetTargetProperty($d, (New-Object System.Windows.PropertyPath $prop))
+    return $d
+}
+$entree = New-Object System.Windows.Media.Animation.Storyboard
+$entree.Children.Add((Anim 'Scene' 'Opacity' 0 1 0.5)); $entree.Children.Add((Anim 'Monte' 'Y' 40 0 0.6))
+$respire = New-Object System.Windows.Media.Animation.Storyboard
+$respire.Children.Add((Anim 'Halo' 'Opacity' 0.25 0.75 1.2 $true $true))
+$alerte = New-Object System.Windows.Media.Animation.Storyboard
+$alerte.Children.Add((Anim 'Echelle' 'ScaleX' 1 1.06 0.5 $true $true)); $alerte.Children.Add((Anim 'Echelle' 'ScaleY' 1 1.06 0.5 $true $true))
+$script:Alerte = $false
+$script:Total = [math]::Max(60.0, [math]::Max([double]$script:Fenetre, [double]$etat.fin - [DateTimeOffset]::Now.ToUnixTimeSeconds()))
+
+function Dessiner {
+    $e = Lire
+    $maintenant = [DateTimeOffset]::Now.ToUnixTimeSeconds()
+    if ($null -eq $e -or [double]$e.fin -le $maintenant) { $f.Close(); return }
+    $reste = [double]$e.fin - $maintenant
+    if ($reste -gt $script:Total) { $script:Total = $reste }
+    $f.FindName('Titre').Text = [string]$e.titre
+    $f.FindName('Motif').Text = [string]$e.motif
+    $f.FindName('Motif').Visibility = $(if ([string]$e.motif) { 'Visible' } else { 'Collapsed' })
+    $f.FindName('Reste').Text = '{0}:{1:00}' -f [int][math]::Floor($reste / 60), [int]($reste % 60)
+    # L'arc : ce qui reste du temps annoncé, dans le sens des aiguilles d'une montre depuis midi.
+    $part = [math]::Min(0.9999, [math]::Max(0.0001, $reste / $script:Total))
+    $angle = 2 * [math]::PI * $part; $r = 28.0; $cx = 31.0; $cy = 31.0
+    $x = $cx + $r * [math]::Sin($angle); $y = $cy - $r * [math]::Cos($angle)
+    $grand = $(if ($part -gt 0.5) { 1 } else { 0 })
+    $f.FindName('Arc').Data = [System.Windows.Media.Geometry]::Parse(('M {0},{1} A {2},{2} 0 {3} 1 {4},{5}' -f $cx, ($cy - $r), $r, $grand, $x.ToString([Globalization.CultureInfo]::InvariantCulture), $y.ToString([Globalization.CultureInfo]::InvariantCulture)))
+    if ($reste -le 60 -and -not $script:Alerte) { $script:Alerte = $true; $alerte.Begin($f, $true) }
+}
+
+$f.Add_Loaded({ $entree.Begin($f); $respire.Begin($f, $true); Dessiner })
+$minuterie = New-Object System.Windows.Threading.DispatcherTimer
+$minuterie.Interval = [TimeSpan]::FromSeconds(1)
+$minuterie.Add_Tick({ try { Dessiner } catch { } })
+$minuterie.Start()
+$f.Add_Closed({ $minuterie.Stop(); [System.Windows.Threading.Dispatcher]::CurrentDispatcher.InvokeShutdown() })
+$f.Show()
+[System.Windows.Threading.Dispatcher]::Run()
+'@
+
 # Script exécuté dans la session de l'utilisateur pour afficher une vraie
 # notification Windows. Il doit tourner sous Windows PowerShell 5.1 :
 # PowerShell 7 ne sait pas parler à WinRT.
@@ -1956,6 +3146,27 @@ $script:Themes = [ordered]@{
     'Banquise' = @{ Fond = '#FFE9F4FB'; Carte = '#FFF8FCFF'; Haute = '#FFE4EAEE'; Ligne = '#FFC5DDEC'; Or = '#FF2F8FCB'; OrSombre = '#FFFFFFFF'; Vert = '#FF2E7D57'; Rouge = '#FFB3261E'; Texte = '#FF173247'; Texte2 = '#FF5C7C92'; Texte3 = '#FF8DA6B7'; Horloge = 'banquise' }
     'Lagon' = @{ Fond = '#FF06343B'; Carte = '#FF0C4750'; Haute = '#FF21565D'; Ligne = '#FF1A5F69'; Or = '#FFFF8A5B'; OrSombre = '#FF1A1408'; Vert = '#FF4CC38A'; Rouge = '#FFFF6B6B'; Texte = '#FFF3F0DC'; Texte2 = '#FF9CC7C2'; Texte3 = '#FF689493'; Horloge = 'lagon' }
     'Étincelle' = @{ Fond = '#FFFFF4CC'; Carte = '#FFFFFBEA'; Haute = '#FFECE8D7'; Ligne = '#FFEBD98F'; Or = '#FFD93A2B'; OrSombre = '#FFFFFFFF'; Vert = '#FF2E7D57'; Rouge = '#FFB3261E'; Texte = '#FF2B2416'; Texte2 = '#FF75683F'; Texte3 = '#FFA59970'; Horloge = 'etincelle' }
+    # 1.96.0 : thèmes d'applis et de jeux, aux couleurs proches de leur univers (noms à nous). Fx : l'effet de l'écran de blocage.
+    'Arene' = @{ Fond = '#FF141416'; Carte = '#FF1F1F23'; Haute = '#FF2C2C31'; Ligne = '#FF3A2A2B'; Or = '#FFDA292A'; OrSombre = '#FFFFFFFF'; Vert = '#FF4CC38A'; Rouge = '#FFFF6B6B'; Texte = '#FFF2EFEA'; Texte2 = '#FFB0A9A3'; Texte3 = '#FF77716C'; Horloge = 'arene'; Fx = 'braises' }
+    'Cubique' = @{ Fond = '#FF1E2A17'; Carte = '#FF2B3A20'; Haute = '#FF3A4A2B'; Ligne = '#FF4A5E35'; Or = '#FF7CBD3B'; OrSombre = '#FF102008'; Vert = '#FF4CC38A'; Rouge = '#FFFF6B6B'; Texte = '#FFF1EFE2'; Texte2 = '#FFB9C2A4'; Texte3 = '#FF828C6E'; Horloge = 'cubique'; Fx = 'pixels' }
+    'Archipel' = @{ Fond = '#FF071F3A'; Carte = '#FF0E2F52'; Haute = '#FF173E66'; Ligne = '#FF1F4C7A'; Or = '#FFFFB020'; OrSombre = '#FF1A1408'; Vert = '#FF4CC38A'; Rouge = '#FFFF6B6B'; Texte = '#FFF2F6FF'; Texte2 = '#FFA8C0DE'; Texte3 = '#FF6F88A6'; Horloge = 'archipel'; Fx = 'bulles' }
+    'Tempete' = @{ Fond = '#FF150F3A'; Carte = '#FF21185A'; Haute = '#FF2E2370'; Ligne = '#FF3D2F8C'; Or = '#FF2CC9FF'; OrSombre = '#FF06121A'; Vert = '#FF4CC38A'; Rouge = '#FFFF6B6B'; Texte = '#FFF6F3FF'; Texte2 = '#FFB8B0E6'; Texte3 = '#FF8078B0'; Horloge = 'tempete'; Fx = 'pluie' }
+    'Turbo' = @{ Fond = '#FF0B1B33'; Carte = '#FF12284A'; Haute = '#FF1A355E'; Ligne = '#FF234372'; Or = '#FFFF8A00'; OrSombre = '#FF1A0E00'; Vert = '#FF4CC38A'; Rouge = '#FFFF6B6B'; Texte = '#FFEAF2FF'; Texte2 = '#FF9FB6D8'; Texte3 = '#FF6A80A3'; Horloge = 'turbo'; Fx = 'vitesse' }
+    'Equipage' = @{ Fond = '#FF0A0D1C'; Carte = '#FF151A33'; Haute = '#FF1F2647'; Ligne = '#FF2A3358'; Or = '#FFE53935'; OrSombre = '#FFFFFFFF'; Vert = '#FF4CC38A'; Rouge = '#FFFF6B6B'; Texte = '#FFF1F4FF'; Texte2 = '#FFA3ACCC'; Texte3 = '#FF6C7494'; Horloge = 'equipage'; Fx = 'etoiles' }
+    'Legende' = @{ Fond = '#FF0F2420'; Carte = '#FF17332D'; Haute = '#FF21433B'; Ligne = '#FF2E5248'; Or = '#FFE8C15A'; OrSombre = '#FF1A1408'; Vert = '#FF4CC38A'; Rouge = '#FFFF6B6B'; Texte = '#FFF3EED9'; Texte2 = '#FFB3C2AE'; Texte3 = '#FF7D8E7A'; Horloge = 'legende'; Fx = 'lucioles' }
+    'Dresseur' = @{ Fond = '#FFF4F4F6'; Carte = '#FFFFFFFF'; Haute = '#FFE6E6EA'; Ligne = '#FFD6D6DC'; Or = '#FFE3350D'; OrSombre = '#FFFFFFFF'; Vert = '#FF2E7D57'; Rouge = '#FFB3261E'; Texte = '#FF1E1E24'; Texte2 = '#FF5E5E68'; Texte3 = '#FF93939C'; Horloge = 'dresseur'; Fx = 'bulles' }
+    'Stade' = @{ Fond = '#FF0B2516'; Carte = '#FF123521'; Haute = '#FF1A452C'; Ligne = '#FF235638'; Or = '#FFE6F24A'; OrSombre = '#FF141A02'; Vert = '#FF4CC38A'; Rouge = '#FFFF6B6B'; Texte = '#FFF0F7EF'; Texte2 = '#FFA9C7AE'; Texte3 = '#FF739278'; Horloge = 'stade'; Fx = 'confettis' }
+    'Faille' = @{ Fond = '#FF010A13'; Carte = '#FF0A1428'; Haute = '#FF13213A'; Ligne = '#FF1E2D44'; Or = '#FFC8AA6E'; OrSombre = '#FF1A1408'; Vert = '#FF4CC38A'; Rouge = '#FFFF6B6B'; Texte = '#FFF0E6D2'; Texte2 = '#FFA09B8C'; Texte3 = '#FF6B6759'; Horloge = 'faille'; Fx = 'lucioles' }
+    'Heros' = @{ Fond = '#FF1C222C'; Carte = '#FF28303C'; Haute = '#FF343D4B'; Ligne = '#FF41495A'; Or = '#FFF99E1A'; OrSombre = '#FF1A0E00'; Vert = '#FF4CC38A'; Rouge = '#FFFF6B6B'; Texte = '#FFF4F6F8'; Texte2 = '#FFAEB6C2'; Texte3 = '#FF78808C'; Horloge = 'heros'; Fx = 'halos' }
+    'Bagarre' = @{ Fond = '#FF1A0F3D'; Carte = '#FF2A1A5E'; Haute = '#FF382572'; Ligne = '#FF47308A'; Or = '#FFFFD21F'; OrSombre = '#FF1A1408'; Vert = '#FF4CC38A'; Rouge = '#FFFF6B6B'; Texte = '#FFFFFFFF'; Texte2 = '#FFC6B8F0'; Texte3 = '#FF8E80B8'; Horloge = 'bagarre'; Fx = 'etoiles' }
+    'Voyageur' = @{ Fond = '#FFF3EEE4'; Carte = '#FFFFFBF3'; Haute = '#FFE8E0CF'; Ligne = '#FFDCCFB6'; Or = '#FFB0863A'; OrSombre = '#FFFFFFFF'; Vert = '#FF2E7D57'; Rouge = '#FFB3261E'; Texte = '#FF2D2A3A'; Texte2 = '#FF6A6478'; Texte3 = '#FF99928F'; Horloge = 'voyageur'; Fx = 'lucioles' }
+    'Vice' = @{ Fond = '#FF1A0B26'; Carte = '#FF2A1240'; Haute = '#FF381A52'; Ligne = '#FF4A2268'; Or = '#FFFF3EA5'; OrSombre = '#FFFFFFFF'; Vert = '#FF4CC38A'; Rouge = '#FFFF6B6B'; Texte = '#FFFDEFFF'; Texte2 = '#FFD1A8E0'; Texte3 = '#FF9474A6'; Horloge = 'vice'; Fx = 'vitesse' }
+    'Rythme' = @{ Fond = '#FF06142B'; Carte = '#FF0B2142'; Haute = '#FF122E58'; Ligne = '#FF1B3D72'; Or = '#FF39FF8A'; OrSombre = '#FF041A0C'; Vert = '#FF4CC38A'; Rouge = '#FFFF6B6B'; Texte = '#FFE9FFF3'; Texte2 = '#FF8FC7B5'; Texte3 = '#FF5A8F80'; Horloge = 'rythme'; Fx = 'pixels' }
+    'Bonbon' = @{ Fond = '#FFFDEAF3'; Carte = '#FFFFF8FB'; Haute = '#FFF6DCE8'; Ligne = '#FFF0C6DA'; Or = '#FFE0399A'; OrSombre = '#FFFFFFFF'; Vert = '#FF2E7D57'; Rouge = '#FFB3261E'; Texte = '#FF35203A'; Texte2 = '#FF7A5E80'; Texte3 = '#FFA98FAE'; Horloge = 'bonbon'; Fx = 'confettis' }
+    'Direct' = @{ Fond = '#FF0E0E10'; Carte = '#FF18181B'; Haute = '#FF26262C'; Ligne = '#FF2F2F35'; Or = '#FF9146FF'; OrSombre = '#FFFFFFFF'; Vert = '#FF4CC38A'; Rouge = '#FFFF6B6B'; Texte = '#FFEFEFF1'; Texte2 = '#FFADADB8'; Texte3 = '#FF77777F'; Horloge = 'direct'; Fx = 'halos' }
+    'Studio' = @{ Fond = '#FF0F0F0F'; Carte = '#FF1C1C1C'; Haute = '#FF2A2A2A'; Ligne = '#FF333333'; Or = '#FFFF0033'; OrSombre = '#FFFFFFFF'; Vert = '#FF4CC38A'; Rouge = '#FFFF6B6B'; Texte = '#FFF1F1F1'; Texte2 = '#FFAAAAAA'; Texte3 = '#FF717171'; Horloge = 'studio'; Fx = 'halos' }
+    'Serveur' = @{ Fond = '#FF1E1F22'; Carte = '#FF2B2D31'; Haute = '#FF35373C'; Ligne = '#FF3F4147'; Or = '#FF5865F2'; OrSombre = '#FFFFFFFF'; Vert = '#FF4CC38A'; Rouge = '#FFFF6B6B'; Texte = '#FFF2F3F5'; Texte2 = '#FFB5BAC1'; Texte3 = '#FF80848E'; Horloge = 'serveur'; Fx = 'bulles' }
+    'Platine' = @{ Fond = '#FF121212'; Carte = '#FF181818'; Haute = '#FF282828'; Ligne = '#FF2A2A2A'; Or = '#FF1ED760'; OrSombre = '#FF04140A'; Vert = '#FF4CC38A'; Rouge = '#FFFF6B6B'; Texte = '#FFFFFFFF'; Texte2 = '#FFB3B3B3'; Texte3 = '#FF7A7A7A'; Horloge = 'platine'; Fx = 'halos' }
 }
 function NomTheme([string]$nom) {
     $p = $script:Themes[$nom]
@@ -1968,7 +3179,7 @@ function NomTheme([string]$nom) {
 $script:SvFichier = Join-Path $env:APPDATA 'Vision\veille.json'
 $script:SvPurger = $false
 function SvReglages() {
-    $r = @{ actif = $true; delai = 10; theme = 'Vision'; sombre = 'jamais'; style = 'doux'; fondCartes = $true; contourCartes = $false; animer = $true; masques = @(); cartes = @(); figees = @(); verrou = $false; windows = $null; cameras = 'auto' }
+    $r = @{ actif = $true; delai = 10; theme = 'Vision'; sombre = 'jamais'; style = 'doux'; fondCartes = $true; contourCartes = $false; animer = $true; masques = @(); cartes = @(); figees = @(); verrou = $false; windows = $null; cameras = 'auto'; preavis = 10 }
     try {
         if (Test-Path $script:SvFichier) {
             $lu = Get-Content $script:SvFichier -Raw -Encoding UTF8 | ConvertFrom-Json
@@ -1983,6 +3194,8 @@ function SvReglages() {
             if ($null -ne (Prop $lu 'verrou')) { $r.verrou = [bool](Prop $lu 'verrou') }
             if ($null -ne (Prop $lu 'windows')) { $r.windows = [bool](Prop $lu 'windows') }
             if (@('auto', 'direct', 'image') -contains [string](Prop $lu 'cameras')) { $r.cameras = [string](Prop $lu 'cameras') }
+            # 1.96.0 : combien de minutes avant une fermeture le compte à rebours paraît (compteur.ps1).
+            if ([int](Prop $lu 'preavis' 0) -ge 1) { $r.preavis = [math]::Min(60, [int](Prop $lu 'preavis' 10)) }
             # Faille 2.2-1 : le code de gestion ne vit plus sur le PC. Une ancienne empreinte, posée par
             # n'importe qui depuis l'onglet Réglages, ne vaut plus rien : on l'efface du profil.
             if ((Prop $lu 'codeHash' '') -or (Prop $lu 'codeSel' '')) { $script:SvPurger = $true }
@@ -1998,7 +3211,7 @@ function SvEcrire($r) {
     try {
         $d = Split-Path $script:SvFichier -Parent
         if (-not (Test-Path $d)) { New-Item -ItemType Directory -Path $d -Force | Out-Null }
-        (@{ actif = [bool]$r.actif; delai = [int]$r.delai; theme = [string]$r.theme; sombre = [string]$r.sombre; style = [string]$r.style; fondCartes = [bool]$r.fondCartes; contourCartes = [bool]$r.contourCartes; animer = [bool]$r.animer; masques = @($r.masques); cartes = @($r.cartes); figees = @($r.figees); verrou = [bool]$r.verrou; windows = $r.windows } | ConvertTo-Json -Compress) | Set-Content -Path $script:SvFichier -Encoding UTF8
+        (@{ actif = [bool]$r.actif; delai = [int]$r.delai; theme = [string]$r.theme; sombre = [string]$r.sombre; style = [string]$r.style; fondCartes = [bool]$r.fondCartes; contourCartes = [bool]$r.contourCartes; animer = [bool]$r.animer; masques = @($r.masques); cartes = @($r.cartes); figees = @($r.figees); verrou = [bool]$r.verrou; windows = $r.windows; preavis = [int]$r.preavis } | ConvertTo-Json -Compress) | Set-Content -Path $script:SvFichier -Encoding UTF8
     } catch { }
 }
 # 1.86.0 (point 14.4) : la variante sombre de chaque thème clair, calculée comme dans l'appli Android :
@@ -4289,6 +5502,25 @@ function PageReglages() {
     $carteT.Child.Children.Add((Txt (T 'reglages.theme_pour_fenetre') 11 'Texte2')) | Out-Null
     $Contenu.Children.Add($carteT) | Out-Null
 
+    # 1.96.0 : le délai du compte à rebours « Fermeture dans », choisi sur ce PC (JA, 19/12).
+    $Contenu.Children.Add((Section (T 'reglages.preavis'))) | Out-Null
+    $carteP = Carte
+    $delais = New-Object System.Windows.Controls.WrapPanel
+    foreach ($m in 1, 2, 5, 10, 15, 30, 60) {
+        $bp = New-Object System.Windows.Controls.Primitives.ToggleButton
+        $bp.Content = (T 'reglages.preavis_min' @{ n = $m }); $bp.Style = $W.Resources['Onglet']; $bp.Tag = $m
+        $bp.IsChecked = ([int]$r.preavis -eq $m); $bp.Margin = [System.Windows.Thickness]::new(0, 0, 6, 6)
+        $bp.Add_Click({
+            param($s, $e)
+            $rr = SvReglages; $rr.preavis = [int]$s.Tag; SvEcrire $rr
+            foreach ($b in $s.Parent.Children) { $b.IsChecked = ([int]$b.Tag -eq [int]$s.Tag) }
+        })
+        $delais.Children.Add($bp) | Out-Null
+    }
+    $carteP.Child.Children.Add($delais) | Out-Null
+    $carteP.Child.Children.Add((Txt (T 'reglages.preavis_aide') 11 'Texte2')) | Out-Null
+    $Contenu.Children.Add($carteP) | Out-Null
+
     $Contenu.Children.Add((Section (T 'reglages.acces'))) | Out-Null
     $carteA = Carte
     $hello = HelloDisponible
@@ -5576,14 +6808,23 @@ function Send-Codes {
         if ($null -eq $a) { continue }
         $uid = [string](Get-PropOrDefault $a 'uid' '')
         $retour = [ordered]@{ t = [string][DateTime]::UtcNow.Ticks; etat = 'reseau' }
-        $corps = @{ id = $Config.id; secret = $Config.secret; message = [int](Get-PropOrDefault $a 'message' 0); code = [string](Get-PropOrDefault $a 'code' '') }
+        # 1.96.0 : depuis l'écran de blocage, le code ouvre le PC pour « ouvrir » minutes (Home Assistant 2.5.12.31).
+        $ouvrir = [int](Get-PropOrDefault $a 'ouvrir' 0)
+        $corps = @{ id = $Config.id; secret = $Config.secret; code = [string](Get-PropOrDefault $a 'code' '') }
+        if ($ouvrir -gt 0) { $corps.ouvrir = $ouvrir } else { $corps.message = [int](Get-PropOrDefault $a 'message' 0) }
         $a = $null
         try {
             $r = Invoke-Ha -Chemin '/api/pc_parental/code' -Corps $corps -Config $Config
             $retour.etat = 'ok'
-            $ids = @(Get-PropOrDefault $r 'liberer' @())
-            if ($ids.Count) { Set-MessagesLiberes -Ids $ids }
-            Write-Journal 'Message bloquant levé par le code de gestion (vérifié par Home Assistant).'
+            if ($ouvrir -gt 0) {
+                $script:VerrouCodeRetour = @{ t = $retour.t; ok = $true; texte = (T 'verrou_ecran.ouvert' @{ min = $ouvrir }); quand = Get-Date }
+                $script:VerrouRelever = $true
+                Write-Journal "Écran de blocage : PC ouvert $ouvrir min par le code de gestion (vérifié par Home Assistant)."
+            } else {
+                $ids = @(Get-PropOrDefault $r 'liberer' @())
+                if ($ids.Count) { Set-MessagesLiberes -Ids $ids }
+                Write-Journal 'Message bloquant levé par le code de gestion (vérifié par Home Assistant).'
+            }
         } catch {
             $statut = 0
             try { $statut = [int]$_.Exception.Response.StatusCode } catch { }
@@ -5595,6 +6836,18 @@ function Send-Codes {
                 $retour['attente'] = [int](Get-PropOrDefault $refus 'attente' 0)
             }
             Write-Journal ("Code de gestion refusé par Home Assistant ({0})." -f $retour.etat) 'WARN'
+            if ($ouvrir -gt 0) {
+                $texte = switch ($retour.etat) {
+                    'faux' { T 'code.faux' @{ n = [int]$retour['restants'] } }
+                    'trop' { T 'code.trop' @{ min = [int][Math]::Ceiling([int]$retour['attente'] / 60) } }
+                    'aucun' { T 'code.aucun' }
+                    'verrouille' { T 'code.verrouille' }
+                    'ancien' { T 'code.ancien' }
+                    'inconnu' { T 'code.ancien' }
+                    default { T 'code.injoignable' }
+                }
+                $script:VerrouCodeRetour = @{ t = $retour.t; ok = $false; texte = $texte; quand = Get-Date }
+            }
         }
         $corps = $null
         if ($uid) { Set-MessageChamp -Uid $uid -Nom 'codeRetour' -Valeur ([pscustomobject]$retour) }
@@ -5742,6 +6995,10 @@ function Send-Demandes {
         if ($genre -eq 'temps') {
             # Une demande de temps part avec le prochain relevé, comme sur Android.
             $script:DemandeTemps = [int](Get-PropOrDefault $contenu 'minutes' 30)
+            $script:DemandeTempsMotif = ([string](Get-PropOrDefault $contenu 'motif' '')).Trim()
+            if ($script:DemandeTempsMotif.Length -gt 140) { $script:DemandeTempsMotif = $script:DemandeTempsMotif.Substring(0, 140) }
+            # Pendant un blocage, le relevé part tout de suite au lieu d'attendre la fin du tour.
+            $script:VerrouRelever = $true
             Remove-Item $f.FullName -Force -ErrorAction SilentlyContinue
             Write-Journal "Demande de temps : $($script:DemandeTemps) min."
             [void](Send-Message -Texte (T 'agent.demande_temps_envoyee' @{ min = $script:DemandeTemps }) -Titre 'Vision' -Secondes 8 -Son '')
@@ -7577,6 +8834,8 @@ function Start-Agent {
                 Write-Journal "Hors ligne depuis $([int]$minutes) min : PC laissé ouvert." 'WARN'
                 $script:AppsInterdites = @()
                 $decision = $null
+                try { Stop-EcranVerrou } catch { }
+                try { Sync-Compteur -Decision $null } catch { }
             }
         }
 
@@ -7646,17 +8905,24 @@ function Start-Agent {
 
             if ($decision.action -eq 'lock') {
                 $avertiPour = ''
-                # Boucle serrée : si la session est rouverte, on reverrouille
-                # tout de suite, sans attendre le prochain appel réseau.
+                try { Sync-Compteur -Decision $null } catch { }
+                # Boucle serrée : si l'écran disparaît (ou la session est rouverte, verrou de Windows), on le remet
+                # tout de suite, sans attendre le prochain appel réseau. 1.96.0 : une demande ou un code tapé sur
+                # l'écran de blocage part aussitôt, et le relevé suit sans attendre la fin du tour.
                 $fin = (Get-Date).AddSeconds($attente)
-                while ((Get-Date) -lt $fin) {
-                    Lock-Poste | Out-Null
+                $script:VerrouRelever = $false
+                while ((Get-Date) -lt $fin -and -not $script:VerrouRelever) {
+                    try { Set-EcranVerrou -Decision $decision } catch { Write-Journal "Écran de blocage : $_" 'WARN'; Lock-Poste | Out-Null }
                     try { Invoke-EchangeDepannage -Config $config } catch { }
+                    try { Send-Codes -Config $config } catch { }
+                    try { Send-Demandes -Config $config } catch { }
                     Start-Sleep -Seconds 2
                     Stop-LogicielsInterdits -Noms $script:AppsInterdites
                 }
                 continue
             }
+            # Le PC est ouvert : l'écran de blocage s'en va.
+            try { Stop-EcranVerrou } catch { Write-Journal "Écran de blocage : $_" 'WARN' }
 
             # Home Assistant previent avant de fermer, et envoie la phrase
             # toute faite : l'agent ne sait pas ce qui ferme ni pourquoi, il
@@ -7707,6 +8973,8 @@ function Start-Agent {
                 }
             }
             if (@($script:PreavisDits).Count -gt 200) { $script:PreavisDits = @($script:PreavisDits | Select-Object -Last 50) }
+            # 1.96.0 : le compte à rebours en bas à droite, les dix dernières minutes.
+            try { Sync-Compteur -Decision $decision } catch { Write-Journal "Compte à rebours : $_" 'WARN' }
 
             if ($prevenir -gt 0 -and $avertissement -and $avertiPour -ne $avertissement) {
                 Send-Avertissement -Texte (T 'agent.avertissement' @{ message = $avertissement })

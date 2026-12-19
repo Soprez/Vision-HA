@@ -170,6 +170,14 @@ def is_locked(rules: Iterable[dict[str, Any]], moment: datetime) -> bool:
     )
 
 
+def plage_en_cours(rules: Iterable[dict[str, Any]], moment: datetime) -> dict[str, Any] | None:
+    """2.5.12.31 : la plage de session qui ferme le PC à cet instant (la première), pour dire pourquoi."""
+    for rule in _actives(de_portee(rules, PORTEE_SESSION)):
+        if rule_covers(rule, moment):
+            return rule
+    return None
+
+
 def _boundaries(
     rules: Iterable[dict[str, Any]], depart: date
 ) -> list[datetime]:

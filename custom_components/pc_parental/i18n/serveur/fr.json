@@ -1021,5 +1021,13 @@
   "depannage.commande_ou_diagnostic": "Donnez une commande ou un diagnostic, pas les deux.",
   "depannage.diagnostic_inconnu": "Diagnostic inconnu : {nom}. Diagnostics disponibles : {connus}.",
   "depannage.trop_long": "La commande dépasse {maxi} caractères.",
-  "depannage.ordre_inconnu": "Aucune commande {id} dans le journal du dépannage."
+  "depannage.ordre_inconnu": "Aucune commande {id} dans le journal du dépannage.",
+  "ecran_verrou.raison_plage": "Plage horaire « {nom} » ({debut} – {fin}).",
+  "ecran_verrou.raison_plage_sans_nom": "Plage horaire ({debut} – {fin}).",
+  "ecran_verrou.raison_decideur": "{qui} a fermé l'ordinateur.",
+  "ecran_verrou.raison_ha": "Fermé par un {decideur} depuis Home Assistant.",
+  "ecran_verrou.raison_automatisation": "Fermé par une règle automatique.",
+  "ecran_verrou.raison_bruit": "Trop de bruit : coupure de {minutes} min.",
+  "ecran_verrou.raison_pause": "Pause générale.",
+  "ecran_verrou.raison_inconnue": "Fermé par un {decideur}."
 }

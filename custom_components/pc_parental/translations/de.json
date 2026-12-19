@@ -870,6 +870,10 @@
         "minutes": {
           "name": "Dauer",
           "description": "Dauer in Minuten. Lass 0 stehen, damit es bis zum nächsten Wechsel im Zeitplan gilt."
+        },
+        "motif": {
+          "name": "Grund",
+          "description": "Wird auf dem Sperrbildschirm des Geräts angezeigt (z. B. „Schnitt unter 12“). Leer: „eine automatische Regel“."
         }
       }
     },
@@ -2718,6 +2722,9 @@
       },
       "bruit_animation_son": {
         "name": "Ton der Lärm-Animation"
+      },
+      "ecran_verrou": {
+        "name": "Vision-Sperrbildschirm"
       }
     },
     "text": {

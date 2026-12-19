@@ -666,7 +666,8 @@ def recevoir(hass: HomeAssistant, store, pc: dict[str, Any], bloc: Any, maintena
         if seuil_coupure and n >= seuil_coupure:
             # 2.5.12.7 : la coupure, comme une fermeture Vision de N minutes (écran de blocage, réouverture seule à
             # l'échéance) ; un message à l'écran, les responsables prévenus ; la gradation repart de zéro.
-            store.set_override(pc, MODE_LOCKED, r["coupure_min"])
+            store.set_override(pc, MODE_LOCKED, r["coupure_min"],
+                               raison={"cle": "ecran_verrou.raison_bruit", "minutes": r["coupure_min"]})
             fin_coupure = time.time() + r["coupure_min"] * 60
             langue = textes.pour(hass, pc)
             _message(hass, store, pc, "son.coupure", n=n, minutes=r["coupure_min"], heure=textes.heure(fin_coupure, langue))

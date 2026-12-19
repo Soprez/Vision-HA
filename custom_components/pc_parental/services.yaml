@@ -14,6 +14,9 @@ lock:
           max: 1440
           unit_of_measurement: min
           mode: box
+    motif:
+      selector:
+        text: null
 unlock:
   fields:
     pc:

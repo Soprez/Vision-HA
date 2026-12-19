@@ -870,6 +870,10 @@
         "minutes": {
           "name": "Duration",
           "description": "Duration in minutes. Leave 0 to hold until the schedule's next change."
+        },
+        "motif": {
+          "name": "Reason",
+          "description": "Shown on the device's lock screen (e.g. “Average below 12”). Empty: “an automatic rule”."
         }
       }
     },
@@ -2718,6 +2722,9 @@
       },
       "bruit_animation_son": {
         "name": "Noise animation sound"
+      },
+      "ecran_verrou": {
+        "name": "Vision lock screen"
       }
     },
     "text": {

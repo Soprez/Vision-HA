@@ -201,6 +201,8 @@ class PcParentalCodeView(HomeAssistantView):
         pc = coord.store.by_secret(str(corps.get("id") or ""), str(corps.get("secret") or ""))
         if pc is None:
             return self.json({"ok": False, "error": "auth"}, status_code=401)
+        if "ouvrir" in corps:
+            return await self._ouvrir(coord, pc, corps)
         try:
             mid = int(corps.get("message"))
         except (TypeError, ValueError):
@@ -218,3 +220,24 @@ class PcParentalCodeView(HomeAssistantView):
                         suivi.get("titre"), pc.get("name") or pc["id"])
         await coord.store.async_save()
         return self.json({"ok": True, "liberer": [mid]})
+
+    async def _ouvrir(self, coord, pc: dict[str, Any], corps: dict[str, Any]) -> web.Response:
+        """2.5.12.31 : le code tapé sur l'écran de blocage de Vision (agent 1.96.0) ouvre ce PC pour un temps.
+
+        Corps : {"id", "secret", "code", "ouvrir": <minutes>}. Mêmes contrôles et mêmes limites d'essais qu'un
+        message bloquant ; la durée est ramenée à 15, 30, 60 ou 120 minutes. 200 : {"ok", "ouvert": <minutes>}.
+        """
+        from . import ecran_verrou
+        from .const import MODE_OPEN
+
+        statut, reponse = await verifier(self.hass, coord, pc, str(corps.get("code") or "")[:LONGUEUR_MAX + 8])
+        if statut != 200:
+            return self.json(reponse, status_code=statut)
+        minutes = ecran_verrou.minutes_ouvrir(corps.get("ouvrir"))
+        coord.store.set_override(pc, MODE_OPEN, minutes)
+        # La demande de temps en attente est réglée par l'ouverture sur place.
+        pc.pop("demande", None)
+        _LOGGER.warning("« %s » ouvert %s min sur place par le code de gestion, vérifié par Home Assistant.",
+                        pc.get("name") or pc["id"], minutes)
+        await coord.async_ecrire()
+        return self.json({"ok": True, "ouvert": minutes})

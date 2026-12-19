@@ -152,7 +152,7 @@ class LockNowButton(PcEntity, ButtonEntity):
     async def async_press(self) -> None:
         await appliquer(
             self.coordinator,
-            lambda: self.coordinator.store.set_override(self.pc, MODE_LOCKED),
+            lambda: self.coordinator.store.set_override(self.pc, MODE_LOCKED, raison={"cle": "ecran_verrou.raison_ha"}),
         )
 
 

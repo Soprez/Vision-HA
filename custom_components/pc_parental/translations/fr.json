@@ -870,6 +870,10 @@
         "minutes": {
           "name": "Durée",
           "description": "Durée en minutes. Laisse 0 pour tenir jusqu'au prochain basculement du planning."
+        },
+        "motif": {
+          "name": "Motif",
+          "description": "Affiché sur l'écran de blocage de l'appareil (ex. « Moyenne sous 12 »). Vide : « une règle automatique »."
         }
       }
     },
@@ -2718,6 +2722,9 @@
       },
       "bruit_animation_son": {
         "name": "Son de l'animation bruit"
+      },
+      "ecran_verrou": {
+        "name": "Écran de blocage Vision"
       }
     },
     "text": {

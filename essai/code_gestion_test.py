@@ -407,7 +407,8 @@ def test_agent_liberer_passe_par_home_assistant():
     assert "MsgCodeEnvoyer" in bloc and "MsgLever" not in bloc and "code_parent" not in bloc
     # Côté SYSTEM : le fichier part à /api/pc_parental/code et la réponse revient à la fenêtre.
     assert "Invoke-Ha -Chemin '/api/pc_parental/code'" in agent
-    assert agent.count("Send-Codes -Config") == 2
+    # 1.96.0 : un troisième appel, dans la boucle du PC verrouillé (le code tapé sur l'écran de Vision).
+    assert agent.count("Send-Codes -Config") == 3
     # Le code n'est jamais journalisé.
     send = agent[agent.index("function Send-Codes {"):agent.index("function Send-Accuses {")]
     assert not re.search(r"Write-Journal[^\n]*\$(corps|a)\.code", send)

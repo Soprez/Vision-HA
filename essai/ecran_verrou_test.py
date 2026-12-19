@@ -1,0 +1,249 @@
+"""2.5.12.31 / agent 1.96.0 : l'écran de blocage de Vision remplace la déconnexion d'un PC fermé.
+
+Ce qu'on vérifie :
+- le relevé d'un PC fermé porte `ecran_verrou` (mode, source, réouverture, demande en attente) ; rien quand il est
+  ouvert, rien sur un téléphone ;
+- l'interrupteur « Écran de blocage Vision » (par PC) repasse en mode « windows » (la déconnexion d'avant) ;
+- `POST /api/pc_parental/code` avec `ouvrir` : code juste, le PC s'ouvre (durée ramenée à 15/30/60/120 min) et la
+  demande en attente est réglée ; code faux, rien ne s'ouvre ; mêmes limites d'essais qu'un message bloquant ;
+- la demande de temps peut porter un mot (140 caractères au plus) ;
+- l'écran dit toujours pourquoi (plage horaire, Décideur, motif du service « Verrouiller », Home Assistant) ;
+- la prochaine fermeture dans l'heure part au PC (`fermeture_prevue`), le délai du compte à rebours se choisit
+  sur le PC ;
+- l'agent : écran protégé, repli sur la déconnexion, thèmes, compteur de fermeture, textes dans les 6 langues.
+
+Banc : le même que essai/code_gestion_test.py.
+    python -m pytest essai/ecran_verrou_test.py -q -o asyncio_mode=auto
+"""
+from __future__ import annotations
+
+import json
+import pathlib
+import re
+
+import pytest
+
+from code_gestion_test import (  # noqa: F401  (les fixtures du banc viennent avec)
+    BANC, CODE, DOMAIN, PC, TEL, _coord, _monter, _relever, _rodage, banc,
+)
+
+if BANC:
+    from code_gestion_test import _integrations, expected_lingering_tasks, expected_lingering_timers  # noqa: F401
+
+racine = pathlib.Path(__file__).resolve().parent.parent
+CLIENT = racine / "custom_components" / "pc_parental" / "client"
+AGENT = (CLIENT / "ha-parental-agent.ps1").read_text(encoding="utf-8-sig")
+
+
+def _source(nom: str) -> str:
+    debut = AGENT.index(f"$script:{nom} = @'")
+    return AGENT[debut:AGENT.index("\n'@", debut)]
+
+
+async def _fermer(hass, minutes=60, raison=None):
+    from custom_components.pc_parental.const import MODE_LOCKED
+
+    coord = _coord(hass)
+    coord.store.set_override(coord.store.pcs[PC[0]], MODE_LOCKED, minutes, raison=raison)
+    await coord.async_ecrire()
+
+
+async def _ouvrir(client, code, minutes=30, appareil=PC):
+    r = await client.post("/api/pc_parental/code",
+                          json={"id": appareil[0], "secret": appareil[2], "code": code, "ouvrir": minutes})
+    return r.status, await r.json()
+
+
+# ----------------------------------------------------------------------------- Home Assistant
+
+
+@banc
+def test_minutes_ramenees_aux_durees_proposees():
+    from custom_components.pc_parental import ecran_verrou as ev
+
+    assert [ev.minutes_ouvrir(m) for m in (1, 15, 20, 45, 61, 500)] == [15, 15, 15, 30, 60, 120]
+    assert ev.minutes_ouvrir("x") == 30 and ev.minutes_ouvrir(None) == 30
+
+
+@banc
+async def test_releve_d_un_pc_ferme(hass, hass_storage, hass_client_no_auth):
+    await _monter(hass, hass_storage)
+    client = await hass_client_no_auth()
+    await _rodage(hass, client)
+    assert "ecran_verrou" not in await _relever(client, PC)
+    await _fermer(hass)
+    rep = await _relever(client, PC)
+    assert rep["action"] == "lock"
+    ecran = rep["ecran_verrou"]
+    assert ecran["mode"] == "vision" and ecran["source"] == "override" and ecran["couper_son"] is True
+    assert ecran["reouverture"] > 0 and ecran["demande"] is None
+    # Un téléphone n'a pas d'écran de blocage de PC.
+    assert "ecran_verrou" not in await _relever(client, TEL)
+
+
+@banc
+async def test_demande_avec_un_mot(hass, hass_storage, hass_client_no_auth):
+    await _monter(hass, hass_storage)
+    client = await hass_client_no_auth()
+    await _rodage(hass, client)
+    await _fermer(hass)
+    r = await client.post("/api/pc_parental/poll", json={"id": PC[0], "secret": PC[2], "version": "1.96.0",
+                                                         "demande_temps": 30, "demande_temps_motif": "Exposé à finir " + "x" * 300})
+    assert r.status == 200
+    await hass.async_block_till_done()
+    ecran = (await r.json())["ecran_verrou"]
+    assert ecran["demande"]["minutes"] == 30 and ecran["redemander"] > 0
+    from homeassistant.components import persistent_notification as pn
+
+    notif = pn._async_get_or_create_notifications(hass)[f"{DOMAIN}_temps_{PC[0]}"]
+    assert "« Exposé à finir " in notif["message"] and "x" * 141 not in notif["message"]
+
+
+@banc
+async def test_code_juste_ouvre_le_pc(hass, hass_storage, hass_client_no_auth, caplog):
+    await _monter(hass, hass_storage)
+    client = await hass_client_no_auth()
+    await _rodage(hass, client)
+    await _fermer(hass)
+    _coord(hass).store.pcs[PC[0]]["demande"] = {"id": "abcd", "minutes": 30, "ts": 1}
+    statut, corps = await _ouvrir(client, CODE, 45)
+    assert statut == 200 and corps == {"ok": True, "ouvert": 30}
+    assert CODE not in caplog.text
+    pc = _coord(hass).store.pcs[PC[0]]
+    assert "demande" not in pc
+    rep = await _relever(client, PC)
+    assert rep["action"] == "none" and "ecran_verrou" not in rep
+
+
+@banc
+async def test_code_faux_n_ouvre_rien(hass, hass_storage, hass_client_no_auth):
+    from custom_components.pc_parental import code_gestion as cg
+
+    await _monter(hass, hass_storage)
+    client = await hass_client_no_auth()
+    await _rodage(hass, client)
+    await _fermer(hass)
+    for i in range(cg.ESSAIS_FAUX_MAX):
+        statut, corps = await _ouvrir(client, f"faux-{i}")
+        assert statut == 403
+    assert (await _ouvrir(client, CODE))[0] == 429
+    assert (await _relever(client, PC))["action"] == "lock"
+    # Sans code posé dans Home Assistant : rien ne s'ouvre non plus (ni authentification d'un autre appareil).
+    r = await client.post("/api/pc_parental/code", json={"id": PC[0], "secret": "faux", "code": CODE, "ouvrir": 30})
+    assert r.status == 401
+
+
+@banc
+async def test_interrupteur_remet_la_deconnexion(hass, hass_storage, hass_client_no_auth):
+    await _monter(hass, hass_storage)
+    client = await hass_client_no_auth()
+    await _rodage(hass, client)
+    await hass.async_block_till_done()
+    from homeassistant.helpers import entity_registry as er
+
+    reg = er.async_get(hass)
+    entite = reg.async_get_entity_id("switch", DOMAIN, f"{DOMAIN}_ecran_verrou_{PC[0]}")
+    assert entite and hass.states.get(entite).state == "on"
+    assert reg.async_get_entity_id("switch", DOMAIN, f"{DOMAIN}_ecran_verrou_{TEL[0]}") is None
+    await hass.services.async_call("switch", "turn_off", {"entity_id": entite}, blocking=True)
+    await _fermer(hass)
+    assert (await _relever(client, PC))["ecran_verrou"]["mode"] == "windows"
+
+
+@banc
+async def test_raison_toujours_dite(hass, hass_storage, hass_client_no_auth):
+    await _monter(hass, hass_storage)
+    client = await hass_client_no_auth()
+    await _rodage(hass, client)
+    # Le service « Verrouiller » : le motif de l'automatisation, ou « une règle de la maison ».
+    await hass.services.async_call(DOMAIN, "lock", {"pc": PC[1], "minutes": 30, "motif": "Moyenne sous 12"}, blocking=True)
+    assert (await _relever(client, PC))["ecran_verrou"]["motif"] == "Moyenne sous 12"
+    await hass.services.async_call(DOMAIN, "lock", {"pc": PC[1], "minutes": 30}, blocking=True)
+    assert (await _relever(client, PC))["ecran_verrou"]["motif"] == "Fermé par une règle automatique."
+    await _fermer(hass, raison={"cle": "ecran_verrou.raison_decideur", "qui": "Sam"})
+    assert (await _relever(client, PC))["ecran_verrou"]["motif"] == "Sam a fermé l'ordinateur."
+    # Une dérogation d'avant la 2.5.12.31, sans raison : la phrase générale, jamais rien.
+    await _fermer(hass)
+    assert (await _relever(client, PC))["ecran_verrou"]["motif"].startswith("Fermé par un ")
+    # La plage horaire, avec son nom et ses heures.
+    from custom_components.pc_parental.const import MODE_OPEN  # noqa: F401
+    coord = _coord(hass)
+    pc = coord.store.pcs[PC[0]]
+    coord.store.clear_override(pc)
+    pc["rules"] = [{"id": 1, "name": "Nuit", "start": 0, "end": 86399, "weekdays": [True] * 7, "enabled": True}]
+    await coord.async_ecrire()
+    rep = await _relever(client, PC)
+    assert rep["action"] == "lock" and rep["ecran_verrou"]["source"] == "planning"
+    assert rep["ecran_verrou"]["motif"] == "Plage horaire « Nuit » (00:00 – 23:59)."
+
+
+@banc
+async def test_fermeture_prevue_dans_l_heure(hass, hass_storage, hass_client_no_auth):
+    from datetime import timedelta
+
+    from homeassistant.util import dt as dt_util
+
+    await _monter(hass, hass_storage)
+    client = await hass_client_no_auth()
+    await _rodage(hass, client)
+    coord = _coord(hass)
+    pc = coord.store.pcs[PC[0]]
+    debut = dt_util.now() + timedelta(minutes=40)
+    s = debut.hour * 3600 + debut.minute * 60
+    pc["rules"] = [{"id": 1, "name": "Soir", "start": s, "end": (s + 3600) % 86400, "weekdays": [True] * 7, "enabled": True}]
+    await coord.async_ecrire()
+    rep = await _relever(client, PC)
+    assert rep["action"] == "none"
+    prevue = rep["fermeture_prevue"]
+    assert 30 * 60 < prevue["fin"] - dt_util.now().timestamp() <= 41 * 60 and prevue["motif"]
+    # Le préavis de l'administrateur (5 min par défaut) ne parle pas encore ; un téléphone ne reçoit rien de neuf.
+    assert "preavis" not in rep and "fermeture_prevue" not in await _relever(client, TEL)
+
+
+# ----------------------------------------------------------------------------- L'agent
+
+
+def test_agent_ecran_protege_avec_repli():
+    assert "public static int RunAsUserProtege(" in AGENT
+    # Le processus de l'écran : lancé suspendu, ACL posée (l'utilisateur ne peut pas le terminer), puis repris.
+    assert "(A;;0x101000;;;IU)" in AGENT and "ResumeThread" in AGENT
+    ecran = AGENT[AGENT.index("function Set-EcranVerrou"):AGENT.index("function Stop-EcranVerrou")]
+    # Sans bloc de Home Assistant, mode « windows », écran figé ou relancé trop souvent : la déconnexion d'avant.
+    assert ecran.count("Lock-Poste") >= 2 and "VerrouRepli" in ecran
+    assert "function Get-ModeVerrou" in AGENT and "'windows'" in AGENT[AGENT.index("function Get-ModeVerrou"):]
+    # Le gestionnaire des tâches et les écrans du système passent devant.
+    verrou = _source("VerrouSource")
+    for nom in ("taskmgr", "logonui", "consent"):
+        assert nom in verrou
+    assert "# @@THEMES@@" in verrou and "# @@THEMES@@" in _source("CompteurSource")
+
+
+def test_agent_theme_choisi_sur_l_appareil():
+    verrou = _source("VerrouSource")
+    # Le thème vit dans le profil de l'utilisateur, avec celui de la fenêtre Vision ; jamais imposé par Home Assistant.
+    assert "veille.json" in verrou and "theme" in verrou
+    themes = re.findall(r"Horloge = '([a-z0-9_]+)'", _source("TraySource"))
+    assert len(themes) >= 30
+    for fx in ("braises", "pixels", "bulles", "etoiles", "lucioles", "confettis", "pluie", "vitesse"):
+        assert f"Fx = '{fx}'" in AGENT
+
+
+def test_agent_delai_du_compte_a_rebours_choisi_sur_le_pc():
+    tray = _source("TraySource")
+    assert "preavis = 10" in tray and "preavis = [int]$r.preavis" in tray
+    assert "(Section (T 'reglages.preavis'))" in tray
+    compteur = _source("CompteurSource")
+    assert ").preavis" in compteur and "$script:Fenetre" in compteur
+    sync = AGENT[AGENT.index("function Sync-Compteur"):]
+    assert "'fermeture_prevue'" in sync[:2000] and "3630" in sync[:2000]
+
+
+def test_textes_dans_les_six_langues():
+    cles = None
+    for langue in ("fr", "en", "de", "es", "it", "nl"):
+        textes = json.loads((CLIENT / "langues" / f"{langue}.json").read_text(encoding="utf-8"))
+        a = {k for k in textes if k.startswith(("verrou_ecran.", "compteur.", "reglages.preavis"))}
+        assert a and (cles is None or a == cles), langue
+        cles = a
+    for cle in re.findall(r"T '((?:verrou_ecran|compteur|reglages\.preavis)[.a-z_]*)'", AGENT):
+        assert cle in cles, cle

@@ -1021,5 +1021,13 @@
   "depannage.commande_ou_diagnostic": "Give a command or a diagnostic, not both.",
   "depannage.diagnostic_inconnu": "Unknown diagnostic: {nom}. Available diagnostics: {connus}.",
   "depannage.trop_long": "The command exceeds {maxi} characters.",
-  "depannage.ordre_inconnu": "No command {id} in the troubleshooting log."
+  "depannage.ordre_inconnu": "No command {id} in the troubleshooting log.",
+  "ecran_verrou.raison_plage": "Time slot “{nom}” ({debut} – {fin}).",
+  "ecran_verrou.raison_plage_sans_nom": "Time slot ({debut} – {fin}).",
+  "ecran_verrou.raison_decideur": "{qui} locked the computer.",
+  "ecran_verrou.raison_ha": "Locked by a {decideur} from Home Assistant.",
+  "ecran_verrou.raison_automatisation": "Locked by an automatic rule.",
+  "ecran_verrou.raison_bruit": "Too loud: locked for {minutes} min.",
+  "ecran_verrou.raison_pause": "General break.",
+  "ecran_verrou.raison_inconnue": "Locked by a {decideur}."
 }

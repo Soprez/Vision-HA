@@ -870,6 +870,10 @@
         "minutes": {
           "name": "Durata",
           "description": "Durata in minuti. Lascia 0 per mantenerlo fino al prossimo cambio del programma."
+        },
+        "motif": {
+          "name": "Motivo",
+          "description": "Mostrato sulla schermata di blocco del dispositivo (es. «Media sotto 12»). Vuoto: «una regola automatica»."
         }
       }
     },
@@ -2718,6 +2722,9 @@
       },
       "bruit_animation_son": {
         "name": "Suono dell'animazione rumore"
+      },
+      "ecran_verrou": {
+        "name": "Schermata di blocco Vision"
       }
     },
     "text": {

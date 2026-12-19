@@ -89,6 +89,22 @@ def fermeture(store, pc: dict[str, Any], maintenant: datetime) -> tuple[float, s
     return min(candidats)
 
 
+PREVUE_S = 3600 + MARGE_S
+
+
+def prevue(store, pc: dict[str, Any], maintenant: datetime) -> dict[str, Any] | None:
+    """2.5.12.31 : {"fin", "motif"} de la fermeture de l'appareil dans l'heure (plus la marge), quel que soit le
+    délai X ; l'agent PC 1.96.0 décompte au délai choisi par l'utilisateur sur son PC. Module coupé : None."""
+    from . import modules
+
+    if modules.coupe(store, "preavis"):
+        return None
+    f = fermeture(store, pc, maintenant)
+    if f is None or not 0 < f[0] - time.time() <= PREVUE_S:
+        return None
+    return {"fin": int(f[0]), "motif": f[1]}
+
+
 def calcul(store, pc: dict[str, Any], maintenant: datetime) -> dict[str, Any]:
     """Les champs du relevé : `preavis` et `preavis_apps` (vides si rien d'imminent ou module coupé)."""
     from . import modules

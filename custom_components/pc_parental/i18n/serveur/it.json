@@ -1021,5 +1021,13 @@
   "depannage.commande_ou_diagnostic": "Indica un comando o una diagnostica, non entrambi.",
   "depannage.diagnostic_inconnu": "Diagnostica sconosciuta: {nom}. Diagnostiche disponibili: {connus}.",
   "depannage.trop_long": "Il comando supera i {maxi} caratteri.",
-  "depannage.ordre_inconnu": "Nessun comando {id} nel registro dell'assistenza."
+  "depannage.ordre_inconnu": "Nessun comando {id} nel registro dell'assistenza.",
+  "ecran_verrou.raison_plage": "Fascia oraria «{nom}» ({debut} – {fin}).",
+  "ecran_verrou.raison_plage_sans_nom": "Fascia oraria ({debut} – {fin}).",
+  "ecran_verrou.raison_decideur": "{qui} ha bloccato il computer.",
+  "ecran_verrou.raison_ha": "Bloccato da un {decideur} da Home Assistant.",
+  "ecran_verrou.raison_automatisation": "Bloccato da una regola automatica.",
+  "ecran_verrou.raison_bruit": "Troppo rumore: bloccato per {minutes} min.",
+  "ecran_verrou.raison_pause": "Pausa generale.",
+  "ecran_verrou.raison_inconnue": "Bloccato da un {decideur}."
 }
