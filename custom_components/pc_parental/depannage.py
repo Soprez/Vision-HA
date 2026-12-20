@@ -31,7 +31,8 @@ Garde-fous :
 Captures d'écran (2.5.12.35, agent 1.98.0) : seulement si la session a été ouverte avec `captures: true`. Le relevé
 et l'échange portent alors `captures: true` (l'agent affiche un témoin sur l'écran tant que c'est permis) ; un ordre
 de capture porte `type: "capture"` et `ecran` (« actif », « tous » ou un numéro) au lieu d'un script. L'agent rend
-`image` (JPEG en base64) avec `largeur` et `hauteur`. L'image reste en mémoire, dans l'entité image « Capture du
+`image` (JPEG en base64) avec `largeur` et `hauteur`. Le script du témoin (depannage_temoin/temoin.ps1) part dans l'échange (`temoin_script`, avec
+`temoin_empreinte`) tant que l'agent ne renvoie pas la même empreinte dans `temoin`. L'image reste en mémoire, dans l'entité image « Capture du
 dépannage » (cachée), et disparaît à la fermeture de la session ou au bout de 15 minutes. Jamais sur le disque.
 """
 
@@ -41,6 +42,7 @@ import asyncio
 import base64
 import binascii
 import collections
+import hashlib
 import logging
 import pathlib
 import secrets
@@ -66,6 +68,10 @@ URL_DEPANNAGE = "/api/pc_parental/depannage"
 EVENEMENT = f"{DOMAIN}_depannage"
 CLE = f"{DOMAIN}_depannage"
 DOSSIER_DIAGNOSTICS = pathlib.Path(__file__).parent / "depannage_diagnostics"
+# Le témoin des captures, lancé par l'agent dans la session de l'utilisateur. Envoyé à l'agent au premier échange
+# d'une session avec captures (et quand il change), jamais intégré à l'agent : si un antivirus s'en méfie, seul le
+# témoin est bloqué, l'agent continue.
+FICHIER_TEMOIN = pathlib.Path(__file__).parent / "depannage_temoin" / "temoin.ps1"
 
 DUREE_DEFAUT_MIN = 60
 DUREE_MAX_MIN = 240
@@ -101,6 +107,10 @@ def _diagnostics_lus() -> dict[str, str]:
     }
 
 
+def _temoin_lu() -> str:
+    return FICHIER_TEMOIN.read_text(encoding="utf-8")
+
+
 def _borne(texte: Any, maxi: int) -> str:
     """Un texte borné : le début et surtout la fin (là où sont les erreurs) quand il est trop long."""
     texte = str(texte or "")
@@ -116,6 +126,7 @@ class Depannage:
     def __init__(self, hass: HomeAssistant) -> None:
         self.hass = hass
         self.diagnostics: dict[str, str] = {}
+        self.temoin: str = ""
         # pc_id -> {"jusqua", "par", "debut", "captures", "nb_captures"}
         self.sessions: dict[str, dict[str, Any]] = {}
         # pc_id -> {"octets", "quand", "id", "appareil", "largeur", "hauteur"} : la dernière capture, en mémoire
@@ -368,8 +379,14 @@ class Depannage:
             if ordre.get("type") == "capture":
                 envoi.update({"type": "capture", "ecran": ordre["ecran"]})
             ordres.append(envoi)
-        return {"actif": True, "jusqua": int(session["jusqua"]), "intervalle": INTERVALLE_AGENT_S,
-                "captures": bool(session.get("captures")), "ordres": ordres, "acquittes": acquittes}
+        reponse = {"actif": True, "jusqua": int(session["jusqua"]), "intervalle": INTERVALLE_AGENT_S,
+                   "captures": bool(session.get("captures")), "ordres": ordres, "acquittes": acquittes}
+        if session.get("captures") and self.temoin:
+            empreinte = hashlib.sha256(self.temoin.encode("utf-8")).hexdigest()[:16]
+            reponse["temoin_empreinte"] = empreinte
+            if str(corps.get("temoin") or "") != empreinte:
+                reponse["temoin_script"] = self.temoin
+        return reponse
 
     async def attendre(self, ordre: dict[str, Any], secondes: float) -> None:
         evenement = self._evenements.get(ordre["id"])
@@ -450,6 +467,7 @@ async def async_installer(hass: HomeAssistant) -> Depannage:
         return deja
     g0 = Depannage(hass)
     g0.diagnostics = await hass.async_add_executor_job(_diagnostics_lus)
+    g0.temoin = await hass.async_add_executor_job(_temoin_lu)
     hass.data[CLE] = g0
     hass.http.register_view(DepannageView(hass))
 

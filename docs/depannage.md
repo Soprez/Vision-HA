@@ -44,8 +44,11 @@ Ce que voit la personne devant le PC :
 - avant chaque capture, le témoin annonce « Capture d'écran pour le dépannage dans 3 s », s'efface le temps de la
   prise, puis dit « Capture envoyée au dépannage ».
 
-Où passe l'image : le témoin tourne dans la session de l'utilisateur (lancé par l'agent, comme le compte à rebours) et
-fait la capture avec les fonctions d'écran standard de Windows. Il dépose un JPEG de 1920 px au plus dans
+Où passe l'image : le témoin (`pc_parental/depannage_temoin/temoin.ps1`) tourne dans la session de l'utilisateur,
+lancé par l'agent comme le compte à rebours, et fait la capture avec les fonctions d'écran standard de Windows. Son
+script n'est pas dans l'agent : Home Assistant l'envoie au premier échange d'une session avec captures. Un antivirus
+qui s'en méfie (Microsoft Defender reconnaît des scripts PowerShell de capture d'écran comme outils d'attaque) ne
+bloque donc que le témoin, jamais l'agent. Il dépose un JPEG de 1920 px au plus dans
 `%ProgramData%\HAParental-session`, que l'agent reprend et efface dans les deux secondes. Home Assistant le garde en
 mémoire seulement : jamais sur le disque, jamais dans l'historique. L'image disparaît à la fermeture de la session ou
 au bout de 15 minutes. Le journal (`depannage.log` sur le PC, journal de Home Assistant) note chaque capture, sans

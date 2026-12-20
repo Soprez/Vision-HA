@@ -216,6 +216,10 @@ async def test_capture_aller_retour(hass, hass_storage, hass_client):
     assert corps["captures"] is True
     ordre = corps["ordres"][0]
     assert ordre["type"] == "capture" and ordre["ecran"] == "2" and ordre["script"] == ""
+    # Le témoin part avec l'échange, puis plus tant que l'agent rend la même empreinte.
+    assert "CopyFromScreen" in corps["temoin_script"] and corps["temoin_empreinte"]
+    _, encore = await _echange(client, {**PC, "temoin": corps["temoin_empreinte"]})
+    assert "temoin_script" not in encore and encore["temoin_empreinte"] == corps["temoin_empreinte"]
     _, corps = await _echange(client, PC, [{"id": ordre["id"], "etat": "termine", "code": 0, "image": _image_b64(),
                                             "largeur": 1920, "hauteur": 1080, "duree_s": 3.4}])
     assert corps["acquittes"] == [ordre["id"]]
@@ -287,15 +291,15 @@ def test_agent_captures_visibles_et_bornees():
 
     client = pathlib.Path(__file__).resolve().parent.parent / "custom_components" / "pc_parental" / "client"
     agent = (client / "ha-parental-agent.ps1").read_text(encoding="utf-8-sig")
-    debut = agent.index("$script:DepEcranSource = @'")
-    temoin = agent[debut:agent.index("\n'@", debut)]
+    temoin = (client.parent / "depannage_temoin" / "temoin.ps1").read_text(encoding="utf-8")
     # Le témoin : annonce, effacement, prise, « envoyée » ; pas de clavier ni de souris, hors Alt+Tab.
     assert "'annonce'" in temoin and "$f.Opacity = 0" in temoin and "CopyFromScreen" in temoin
     assert "0x08000000" in temoin and "SetProcessDPIAware" in temoin and "1920.0" in temoin
     assert "Local\\VisionDepannageEcran" in temoin
-    # Rien de tout cela dans le compte SYSTEM : la capture ne part que du témoin, lancé dans la session.
-    hors_temoin = agent.replace(temoin, "")
-    assert "CopyFromScreen" not in hors_temoin
+    # Rien de tout cela dans l'agent : la capture ne part que du témoin, reçu de Home Assistant et lancé dans la
+    # session. Un antivirus qui se méfierait du témoin ne bloque donc pas l'agent.
+    assert "CopyFromScreen" not in agent and re.search(r"\$script:DepEcranSource\s+= ''", agent)
+    assert "temoin_script" in agent and "temoin = $script:DepEcranEmpreinte" in agent
     assert "[Wts]::RunAsUser($session.Id, $ligne)" in agent[agent.index("function Sync-TemoinDepannage"):]
     # Captures refusées sans la permission de Home Assistant ; une capture jamais faite deux fois.
     start = agent[agent.index("function Start-CaptureDepannage"):agent.index("function Stop-CaptureDepannage")]
