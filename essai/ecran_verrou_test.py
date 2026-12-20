@@ -278,3 +278,46 @@ async def test_telephone_ferme_recoit_la_raison(hass, hass_storage, hass_client_
     rep = await _relever(client, TEL)
     assert rep["action"] == "none" and "ecran_verrou" not in rep
     assert 30 * 60 < rep["fermeture_prevue"]["fin"] - dt_util.now().timestamp() <= 41 * 60
+
+
+# ----------------------------------------------------------------------------- 1.100.0 : tous les écrans, fond du thème
+
+
+def _xaml(source: str, nom: str) -> str:
+    debut = source.index(f'${nom} = @"')
+    debut = source.index("\n", debut) + 1
+    return source[debut:source.index('\n"@', debut)]
+
+
+def test_agent_ecran_de_blocage_sur_chaque_ecran():
+    import xml.etree.ElementTree as ET
+
+    verrou = _source("VerrouSource")
+    # Les écrans sont relus à chaque tour (EnumDisplayMonitors, sans cache), après avoir fixé la conscience DPI.
+    assert "EnumDisplayMonitors" in verrou and "GetMonitorInfo" in verrou
+    assert verrou.index("SetProcessDPIAware()") < verrou.index("XamlReader]::Parse($xamlPrincipale)")
+    # Une fenêtre par écran, ajoutée ou retirée quand un écran est branché ou débranché pendant le blocage.
+    synchro = verrou[verrou.index("function Synchroniser"):verrou.index("# ------------------------------------------------------------------ Démarrage")]
+    assert "NouvelleAutre" in synchro and "$w.Tag = $null" in synchro and "$w.Show()" in synchro
+    au_dessus = verrou[verrou.index("function AuDessus"):verrou.index("function Tour")]
+    assert au_dessus.index("Synchroniser") < au_dessus.index("SetWindowPos")
+    assert "::Couvre(" in au_dessus and "Placer $f" in au_dessus
+    # Une fenêtre retirée (Tag vide) peut se fermer ; les autres refusent tant que l'écran n'est pas levé.
+    assert "if (-not $script:Sortie -and $null -ne $s.Tag) { $e.Cancel = $true }" in verrou
+    # Les autres écrans disent la même chose que le principal (titre, raison, réouverture).
+    remplir = verrou[verrou.index("function RemplirAutre"):]
+    for nom in ("Titre", "Motif", "ReouvertureTexte", "ReouvertureHeure", "ReouvertureDans", "Horloge"):
+        assert nom in remplir[:1500]
+    # Les deux fenêtres sont du XAML valide, avec le fond du thème (avant 1.100.0 : fond blanc par défaut).
+    for nom in ("xamlPrincipale", "xamlAutre"):
+        racine_xaml = ET.fromstring(_xaml(verrou, nom))
+        assert racine_xaml.get("Background") == "{DynamicResource Fond}", nom
+    autre = ET.fromstring(_xaml(verrou, "xamlAutre"))
+    noms = {e.get("{http://schemas.microsoft.com/winfx/2006/xaml}Name") for e in autre.iter()}
+    assert {"Decor", "Titre", "Motif", "ReouvertureTexte", "ReouvertureHeure", "ReouvertureDans", "Appareil",
+            "Horloge", "Anneau"} <= noms
+    # Le thème est posé (fond compris) avant d'afficher quoi que ce soit.
+    colorer = verrou[verrou.index("function Colorer"):verrou.index("function Placer")]
+    assert "$w.Background = $w.Resources['Fond']" in colorer
+    demarrage = verrou[verrou.index("# ------------------------------------------------------------------ Démarrage"):]
+    assert demarrage.index("Colorer $script:Principale") < demarrage.index("Synchroniser")

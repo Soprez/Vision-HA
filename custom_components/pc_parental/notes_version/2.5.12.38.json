@@ -1,0 +1,45 @@
+{
+  "version": "2.5.12.38",
+  "date": "2026-12-20",
+  "points": [
+    {
+      "cibles": [
+        "pc"
+      ],
+      "texte": {
+        "fr": "PC : l'écran de blocage couvre tous les écrans, même branchés ou rallumés pendant le blocage.",
+        "en": "PC: the lock screen covers every display, even one plugged in or turned on while locked.",
+        "de": "PC: Der Sperrbildschirm deckt alle Bildschirme ab, auch während der Sperre angeschlossene.",
+        "es": "PC: la pantalla de bloqueo cubre todas las pantallas, incluso las conectadas durante el bloqueo.",
+        "it": "PC: la schermata di blocco copre tutti gli schermi, anche quelli collegati durante il blocco.",
+        "nl": "Pc: het blokkeerscherm bedekt alle schermen, ook die tijdens de blokkering worden aangesloten."
+      }
+    },
+    {
+      "cibles": [
+        "pc"
+      ],
+      "texte": {
+        "fr": "PC : l'écran de blocage prend les couleurs du thème choisi, et chaque écran dit pourquoi et jusqu'à quand.",
+        "en": "PC: the lock screen uses the chosen theme's colours, and every display says why and until when.",
+        "de": "PC: Der Sperrbildschirm nutzt die Farben des gewählten Themas, jeder Bildschirm nennt Grund und Ende.",
+        "es": "PC: la pantalla de bloqueo usa los colores del tema elegido y cada pantalla dice por qué y hasta cuándo.",
+        "it": "PC: la schermata di blocco usa i colori del tema scelto e ogni schermo dice perché e fino a quando.",
+        "nl": "Pc: het blokkeerscherm gebruikt de kleuren van het gekozen thema; elk scherm zegt waarom en tot wanneer."
+      }
+    },
+    {
+      "cibles": [
+        "pc"
+      ],
+      "texte": {
+        "fr": "PC : si la résolution d'un écran change pendant le blocage, l'écran de blocage se remet à la bonne taille.",
+        "en": "PC: if a display's resolution changes while locked, the lock screen resizes to fit it again.",
+        "de": "PC: Ändert sich die Auflösung während der Sperre, passt sich der Sperrbildschirm wieder an.",
+        "es": "PC: si cambia la resolución de una pantalla durante el bloqueo, la pantalla de bloqueo se reajusta.",
+        "it": "PC: se la risoluzione di uno schermo cambia durante il blocco, la schermata di blocco si riadatta.",
+        "nl": "Pc: verandert de resolutie van een scherm tijdens de blokkering, dan past het blokkeerscherm zich aan."
+      }
+    }
+  ]
+}
