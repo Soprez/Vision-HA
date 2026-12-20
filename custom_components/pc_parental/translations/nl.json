@@ -2316,6 +2316,10 @@
         "minutes": {
           "name": "Duur",
           "description": "Hoeveel minuten de sessie open blijft (maximaal 240)."
+        },
+        "captures": {
+          "name": "Schermafbeeldingen",
+          "description": "Staat tijdens de sessie ook schermafbeeldingen van het apparaat toe. Een melding blijft op het scherm zolang ze zijn toegestaan."
         }
       }
     },
@@ -2370,6 +2374,24 @@
         "attendre": {
           "name": "Wachten",
           "description": "Hoeveel seconden wachten op het resultaat van een opdracht die nog loopt."
+        }
+      }
+    },
+    "depannage_capture": {
+      "name": "Schermafbeelding voor hulp op afstand",
+      "description": "Maakt een schermafbeelding van een Windows-apparaat tijdens een open sessie voor hulp op afstand met schermafbeeldingen. Een banner kondigt het aan op het scherm; de afbeelding blijft hoogstens 15 minuten in het geheugen, in de verborgen entiteit ‘Schermafbeelding van hulp op afstand’.",
+      "fields": {
+        "pc": {
+          "name": "Apparaat",
+          "description": "De naam van het Windows-apparaat."
+        },
+        "ecran": {
+          "name": "Scherm",
+          "description": "‘actif’ (het scherm van het gebruikte venster, standaard), ‘tous’ (alle schermen) of een schermnummer (1, 2…)."
+        },
+        "attendre": {
+          "name": "Wachten",
+          "description": "Hoeveel seconden op de afbeelding wachten; lees ze daarna met depannage_resultat."
         }
       }
     }
@@ -2863,6 +2885,11 @@
     "update": {
       "agent": {
         "name": "Agent"
+      }
+    },
+    "image": {
+      "capture_depannage": {
+        "name": "Schermafbeelding van hulp op afstand"
       }
     }
   },

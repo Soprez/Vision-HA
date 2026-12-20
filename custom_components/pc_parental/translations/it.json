@@ -2316,6 +2316,10 @@
         "minutes": {
           "name": "Durata",
           "description": "Per quanti minuti la sessione resta aperta (240 al massimo)."
+        },
+        "captures": {
+          "name": "Schermate",
+          "description": "Consente anche schermate dello schermo del dispositivo durante la sessione. Un avviso resta sullo schermo finché sono consentite."
         }
       }
     },
@@ -2370,6 +2374,24 @@
         "attendre": {
           "name": "Attendi",
           "description": "Quanti secondi attendere il risultato di un comando ancora in corso."
+        }
+      }
+    },
+    "depannage_capture": {
+      "name": "Fare una schermata di assistenza",
+      "description": "Fa una schermata di un dispositivo Windows durante una sessione di assistenza aperta con le schermate. Un banner lo annuncia sullo schermo; l'immagine resta in memoria nell'entità nascosta «Schermata dell'assistenza», al massimo 15 minuti.",
+      "fields": {
+        "pc": {
+          "name": "Dispositivo",
+          "description": "Il nome del dispositivo Windows."
+        },
+        "ecran": {
+          "name": "Schermo",
+          "description": "«actif» (lo schermo della finestra in uso, predefinito), «tous» (tutti gli schermi) o un numero di schermo (1, 2…)."
+        },
+        "attendre": {
+          "name": "Attendere",
+          "description": "Quanti secondi attendere l'immagine; poi leggerla con depannage_resultat."
         }
       }
     }
@@ -2863,6 +2885,11 @@
     "update": {
       "agent": {
         "name": "Agente"
+      }
+    },
+    "image": {
+      "capture_depannage": {
+        "name": "Schermata dell'assistenza"
       }
     }
   },

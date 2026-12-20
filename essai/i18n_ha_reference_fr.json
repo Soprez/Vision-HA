@@ -83,6 +83,10 @@
   "sensor.vision_bloques_sur_cet_appareil",
   "Vision Bloqués sur cet appareil"
  ],
+ "pc_parental_capture_depannage": [
+  "image.vision_capture_du_depannage",
+  "Vision Capture du dépannage"
+ ],
  "pc_parental_cle_virustotal": [
   "text.vision_cle_virustotal",
   "Vision Clé VirusTotal"

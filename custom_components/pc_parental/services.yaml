@@ -1358,6 +1358,10 @@ depannage_autoriser:
           min: 5
           max: 240
           unit_of_measurement: min
+    captures:
+      default: false
+      selector:
+        boolean: null
 depannage_arreter:
   fields:
     pc:
@@ -1396,6 +1400,23 @@ depannage_executer:
           unit_of_measurement: s
     attendre:
       default: 90
+      selector:
+        number:
+          min: 0
+          max: 300
+          unit_of_measurement: s
+depannage_capture:
+  fields:
+    pc:
+      required: true
+      selector:
+        text: null
+    ecran:
+      default: actif
+      selector:
+        text: null
+    attendre:
+      default: 60
       selector:
         number:
           min: 0
