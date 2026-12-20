@@ -62,6 +62,25 @@ texte) :
   moment). L'appareil ignore un `uid` déjà reçu.
 - `"liberer": [12, …]` : messages bloquants (`parent`) libérés depuis Home Assistant ; `"*"` = tous.
 
+### 3 bis. Réveil du relevé : `POST /api/pc_parental/attendre` (2.5.12.41)
+
+Sans lui, un message attend le relevé suivant de l'appareil (jusqu'à `poll` = 20 s). Quand le relevé
+porte `"attente": true`, l'appareil peut ouvrir, entre deux relevés, une attente légère :
+
+```json
+{"id": "a1b2c3d4e5f6", "secret": "…", "v": 41, "delai": 25}
+```
+
+Home Assistant garde la requête ouverte sans rien calculer, jusqu'à ce qu'un message (ou une levée,
+§ 6) soit mis dans la file de cet appareil, ou au plus `delai` secondes (1 à 55, 25 par défaut). Réponse :
+`{"ok": true, "v": 42, "nouveau": true}`. Avec `nouveau`, l'appareil fait son relevé tout de suite ; dans
+tous les cas il rouvre une attente avec le `v` reçu. Sans `v` (premier appel, ou après une erreur), la
+réponse arrive aussitôt avec le numéro courant. `v` vit en mémoire : après un redémarrage de Home
+Assistant, le premier appel voit un numéro différent et déclenche un relevé de plus. Au plus 3 attentes
+ouvertes par appareil. `401` : identifiant ou secret refusé. Sur une erreur, l'appareil se rabat sur le
+relevé seul et réessaie de plus en plus tard (5 s, 10 s… 5 min). PC : agent 1.100.3 ; télé et téléphone :
+appli 1.97.0.
+
 ## 4. Le média : `GET /api/pc_parental/media/<uid>/<jeton>`
 
 Sans authentification Home Assistant : le jeton (aléatoire, 192 bits) vaut droit, pour cet

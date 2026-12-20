@@ -24,7 +24,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-$script:Version           = '1.100.2'
+$script:Version           = '1.100.3'
 $script:Racine            = Split-Path -Parent $ConfigPath
 $script:JournalPath       = Join-Path $script:Racine 'agent.log'
 $script:EtatPath          = Join-Path $script:Racine 'etat.json'
@@ -7489,6 +7489,69 @@ function Send-Demandes {
     }
 }
 
+# 1.100.3 : réveil du relevé. Entre deux relevés (20 s), l'agent attend ses messages sur /api/pc_parental/attendre :
+# Home Assistant garde la requête ouverte sans rien calculer et répond dès qu'un message est mis dans la file de ce
+# PC. Le relevé part alors tout de suite. La requête est asynchrone (HttpClient) : l'attente du tour continue
+# d'écouter les lancements de logiciels pendant ce temps. Sans réponse valable, on se rabat sur le relevé seul.
+$script:AttenteDispo   = $false
+$script:AttenteClient  = $null
+$script:AttenteTache   = $null
+$script:AttenteV       = $null
+$script:AttenteEchecs  = 0
+$script:AttenteReprise = [datetime]::MinValue
+
+function Start-AttenteMessages {
+    param($Config)
+    if (-not $script:AttenteDispo -or $null -eq $Config -or -not $Config.id) { return }
+    if ($null -ne $script:AttenteTache) { return }
+    if ((Get-Date) -lt $script:AttenteReprise) { return }
+    # Certificat non vérifié : le rappel de validation tournerait hors du fil de PowerShell. Relevé seul.
+    if (Get-PropOrDefault $Config 'insecure' $false) { return }
+    try {
+        if ($null -eq $script:AttenteClient) {
+            Add-Type -AssemblyName System.Net.Http
+            $script:AttenteClient = New-Object System.Net.Http.HttpClient
+            $script:AttenteClient.Timeout = [TimeSpan]::FromSeconds(70)
+        }
+        $corps = @{ id = $Config.id; secret = $Config.secret; delai = 25 }
+        if ($null -ne $script:AttenteV) { $corps['v'] = $script:AttenteV }
+        $contenu = New-Object System.Net.Http.StringContent(($corps | ConvertTo-Json -Compress), [Text.Encoding]::UTF8, 'application/json')
+        $url = ($Config.url.TrimEnd('/')) + '/api/pc_parental/attendre'
+        $script:AttenteTache = $script:AttenteClient.PostAsync($url, $contenu)
+    } catch {
+        $script:AttenteTache = $null
+        Set-AttenteEchec
+    }
+}
+
+function Set-AttenteEchec {
+    # 5, 10, 20… secondes, jamais plus de 5 min : un Home Assistant ancien (404) ou injoignable n'est pas harcelé.
+    $script:AttenteEchecs = [Math]::Min(6, $script:AttenteEchecs + 1)
+    $script:AttenteReprise = (Get-Date).AddSeconds([Math]::Min(300, 5 * [Math]::Pow(2, $script:AttenteEchecs - 1)))
+    $script:AttenteV = $null
+}
+
+function Test-AttenteMessages {
+    <# Vrai quand Home Assistant vient de dire qu'un message attend ce PC : le relevé doit partir maintenant. #>
+    $tache = $script:AttenteTache
+    if ($null -eq $tache -or -not $tache.IsCompleted) { return $false }
+    $script:AttenteTache = $null
+    try {
+        if ($tache.IsFaulted -or $tache.IsCanceled) { Set-AttenteEchec; return $false }
+        $reponse = $tache.Result
+        $texte = $reponse.Content.ReadAsStringAsync().Result
+        $reponse.Dispose()
+        if (-not $reponse.IsSuccessStatusCode) { Set-AttenteEchec; return $false }
+        $r = $texte | ConvertFrom-Json
+        $script:AttenteEchecs = 0
+        $script:AttenteV = [int64](Get-PropOrDefault $r 'v' 0)
+        return [bool](Get-PropOrDefault $r 'nouveau' $false)
+    } catch {
+        Set-AttenteEchec
+        return $false
+    }
+}
+
 function Wait-Tour {
     <#
         L'attente entre deux appels à Home Assistant n'est pas du repos.
@@ -7514,6 +7577,10 @@ function Wait-Tour {
         # Dépannage ouvert : l'attente ne dure jamais plus de 2 s, pour prendre les commandes sans tarder.
         try { Invoke-EchangeDepannage -Config $script:ConfigCourante } catch { }
         if ($script:DepActif -or $script:DepEnCours.Count -gt 0) { $restant = [Math]::Min(2, $restant) }
+        # 1.100.3 : un message attend ce PC, le relevé part sans finir le tour. L'attente regarde chaque seconde.
+        if (Test-AttenteMessages) { break }
+        Start-AttenteMessages -Config $script:ConfigCourante
+        if ($null -ne $script:AttenteTache) { $restant = [Math]::Min(1, $restant) }
         if ($script:VeilleActive) {
             $annonce = Wait-Event -SourceIdentifier $script:VeilleApps -Timeout $restant
             if ($annonce) {
@@ -9346,6 +9413,7 @@ function Start-Agent {
                 $renie = $false
             }
             if ($decision.PSObject.Properties['poll']) { $attente = [int]$decision.poll }
+            $script:AttenteDispo = [bool](Get-PropOrDefault $decision 'attente' $false)
             Read-Modules -Decision $decision
             try { Sync-Depannage -Decision $decision } catch { Write-Journal "Dépannage : $_" 'WARN' }
             Save-Etat -Decision $decision
@@ -9505,6 +9573,9 @@ function Start-Agent {
                     try { Invoke-EchangeDepannage -Config $config } catch { }
                     try { Send-Codes -Config $config } catch { }
                     try { Send-Demandes -Config $config } catch { }
+                    # 1.100.3 : un message (ou un déverrouillage annoncé par un message) n'attend pas la fin du tour.
+                    if (Test-AttenteMessages) { $script:VerrouRelever = $true }
+                    Start-AttenteMessages -Config $config
                     Start-Sleep -Seconds 2
                     Stop-LogicielsInterdits -Noms $script:AppsInterdites
                 }

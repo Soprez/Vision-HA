@@ -25,6 +25,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import config_validation as cv
 
 from . import animations as _animations
+from . import attente as _attente
 from . import textes
 from .const import DEFAULT_SOUND, DOMAIN, MAX_MESSAGES, PRODUIT, SOUNDS
 
@@ -228,6 +229,8 @@ def preparer(store, pc_id: str, donnees: dict[str, Any], media: dict[str, Any] |
     suivi[str(message["id"])] = {"uid": message["uid"], "titre": message["title"], "bloquant": bloquant,
                                  "etat": "en_attente", "ts": maintenant, "expire": expire, "limite": limite}
     _elaguer(pc)
+    # 2.5.12.41 : l'appareil qui attend (attente.py) vient le chercher tout de suite.
+    _attente.reveiller(getattr(store, "hass", None), pc_id)
     return message
 
 
@@ -275,6 +278,7 @@ def liberer(store, pc_id: str, message_id: int | None, methode: str = "ha") -> l
         s["libere_ha"] = methode
         ids = [int(message_id)]
     pc["liberer"] = list(dict.fromkeys((pc.get("liberer") or []) + ids))
+    _attente.reveiller(getattr(store, "hass", None), pc_id)
     return ids
 
 
@@ -438,6 +442,7 @@ def enregistrer_vues(hass: HomeAssistant) -> None:
     hass.http.register_view(PcParentalMediaView(hass))
     hass.http.register_view(_animations.PcParentalAnimationView())  # 2.5.12.32 : planches des animations
     hass.http.register_view(PcParentalAccuseView(hass))
+    hass.http.register_view(_attente.PcParentalAttenteView(hass))  # 2.5.12.41 : réveil du relevé
     from .giphy import PcParentalGiphyView
 
     hass.http.register_view(PcParentalGiphyView(hass))

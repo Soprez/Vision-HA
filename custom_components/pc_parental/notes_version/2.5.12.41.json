@@ -1,0 +1,46 @@
+{
+  "version": "2.5.12.41",
+  "date": "2026-12-20",
+  "points": [
+    {
+      "cibles": [
+        "pc"
+      ],
+      "texte": {
+        "fr": "Sur les PC, un message s'affiche tout de suite, sans attendre le relevé suivant (jusqu'à 20 secondes avant).",
+        "en": "On PCs, a message shows right away, without waiting for the next check-in (up to 20 seconds before).",
+        "de": "Auf PCs erscheint eine Nachricht sofort, ohne auf die nächste Abfrage zu warten (vorher bis zu 20 Sekunden).",
+        "es": "En los PC, un mensaje aparece al instante, sin esperar la siguiente consulta (antes hasta 20 segundos).",
+        "it": "Sui PC un messaggio appare subito, senza attendere il controllo successivo (prima fino a 20 secondi).",
+        "nl": "Op pc's verschijnt een bericht meteen, zonder op de volgende controle te wachten (eerder tot 20 seconden)."
+      }
+    },
+    {
+      "cibles": [
+        "tele",
+        "telephone"
+      ],
+      "texte": {
+        "fr": "Sur la télé et le téléphone, les messages arrivent aussi tout de suite.",
+        "en": "On the TV and the phone, messages also arrive right away.",
+        "de": "Auch auf dem Fernseher und dem Telefon kommen Nachrichten sofort an.",
+        "es": "En el televisor y el teléfono, los mensajes también llegan al instante.",
+        "it": "Anche sulla TV e sul telefono i messaggi arrivano subito.",
+        "nl": "Ook op de tv en de telefoon komen berichten meteen aan."
+      }
+    },
+    {
+      "cibles": [
+        "ha"
+      ],
+      "texte": {
+        "fr": "Un message libéré depuis Home Assistant disparaît aussi aussitôt de l'appareil.",
+        "en": "A message released from Home Assistant also disappears from the device straight away.",
+        "de": "Eine in Home Assistant freigegebene Nachricht verschwindet ebenfalls sofort vom Gerät.",
+        "es": "Un mensaje liberado desde Home Assistant también desaparece del dispositivo al instante.",
+        "it": "Un messaggio sbloccato da Home Assistant scompare subito anche dal dispositivo.",
+        "nl": "Een bericht dat in Home Assistant wordt vrijgegeven, verdwijnt ook meteen van het apparaat."
+      }
+    }
+  ]
+}

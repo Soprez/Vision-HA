@@ -84,6 +84,8 @@ class AgentService : Service() {
         fil = HandlerThread("vision-agent").apply { start() }
         h = Handler(fil.looper)
         demarrerPremierPlan()
+        // 1.97.0 : un message part, le relevé suit aussitôt (au lieu d'attendre jusqu'à 20 s).
+        AttenteReleve.demarrer(this) { h.removeCallbacks(battement); h.post(battement) }
         Bulle.verifier(this)
         // 1.86.11 (retour d'essai) : sur une télé, Vision est le lecteur de Music Assistant (le son sort de Vision, sans récepteur Cast).
         if (ReglagesTvActivity.estTele(this) && LecteurVision.actif(this)) LecteurMusique.demarrer(this)
@@ -97,6 +99,7 @@ class AgentService : Service() {
 
     override fun onDestroy() {
         LecteurMusique.arreter()
+        AttenteReleve.arreter()
         h.removeCallbacks(battement)
         principal.removeCallbacks(veilleSurAppli)
         fil.quitSafely()

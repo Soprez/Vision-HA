@@ -456,6 +456,8 @@ class PcParentalPollView(HomeAssistantView):
             "ok": True,
             "action": "lock" if etat["locked"] else "none",
             "poll": POLL_SECONDS,
+            # 2.5.12.41 : entre deux relevés, l'appareil peut attendre ses messages ici (attente.py).
+            "attente": True,
             "lieu": lieu.nom(coord.store),
             # 2.4.2 : jamais de veille sur un PC Windows (retirée) ; les télés et téléphones gardent la leur.
             "modules": veille_pc.modules_pour(pc, modules.public(coord.store)),

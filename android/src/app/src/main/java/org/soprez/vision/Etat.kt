@@ -26,6 +26,8 @@ object Etat {
     /** 1.95.0 : la prochaine fermeture annoncée dans l'heure (`fermeture_prevue`, sinon `preavis`), en ms ; 0 : aucune. */
     @Volatile var fermeturePrevue: Long = 0
     @Volatile var poll = 20
+    /** 1.97.0 : Home Assistant (2.5.12.41) sait réveiller le relevé quand un message part (AttenteReleve). */
+    @Volatile var attente = false
     @Volatile var apps: Set<String> = emptySet()
     /** Applis que les parents laissent ouvertes même appareil fermé (étiquette « Toujours autorisé »). */
     @Volatile var toujours: Set<String> = emptySet()
@@ -129,6 +131,7 @@ object Etat {
         message = r.optString("message", "")
         avertissement = r.optInt("warn", 0)
         poll = r.optInt("poll", 20).coerceIn(5, 300)
+        attente = r.optBoolean("attente", false)
         apps = ensemble(r.optJSONArray("apps"))
         ensemble(r.optJSONArray("toujours")).let { if (it != toujours) { toujours = it; permisesA = 0L } }
         sites = ensemble(r.optJSONArray("sites"))

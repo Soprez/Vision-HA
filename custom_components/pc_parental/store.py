@@ -1283,6 +1283,10 @@ class PcStore:
         pc["next_message_id"] = message["id"] + 1
         pc["messages"] = (pc.get("messages") or [])[-(MAX_MESSAGES - 1):]
         pc["messages"].append(message)
+        # 2.5.12.41 : l'appareil qui attend (attente.py) vient le chercher tout de suite.
+        from . import attente
+
+        attente.reveiller(getattr(self, "hass", None), pc_id)
         return message
 
     def take_messages(self, pc: dict[str, Any]) -> list[dict[str, Any]]:
