@@ -92,9 +92,20 @@ STRUCTURELS = {
 PC = vol.Schema({vol.Required("pc"): cv.string})
 MINUTES = {vol.Optional("minutes", default=0): vol.Coerce(float)}
 
-SCHEMA_LOCK = PC.extend(MINUTES).extend({vol.Optional("motif", default=""): cv.string})
-SCHEMA_UNLOCK = PC.extend(MINUTES)
-SCHEMA_RESET = PC
+TYPES_APPAREIL = ("pc", "telephone", "tablette", "tv")
+# 2.5.12.35 : verrouiller, ouvrir ou rendre au planning un appareil nommé, ou tous ceux d'une
+# personne, éventuellement d'un type seulement (« les PC de Lou »). L'un des deux est requis.
+CIBLE = vol.All(
+    vol.Schema({
+        vol.Optional("pc"): cv.string,
+        vol.Optional("personne"): cv.string,
+        vol.Optional("types", default=list): vol.All(cv.ensure_list, [vol.In(TYPES_APPAREIL)]),
+    }, extra=vol.ALLOW_EXTRA),
+    cv.has_at_least_one_key("pc", "personne"),
+)
+SCHEMA_LOCK = vol.All(vol.Schema({**MINUTES, vol.Optional("motif", default=""): cv.string}, extra=vol.ALLOW_EXTRA), CIBLE)
+SCHEMA_UNLOCK = vol.All(vol.Schema(MINUTES, extra=vol.ALLOW_EXTRA), CIBLE)
+SCHEMA_RESET = CIBLE
 SCHEMA_CREATE_PC = vol.Schema({vol.Required("nom"): cv.string})
 SCHEMA_DELETE_PC = PC
 SCHEMA_ADD = PC.extend(
@@ -678,6 +689,17 @@ def _async_register_services(hass: HomeAssistant) -> None:
             raise HomeAssistantError(textes.t("init.appareil_introuvable", lg, nom=nom, connus=connus))
         return coord.store.get(pc_id)
 
+    def _cibles(coord: PcParentalCoordinator, data) -> list[dict]:
+        """L'appareil nommé, ou les appareils de la personne (les siens, pas ceux qu'on lui partage),
+        filtrés par type s'il en est donné. Aucun appareil : rien à faire, sans erreur."""
+        types = set(data.get("types") or [])
+        if data.get("pc"):
+            pcs = [_pc(coord, data["pc"])]
+        else:
+            personne = _personne(data["personne"])
+            pcs = [a for a in coord.store.pcs.values() if str(a.get("person") or "") == personne]
+        return [a for a in pcs if not types or str(a.get("type") or "") in types]
+
     async def _run(call: ServiceCall) -> None:
         coord = _coordinator()
         service = call.service
@@ -686,16 +708,17 @@ def _async_register_services(hass: HomeAssistant) -> None:
             if service == SERVICE_LOCK:
                 # 2.5.12.31 : le motif s'affiche sur l'écran de blocage du PC ; sans motif, « une règle automatique ».
                 _motif = str(data.get("motif") or "").strip()[:200]
-                coord.store.set_override(
-                    _pc(coord, data["pc"]), MODE_LOCKED, data.get("minutes", 0),
-                    raison={"texte": _motif} if _motif else {"cle": "ecran_verrou.raison_automatisation"},
-                )
+                for cible in _cibles(coord, data):
+                    coord.store.set_override(
+                        cible, MODE_LOCKED, data.get("minutes", 0),
+                        raison={"texte": _motif} if _motif else {"cle": "ecran_verrou.raison_automatisation"},
+                    )
             elif service == SERVICE_UNLOCK:
-                coord.store.set_override(
-                    _pc(coord, data["pc"]), MODE_OPEN, data.get("minutes", 0)
-                )
+                for cible in _cibles(coord, data):
+                    coord.store.set_override(cible, MODE_OPEN, data.get("minutes", 0))
             elif service == SERVICE_RESET:
-                coord.store.clear_override(_pc(coord, data["pc"]))
+                for cible in _cibles(coord, data):
+                    coord.store.clear_override(cible)
             elif service == SERVICE_CREATE_PC:
                 coord.store.create_pc(data["nom"])
             elif service == SERVICE_DELETE_PC:
@@ -904,7 +927,8 @@ def _async_register_services(hass: HomeAssistant) -> None:
         change = False
         if call.service == "fermer_categorie":
             for c in categories:
-                change = coord.store.fermer_categorie(personne, c, call.data.get("raison", ""), source) or change
+                change = coord.store.fermer_categorie(personne, c, call.data.get("raison", ""), source,
+                                                      call.data.get("types")) or change
         elif categories:
             for c in categories:
                 change = bool(coord.store.ouvrir_categorie(personne, c, source)) or change
@@ -918,6 +942,7 @@ def _async_register_services(hass: HomeAssistant) -> None:
         vol.Required("categorie"): vol.All(cv.ensure_list, [cv.string]),
         vol.Optional("raison", default=""): cv.string,
         vol.Optional("source", default=""): cv.string,
+        vol.Optional("types", default=list): vol.All(cv.ensure_list, [vol.In(TYPES_APPAREIL)]),
     }))
     service_admin(hass, "ouvrir_categorie", _categorie, schema=vol.Schema({
         vol.Required("personne"): cv.string,
