@@ -134,7 +134,6 @@ class QuestionsActivity : Activity() {
             setTextColor(Ui.TEXTE); setHintTextColor(Ui.TEXTE_3); textSize = 24f; gravity = Gravity.CENTER
             background = Ui.fondChamp(this@QuestionsActivity, Ui.FOND, Ui.TEXTE, Ui.LIGNE)
             val p = Ui.dp(this@QuestionsActivity, 14f); setPadding(p, p, p, p)
-            maxLines = 1
             inputType = if (chiffres) InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_SIGNED or InputType.TYPE_NUMBER_FLAG_DECIMAL
                 else InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
             imeOptions = EditorInfo.IME_ACTION_DONE
