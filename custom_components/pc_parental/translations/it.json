@@ -2026,6 +2026,16 @@
         }
       }
     },
+    "taches_regler": {
+      "name": "Schermata di blocco – elenco attività",
+      "description": "Elenco di attività le cui attività da fare compaiono, in sola lettura, sullo schermo dei dispositivi bloccati (solo amministratori e automazioni). Vuoto: nessuno.",
+      "fields": {
+        "liste": {
+          "name": "Elenco attività",
+          "description": "Un elenco di attività di Home Assistant. Lascia vuoto per non mostrare nulla."
+        }
+      }
+    },
     "veille_regler": {
       "name": "Salvaschermo — opzioni del dispositivo",
       "description": "Opzioni del salvaschermo di un dispositivo (solo amministratori e automazioni). Il dispositivo applica l'impostazione più recente, da Home Assistant o dalla TV stessa.",

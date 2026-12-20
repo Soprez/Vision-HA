@@ -1050,6 +1050,12 @@ ecran_regler:
     animations:
       selector:
         boolean: null
+taches_regler:
+  fields:
+    liste:
+      selector:
+        entity:
+          domain: todo
 veille_regler:
   fields:
     pc:

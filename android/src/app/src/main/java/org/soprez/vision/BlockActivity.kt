@@ -34,6 +34,8 @@ class BlockActivity : Activity(), ZoneSure.Geree {
     private lateinit var detail: TextView
     private lateinit var infos: View
     private lateinit var ligneQuand: View
+    private lateinit var taches: TextView
+    private lateinit var ligneTaches: View
     private lateinit var zoneDemande: LinearLayout
     private var demandeEnvoyee = 0L
     /** 1.82.2 (bug de Alex) : la fenêtre « motif » ouverte ; tant qu'elle l'est, l'écran ne se retire pas. */
@@ -143,6 +145,10 @@ class BlockActivity : Activity(), ZoneSure.Geree {
         infos.addView(ligne(etiquetteFerme, pourquoi, detail))
         ligneQuand = ligne(etiquette(getString(R.string.lot6_jusqua)), quand)
         infos.addView(Ui.marge(this, ligneQuand, haut = 12f))
+        // 1.98.0 : « À faire », les tâches de la maison (Home Assistant 2.5.12.42), en lecture seule.
+        taches = Ui.texte(this, "", 16f, Ui.TEXTE, centre = true)
+        ligneTaches = ligne(etiquette(getString(R.string.verrou_taches)), taches)
+        infos.addView(Ui.marge(this, ligneTaches, haut = 12f))
         fond.addView(Ui.marge(this, infos, haut = 18f).apply {
             (layoutParams as LinearLayout.LayoutParams).width = ViewGroup.LayoutParams.MATCH_PARENT
         })
@@ -338,6 +344,9 @@ class BlockActivity : Activity(), ZoneSure.Geree {
         infos.contentDescription = listOf(t.resume(), t.detail, if (t.quand.isNotEmpty() && !t.resume().contains(t.quand)) t.quand else "")
             .filter { it.isNotEmpty() }.joinToString(" ")
         ligneQuand.visibility = if (t.quand.isEmpty()) View.GONE else View.VISIBLE
+        val aFaire = if (pkg.isEmpty() && Etat.verrouilleEffectif()) Etat.tachesVerrou else emptyList()
+        taches.text = aFaire.joinToString("\n") { "• $it" }
+        ligneTaches.visibility = if (aFaire.isEmpty()) View.GONE else View.VISIBLE
         // 1.94 : l'attente avant de redemander est finie : le bouton redevient actif.
         if (attenteVue > 0 && System.currentTimeMillis() >= attenteVue) { attenteVue = 0; construireDemande() }
         // Une demande restée sans réponse : au bout de dix minutes, on laisse redemander.

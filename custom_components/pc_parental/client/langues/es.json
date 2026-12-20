@@ -477,6 +477,7 @@
   "verrou_ecran.fermer": "Cerrar",
   "verrou_ecran.ctrl": "Ctrl + Alt + Supr sigue disponible (Administrador de tareas, cerrar sesión)",
   "verrou_ecran.protege": "Vision protege este ordenador",
+  "verrou_ecran.taches": "Por hacer",
   "compteur.titre": "Cierre en",
   "reglages.preavis": "Avisar antes de un bloqueo",
   "reglages.preavis_min": "{n} min",

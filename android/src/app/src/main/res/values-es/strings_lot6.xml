@@ -4,6 +4,7 @@
     <string name="lot6_ferme_par_appareil">Cerrado por</string>
     <string name="lot6_ferme_par_appli">Bloqueada por</string>
     <string name="lot6_jusqua">Hasta</string>
+    <string name="verrou_taches">Por hacer</string>
     <string name="lot6_resume">%1$s: %2$s</string>
     <string name="lot6_resume_jusqua">%1$s: %2$s, hasta %3$s</string>
     <string name="lot6_heure_aujourdhui">%1$s</string>

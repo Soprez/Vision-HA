@@ -2026,6 +2026,16 @@
         }
       }
     },
+    "taches_regler": {
+      "name": "Vergrendelscherm – takenlijst",
+      "description": "Takenlijst waarvan de open taken, alleen-lezen, op het scherm van vergrendelde apparaten verschijnen (alleen beheerders en automatiseringen). Leeg: geen.",
+      "fields": {
+        "liste": {
+          "name": "Takenlijst",
+          "description": "Een takenlijst van Home Assistant. Leeg laten om niets meer te tonen."
+        }
+      }
+    },
     "veille_regler": {
       "name": "Schermbeveiliging — apparaatopties",
       "description": "Opties van de schermbeveiliging van één apparaat (alleen beheerders en automatiseringen). Het apparaat past de meest recente instelling toe, uit Home Assistant of van de tv zelf.",

@@ -1229,6 +1229,26 @@ def _async_register_services(hass: HomeAssistant) -> None:
         vol.Optional("animations"): cv.boolean,
     }), supports_response=SupportsResponse.OPTIONAL)
 
+    async def _taches_regler(call: ServiceCall) -> dict:
+        """2.5.12.42 : la liste de tâches affichée sur les écrans de blocage (taches.py) ; vide = aucune."""
+        from . import taches as _taches
+
+        coord = _coordinator()
+        liste = str(call.data.get("liste") or "").strip()
+        if liste and hass.states.get(liste) is None:
+            raise HomeAssistantError(f"{liste} ?")
+        try:
+            _taches.regler(coord.store, liste)
+        except ValueError as err:
+            raise HomeAssistantError(f"{err} ?") from err
+        await coord.store.async_save()
+        coord.async_update_listeners()
+        return _taches.etat(hass, coord.store)
+
+    service_admin(hass, "taches_regler", _taches_regler, schema=vol.Schema({
+        vol.Optional("liste"): vol.Any(None, "", cv.entity_id),
+    }), supports_response=SupportsResponse.OPTIONAL)
+
     async def _veille_regler(call: ServiceCall) -> dict:
         """1.93.05 (l'auteur, retours 36 et 39) : la veille d'un appareil — bandeau « Lecteur musique », coins du QR et du logo ;
         1.93.06 : taille du QR des invités (petit, moyen, grand)."""

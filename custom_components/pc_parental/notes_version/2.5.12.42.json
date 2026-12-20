@@ -1,0 +1,46 @@
+{
+  "version": "2.5.12.42",
+  "date": "2026-12-20",
+  "points": [
+    {
+      "cibles": [
+        "pc"
+      ],
+      "texte": {
+        "fr": "Sur un PC fermé, l'écran de blocage affiche la liste « À faire » sous la raison de la fermeture.",
+        "en": "On a locked PC, the lock screen shows a \"To do\" list under the reason for the lock.",
+        "de": "Auf einem gesperrten PC zeigt der Sperrbildschirm unter dem Sperrgrund eine Liste „Zu erledigen“.",
+        "es": "En un PC bloqueado, la pantalla de bloqueo muestra la lista «Por hacer» bajo el motivo del bloqueo.",
+        "it": "Su un PC bloccato, la schermata di blocco mostra l'elenco «Da fare» sotto il motivo del blocco.",
+        "nl": "Op een vergrendelde pc toont het vergrendelscherm een lijst „Te doen” onder de reden van de vergrendeling."
+      }
+    },
+    {
+      "cibles": [
+        "tele",
+        "telephone"
+      ],
+      "texte": {
+        "fr": "Sur la télé et le téléphone fermés, la même liste « À faire » apparaît, en lecture seule.",
+        "en": "On a locked TV or phone, the same \"To do\" list appears, read-only.",
+        "de": "Auf einem gesperrten Fernseher oder Telefon erscheint dieselbe Liste „Zu erledigen“, nur zum Lesen.",
+        "es": "En el televisor o el teléfono bloqueados aparece la misma lista «Por hacer», solo de lectura.",
+        "it": "Sulla TV o sul telefono bloccati compare lo stesso elenco «Da fare», in sola lettura.",
+        "nl": "Op een vergrendelde tv of telefoon verschijnt dezelfde lijst „Te doen”, alleen-lezen."
+      }
+    },
+    {
+      "cibles": [
+        "ha"
+      ],
+      "texte": {
+        "fr": "Nouvelle action « Écran de blocage – liste de tâches » : choisissez la liste de tâches de Home Assistant à afficher.",
+        "en": "New action \"Lock screen – task list\": choose the Home Assistant to-do list to show.",
+        "de": "Neue Aktion „Sperrbildschirm – Aufgabenliste“: Wählen Sie die anzuzeigende Aufgabenliste von Home Assistant.",
+        "es": "Nueva acción «Pantalla de bloqueo – lista de tareas»: elija la lista de tareas de Home Assistant que se mostrará.",
+        "it": "Nuova azione «Schermata di blocco – elenco attività»: scegli l'elenco di attività di Home Assistant da mostrare.",
+        "nl": "Nieuwe actie „Vergrendelscherm – takenlijst”: kies de takenlijst van Home Assistant die wordt getoond."
+      }
+    }
+  ]
+}

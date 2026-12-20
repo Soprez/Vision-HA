@@ -1,0 +1,61 @@
+"""2.5.12.42 : les tâches de la maison sur l'écran de blocage (« À faire »).
+
+Un administrateur choisit une liste de tâches Home Assistant (une entité `todo`, par exemple une liste locale « Tâches
+maison ») avec `pc_parental.taches_regler`. Quand un appareil est fermé, le bloc `ecran_verrou` de son relevé porte
+`taches` : les tâches encore à faire de cette liste, dans l'ordre de la liste, en lecture seule. L'écran de blocage du PC
+et celui de l'appli Android les affichent sous la raison ; rien ne se coche depuis l'appareil (choix du 20/12/2026).
+
+Sans liste réglée, ou si l'entité n'existe plus, `taches` est une liste vide : un appareil plus ancien l'ignore, un appareil
+récent n'affiche rien de plus.
+"""
+from __future__ import annotations
+
+from typing import Any
+
+from homeassistant.core import HomeAssistant
+
+MAX_TACHES = 8
+MAX_CARACTERES = 120
+
+
+def regler(store, liste: str | None) -> str:
+    """Pose (ou retire, avec une valeur vide) la liste de tâches affichée sur les écrans de blocage."""
+    valeur = str(liste or "").strip()
+    if valeur and not valeur.startswith("todo."):
+        raise ValueError(valeur)
+    store.taches_liste = valeur
+    return valeur
+
+
+def ouvertes(hass: HomeAssistant, store) -> list[str]:
+    """Les tâches encore à faire de la liste réglée (au plus MAX_TACHES, chacune coupée à MAX_CARACTERES)."""
+    liste = str(getattr(store, "taches_liste", "") or "")
+    if not liste:
+        return []
+    try:
+        from homeassistant.components.todo import TodoItemStatus
+        from homeassistant.components.todo.const import DATA_COMPONENT
+
+        composant = hass.data.get(DATA_COMPONENT)
+        entite = composant.get_entity(liste) if composant is not None else None
+        elements = list(getattr(entite, "todo_items", None) or [])
+    except Exception:  # noqa: BLE001  (une liste illisible n'empêche jamais l'écran de blocage)
+        return []
+    resultat: list[str] = []
+    for element in elements:
+        if getattr(element, "status", None) != TodoItemStatus.NEEDS_ACTION:
+            continue
+        texte = " ".join(str(getattr(element, "summary", "") or "").split())
+        if not texte:
+            continue
+        if len(texte) > MAX_CARACTERES:
+            texte = texte[: MAX_CARACTERES - 1].rstrip() + "…"
+        resultat.append(texte)
+        if len(resultat) >= MAX_TACHES:
+            break
+    return resultat
+
+
+def etat(hass: HomeAssistant, store) -> dict[str, Any]:
+    """Réponse du service : la liste réglée et ce qu'elle afficherait maintenant."""
+    return {"liste": str(getattr(store, "taches_liste", "") or ""), "taches": ouvertes(hass, store)}
