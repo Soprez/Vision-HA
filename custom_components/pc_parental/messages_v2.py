@@ -166,7 +166,7 @@ async def envoyer(hass: HomeAssistant, coord, donnees: dict[str, Any], expediteu
     texte = str(donnees.get("texte") or "").strip()[:1000]
     t = type_de(store, str(donnees.get("type") or "message"), textes.ha(hass))
     animation = donnees.get("animation") or t.get("animation")
-    # 2.5.12.35 : « seule » (ou une animation sans texte) : l'animation seule, sans bandeau, le texte dans sa bulle.
+    # 2.5.12.40 : « seule » (ou une animation sans texte) : l'animation seule, sans bandeau, le texte dans sa bulle.
     seule = bool(donnees.get("seule")) or (bool(donnees.get("animation")) and not texte and not donnees.get("gif"))
     if seule and not animation:
         raise textes.Erreur("msg.animation_requise")
@@ -298,7 +298,7 @@ def _etat(hass: HomeAssistant, store, langue: str | None = None) -> dict[str, An
             "sons": list(SOUNDS), "priorites": list(PRIORITES), "bloquants": list(messages.BLOQUANTS),
             "reponses_proposees": reponses_proposees(langue), "envois": suivi(store, langue=langue),
             "giphy": _giphy_pret(store),
-            # 2.5.12.35 : les animations à joindre (ou à envoyer seules), avec le texte de leur bulle pour nom.
+            # 2.5.12.40 : les animations à joindre (ou à envoyer seules), avec le texte de leur bulle pour nom.
             "animations": [{"id": a, "nom": textes.t(f"anim.{a}", langue)} for a in _animations.IDS]}
 
 

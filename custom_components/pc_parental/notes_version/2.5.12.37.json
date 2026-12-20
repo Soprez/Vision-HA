@@ -1,0 +1,45 @@
+{
+  "version": "2.5.12.37",
+  "date": "2026-12-20",
+  "points": [
+    {
+      "cibles": [
+        "pc"
+      ],
+      "texte": {
+        "fr": "Dépannage à distance : un administrateur peut prendre une capture d'écran du PC, si la session le permet.",
+        "en": "Remote troubleshooting: an administrator can take a screenshot of the PC, if the session allows it.",
+        "de": "Fernwartung: Ein Administrator kann ein Bildschirmfoto des PCs machen, wenn die Sitzung es erlaubt.",
+        "es": "Asistencia remota: un administrador puede tomar una captura de pantalla del PC, si la sesión lo permite.",
+        "it": "Assistenza remota: un amministratore può fare una schermata del PC, se la sessione lo consente.",
+        "nl": "Hulp op afstand: een beheerder kan een schermafbeelding van de pc maken, als de sessie het toestaat."
+      }
+    },
+    {
+      "cibles": [
+        "pc"
+      ],
+      "texte": {
+        "fr": "Toujours visible : un témoin reste en haut de l'écran, et chaque capture est annoncée trois secondes avant.",
+        "en": "Always visible: a notice stays at the top of the screen, and every screenshot is announced three seconds before.",
+        "de": "Immer sichtbar: Ein Hinweis bleibt oben am Bildschirm, jedes Bildschirmfoto wird drei Sekunden vorher angekündigt.",
+        "es": "Siempre visible: un aviso queda arriba de la pantalla y cada captura se anuncia tres segundos antes.",
+        "it": "Sempre visibile: un avviso resta in alto sullo schermo e ogni schermata è annunciata tre secondi prima.",
+        "nl": "Altijd zichtbaar: een melding blijft bovenaan het scherm en elke schermafbeelding wordt vooraf gemeld."
+      }
+    },
+    {
+      "cibles": [
+        "ha"
+      ],
+      "texte": {
+        "fr": "Nouveau service de capture (20 par session). L'image reste en mémoire 15 minutes au plus, jamais sur le disque.",
+        "en": "New screenshot service (20 per session). The image stays in memory for 15 minutes at most, never on disk.",
+        "de": "Neuer Bildschirmfoto-Dienst (20 pro Sitzung). Das Bild bleibt höchstens 15 Minuten im Speicher, nie auf der Platte.",
+        "es": "Nuevo servicio de captura (20 por sesión). La imagen queda en memoria 15 minutos como máximo, nunca en disco.",
+        "it": "Nuovo servizio di schermata (20 per sessione). L'immagine resta in memoria al massimo 15 minuti, mai su disco.",
+        "nl": "Nieuwe dienst voor schermafbeeldingen (20 per sessie). Het beeld blijft max. 15 minuten in geheugen, nooit op schijf."
+      }
+    }
+  ]
+}

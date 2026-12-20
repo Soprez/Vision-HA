@@ -375,7 +375,7 @@ class VisionMessagesCard extends HTMLElement {
     const ok = await this._poster({
       action: "envoyer", destinataires: [...this._choix], type: this._type, texte: this._texte,
       reponses: this._reponses, important: this._important, pause_tele: this._pause, voix: this._voix,
-      // 2.5.12.35 : l'animation jointe, ou envoyée seule (sans bandeau, le texte dans sa bulle).
+      // 2.5.12.40 : l'animation jointe, ou envoyée seule (sans bandeau, le texte dans sa bulle).
       ...(this._animation ? { animation: this._animation, seule: this._seule } : {}),
     }, "envoyer");
     if (ok) { this._texte = ""; this._rendre(); }

@@ -136,6 +136,8 @@ class PcStateSensor(PcEntity, SensorEntity):
                 dt_util.utc_from_timestamp(fin).isoformat() if fin else None
             ),
             "agent_en_ligne": self.coordinator.agent_online(self.pc_id),
+            # 2.5.12.35 : le type de l'appareil (« pc », « telephone », « tablette », « tv »), pour les automatisations.
+            "type_appareil": str(self.pc.get("type") or ""),
             # Les catégories fermées en plus par une règle (planning, automatisation) :
             # l'interrupteur de l'étiquette est à « non », et pourtant c'est coupé.
             "categories_coupees": self._categories_coupees(),
@@ -859,6 +861,7 @@ class FermeturesSensor(HubEntity, SensorEntity):
                     "categorie": f.get("etiquette"),
                     "raison": f.get("raison") or "",
                     "source": f.get("source") or "",
+                    "types": list(f.get("types") or []),
                     "depuis": dt_util.utc_from_timestamp(f["depuis"]).isoformat() if f.get("depuis") else None,
                 }
                 for f in self._fermetures()
@@ -868,7 +871,7 @@ class FermeturesSensor(HubEntity, SensorEntity):
 
 class NiveauSonoreSensor(PcEntity, SensorEntity):
     """Niveau sonore de la pièce, de 0 (silence) à 100 (pleine échelle du micro), mesuré par le micro de l'appareil ;
-    jamais d'audio. 2.5.12.28 : cette échelle remplace les dBFS (niveau = dBFS + 100).
+    jamais d'audio. 2.5.12.35 : cette échelle remplace les dBFS (niveau = dBFS + 100).
 
     Indisponible quand la mesure est éteinte sur l'appareil ou sans relevé depuis cinq minutes. Attributs : le maximum
     de la dernière minute, le pic des 10 dernières secondes, l'instant, le seuil du moment (jour ou nuit), les alertes
@@ -879,7 +882,7 @@ class NiveauSonoreSensor(PcEntity, SensorEntity):
     _attr_icon = "mdi:volume-vibrate"
     # 2.5.12.11 : un vrai capteur pour l'historique et les statistiques longues natives de Home Assistant (moyenne,
     # minimum et maximum horaires, gardés au-delà de la purge du recorder). Classe « pression acoustique » et unité dB
-    # (la seule que cette classe accepte, et celle des statistiques déjà enregistrées). 2.5.12.28 : la valeur passe de
+    # (la seule que cette classe accepte, et celle des statistiques déjà enregistrées). 2.5.12.35 : la valeur passe de
     # dBFS (−100 à 0) à l'échelle 0 à 100 (dBFS + 100), comme le dit l'attribut « echelle » ; avant, l'historique
     # garde les dBFS.
     _attr_device_class = SensorDeviceClass.SOUND_PRESSURE
@@ -911,7 +914,7 @@ class NiveauSonoreSensor(PcEntity, SensorEntity):
 
     @property
     def native_value(self):
-        # 2.5.12.28 : le capteur parle sur l'échelle de l'appareil, 0 (silence) à 100 (pleine échelle du micro) = dBFS + 100.
+        # 2.5.12.35 : le capteur parle sur l'échelle de l'appareil, 0 (silence) à 100 (pleine échelle du micro) = dBFS + 100.
         from . import son
 
         return son.affiche(self._etat().get("niveau"))

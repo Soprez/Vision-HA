@@ -873,6 +873,14 @@
         "mises_a_jour": "Aggiornamenti",
         "journal_agent": "Registro dell'agente"
       }
+    },
+    "type_appareil": {
+      "options": {
+        "pc": "PC",
+        "telephone": "Telefono",
+        "tablette": "Tablet",
+        "tv": "TV"
+      }
     }
   },
   "services": {
@@ -882,7 +890,7 @@
       "fields": {
         "pc": {
           "name": "Dispositivo",
-          "description": "Nome del dispositivo come appare in Home Assistant."
+          "description": "Nome del dispositivo come appare in Home Assistant. Altrimenti, scegliere una persona."
         },
         "minutes": {
           "name": "Durata",
@@ -891,6 +899,14 @@
         "motif": {
           "name": "Motivo",
           "description": "Mostrato sulla schermata di blocco del dispositivo (es. «Media sotto 12»). Vuoto: «una regola automatica»."
+        },
+        "personne": {
+          "name": "Persona",
+          "description": "Tutti i dispositivi di questa persona (non quelli condivisi con lei), al posto di un dispositivo indicato."
+        },
+        "types": {
+          "name": "Tipi di dispositivo",
+          "description": "Solo questi tipi di dispositivo. Vuoto: tutti."
         }
       }
     },
@@ -900,11 +916,19 @@
       "fields": {
         "pc": {
           "name": "Dispositivo",
-          "description": "Nome del dispositivo come appare in Home Assistant."
+          "description": "Nome del dispositivo come appare in Home Assistant. Altrimenti, scegliere una persona."
         },
         "minutes": {
           "name": "Durata",
           "description": "Durata in minuti. Lascia 0 per mantenerlo fino al prossimo cambio del programma."
+        },
+        "personne": {
+          "name": "Persona",
+          "description": "Tutti i dispositivi di questa persona (non quelli condivisi con lei), al posto di un dispositivo indicato."
+        },
+        "types": {
+          "name": "Tipi di dispositivo",
+          "description": "Solo questi tipi di dispositivo. Vuoto: tutti."
         }
       }
     },
@@ -914,7 +938,15 @@
       "fields": {
         "pc": {
           "name": "Dispositivo",
-          "description": "Nome del dispositivo come appare in Home Assistant."
+          "description": "Nome del dispositivo come appare in Home Assistant. Altrimenti, scegliere una persona."
+        },
+        "personne": {
+          "name": "Persona",
+          "description": "Tutti i dispositivi di questa persona (non quelli condivisi con lei), al posto di un dispositivo indicato."
+        },
+        "types": {
+          "name": "Tipi di dispositivo",
+          "description": "Solo questi tipi di dispositivo. Vuoto: tutti."
         }
       }
     },
@@ -1327,6 +1359,10 @@
         "source": {
           "name": "Origine",
           "description": "Il nome di ciò che blocca («media», «compiti»). Una categoria resta bloccata finché un'origine la blocca; «Sblocca» con la stessa origine toglie solo quella. Vuoto: l'origine predefinita."
+        },
+        "types": {
+          "name": "Tipi di dispositivo",
+          "description": "Chiudere solo su questi tipi di dispositivo (ad esempio i PC). Vuoto: tutti i suoi dispositivi."
         }
       }
     },
@@ -2281,6 +2317,10 @@
         "minutes": {
           "name": "Durata",
           "description": "Per quanti minuti la sessione resta aperta (240 al massimo)."
+        },
+        "captures": {
+          "name": "Schermate",
+          "description": "Consente anche schermate dello schermo del dispositivo durante la sessione. Un avviso resta sullo schermo finché sono consentite."
         }
       }
     },
@@ -2335,6 +2375,24 @@
         "attendre": {
           "name": "Attendi",
           "description": "Quanti secondi attendere il risultato di un comando ancora in corso."
+        }
+      }
+    },
+    "depannage_capture": {
+      "name": "Fare una schermata di assistenza",
+      "description": "Fa una schermata di un dispositivo Windows durante una sessione di assistenza aperta con le schermate. Un banner lo annuncia sullo schermo; l'immagine resta in memoria nell'entità nascosta «Schermata dell'assistenza», al massimo 15 minuti.",
+      "fields": {
+        "pc": {
+          "name": "Dispositivo",
+          "description": "Il nome del dispositivo Windows."
+        },
+        "ecran": {
+          "name": "Schermo",
+          "description": "«actif» (lo schermo della finestra in uso, predefinito), «tous» (tutti gli schermi) o un numero di schermo (1, 2…)."
+        },
+        "attendre": {
+          "name": "Attendere",
+          "description": "Quanti secondi attendere l'immagine; poi leggerla con depannage_resultat."
         }
       }
     }
@@ -2828,6 +2886,11 @@
     "update": {
       "agent": {
         "name": "Agente"
+      }
+    },
+    "image": {
+      "capture_depannage": {
+        "name": "Schermata dell'assistenza"
       }
     }
   },

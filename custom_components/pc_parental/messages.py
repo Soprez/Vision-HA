@@ -30,7 +30,7 @@ from .const import DEFAULT_SOUND, DOMAIN, MAX_MESSAGES, PRODUIT, SOUNDS
 
 _LOGGER = logging.getLogger(__name__)
 
-# 2.5.12.35 : « animation » = l'animation seule, sans bandeau ; le texte du message va dans sa bulle.
+# 2.5.12.40 : « animation » = l'animation seule, sans bandeau ; le texte du message va dans sa bulle.
 TYPES = ("texte", "image", "audio", "video", "animation")
 POSITIONS = (
     "plein_ecran", "centre", "haut", "bas", "gauche", "droite",
@@ -166,7 +166,7 @@ def preparer(store, pc_id: str, donnees: dict[str, Any], media: dict[str, Any] |
     except ValueError:
         raise textes.Erreur("msg.animation_inconnue", animation=str(donnees.get("animation")),
                             liste=", ".join(_animations.IDS)) from None
-    # 2.5.12.35 : une animation sans texte ni média (ou le type « animation ») se joue seule, sans bandeau, en bas à
+    # 2.5.12.40 : une animation sans texte ni média (ou le type « animation ») se joue seule, sans bandeau, en bas à
     # droite ; le texte du message, s'il y en a un, remplace celui de sa bulle.
     genre = donnees.get("type") or (media["type"] if media else ("animation" if anim and not texte else "texte"))
     if genre == "animation":

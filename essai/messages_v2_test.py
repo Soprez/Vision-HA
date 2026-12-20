@@ -112,7 +112,7 @@ async def test_pause_tele_seulement_si_demandee_et_appli_decideur(hass, hass_sto
 
 
 async def test_animation_seule_depuis_la_carte_et_l_appli(hass, hass_storage, hass_client):
-    """2.5.12.35 : la carte et l'appli d'un décideur listent les animations et peuvent en envoyer une seule (sans bandeau),
+    """2.5.12.40 : la carte et l'appli d'un décideur listent les animations et peuvent en envoyer une seule (sans bandeau),
     avec ou sans texte ; sans animation, un texte vide reste refusé."""
     coord = await _monter(hass, hass_storage)
     client = await hass_client()

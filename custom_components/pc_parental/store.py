@@ -2509,8 +2509,13 @@ class PcStore:
     # tout se range sous la source vide, comme avant la 1.60.0.
     # Rangées par personne : {"person.lou": {"jeux|moyenne": {etiquette, raison, source, depuis}}}.
 
-    def fermer_categorie(self, personne: str, etiquette: str, raison: str = "", source: str = "") -> bool:
-        """Ferme une catégorie pour une personne, en disant pourquoi. Rend True si quelque chose a changé."""
+    def fermer_categorie(self, personne: str, etiquette: str, raison: str = "", source: str = "",
+                         types: list[str] | None = None) -> bool:
+        """Ferme une catégorie pour une personne, en disant pourquoi. Rend True si quelque chose a changé.
+
+        `types` (2.5.12.35) : les types d'appareil visés (« pc », « telephone », « tablette », « tv »).
+        Vide : tous ses appareils, comme avant. Refermer la même catégorie avec la même source
+        remplace les types précédents."""
         personne = str(personne or "").strip()
         etiquette = str(etiquette or "").strip()
         source = str(source or "").strip()[:80]
@@ -2525,6 +2530,9 @@ class PcStore:
             "source": source,
             "depuis": (avant or {}).get("depuis") or int(time.time()),
         }
+        visees = sorted({str(t).strip().lower() for t in (types or []) if str(t).strip()})
+        if visees:
+            nouveau["types"] = visees
         if avant == nouveau:
             return False
         fiches[cle] = nouveau
@@ -2563,7 +2571,9 @@ class PcStore:
         if not fiches:
             return None
         visees = {str(e).lower() for e in etiquettes}
-        touchent = [f for f in fiches.values() if str(f.get("etiquette") or "").lower() in visees]
+        type_pc = str(pc.get("type") or "")
+        touchent = [f for f in fiches.values() if str(f.get("etiquette") or "").lower() in visees
+                    and (not f.get("types") or type_pc in f["types"])]
         if not touchent:
             return None
         return min(touchent, key=lambda f: int(f.get("depuis") or 0))

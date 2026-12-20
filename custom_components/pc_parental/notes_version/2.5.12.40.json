@@ -1,0 +1,47 @@
+{
+  "version": "2.5.12.40",
+  "date": "2026-12-20",
+  "points": [
+    {
+      "cibles": [
+        "pc",
+        "telephone",
+        "tele"
+      ],
+      "texte": {
+        "fr": "Une animation peut partir seule : le personnage en bas à droite, sans bandeau, ton message dans sa bulle.",
+        "en": "An animation can be sent alone: the character at the bottom right, no banner, your message in its bubble.",
+        "de": "Eine Animation kann allein kommen: die Figur unten rechts, ohne Banner, deine Nachricht in der Blase.",
+        "es": "Una animación puede ir sola: el personaje abajo a la derecha, sin banner, tu mensaje en su bocadillo.",
+        "it": "Un'animazione può partire da sola: il personaggio in basso a destra, senza banner, il messaggio nella nuvoletta.",
+        "nl": "Een animatie kan los: het figuurtje rechtsonder, zonder banner, je bericht in het ballonnetje."
+      }
+    },
+    {
+      "cibles": [
+        "pc"
+      ],
+      "texte": {
+        "fr": "La bulle de l'animation est collée au personnage, sa pointe vers lui.",
+        "en": "The animation's speech bubble now sits right next to the character, pointing at it.",
+        "de": "Die Sprechblase der Animation sitzt jetzt direkt an der Figur und zeigt auf sie.",
+        "es": "El bocadillo de la animación queda pegado al personaje, apuntando hacia él.",
+        "it": "La nuvoletta dell'animazione è attaccata al personaggio, con la punta verso di lui.",
+        "nl": "Het tekstballonnetje van de animatie zit nu vlak bij het figuurtje en wijst ernaar."
+      }
+    },
+    {
+      "cibles": [
+        "ha"
+      ],
+      "texte": {
+        "fr": "Carte Messages : choisir une animation et l'envoyer seule, depuis Home Assistant sur le téléphone aussi.",
+        "en": "Messages card: pick an animation and send it on its own, also from Home Assistant on the phone.",
+        "de": "Nachrichten-Karte: eine Animation wählen und allein senden, auch aus Home Assistant auf dem Handy.",
+        "es": "Tarjeta Mensajes: elige una animación y envíala sola, también desde Home Assistant en el teléfono.",
+        "it": "Scheda Messaggi: scegli un'animazione e inviala da sola, anche da Home Assistant sul telefono.",
+        "nl": "Berichtenkaart: kies een animatie en verstuur die los, ook vanuit Home Assistant op de telefoon."
+      }
+    }
+  ]
+}

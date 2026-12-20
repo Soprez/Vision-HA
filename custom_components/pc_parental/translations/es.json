@@ -873,6 +873,14 @@
         "mises_a_jour": "Actualizaciones",
         "journal_agent": "Registro del agente"
       }
+    },
+    "type_appareil": {
+      "options": {
+        "pc": "PC",
+        "telephone": "Teléfono",
+        "tablette": "Tableta",
+        "tv": "Televisor"
+      }
     }
   },
   "services": {
@@ -882,7 +890,7 @@
       "fields": {
         "pc": {
           "name": "Dispositivo",
-          "description": "Nombre del dispositivo tal como aparece en Home Assistant."
+          "description": "Nombre del dispositivo tal como aparece en Home Assistant. Si no, elegir una persona."
         },
         "minutes": {
           "name": "Duración",
@@ -891,6 +899,14 @@
         "motif": {
           "name": "Motivo",
           "description": "Se muestra en la pantalla de bloqueo del dispositivo (p. ej. «Media por debajo de 12»). Vacío: «una regla automática»."
+        },
+        "personne": {
+          "name": "Persona",
+          "description": "Todos los dispositivos de esta persona (no los compartidos con ella), en lugar de un dispositivo concreto."
+        },
+        "types": {
+          "name": "Tipos de dispositivo",
+          "description": "Solo estos tipos de dispositivo. Vacío: todos."
         }
       }
     },
@@ -900,11 +916,19 @@
       "fields": {
         "pc": {
           "name": "Dispositivo",
-          "description": "Nombre del dispositivo tal como aparece en Home Assistant."
+          "description": "Nombre del dispositivo tal como aparece en Home Assistant. Si no, elegir una persona."
         },
         "minutes": {
           "name": "Duración",
           "description": "Duración en minutos. Deja 0 para que dure hasta el próximo cambio del horario."
+        },
+        "personne": {
+          "name": "Persona",
+          "description": "Todos los dispositivos de esta persona (no los compartidos con ella), en lugar de un dispositivo concreto."
+        },
+        "types": {
+          "name": "Tipos de dispositivo",
+          "description": "Solo estos tipos de dispositivo. Vacío: todos."
         }
       }
     },
@@ -914,7 +938,15 @@
       "fields": {
         "pc": {
           "name": "Dispositivo",
-          "description": "Nombre del dispositivo tal como aparece en Home Assistant."
+          "description": "Nombre del dispositivo tal como aparece en Home Assistant. Si no, elegir una persona."
+        },
+        "personne": {
+          "name": "Persona",
+          "description": "Todos los dispositivos de esta persona (no los compartidos con ella), en lugar de un dispositivo concreto."
+        },
+        "types": {
+          "name": "Tipos de dispositivo",
+          "description": "Solo estos tipos de dispositivo. Vacío: todos."
         }
       }
     },
@@ -1327,6 +1359,10 @@
         "source": {
           "name": "Origen",
           "description": "El nombre de lo que bloquea («media», «deberes»). Una categoría sigue bloqueada mientras un origen la bloquee; «Volver a permitir» con el mismo origen solo quita ese. Vacío: el origen por defecto."
+        },
+        "types": {
+          "name": "Tipos de dispositivo",
+          "description": "Cerrar solo en estos tipos de dispositivo (por ejemplo los PC). Vacío: todos sus dispositivos."
         }
       }
     },
@@ -2281,6 +2317,10 @@
         "minutes": {
           "name": "Duración",
           "description": "Cuántos minutos queda abierta la sesión (240 como máximo)."
+        },
+        "captures": {
+          "name": "Capturas de pantalla",
+          "description": "Permite también capturas de la pantalla del dispositivo durante la sesión. Un aviso queda en la pantalla mientras estén permitidas."
         }
       }
     },
@@ -2335,6 +2375,24 @@
         "attendre": {
           "name": "Esperar",
           "description": "Cuántos segundos esperar el resultado de un comando aún en curso."
+        }
+      }
+    },
+    "depannage_capture": {
+      "name": "Tomar una captura de asistencia",
+      "description": "Toma una captura de la pantalla de un dispositivo Windows durante una sesión de asistencia abierta con capturas. Un aviso lo anuncia en la pantalla; la imagen queda en memoria en la entidad oculta «Captura de la asistencia», 15 minutos como máximo.",
+      "fields": {
+        "pc": {
+          "name": "Dispositivo",
+          "description": "El nombre del dispositivo Windows."
+        },
+        "ecran": {
+          "name": "Pantalla",
+          "description": "«actif» (la pantalla de la ventana en uso, por defecto), «tous» (todas las pantallas) o un número de pantalla (1, 2…)."
+        },
+        "attendre": {
+          "name": "Esperar",
+          "description": "Cuántos segundos esperar la imagen; después, leerla con depannage_resultat."
         }
       }
     }
@@ -2828,6 +2886,11 @@
     "update": {
       "agent": {
         "name": "Agente"
+      }
+    },
+    "image": {
+      "capture_depannage": {
+        "name": "Captura de la asistencia"
       }
     }
   },

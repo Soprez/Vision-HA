@@ -24,7 +24,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-$script:Version           = '1.97.1'
+$script:Version           = '1.100.2'
 $script:Racine            = Split-Path -Parent $ConfigPath
 $script:JournalPath       = Join-Path $script:Racine 'agent.log'
 $script:EtatPath          = Join-Path $script:Racine 'etat.json'
@@ -67,6 +67,15 @@ $script:DepResultats      = @{}   # id -> résultat à rendre, renvoyé tant que
 $script:DepFaits          = @{}   # id -> date : un ordre n'est jamais lancé deux fois
 $script:DepProchain       = [datetime]::MinValue
 $script:DepErreurDite     = $false
+# 1.99.0 : captures d'écran du dépannage, seulement quand Home Assistant a ouvert la session avec « captures ».
+$script:DepCapturesPermises = $false
+$script:DepCaptures       = @{}   # id -> demande de capture en cours (début, écran)
+$script:DepEcranJson      = ''
+$script:DepEcranVerifie   = [datetime]::MinValue
+# Le script du témoin vient de Home Assistant (depannage_temoin/temoin.ps1) au premier échange d'une session avec
+# captures : il n'est jamais dans ce fichier, pour qu'un antivirus qui s'en méfierait ne bloque que lui, pas l'agent.
+$script:DepEcranSource    = ''
+$script:DepEcranEmpreinte = ''
 # Quand chaque domaine a ete remonte pour la derniere fois. Sert a faire
 # tourner le choix, pour qu'aucun ne reste invisible.
 $script:VusEnvoyes        = @{}
@@ -124,6 +133,8 @@ $script:SonReglagesPath   = Join-Path $script:SondeDir 'son-reglages.json'
 $script:AnimPath          = Join-Path $script:SondeDir 'anim.ps1'
 # 1.97.0 : les animations jointes aux messages (pc_parental.envoyer, champ « animation »), lancées par la fenêtre de Vision.
 $script:AnimMsgPath       = Join-Path $script:SondeDir 'anim-message.ps1'
+# 1.100.0 : l'écran de blocage couvre chaque écran branché (fenêtres ajoutées ou retirées pendant le blocage) et prend
+# toujours le fond du thème (il était blanc tant qu'on n'avait pas changé de thème).
 # 1.96.0 : l'écran de blocage de Vision (à la place de la déconnexion de la session) et le compte à rebours avant une
 # fermeture. Scripts et états écrits par l'agent seul (lisibles, pas modifiables par l'utilisateur).
 $script:VerrouPath        = Join-Path $script:SondeDir 'verrou.ps1'
@@ -131,6 +142,10 @@ $script:VerrouEtatPath    = Join-Path $script:SondeDir 'verrou.json'
 $script:VerrouVivantPath  = Join-Path $script:SondeDir 'verrou-vivant.txt'
 $script:CompteurPath      = Join-Path $script:SondeDir 'compteur.ps1'
 $script:CompteurEtatPath  = Join-Path $script:SondeDir 'compteur.json'
+# 1.99.0 : le témoin du dépannage et les captures d'écran, dans la session de l'utilisateur (script et état écrits par
+# l'agent seul ; l'image, elle, est déposée par le script et reprise aussitôt par l'agent).
+$script:DepEcranPath      = Join-Path $script:SondeDir 'depannage-ecran.ps1'
+$script:DepEcranEtatPath  = Join-Path $script:SondeDir 'depannage-ecran.json'
 $script:VerrouPid         = 0
 $script:VerrouLance       = [datetime]::MinValue
 $script:VerrouLancements  = @()
@@ -2019,7 +2034,55 @@ Add-Type -Namespace VisionVerrou -Name Natif -MemberDefinition @"
 [DllImport("user32.dll", SetLastError = true)] public static extern bool SetWindowPos(IntPtr h, IntPtr apres, int x, int y, int cx, int cy, uint f);
 [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
 [DllImport("user32.dll")] public static extern int GetWindowThreadProcessId(IntPtr h, out int pid);
+[DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
 "@
+# 1.100.0 : la conscience DPI est fixée avant toute mesure. Avant, les écrans étaient lus (Screen.AllScreens, gardés
+# en cache) avant que WPF ne rende le processus « DPI aware » : avec une mise à l'échelle de 125 % ou 150 %, les
+# fenêtres étaient posées avec des mesures fausses et un écran sur deux restait libre.
+try { [void][VisionVerrou.Natif]::SetProcessDPIAware() } catch { }
+if (-not ('VisionVerrouEcrans.Ecrans' -as [type])) {
+    Add-Type -TypeDefinition @"
+using System;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+namespace VisionVerrouEcrans {
+    public static class Ecrans {
+        [StructLayout(LayoutKind.Sequential)] struct RECT { public int G, H, D, B; }
+        [StructLayout(LayoutKind.Sequential)] struct MONITORINFO { public int cbSize; public RECT rcMonitor; public RECT rcWork; public uint dwFlags; }
+        delegate bool Rappel(IntPtr moniteur, IntPtr dc, IntPtr rect, IntPtr donnee);
+        [DllImport("user32.dll")] static extern bool EnumDisplayMonitors(IntPtr dc, IntPtr zone, Rappel rappel, IntPtr donnee);
+        [DllImport("user32.dll")] static extern bool GetMonitorInfo(IntPtr moniteur, ref MONITORINFO info);
+        [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out RECT r);
+        /// Chaque écran branché, lu à l'instant (jamais de cache) : { x, y, largeur, hauteur, principal (1/0) }.
+        /// L'écran principal d'abord, puis de gauche à droite et de haut en bas.
+        public static int[][] Liste() {
+            List<int[]> l = new List<int[]>();
+            Rappel r = delegate (IntPtr m, IntPtr dc, IntPtr rect, IntPtr d) {
+                MONITORINFO i = new MONITORINFO();
+                i.cbSize = Marshal.SizeOf(typeof(MONITORINFO));
+                if (GetMonitorInfo(m, ref i))
+                    l.Add(new int[] { i.rcMonitor.G, i.rcMonitor.H, i.rcMonitor.D - i.rcMonitor.G, i.rcMonitor.B - i.rcMonitor.H, (i.dwFlags & 1) != 0 ? 1 : 0 });
+                return true;
+            };
+            EnumDisplayMonitors(IntPtr.Zero, IntPtr.Zero, r, IntPtr.Zero);
+            GC.KeepAlive(r);
+            l.Sort(delegate (int[] a, int[] b) {
+                if (a[4] != b[4]) return b[4].CompareTo(a[4]);
+                if (a[0] != b[0]) return a[0].CompareTo(b[0]);
+                return a[1].CompareTo(b[1]);
+            });
+            return l.ToArray();
+        }
+        /// Vrai si la fenêtre couvre tout le rectangle (sinon on la remet en place).
+        public static bool Couvre(IntPtr h, int x, int y, int l, int ht) {
+            RECT r;
+            if (!GetWindowRect(h, out r)) return false;
+            return r.G <= x && r.H <= y && r.D >= x + l && r.B >= y + ht;
+        }
+    }
+}
+"@
+}
 if (-not ('VisionVerrouSon.Volume' -as [type])) {
     Add-Type -TypeDefinition @"
 using System;
@@ -2154,11 +2217,7 @@ function AppliquerTheme([string]$nom) {
     $script:ThemeNom = $nom
     $p = $script:Themes[$nom]
     foreach ($f in $script:Fenetres) {
-        foreach ($k in 'Fond', 'Carte', 'Haute', 'Ligne', 'Or', 'OrSombre', 'Vert', 'Rouge', 'Texte', 'Texte2', 'Texte3') {
-            $f.Resources[$k] = Pinceau ([string]$p[$k])
-        }
-        $f.Resources['Voile'] = Pinceau ([string]$p.Or) 0x22
-        $f.Background = $f.Resources['Fond']
+        Colorer $f
         $decor = $f.FindName('Decor')
         if ($decor -and $f.IsLoaded) { Effets $decor $p (EffetDe $nom) $f }
     }
@@ -2328,7 +2387,8 @@ function Effets($canvas, $p, [string]$fx, $fenetre) {
 # ------------------------------------------------------------------ Fenêtres
 $xamlPrincipale = @"
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        WindowStyle="None" ResizeMode="NoResize" Topmost="True" ShowInTaskbar="False" FontFamily="Segoe UI" Width="1280" Height="800">
+        WindowStyle="None" ResizeMode="NoResize" Topmost="True" ShowInTaskbar="False" FontFamily="Segoe UI" Width="1280" Height="800"
+        Background="{DynamicResource Fond}">
   <Window.Resources>
     <Style x:Key="Puce" TargetType="ToggleButton">
       <Setter Property="Foreground" Value="{DynamicResource Texte}"/><Setter Property="FontSize" Value="18"/><Setter Property="Cursor" Value="Hand"/>
@@ -2458,14 +2518,45 @@ $xamlPrincipale = @"
 "@
 $xamlAutre = @"
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        WindowStyle="None" ResizeMode="NoResize" Topmost="True" ShowInTaskbar="False" ShowActivated="False" FontFamily="Segoe UI" Width="800" Height="600">
+        WindowStyle="None" ResizeMode="NoResize" Topmost="True" ShowInTaskbar="False" ShowActivated="False" FontFamily="Segoe UI" Width="800" Height="600"
+        Background="{DynamicResource Fond}">
   <Grid>
     <Canvas x:Name="Decor" IsHitTestVisible="False" ClipToBounds="True"/>
-    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-      <Grid Width="66" Height="42" HorizontalAlignment="Center"><Ellipse Stroke="{DynamicResource Or}" StrokeThickness="4"/><Ellipse Width="18" Height="18" Fill="{DynamicResource Or}"/></Grid>
-      <TextBlock x:Name="Titre" FontSize="40" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" Margin="0,18,0,0" HorizontalAlignment="Center"/>
-      <TextBlock x:Name="Heure" FontSize="30" Foreground="{DynamicResource Or}" Margin="0,8,0,0" HorizontalAlignment="Center"/>
-    </StackPanel>
+    <Grid Margin="48,34,48,30">
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+      <DockPanel>
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <Grid Width="44" Height="28"><Ellipse Stroke="{DynamicResource Or}" StrokeThickness="3"/><Ellipse Width="12" Height="12" Fill="{DynamicResource Or}"/></Grid>
+          <TextBlock Text="Vision" Margin="14,0,0,0" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" VerticalAlignment="Center"/>
+        </StackPanel>
+        <Border HorizontalAlignment="Right" Background="{DynamicResource Carte}" BorderBrush="{DynamicResource Ligne}" BorderThickness="1" CornerRadius="999" Padding="18,8">
+          <TextBlock FontSize="17" Foreground="{DynamicResource Texte2}"><Run x:Name="Appareil"/><Run Text=" · "/><Run x:Name="Horloge" FontWeight="SemiBold" Foreground="{DynamicResource Texte}"/></TextBlock>
+        </Border>
+      </DockPanel>
+      <Viewbox Grid.Row="1" StretchDirection="DownOnly" Margin="0,10">
+        <StackPanel Width="1000" HorizontalAlignment="Center" VerticalAlignment="Center">
+          <Grid Width="170" Height="170" HorizontalAlignment="Center" Margin="0,0,0,10">
+            <Ellipse x:Name="Anneau" Width="116" Height="116" Stroke="{DynamicResource Or}" StrokeThickness="3" RenderTransformOrigin="0.5,0.5"><Ellipse.RenderTransform><ScaleTransform/></Ellipse.RenderTransform></Ellipse>
+            <Ellipse Width="110" Height="110" Fill="{DynamicResource Haute}" Stroke="{DynamicResource Ligne}" StrokeThickness="1"/>
+            <Viewbox Width="54" Height="56">
+              <Grid Width="44" Height="46">
+                <Path Fill="{DynamicResource Or}" Data="M 8,18 H 36 A 4,4 0 0 1 40,22 V 40 A 4,4 0 0 1 36,44 H 8 A 4,4 0 0 1 4,40 V 22 A 4,4 0 0 1 8,18 Z"/>
+                <Path Stroke="{DynamicResource Or}" StrokeThickness="5" Data="M 11,19 V 13 A 11,11 0 0 1 33,13 V 19"/>
+              </Grid>
+            </Viewbox>
+          </Grid>
+          <TextBlock x:Name="Titre" FontSize="64" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"/>
+          <TextBlock x:Name="Motif" FontSize="26" Foreground="{DynamicResource Texte2}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="0,12,0,0"/>
+          <Border Background="{DynamicResource Carte}" BorderBrush="{DynamicResource Ligne}" BorderThickness="1" CornerRadius="22" HorizontalAlignment="Center" Margin="0,34,0,0" Padding="36,18">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock x:Name="ReouvertureTexte" FontSize="24" Foreground="{DynamicResource Texte2}" VerticalAlignment="Bottom" Margin="0,0,18,14"/>
+              <TextBlock x:Name="ReouvertureHeure" FontSize="72" FontWeight="SemiBold" Foreground="{DynamicResource Or}"/>
+              <TextBlock x:Name="ReouvertureDans" FontSize="24" Foreground="{DynamicResource Texte3}" VerticalAlignment="Bottom" Margin="18,0,0,14"/>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </Viewbox>
+    </Grid>
   </Grid>
 </Window>
 "@
@@ -2532,7 +2623,21 @@ function Textes {
         $t = Puce $p (Txt 'verrou_ecran.min' @{ n = $m }) $m { param($v) $script:ChoixOuvrir = [int]$v }
         if ($m -eq $script:ChoixOuvrir) { $t.IsChecked = $true }
     }
-    foreach ($a in $script:Fenetres) { if ($a -ne $f) { $a.FindName('Titre').Text = Txt 'verrou_ecran.titre' } }
+    foreach ($a in $script:Fenetres) { if ($a -ne $f) { RemplirAutre $a } }
+}
+
+# 1.100.0 : les autres écrans disent la même chose que l'écran principal (titre, raison, heure de réouverture), dans
+# le même thème ; la demande de temps et le code restent sur l'écran principal.
+function RemplirAutre($a) {
+    $p = $script:Principale
+    $a.FindName('Titre').Text = $p.FindName('Titre').Text
+    $a.FindName('Appareil').Text = $p.FindName('Appareil').Text
+    $a.FindName('Horloge').Text = $p.FindName('Heure').Text
+    foreach ($n in 'Motif', 'ReouvertureTexte', 'ReouvertureHeure', 'ReouvertureDans') {
+        $de = $p.FindName($n); $vers = $a.FindName($n)
+        $vers.Text = $de.Text; $vers.Visibility = $de.Visibility
+    }
+    $a.FindName('ReouvertureTexte').Margin = $(if ($p.FindName('ReouvertureHeure').Visibility -eq 'Visible') { '0,0,18,14' } else { '0' })
 }
 
 function Rafraichir {
@@ -2554,9 +2659,7 @@ function Rafraichir {
         $f.FindName('ReouvertureTexte').Margin = '0'
         $f.FindName('ReouvertureHeure').Visibility = 'Collapsed'; $f.FindName('ReouvertureDans').Visibility = 'Collapsed'
     }
-    foreach ($a in $script:Fenetres) {
-        if ($a -ne $f) { $a.FindName('Heure').Text = $(if ($r -gt $maintenant) { (Txt 'verrou_ecran.reouverture') + ' ' + [string](Prop $script:Etat 'reouverture_texte' '') } else { $heure }) }
-    }
+    foreach ($a in $script:Fenetres) { if ($a -ne $f) { RemplirAutre $a } }
     # La demande en cours, ou l'attente avant de redemander, ou celle que l'on vient d'envoyer.
     $d = Prop $script:Etat 'demande' $null
     $texte = ''
@@ -2652,10 +2755,15 @@ function Sortir {
 }
 
 function AuDessus {
+    Synchroniser
     $pas = [uint32](0x0001 -bor 0x0002 -bor 0x0010)
     foreach ($f in $script:Fenetres) {
         $h = (New-Object System.Windows.Interop.WindowInteropHelper $f).Handle
-        if ($h -ne [IntPtr]::Zero) { [void][VisionVerrou.Natif]::SetWindowPos($h, [IntPtr](-1), 0, 0, 0, 0, $pas) }
+        if ($h -eq [IntPtr]::Zero) { continue }
+        $b = $f.Tag
+        # Une fenêtre qui ne couvre plus tout son écran (résolution changée, Windows l'a déplacée) y est remise.
+        if ($null -ne $b -and -not [VisionVerrouEcrans.Ecrans]::Couvre($h, $b[0], $b[1], $b[2], $b[3])) { Placer $f }
+        else { [void][VisionVerrou.Natif]::SetWindowPos($h, [IntPtr](-1), 0, 0, 0, 0, $pas) }
     }
     # Le gestionnaire des tâches, l'écran de sécurité et les demandes d'élévation gardent la main : on ne leur vole pas.
     $premier = [VisionVerrou.Natif]::GetForegroundWindow()
@@ -2686,21 +2794,93 @@ function Tour {
     if ($script:Tours % 2 -eq 0) { try { Set-Content -Path $script:VivantChemin -Value ([DateTime]::UtcNow.Ticks) -Encoding ASCII } catch { } }
 }
 
+# ------------------------------------------------------------------ Un écran, une fenêtre
+$script:EcransSignature = ''
+$script:Demarre = $false
+function ListeEcrans {
+    $l = @()
+    try { $l = @([VisionVerrouEcrans.Ecrans]::Liste()) } catch { }
+    if ($l.Count -eq 0) {
+        # Repli : la liste de Windows Forms (peut dater du démarrage).
+        $l = @([System.Windows.Forms.Screen]::AllScreens | Sort-Object { -[int]$_.Primary } |
+            ForEach-Object { , @($_.Bounds.X, $_.Bounds.Y, $_.Bounds.Width, $_.Bounds.Height, [int]$_.Primary) })
+    }
+    return , $l
+}
+function Colorer($w) {
+    $p = $script:Themes[$script:ThemeNom]
+    # .psobject.BaseObject : rangé tel quel, le pinceau sorti d'une fonction PowerShell reste enveloppé (PSObject) ;
+    # WPF le lit alors comme du texte (« '#FF120609' n'est pas une valeur valide pour Background ») et l'écran
+    # reste blanc. C'était la cause du fond blanc jusqu'à 1.99.0.
+    foreach ($k in 'Fond', 'Carte', 'Haute', 'Ligne', 'Or', 'OrSombre', 'Vert', 'Rouge', 'Texte', 'Texte2', 'Texte3') {
+        $w.Resources[$k] = (Pinceau ([string]$p[$k])).psobject.BaseObject
+    }
+    $w.Resources['Voile'] = (Pinceau ([string]$p.Or) 0x22).psobject.BaseObject
+    $w.Background = $w.Resources['Fond']
+}
+function Placer($w) {
+    $b = $w.Tag
+    if ($null -eq $b) { return }
+    $h = (New-Object System.Windows.Interop.WindowInteropHelper $w).Handle
+    if ($h -eq [IntPtr]::Zero) { return }
+    # SWP_SHOWWINDOW, et SWP_NOACTIVATE pour les autres écrans (le clavier reste sur la fenêtre principale).
+    $drapeaux = $(if ($w -eq $script:Principale) { 0x0040 } else { 0x0050 })
+    [void][VisionVerrou.Natif]::SetWindowPos($h, [IntPtr](-1), [int]$b[0], [int]$b[1], [int]$b[2], [int]$b[3], [uint32]$drapeaux)
+}
+function Preparer($w) {
+    # Une fenêtre ne se ferme que si l'écran s'en va (Sortir), ou si son écran a été débranché (Tag vide).
+    $w.Add_Closing({ param($s, $e) if (-not $script:Sortie -and $null -ne $s.Tag) { $e.Cancel = $true } })
+    $w.Add_SourceInitialized({ param($s, $e) Placer $s })
+    $w.Add_ContentRendered({ param($s, $e) Effets ($s.FindName('Decor')) $script:Themes[$script:ThemeNom] (EffetDe $script:ThemeNom) $s })
+    # Écran changé de taille : le décor est redessiné à la nouvelle taille.
+    $w.Add_SizeChanged({ param($s, $e) if ($s.IsLoaded -and [math]::Abs($e.NewSize.Width - $e.PreviousSize.Width) + [math]::Abs($e.NewSize.Height - $e.PreviousSize.Height) -gt 4) { Effets ($s.FindName('Decor')) $script:Themes[$script:ThemeNom] (EffetDe $script:ThemeNom) $s } })
+}
+function NouvelleAutre {
+    $w = [Windows.Markup.XamlReader]::Parse($xamlAutre)
+    Colorer $w
+    Preparer $w
+    $a = $w.FindName('Anneau')
+    $sb = New-Object System.Windows.Media.Animation.Storyboard
+    $sb.Children.Add((Anim $a '(UIElement.RenderTransform).(ScaleTransform.ScaleX)' 1 1.55 0 2.4))
+    $sb.Children.Add((Anim $a '(UIElement.RenderTransform).(ScaleTransform.ScaleY)' 1 1.55 0 2.4))
+    $sb.Children.Add((Anim $a 'Opacity' 0.7 0 0 2.4))
+    $w.Add_Loaded({ param($s, $e) $sb.Begin($s, $true) }.GetNewClosure())
+    return $w
+}
+function Synchroniser {
+    if (-not $script:Demarre) { return }
+    $l = ListeEcrans
+    if ($l.Count -eq 0) { return }
+    $signature = (@($l | ForEach-Object { $_ -join ',' })) -join ';'
+    if ($signature -eq $script:EcransSignature) { return }
+    $script:EcransSignature = $signature
+    $script:Principale.Tag = $l[0]
+    $autres = @($script:Fenetres | Where-Object { $_ -ne $script:Principale })
+    $gardees = @($script:Principale)
+    for ($j = 1; $j -lt $l.Count; $j++) {
+        if ($j - 1 -lt $autres.Count) { $w = $autres[$j - 1] } else { $w = NouvelleAutre }
+        $w.Tag = $l[$j]
+        $gardees += $w
+    }
+    # Écrans débranchés : leurs fenêtres s'en vont.
+    for ($j = [math]::Max(0, $l.Count - 1); $j -lt $autres.Count; $j++) {
+        $w = $autres[$j]; $w.Tag = $null
+        try { $w.Close() } catch { }
+    }
+    $script:Fenetres = $gardees
+    foreach ($w in $script:Fenetres) {
+        if ($w -ne $script:Principale) { RemplirAutre $w }
+        if ($w.IsVisible) { Placer $w } else { $w.Show() }
+    }
+}
+
 # ------------------------------------------------------------------ Démarrage
 [void](LireEtat)
 $script:Principale = [Windows.Markup.XamlReader]::Parse($xamlPrincipale)
 $script:Fenetres = @($script:Principale)
-$ecrans = @([System.Windows.Forms.Screen]::AllScreens)
-$primaire = @($ecrans | Where-Object { $_.Primary })[0]
-if ($null -eq $primaire) { $primaire = $ecrans[0] }
-foreach ($e in $ecrans) {
-    if ($e -eq $primaire) { continue }
-    $script:Fenetres += [Windows.Markup.XamlReader]::Parse($xamlAutre)
-}
 $script:ThemeNom = ThemeVoulu
-foreach ($k in 'Fond', 'Carte', 'Haute', 'Ligne', 'Or', 'OrSombre', 'Vert', 'Rouge', 'Texte', 'Texte2', 'Texte3') {
-    foreach ($f in $script:Fenetres) { $f.Resources[$k] = Pinceau ([string]$script:Themes[$script:ThemeNom][$k]) }
-}
+Colorer $script:Principale
+Preparer $script:Principale
 Textes
 $f = $script:Principale
 $f.FindName('Envoyer').Add_Click({ Envoyer })
@@ -2717,20 +2897,10 @@ $sbA.Children.Add((Anim $anneau '(UIElement.RenderTransform).(ScaleTransform.Sca
 $sbA.Children.Add((Anim $anneau '(UIElement.RenderTransform).(ScaleTransform.ScaleY)' 1 1.55 0 2.4))
 $sbA.Children.Add((Anim $anneau 'Opacity' 0.7 0 0 2.4))
 
-$i = 0
-foreach ($w in $script:Fenetres) {
-    $ecran = $(if ($w -eq $script:Principale) { $primaire } else { @($ecrans | Where-Object { $_ -ne $primaire })[$i++] })
-    $w.Tag = $ecran
-    $w.Add_Closing({ param($s, $e) if (-not $script:Sortie) { $e.Cancel = $true } })
-    $w.Add_SourceInitialized({
-        param($s, $e)
-        $b = $s.Tag.Bounds
-        $h = (New-Object System.Windows.Interop.WindowInteropHelper $s).Handle
-        [void][VisionVerrou.Natif]::SetWindowPos($h, [IntPtr](-1), $b.X, $b.Y, $b.Width, $b.Height, [uint32]0x0040)
-    })
-    $w.Add_ContentRendered({ param($s, $e) Effets ($s.FindName('Decor')) $script:Themes[$script:ThemeNom] (EffetDe $script:ThemeNom) $s })
-    $w.Show()
-}
+# Une fenêtre par écran branché : la principale sur l'écran principal, une autre sur chacun des autres. Synchroniser
+# en ajoute ou en retire quand un écran est branché, débranché ou éteint pendant le blocage (vérifié chaque seconde).
+$script:Demarre = $true
+Synchroniser
 $sbA.Begin($script:Principale, $true)
 [void]$script:Principale.Activate()
 
@@ -2946,7 +3116,7 @@ $xaml = @"
   <Grid x:Name="Scene" RenderTransformOrigin="0.8,1">
     <Grid.RenderTransform><TransformGroup><ScaleTransform x:Name="Echelle" ScaleX="1" ScaleY="1"/><TranslateTransform x:Name="Monte" Y="0"/></TransformGroup></Grid.RenderTransform>
     <Image x:Name="Dessin" Width="250" Height="250" HorizontalAlignment="Right" VerticalAlignment="Bottom" RenderOptions.BitmapScalingMode="HighQuality"/>
-    <!-- 1.97.1 : la bulle collée au personnage (en haut à gauche de sa tête, par-dessus le dessin), sa pointe vers lui ;
+    <!-- 1.100.2 : la bulle collée au personnage (en haut à gauche de sa tête, par-dessus le dessin), sa pointe vers lui ;
          elle grandit vers le haut. -->
     <StackPanel x:Name="Bulle" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,220,195" Opacity="0">
       <StackPanel.Effect><DropShadowEffect BlurRadius="18" ShadowDepth="4" Opacity="0.35"/></StackPanel.Effect>
@@ -5435,7 +5605,7 @@ function MsgAnimation($m) {
         Start-Process -FilePath 'powershell.exe' -ArgumentList $arg -WindowStyle Hidden
     } catch { }
 }
-# 1.97.1 : un message « animation » (Home Assistant 2.5.12.35) n'a pas de bandeau : le personnage seul, en bas à
+# 1.100.2 : un message « animation » (Home Assistant 2.5.12.40) n'a pas de bandeau : le personnage seul, en bas à
 # droite, par-dessus ce qui est ouvert, avec le texte du message dans sa bulle. Rien n'est fermé ; le message est
 # aussitôt « lu ». Si une animation joue encore, il attend la fin (le minuteur repasse toutes les 2 s).
 $script:MsgAnimFin = [datetime]::MinValue
@@ -8810,21 +8980,161 @@ function Sync-Depannage {
     $actif = ($null -ne $d) -and [bool](Get-PropOrDefault $d 'actif' $false)
     if ($actif) {
         $script:DepJusqua = [int64](Get-PropOrDefault $d 'jusqua' 0)
+        $captures = [bool](Get-PropOrDefault $d 'captures' $false)
+        $heure = Format-Heure ([DateTimeOffset]::FromUnixTimeSeconds($script:DepJusqua))
         if (-not $script:DepActif) {
             $script:DepActif = $true
-            $heure = Format-Heure ([DateTimeOffset]::FromUnixTimeSeconds($script:DepJusqua))
-            Write-Journal "Dépannage à distance ouvert par Home Assistant jusqu'à $heure." 'WARN'
-            Write-JournalDepannage "SESSION OPEN until $heure"
-            [void](Send-Message -Texte (T 'depannage.ouvert' @{ heure = $heure }) -Titre (T 'depannage.titre') -Secondes 15)
+            $script:DepCapturesPermises = $captures
+            Write-Journal "Dépannage à distance ouvert par Home Assistant jusqu'à $heure (captures d'écran : $captures)." 'WARN'
+            Write-JournalDepannage "SESSION OPEN until $heure (screenshots: $captures)"
+            $cle = $(if ($captures) { 'depannage.ouvert_captures' } else { 'depannage.ouvert' })
+            [void](Send-Message -Texte (T $cle @{ heure = $heure }) -Titre (T 'depannage.titre') -Secondes 15)
+        } else {
+            Set-CapturesPermises $captures
         }
+        Sync-TemoinDepannage
     } elseif ($script:DepActif) {
         Stop-Depannage
     }
 }
 
+function Set-CapturesPermises([bool]$Captures) {
+    <# 1.99.0 : Home Assistant a rouvert la session avec ou sans les captures : on suit, et on le dit. #>
+    if ($Captures -eq $script:DepCapturesPermises) { return }
+    $script:DepCapturesPermises = $Captures
+    Write-JournalDepannage "SCREENSHOTS $(if ($Captures) { 'ALLOWED' } else { 'NO LONGER ALLOWED' })"
+    if ($Captures) {
+        $heure = Format-Heure ([DateTimeOffset]::FromUnixTimeSeconds($script:DepJusqua))
+        [void](Send-Message -Texte (T 'depannage.ouvert_captures' @{ heure = $heure }) -Titre (T 'depannage.titre') -Secondes 15)
+    } else {
+        foreach ($id in @($script:DepCaptures.Keys)) { Stop-CaptureDepannage -Id $id -Etat 'annule' -Erreur '' }
+    }
+}
+
+function Write-DepEcranScript {
+    <# Écrit depannage-ecran.ps1 s'il a changé (ou si quelqu'un y a touché). Rend $true s'il est en place. #>
+    try {
+        if (-not $script:DepEcranSource) { return $false }   # pas encore reçu de Home Assistant
+        $source = $script:DepEcranSource.Replace('# @@THEMES@@', (Get-ThemesSource))
+        $surDisque = ''
+        if (Test-Path -LiteralPath $script:DepEcranPath) { $surDisque = [string](Get-Content -LiteralPath $script:DepEcranPath -Raw -Encoding UTF8 -ErrorAction SilentlyContinue) }
+        $norme = { param($t) ([string]$t -replace "`r`n", "`n").Trim() }
+        if ((& $norme $surDisque) -ne (& $norme $source)) { Write-FichierSysteme -Chemin $script:DepEcranPath -Texte $source }
+        return $true
+    } catch { Write-Journal "Témoin du dépannage non écrit : $_" 'WARN'; return $false }
+}
+
+function Sync-TemoinDepannage {
+    <#
+        1.99.0 : tant que les captures d'écran sont permises, le témoin reste affiché dans la session de
+        l'utilisateur ; il reçoit par depannage-ecran.json les captures demandées. Sans captures permises (ou session
+        fermée), l'état dit « inactif » et le témoin s'en va de lui-même.
+    #>
+    if (-not ($script:DepActif -and $script:DepCapturesPermises)) {
+        if ($script:DepEcranJson -ne '') {
+            try { Write-FichierSysteme -Chemin $script:DepEcranEtatPath -Texte '{"actif":false}' } catch { }
+            $script:DepEcranJson = ''
+        }
+        return
+    }
+    $heure = Format-Heure ([DateTimeOffset]::FromUnixTimeSeconds($script:DepJusqua))
+    $demandes = @(foreach ($k in @($script:DepCaptures.Keys)) { @{ id = $k; ecran = $script:DepCaptures[$k].ecran } })
+    $json = @{
+        actif = $true; jusqua = $script:DepJusqua; demandes = $demandes
+        temoin = (T 'depannage.temoin' @{ heure = $heure }); avant = (T 'depannage.capture_avant'); apres = (T 'depannage.capture_apres')
+    } | ConvertTo-Json -Compress -Depth 4
+    $aVerifier = ($script:DepCaptures.Count -gt 0 -or ((Get-Date) - $script:DepEcranVerifie).TotalSeconds -ge 10)
+    if ($json -eq $script:DepEcranJson -and -not $aVerifier) { return }
+    if (-not (Grant-DossierSonde) -or -not (Write-DepEcranScript)) { return }
+    if ($json -ne $script:DepEcranJson) { Write-FichierSysteme -Chemin $script:DepEcranEtatPath -Texte $json; $script:DepEcranJson = $json }
+    # Le témoin tourne-t-il ? Vérifié toutes les 10 s, ou tout de suite quand une capture attend.
+    if (-not $aVerifier) { return }
+    $script:DepEcranVerifie = Get-Date
+    $session = Get-SessionConsole
+    if ($null -eq $session -or $session.Etat -ne $script:WTS_ACTIVE) { return }
+    $vivants = @(Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" -ErrorAction SilentlyContinue |
+        Where-Object { $_.SessionId -eq $session.Id -and $_.CommandLine -like '*HAParental-session\depannage-ecran.ps1*' })
+    if ($vivants.Count -gt 0) { return }
+    $ligne = ('powershell.exe -NoProfile -NonInteractive -Sta -WindowStyle Hidden ' +
+              '-ExecutionPolicy Bypass -File "{0}" -Dossier "{1}"') -f $script:DepEcranPath, $script:SondeDir
+    if ([Wts]::RunAsUser($session.Id, $ligne)) { Write-Journal "Témoin du dépannage (captures d'écran) affiché." }
+    else { Write-Journal "Témoin du dépannage impossible à lancer dans la session $($session.Id)." 'WARN' }
+}
+
+function Start-CaptureDepannage {
+    <# 1.99.0 : une capture demandée par Home Assistant, faite par le témoin dans la session de l'utilisateur. #>
+    param($Ordre)
+    $id = [string](Get-PropOrDefault $Ordre 'id' '')
+    if ($id -notmatch '^[0-9a-f]{6,32}$' -or $script:DepFaits.ContainsKey($id)) { return }
+    $script:DepFaits[$id] = Get-Date
+    $ecran = ([string](Get-PropOrDefault $Ordre 'ecran' 'actif')).ToLowerInvariant()
+    if ($ecran -notmatch '^(actif|tous|[1-9])$') { $ecran = 'actif' }
+    Write-JournalDepannage "SCREENSHOT $id requested (screen: $ecran)"
+    foreach ($ext in 'jpg', 'tmp', 'taille', 'err') { Remove-Item -LiteralPath (Join-Path $script:SondeDir "capture-$id.$ext") -Force -ErrorAction SilentlyContinue }
+    if (-not $script:DepCapturesPermises) {
+        $script:DepResultats[$id] = @{ id = $id; etat = 'erreur'; code = $null; sortie = ''; erreur = 'captures_non_permises'; duree_s = 0 }
+        return
+    }
+    $script:DepCaptures[$id] = @{ debut = Get-Date; ecran = $ecran }
+    Sync-TemoinDepannage
+}
+
+function Stop-CaptureDepannage {
+    param([string]$Id, [string]$Etat, [string]$Erreur, [string]$Image = '', [string]$Taille = '')
+    $c = $script:DepCaptures[$Id]
+    $script:DepCaptures.Remove($Id)
+    if ($null -eq $c) { return }
+    $resultat = @{ id = $Id; etat = $Etat; code = $(if ($Etat -eq 'termine') { 0 } else { $null }); sortie = ''; erreur = $Erreur
+                   duree_s = [Math]::Round(((Get-Date) - $c.debut).TotalSeconds, 1) }
+    if ($Image) {
+        $resultat.image = $Image
+        if ($Taille -match '^(\d+)x(\d+)$') { $resultat.largeur = [int]$Matches[1]; $resultat.hauteur = [int]$Matches[2] }
+    }
+    $script:DepResultats[$Id] = $resultat
+    Write-JournalDepannage ('SCREENSHOT {0} : {1}, {2} chars of image {3}' -f $Id, $Etat, $Image.Length, $Erreur)
+    foreach ($ext in 'jpg', 'tmp', 'taille', 'err') { Remove-Item -LiteralPath (Join-Path $script:SondeDir "capture-$Id.$ext") -Force -ErrorAction SilentlyContinue }
+}
+
+function Update-CapturesDepannage {
+    <# Ramasse les captures déposées par le témoin (ou son erreur) ; 30 s sans réponse : délai dépassé. #>
+    foreach ($id in @($script:DepCaptures.Keys)) {
+        $c = $script:DepCaptures[$id]
+        $jpg = Join-Path $script:SondeDir "capture-$id.jpg"
+        $err = Join-Path $script:SondeDir "capture-$id.err"
+        if (Test-Path -LiteralPath $jpg) {
+            try {
+                $it = Get-Item -LiteralPath $jpg -Force
+                # Jamais un lien posé à la place de l'image : l'agent (SYSTEM) lirait un fichier qu'il ne faut pas.
+                if ($it.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'reparse point' }
+                if ($it.Length -le 0 -or $it.Length -gt 4MB) { throw "size $($it.Length)" }
+                $octets = [IO.File]::ReadAllBytes($jpg)
+                if ($octets[0] -ne 0xFF -or $octets[1] -ne 0xD8 -or $octets[2] -ne 0xFF) { throw 'not a JPEG' }
+                $taille = ''
+                try { $taille = [string](Get-Content -LiteralPath (Join-Path $script:SondeDir "capture-$id.taille") -Raw -ErrorAction Stop).Trim() } catch { }
+                Stop-CaptureDepannage -Id $id -Etat 'termine' -Erreur '' -Image ([Convert]::ToBase64String($octets)) -Taille $taille
+            } catch {
+                Stop-CaptureDepannage -Id $id -Etat 'erreur' -Erreur "image_refusee: $_"
+            }
+        } elseif (Test-Path -LiteralPath $err) {
+            $texte = ''
+            try { $texte = [string](Get-Content -LiteralPath $err -Raw -Encoding UTF8 -ErrorAction Stop) } catch { }
+            if ($texte.Length -gt 2000) { $texte = $texte.Substring(0, 2000) }
+            Stop-CaptureDepannage -Id $id -Etat 'erreur' -Erreur ('capture_echouee: ' + $texte.Trim())
+        } elseif (((Get-Date) - $c.debut).TotalSeconds -gt 30) {
+            $session = Get-SessionConsole
+            $pourquoi = $(if ($null -eq $session -or $session.Etat -ne $script:WTS_ACTIVE) { 'aucune_session' }
+                          else { 'temoin_muet' })
+            Stop-CaptureDepannage -Id $id -Etat 'delai_depasse' -Erreur $pourquoi
+        }
+    }
+}
+
 function Stop-Depannage {
     foreach ($id in @($script:DepEnCours.Keys)) { Stop-OrdreDepannage -Id $id -Etat 'annule' }
+    foreach ($id in @($script:DepCaptures.Keys)) { Stop-CaptureDepannage -Id $id -Etat 'annule' -Erreur '' }
     $script:DepActif = $false
+    $script:DepCapturesPermises = $false
+    Sync-TemoinDepannage
     Write-Journal 'Dépannage à distance fermé.' 'WARN'
     Write-JournalDepannage 'SESSION CLOSED'
     [void](Send-Message -Texte (T 'depannage.ferme') -Titre (T 'depannage.titre') -Secondes 10)
@@ -8906,6 +9216,7 @@ function Stop-OrdreDepannage {
 }
 
 function Update-OrdresDepannage {
+    Update-CapturesDepannage
     foreach ($id in @($script:DepEnCours.Keys)) {
         $o = $script:DepEnCours[$id]
         if ($o.p.HasExited) { Stop-OrdreDepannage -Id $id -Etat 'termine' }
@@ -8924,11 +9235,11 @@ function Invoke-EchangeDepannage {
     #>
     param($Config)
     if ($null -eq $Config) { return }
-    if (-not $script:DepActif -and $script:DepResultats.Count -eq 0 -and $script:DepEnCours.Count -eq 0) { return }
+    if (-not $script:DepActif -and $script:DepResultats.Count -eq 0 -and $script:DepEnCours.Count -eq 0 -and $script:DepCaptures.Count -eq 0) { return }
     if ((Get-Date) -lt $script:DepProchain) { return }
     $script:DepProchain = (Get-Date).AddSeconds(2)
     Update-OrdresDepannage
-    $corps = @{ id = $Config.id; secret = $Config.secret; resultats = @($script:DepResultats.Values) }
+    $corps = @{ id = $Config.id; secret = $Config.secret; resultats = @($script:DepResultats.Values); temoin = $script:DepEcranEmpreinte }
     try {
         $r = Invoke-Ha -Chemin '/api/pc_parental/depannage' -Corps $corps -Config $Config
         $script:DepErreurDite = $false
@@ -8942,7 +9253,13 @@ function Invoke-EchangeDepannage {
         if ($script:DepActif) { Stop-Depannage }
         return
     }
-    foreach ($o in @(Get-PropOrDefault $r 'ordres' @())) { Start-OrdreDepannage -Ordre $o }
+    $script_ = [string](Get-PropOrDefault $r 'temoin_script' '')
+    if ($script_) { $script:DepEcranSource = $script_; $script:DepEcranEmpreinte = [string](Get-PropOrDefault $r 'temoin_empreinte' '') }
+    Set-CapturesPermises ([bool](Get-PropOrDefault $r 'captures' $false))
+    foreach ($o in @(Get-PropOrDefault $r 'ordres' @())) {
+        if ([string](Get-PropOrDefault $o 'type' '') -eq 'capture') { Start-CaptureDepannage -Ordre $o } else { Start-OrdreDepannage -Ordre $o }
+    }
+    Sync-TemoinDepannage
 }
 
 

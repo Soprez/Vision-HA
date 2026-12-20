@@ -873,6 +873,14 @@
         "mises_a_jour": "Updates",
         "journal_agent": "Agentenprotokoll"
       }
+    },
+    "type_appareil": {
+      "options": {
+        "pc": "PC",
+        "telephone": "Telefon",
+        "tablette": "Tablet",
+        "tv": "Fernseher"
+      }
     }
   },
   "services": {
@@ -882,7 +890,7 @@
       "fields": {
         "pc": {
           "name": "Gerät",
-          "description": "Name des Geräts, wie er in Home Assistant angezeigt wird."
+          "description": "Name des Geräts wie in Home Assistant angezeigt. Sonst eine Person wählen."
         },
         "minutes": {
           "name": "Dauer",
@@ -891,6 +899,14 @@
         "motif": {
           "name": "Grund",
           "description": "Wird auf dem Sperrbildschirm des Geräts angezeigt (z. B. „Schnitt unter 12“). Leer: „eine automatische Regel“."
+        },
+        "personne": {
+          "name": "Person",
+          "description": "Alle Geräte dieser Person (nicht die mit ihr geteilten), statt eines benannten Geräts."
+        },
+        "types": {
+          "name": "Gerätetypen",
+          "description": "Nur diese Gerätetypen. Leer: alle."
         }
       }
     },
@@ -900,11 +916,19 @@
       "fields": {
         "pc": {
           "name": "Gerät",
-          "description": "Name des Geräts, wie er in Home Assistant angezeigt wird."
+          "description": "Name des Geräts wie in Home Assistant angezeigt. Sonst eine Person wählen."
         },
         "minutes": {
           "name": "Dauer",
           "description": "Dauer in Minuten. Lass 0 stehen, damit es bis zum nächsten Wechsel im Zeitplan gilt."
+        },
+        "personne": {
+          "name": "Person",
+          "description": "Alle Geräte dieser Person (nicht die mit ihr geteilten), statt eines benannten Geräts."
+        },
+        "types": {
+          "name": "Gerätetypen",
+          "description": "Nur diese Gerätetypen. Leer: alle."
         }
       }
     },
@@ -914,7 +938,15 @@
       "fields": {
         "pc": {
           "name": "Gerät",
-          "description": "Name des Geräts, wie er in Home Assistant angezeigt wird."
+          "description": "Name des Geräts wie in Home Assistant angezeigt. Sonst eine Person wählen."
+        },
+        "personne": {
+          "name": "Person",
+          "description": "Alle Geräte dieser Person (nicht die mit ihr geteilten), statt eines benannten Geräts."
+        },
+        "types": {
+          "name": "Gerätetypen",
+          "description": "Nur diese Gerätetypen. Leer: alle."
         }
       }
     },
@@ -1327,6 +1359,10 @@
         "source": {
           "name": "Quelle",
           "description": "Der Name dessen, was sperrt („Notenschnitt“, „Hausaufgaben“). Eine Kategorie bleibt gesperrt, solange eine Quelle sie sperrt; „Wieder freigeben“ mit derselben Quelle hebt nur diese auf. Leer: die Standardquelle."
+        },
+        "types": {
+          "name": "Gerätetypen",
+          "description": "Nur auf diesen Gerätetypen sperren (zum Beispiel PCs). Leer: alle ihre Geräte."
         }
       }
     },
@@ -2281,6 +2317,10 @@
         "minutes": {
           "name": "Dauer",
           "description": "Wie viele Minuten die Sitzung offen bleibt (höchstens 240)."
+        },
+        "captures": {
+          "name": "Bildschirmfotos",
+          "description": "Erlaubt während der Sitzung auch Bildschirmfotos des Geräts. Ein Hinweis bleibt auf dem Bildschirm, solange sie erlaubt sind."
         }
       }
     },
@@ -2335,6 +2375,24 @@
         "attendre": {
           "name": "Warten",
           "description": "Wie viele Sekunden auf das Ergebnis eines noch laufenden Befehls gewartet wird."
+        }
+      }
+    },
+    "depannage_capture": {
+      "name": "Bildschirmfoto für die Fernwartung",
+      "description": "Macht ein Bildschirmfoto eines Windows-Geräts während einer offenen Fernwartungssitzung mit Bildschirmfotos. Ein Banner kündigt es auf dem Bildschirm an; das Bild bleibt höchstens 15 Minuten im Speicher, in der versteckten Entität „Fernwartungs-Bildschirmfoto“.",
+      "fields": {
+        "pc": {
+          "name": "Gerät",
+          "description": "Der Name des Windows-Geräts."
+        },
+        "ecran": {
+          "name": "Bildschirm",
+          "description": "„actif“ (Bildschirm des benutzten Fensters, Standard), „tous“ (alle Bildschirme) oder eine Bildschirmnummer (1, 2…)."
+        },
+        "attendre": {
+          "name": "Warten",
+          "description": "Wie viele Sekunden auf das Bild gewartet wird; danach mit depannage_resultat lesen."
         }
       }
     }
@@ -2828,6 +2886,11 @@
     "update": {
       "agent": {
         "name": "Agent"
+      }
+    },
+    "image": {
+      "capture_depannage": {
+        "name": "Fernwartungs-Bildschirmfoto"
       }
     }
   },

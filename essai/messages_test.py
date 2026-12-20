@@ -273,7 +273,7 @@ async def test_animation_jointe_et_reglage_par_appareil(hass, hass_storage, hass
 
 
 async def test_animation_seule_sans_bandeau(hass, hass_storage, hass_client_no_auth):
-    """2.5.12.35 / agent 1.97.1 : une animation sans texte (ou le type « animation ») part seule : pas de bandeau, en bas
+    """2.5.12.40 / agent 1.100.2 : une animation sans texte (ou le type « animation ») part seule : pas de bandeau, en bas
     à droite, jamais bloquante ; le texte du message, s'il y en a un, va dans la bulle (80 caractères au plus) ; un
     appareil qui refuse les animations reçoit ce texte en message ordinaire."""
     _entree, coord = await _monter(hass, hass_storage)
@@ -305,7 +305,7 @@ async def test_animation_seule_sans_bandeau(hass, hass_storage, hass_client_no_a
 
 
 def test_animation_seule_dans_l_agent():
-    """Agent 1.97.1 : un message « animation » n'ouvre pas de fenêtre de message ; le personnage est joué en bas à
+    """Agent 1.100.2 : un message « animation » n'ouvre pas de fenêtre de message ; le personnage est joué en bas à
     droite, le message est aussitôt « lu » ; la bulle est collée au personnage (pointe vers lui), y compris en miroir."""
     src = (source / "client" / "ha-parental-agent.ps1").read_text(encoding="utf-8")
     tray = src.split("$script:TraySource = @'\n", 1)[1].split("\n'@", 1)[0]

@@ -13,7 +13,7 @@ nouveaux sont ignorés.
 | champ | défaut | valeurs |
 |---|---|---|
 | `pc` / `tag` | tous | un appareil (nom ou id), ou une étiquette Home Assistant |
-| `type` | d'après `media`, sinon `animation` si une animation est jointe sans texte, sinon `texte` | `texte`, `image`, `audio`, `video`, `animation` (2.5.12.35 : l'animation seule, sans bandeau, en bas à droite ; le `message` va dans sa bulle, 80 caractères au plus, sinon le texte de l'animation ; jamais bloquant ; « lu » dès qu'elle est jouée. Agent 1.97.1, appli 1.96.1) |
+| `type` | d'après `media`, sinon `animation` si une animation est jointe sans texte, sinon `texte` | `texte`, `image`, `audio`, `video`, `animation` (2.5.12.40 : l'animation seule, sans bandeau, en bas à droite ; le `message` va dans sa bulle, 80 caractères au plus, sinon le texte de l'animation ; jamais bloquant ; « lu » dès qu'elle est jouée. Agent 1.100.2, appli 1.96.1) |
 | `titre` | `Vision` | 60 caractères |
 | `message` | — | 1000 caractères ; obligatoire pour `texte`, légende sinon, texte de la bulle pour `animation` |
 | `media` | — | `media-source://media_source/<dossier>/<chemin>`, ou un chemin sous un dossier média de Home Assistant (`/media/…`). Rien d'autre (pas d'URL extérieure en 1.67) |

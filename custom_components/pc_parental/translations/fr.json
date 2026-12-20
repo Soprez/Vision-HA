@@ -873,6 +873,14 @@
         "mises_a_jour": "Mises à jour",
         "journal_agent": "Journal de l'agent"
       }
+    },
+    "type_appareil": {
+      "options": {
+        "pc": "PC",
+        "telephone": "Téléphone",
+        "tablette": "Tablette",
+        "tv": "Télé"
+      }
     }
   },
   "services": {
@@ -882,7 +890,7 @@
       "fields": {
         "pc": {
           "name": "Appareil",
-          "description": "Nom de l'appareil tel qu'il apparaît dans Home Assistant."
+          "description": "Nom de l'appareil tel qu'il apparaît dans Home Assistant. Sinon, choisir une personne."
         },
         "minutes": {
           "name": "Durée",
@@ -891,6 +899,14 @@
         "motif": {
           "name": "Motif",
           "description": "Affiché sur l'écran de blocage de l'appareil (ex. « Moyenne sous 12 »). Vide : « une règle automatique »."
+        },
+        "personne": {
+          "name": "Personne",
+          "description": "Tous les appareils de cette personne (pas ceux qu'on lui partage), à la place d'un appareil nommé."
+        },
+        "types": {
+          "name": "Types d'appareil",
+          "description": "Seulement ces types d'appareil. Vide : tous."
         }
       }
     },
@@ -900,11 +916,19 @@
       "fields": {
         "pc": {
           "name": "Appareil",
-          "description": "Nom de l'appareil tel qu'il apparaît dans Home Assistant."
+          "description": "Nom de l'appareil tel qu'il apparaît dans Home Assistant. Sinon, choisir une personne."
         },
         "minutes": {
           "name": "Durée",
           "description": "Durée en minutes. Laisse 0 pour tenir jusqu'au prochain basculement du planning."
+        },
+        "personne": {
+          "name": "Personne",
+          "description": "Tous les appareils de cette personne (pas ceux qu'on lui partage), à la place d'un appareil nommé."
+        },
+        "types": {
+          "name": "Types d'appareil",
+          "description": "Seulement ces types d'appareil. Vide : tous."
         }
       }
     },
@@ -914,7 +938,15 @@
       "fields": {
         "pc": {
           "name": "Appareil",
-          "description": "Nom de l'appareil tel qu'il apparaît dans Home Assistant."
+          "description": "Nom de l'appareil tel qu'il apparaît dans Home Assistant. Sinon, choisir une personne."
+        },
+        "personne": {
+          "name": "Personne",
+          "description": "Tous les appareils de cette personne (pas ceux qu'on lui partage), à la place d'un appareil nommé."
+        },
+        "types": {
+          "name": "Types d'appareil",
+          "description": "Seulement ces types d'appareil. Vide : tous."
         }
       }
     },
@@ -1327,6 +1359,10 @@
         "source": {
           "name": "Source",
           "description": "Le nom de ce qui ferme (« moyenne », « devoirs »). Une catégorie reste fermée tant qu'une source la ferme ; « Rouvrir » avec la même source ne lève que celle-là. Vide : la source par défaut."
+        },
+        "types": {
+          "name": "Types d'appareil",
+          "description": "Fermer seulement sur ces types d'appareil (par exemple les PC). Vide : tous ses appareils."
         }
       }
     },
@@ -2281,6 +2317,10 @@
         "minutes": {
           "name": "Durée",
           "description": "Combien de minutes la session reste ouverte (240 au plus)."
+        },
+        "captures": {
+          "name": "Captures d'écran",
+          "description": "Autorise aussi les captures de l'écran de l'appareil pendant la session. Un témoin reste affiché sur l'écran tant qu'elles sont permises."
         }
       }
     },
@@ -2335,6 +2375,24 @@
         "attendre": {
           "name": "Attendre",
           "description": "Combien de secondes attendre le résultat d'une commande encore en cours."
+        }
+      }
+    },
+    "depannage_capture": {
+      "name": "Prendre une capture d'écran de dépannage",
+      "description": "Prend une capture de l'écran d'un appareil Windows pendant une session de dépannage ouverte avec les captures. Un bandeau l'annonce sur l'écran ; l'image reste en mémoire dans l'entité cachée « Capture du dépannage », 15 minutes au plus.",
+      "fields": {
+        "pc": {
+          "name": "Appareil",
+          "description": "Le nom de l'appareil Windows."
+        },
+        "ecran": {
+          "name": "Écran",
+          "description": "« actif » (l'écran de la fenêtre utilisée, par défaut), « tous » (tous les écrans) ou un numéro d'écran (1, 2…)."
+        },
+        "attendre": {
+          "name": "Attendre",
+          "description": "Combien de secondes attendre l'image ; ensuite, la lire avec depannage_resultat."
         }
       }
     }
@@ -2828,6 +2886,11 @@
     "update": {
       "agent": {
         "name": "Agent"
+      }
+    },
+    "image": {
+      "capture_depannage": {
+        "name": "Capture du dépannage"
       }
     }
   },

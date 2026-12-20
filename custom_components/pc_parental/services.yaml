@@ -3,9 +3,22 @@
 lock:
   fields:
     pc:
-      required: true
       selector:
         text: null
+    personne:
+      selector:
+        entity:
+          domain: person
+    types:
+      selector:
+        select:
+          multiple: true
+          translation_key: type_appareil
+          options:
+            - pc
+            - telephone
+            - tablette
+            - tv
     minutes:
       default: 0
       selector:
@@ -20,9 +33,22 @@ lock:
 unlock:
   fields:
     pc:
-      required: true
       selector:
         text: null
+    personne:
+      selector:
+        entity:
+          domain: person
+    types:
+      selector:
+        select:
+          multiple: true
+          translation_key: type_appareil
+          options:
+            - pc
+            - telephone
+            - tablette
+            - tv
     minutes:
       default: 0
       selector:
@@ -34,9 +60,22 @@ unlock:
 reset:
   fields:
     pc:
-      required: true
       selector:
         text: null
+    personne:
+      selector:
+        entity:
+          domain: person
+    types:
+      selector:
+        select:
+          multiple: true
+          translation_key: type_appareil
+          options:
+            - pc
+            - telephone
+            - tablette
+            - tv
 create_pc:
   fields:
     nom:
@@ -442,6 +481,16 @@ fermer_categorie:
       example: moyenne
       selector:
         text: null
+    types:
+      selector:
+        select:
+          multiple: true
+          translation_key: type_appareil
+          options:
+            - pc
+            - telephone
+            - tablette
+            - tv
 ouvrir_categorie:
   fields:
     personne:
@@ -1310,6 +1359,10 @@ depannage_autoriser:
           min: 5
           max: 240
           unit_of_measurement: min
+    captures:
+      default: false
+      selector:
+        boolean: null
 depannage_arreter:
   fields:
     pc:
@@ -1348,6 +1401,23 @@ depannage_executer:
           unit_of_measurement: s
     attendre:
       default: 90
+      selector:
+        number:
+          min: 0
+          max: 300
+          unit_of_measurement: s
+depannage_capture:
+  fields:
+    pc:
+      required: true
+      selector:
+        text: null
+    ecran:
+      default: actif
+      selector:
+        text: null
+    attendre:
+      default: 60
       selector:
         number:
           min: 0

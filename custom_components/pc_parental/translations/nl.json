@@ -873,6 +873,14 @@
         "mises_a_jour": "Updates",
         "journal_agent": "Agentlogboek"
       }
+    },
+    "type_appareil": {
+      "options": {
+        "pc": "Pc",
+        "telephone": "Telefoon",
+        "tablette": "Tablet",
+        "tv": "Tv"
+      }
     }
   },
   "services": {
@@ -882,7 +890,7 @@
       "fields": {
         "pc": {
           "name": "Apparaat",
-          "description": "Naam van het apparaat zoals het in Home Assistant staat."
+          "description": "Naam van het apparaat zoals in Home Assistant. Anders een persoon kiezen."
         },
         "minutes": {
           "name": "Duur",
@@ -891,6 +899,14 @@
         "motif": {
           "name": "Reden",
           "description": "Getoond op het vergrendelscherm van het apparaat (bv. „Gemiddelde onder 12”). Leeg: „een automatische regel”."
+        },
+        "personne": {
+          "name": "Persoon",
+          "description": "Alle apparaten van deze persoon (niet de gedeelde), in plaats van een genoemd apparaat."
+        },
+        "types": {
+          "name": "Apparaattypes",
+          "description": "Alleen deze apparaattypes. Leeg: alle."
         }
       }
     },
@@ -900,11 +916,19 @@
       "fields": {
         "pc": {
           "name": "Apparaat",
-          "description": "Naam van het apparaat zoals het in Home Assistant staat."
+          "description": "Naam van het apparaat zoals in Home Assistant. Anders een persoon kiezen."
         },
         "minutes": {
           "name": "Duur",
           "description": "Duur in minuten. Laat 0 staan om het vol te houden tot de volgende wissel in de planning."
+        },
+        "personne": {
+          "name": "Persoon",
+          "description": "Alle apparaten van deze persoon (niet de gedeelde), in plaats van een genoemd apparaat."
+        },
+        "types": {
+          "name": "Apparaattypes",
+          "description": "Alleen deze apparaattypes. Leeg: alle."
         }
       }
     },
@@ -914,7 +938,15 @@
       "fields": {
         "pc": {
           "name": "Apparaat",
-          "description": "Naam van het apparaat zoals het in Home Assistant staat."
+          "description": "Naam van het apparaat zoals in Home Assistant. Anders een persoon kiezen."
+        },
+        "personne": {
+          "name": "Persoon",
+          "description": "Alle apparaten van deze persoon (niet de gedeelde), in plaats van een genoemd apparaat."
+        },
+        "types": {
+          "name": "Apparaattypes",
+          "description": "Alleen deze apparaattypes. Leeg: alle."
         }
       }
     },
@@ -1327,6 +1359,10 @@
         "source": {
           "name": "Bron",
           "description": "De naam van wat blokkeert (“gemiddelde”, “huiswerk”). Een categorie blijft geblokkeerd zolang een bron haar blokkeert; “Categorie weer toestaan” met dezelfde bron heft alleen die bron op. Leeg: de standaardbron."
+        },
+        "types": {
+          "name": "Apparaattypes",
+          "description": "Alleen op deze apparaattypes sluiten (bijvoorbeeld pc's). Leeg: al zijn apparaten."
         }
       }
     },
@@ -2281,6 +2317,10 @@
         "minutes": {
           "name": "Duur",
           "description": "Hoeveel minuten de sessie open blijft (maximaal 240)."
+        },
+        "captures": {
+          "name": "Schermafbeeldingen",
+          "description": "Staat tijdens de sessie ook schermafbeeldingen van het apparaat toe. Een melding blijft op het scherm zolang ze zijn toegestaan."
         }
       }
     },
@@ -2335,6 +2375,24 @@
         "attendre": {
           "name": "Wachten",
           "description": "Hoeveel seconden wachten op het resultaat van een opdracht die nog loopt."
+        }
+      }
+    },
+    "depannage_capture": {
+      "name": "Schermafbeelding voor hulp op afstand",
+      "description": "Maakt een schermafbeelding van een Windows-apparaat tijdens een open sessie voor hulp op afstand met schermafbeeldingen. Een banner kondigt het aan op het scherm; de afbeelding blijft hoogstens 15 minuten in het geheugen, in de verborgen entiteit ‘Schermafbeelding van hulp op afstand’.",
+      "fields": {
+        "pc": {
+          "name": "Apparaat",
+          "description": "De naam van het Windows-apparaat."
+        },
+        "ecran": {
+          "name": "Scherm",
+          "description": "‘actif’ (het scherm van het gebruikte venster, standaard), ‘tous’ (alle schermen) of een schermnummer (1, 2…)."
+        },
+        "attendre": {
+          "name": "Wachten",
+          "description": "Hoeveel seconden op de afbeelding wachten; lees ze daarna met depannage_resultat."
         }
       }
     }
@@ -2828,6 +2886,11 @@
     "update": {
       "agent": {
         "name": "Agent"
+      }
+    },
+    "image": {
+      "capture_depannage": {
+        "name": "Schermafbeelding van hulp op afstand"
       }
     }
   },

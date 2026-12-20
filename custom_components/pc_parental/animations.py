@@ -31,7 +31,7 @@ DOSSIER = os.path.join(os.path.dirname(__file__), "animations_images")
 URL = "/api/pc_parental/animation/{ident}.png"
 PLANCHE = {"images": 16, "colonnes": 4, "taille": 256, "ips": 12}
 DUREE_MAX = 20
-# 2.5.12.35 : le texte de la bulle quand il vient du message (animation seule) ; la durée suit sa longueur.
+# 2.5.12.40 : le texte de la bulle quand il vient du message (animation seule) ; la durée suit sa longueur.
 BULLE_MAX = 80
 
 # Les 12 animations de départ (maquette validée le 19/12/2026). Le texte de la bulle est dans le catalogue serveur

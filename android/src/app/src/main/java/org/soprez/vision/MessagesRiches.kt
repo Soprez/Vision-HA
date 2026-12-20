@@ -90,7 +90,7 @@ object MessagesRiches {
         var nouveaux = false
         for (i in 0 until a.length()) {
             val m = a.optJSONObject(i) ?: continue
-            // 1.96.1 : un message « animation » (intégration 2.5.12.35) n'a ni carte ni notification : SceneAnimee le
+            // 1.96.1 : un message « animation » (intégration 2.5.12.40) n'a ni carte ni notification : SceneAnimee le
             // joue seul (texte dans la bulle). Il est aussitôt « affiché » puis « lu » pour le suivi de l'expéditeur.
             if (m.optString("type") == "animation" && m.optString("uid").isNotEmpty()) {
                 if (!dejaRecu(ctx, m.optString("uid"))) { accuser(ctx, m, "affiche"); accuser(ctx, m, "lu") }
