@@ -480,5 +480,16 @@
   "compteur.titre": "Chiusura tra",
   "reglages.preavis": "Avvisa prima di un blocco",
   "reglages.preavis_min": "{n} min",
-  "reglages.preavis_aide": "Il conto alla rovescia «Chiusura tra» compare in basso a destra con questo anticipo su una fascia oraria o sulla fine del tempo concesso."
+  "reglages.preavis_aide": "Il conto alla rovescia «Chiusura tra» compare in basso a destra con questo anticipo su una fascia oraria o sulla fine del tempo concesso.",
+  "verrou_ecran.questions_bouton": "Guadagna tempo con le domande",
+  "verrou_ecran.questions_aide_immediat": "{n} risposte giuste = {min} min in più.",
+  "verrou_ecran.questions_aide_avance": "{n} risposte giuste = riapre {min} min prima.",
+  "verrou_ecran.questions_titre": "Domande bonus",
+  "verrou_ecran.questions_progres": "Giuste: {n} su {total} · errori: {e} su {emax}",
+  "verrou_ecran.questions_valider": "Verifica",
+  "verrou_ecran.questions_juste": "Giusto!",
+  "verrou_ecran.questions_faux": "Sbagliato: la risposta era {reponse}.",
+  "verrou_ecran.questions_attente": "Un attimo…",
+  "verrou_ecran.questions_injoignable": "Home Assistant non risponde: riprova tra un attimo.",
+  "verrou_ecran.questions_indice": "La tua risposta"
 }

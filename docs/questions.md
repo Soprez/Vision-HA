@@ -40,3 +40,11 @@ Refus (`ok: false`, `error`, `retour`) : `inactif`, `plafond`, `pause`, `verrou`
 `regler`, `ajouter` (ou modifier avec `id`), `retirer`, `activer`, `importer` (`csv`, `remplacer`), `exporter`.
 CSV : `niveaux;personnes;question;reponses`, listes séparées par `|`, une question par ligne.
 Niveaux : `cp ce1 ce2 cm1 cm2 6e 5e 4e 3e 2nde 1re term superieur`.
+
+## Agent PC (1.102.0)
+
+L'écran de blocage montre « Gagner du temps avec des questions » quand le relevé porte un bloc `questions` avec
+`possible: true`. Il dépose `question-<ticks>.json` (`op`, `jeton`, `reponse`, `t`) dans le dossier de la sonde ;
+l'agent (SYSTEM) le porte à `/api/pc_parental/questions` et écrit la réponse dans `questions-retour.json`
+(`{t, reseau, r}`), que l'écran lit chaque seconde. Pendant le blocage, l'agent regarde les questions toutes les
+demi-secondes ; une série gagnée relance le relevé tout de suite.

@@ -480,5 +480,16 @@
   "compteur.titre": "Fermeture dans",
   "reglages.preavis": "Prévenir avant une fermeture",
   "reglages.preavis_min": "{n} min",
-  "reglages.preavis_aide": "Le compte à rebours « Fermeture dans » paraît en bas à droite ce temps-là avant une plage horaire ou la fin d'un temps accordé."
+  "reglages.preavis_aide": "Le compte à rebours « Fermeture dans » paraît en bas à droite ce temps-là avant une plage horaire ou la fin d'un temps accordé.",
+  "verrou_ecran.questions_bouton": "Gagner du temps avec des questions",
+  "verrou_ecran.questions_aide_immediat": "{n} bonnes réponses = {min} min en plus.",
+  "verrou_ecran.questions_aide_avance": "{n} bonnes réponses = réouverture {min} min plus tôt.",
+  "verrou_ecran.questions_titre": "Questions bonus",
+  "verrou_ecran.questions_progres": "Bonnes réponses : {n} sur {total} · erreurs : {e} sur {emax}",
+  "verrou_ecran.questions_valider": "Valider",
+  "verrou_ecran.questions_juste": "Juste !",
+  "verrou_ecran.questions_faux": "Faux : la réponse était {reponse}.",
+  "verrou_ecran.questions_attente": "Un instant…",
+  "verrou_ecran.questions_injoignable": "Home Assistant ne répond pas : réessaie dans un instant.",
+  "verrou_ecran.questions_indice": "Ta réponse"
 }

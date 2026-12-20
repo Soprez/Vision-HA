@@ -43,6 +43,19 @@
         "it": "Tabelline per livello, e le vostre domande per livello o per persona (import CSV).",
         "nl": "Tafels per niveau, plus uw eigen vragen per niveau of per persoon (CSV-import)."
       }
+    },
+    {
+      "cibles": [
+        "pc"
+      ],
+      "texte": {
+        "fr": "Sur l'écran de blocage du PC, « Gagner du temps avec des questions » quand c'est réglé pour la personne.",
+        "en": "On the PC lock screen, “Earn time with questions” when it's set up for the person.",
+        "de": "Auf dem Sperrbildschirm des PCs: „Zeit mit Fragen gewinnen“, wenn es für die Person eingerichtet ist.",
+        "es": "En la pantalla de bloqueo del PC, «Ganar tiempo con preguntas» si está configurado para la persona.",
+        "it": "Sulla schermata di blocco del PC, «Guadagna tempo con le domande» se è impostato per la persona.",
+        "nl": "Op het blokkeerscherm van de pc: „Tijd verdienen met vragen” als het voor de persoon is ingesteld."
+      }
     }
   ]
 }

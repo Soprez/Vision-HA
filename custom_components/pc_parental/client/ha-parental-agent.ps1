@@ -24,7 +24,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-$script:Version           = '1.100.3'
+$script:Version           = '1.102.0'
 $script:Racine            = Split-Path -Parent $ConfigPath
 $script:JournalPath       = Join-Path $script:Racine 'agent.log'
 $script:EtatPath          = Join-Path $script:Racine 'etat.json'
@@ -1059,7 +1059,11 @@ function Get-TextesVerrou {
     $t = @{}
     foreach ($c in @('titre', 'reouverture', 'sans_reouverture', 'dans', 'duree_h', 'duree_m', 'min', 'autre', 'demander_titre',
                      'demander_aide', 'motif_indice', 'envoyer', 'envoyee', 'attente', 'redemander', 'ouvrir_titre', 'ouvrir_aide',
-                     'code_indice', 'ouvrir_bouton', 'son_coupe', 'theme', 'fermer', 'ctrl', 'protege')) {
+                     'code_indice', 'ouvrir_bouton', 'son_coupe', 'theme', 'fermer', 'ctrl', 'protege',
+                     # 1.102.0 : questions bonus (Home Assistant 2.5.12.43, docs/questions.md).
+                     'questions_bouton', 'questions_aide_immediat', 'questions_aide_avance', 'questions_titre', 'questions_progres',
+                     'questions_valider', 'questions_juste', 'questions_faux', 'questions_attente', 'questions_injoignable',
+                     'questions_indice')) {
         $t['verrou_ecran.' + $c] = T ('verrou_ecran.' + $c)
     }
     $t['code.verification'] = T 'code.verification'
@@ -1103,6 +1107,8 @@ function Write-VerrouEtat {
         demande = $demande
         redemander_texte = $(if ($redemander -gt $maintenant) { Format-Heure ([DateTimeOffset]::FromUnixTimeSeconds($redemander)) } else { '' })
         demandes = (Module-Actif 'demandes')
+        # 1.102.0 : questions bonus, si Home Assistant en propose à ce PC (bloc « questions » du relevé).
+        questions = (Get-PropOrDefault $Decision 'questions' $null)
         couper_son = [bool](Get-PropOrDefault $e 'couper_son' $true)
         choix = @(15, 30, 60, 120)
         code = $code
@@ -2473,6 +2479,8 @@ $xamlPrincipale = @"
                   <TextBlock x:Name="MotifIndice" FontSize="18" Margin="17,13,0,0" Foreground="{DynamicResource Texte3}" IsHitTestVisible="False"/>
                 </Grid>
                 <Button x:Name="Envoyer" Style="{StaticResource Bouton}"><TextBlock x:Name="EnvoyerTexte"/></Button>
+                <Button x:Name="BoutonQuestions" Visibility="Collapsed" Style="{StaticResource Bouton2}" Margin="0,12,0,0"><TextBlock x:Name="BoutonQuestionsTexte"/></Button>
+                <TextBlock x:Name="QuestionsAide" Visibility="Collapsed" FontSize="15" Foreground="{DynamicResource Texte3}" TextWrapping="Wrap" Margin="2,8,0,0"/>
                 <Border x:Name="EtatDemande" Visibility="Collapsed" Margin="0,16,0,0" Background="{DynamicResource Fond}" BorderBrush="{DynamicResource Ligne}" BorderThickness="1" CornerRadius="12" Padding="16,12">
                   <StackPanel Orientation="Horizontal">
                     <Ellipse x:Name="Point" Width="10" Height="10" Fill="{DynamicResource Or}" VerticalAlignment="Center" Margin="0,0,12,0"/>
@@ -2502,6 +2510,24 @@ $xamlPrincipale = @"
         <TextBlock x:Name="Ctrl" FontSize="16" Foreground="{DynamicResource Texte3}"/>
       </DockPanel>
     </Grid>
+    <Border x:Name="Questions" Visibility="Collapsed" Background="#CC000000">
+      <Border Style="{StaticResource CarteS}" Width="760" Margin="60" VerticalAlignment="Center" HorizontalAlignment="Center">
+        <StackPanel>
+          <DockPanel Margin="0,0,0,10">
+            <Button x:Name="FermerQuestions" DockPanel.Dock="Right" Style="{StaticResource Bouton2}" Height="42" FontSize="17"><TextBlock x:Name="FermerQuestionsTexte" Margin="20,0"/></Button>
+            <TextBlock x:Name="QuestionsTitre" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" VerticalAlignment="Center"/>
+          </DockPanel>
+          <TextBlock x:Name="QProgres" FontSize="18" Foreground="{DynamicResource Texte2}"/>
+          <TextBlock x:Name="QTexte" FontSize="54" FontWeight="SemiBold" Foreground="{DynamicResource Or}" TextAlignment="Center" TextWrapping="Wrap" Margin="0,26,0,22"/>
+          <Grid Margin="0,0,0,14">
+            <TextBox x:Name="QReponse" FontSize="28" Padding="14,10" MaxLength="80" HorizontalContentAlignment="Center" Background="{DynamicResource Fond}" Foreground="{DynamicResource Texte}" BorderBrush="{DynamicResource Ligne}" CaretBrush="{DynamicResource Or}"/>
+            <TextBlock x:Name="QIndice" FontSize="22" Margin="0,14,0,0" HorizontalAlignment="Center" Foreground="{DynamicResource Texte3}" IsHitTestVisible="False"/>
+          </Grid>
+          <Button x:Name="QValider" Style="{StaticResource Bouton}"><TextBlock x:Name="QValiderTexte"/></Button>
+          <TextBlock x:Name="QRetour" FontSize="19" TextWrapping="Wrap" TextAlignment="Center" Margin="0,16,0,0"/>
+        </StackPanel>
+      </Border>
+    </Border>
     <Border x:Name="Themes" Visibility="Collapsed" Background="#CC000000">
       <Border Style="{StaticResource CarteS}" MaxWidth="1100" MaxHeight="760" Margin="60" VerticalAlignment="Center">
         <DockPanel>
@@ -2609,6 +2635,19 @@ function Textes {
     $f.FindName('Protege').Text = (Txt 'verrou_ecran.protege') + ' · Vision ' + [string](Prop $script:Etat 'version' '')
     $f.FindName('ThemesTitre').Text = Txt 'verrou_ecran.theme'
     $f.FindName('FermerThemesTexte').Text = Txt 'verrou_ecran.fermer'
+    # 1.102.0 : questions bonus, proposées si Home Assistant les a réglées pour ce PC.
+    $q = Prop $script:Etat 'questions' $null
+    $f.FindName('BoutonQuestionsTexte').Text = Txt 'verrou_ecran.questions_bouton'
+    $f.FindName('QuestionsTitre').Text = Txt 'verrou_ecran.questions_titre'
+    $f.FindName('FermerQuestionsTexte').Text = Txt 'verrou_ecran.fermer'
+    $f.FindName('QValiderTexte').Text = Txt 'verrou_ecran.questions_valider'
+    $f.FindName('QIndice').Text = Txt 'verrou_ecran.questions_indice'
+    if ($null -ne $q) {
+        $cleAide = $(if ([string](Prop $q 'mode' '') -eq 'avance') { 'verrou_ecran.questions_aide_avance' } else { 'verrou_ecran.questions_aide_immediat' })
+        $f.FindName('QuestionsAide').Text = Txt $cleAide @{ n = [int](Prop $q 'objectif' 10); min = [int](Prop $q 'minutes' 10) }
+    }
+    $voir = $(if ($null -ne $q -and [bool](Prop $q 'possible' $false)) { 'Visible' } else { 'Collapsed' })
+    $f.FindName('BoutonQuestions').Visibility = $voir; $f.FindName('QuestionsAide').Visibility = $voir
     $f.FindName('Appareil').Text = [string](Prop $script:Etat 'appareil' $env:COMPUTERNAME)
     $f.FindName('CarteDemande').Visibility = $(if ([bool](Prop $script:Etat 'demandes' $true)) { 'Visible' } else { 'Collapsed' })
     $f.FindName('PastilleSon').Visibility = $(if ([bool](Prop $script:Etat 'couper_son' $true)) { 'Visible' } else { 'Collapsed' })
@@ -2709,6 +2748,80 @@ function OuvrirCode {
     Rafraichir
 }
 
+# 1.102.0 : questions bonus. L'écran dépose question-*.json, l'agent répond dans questions-retour.json (Home Assistant
+# tire les questions et corrige ; la bonne réponse n'arrive ici qu'après correction).
+$script:QChemin = Join-Path $Dossier 'questions-retour.json'
+$script:QAttendu = ''; $script:QJeton = ''; $script:QDepuis = [datetime]::MinValue; $script:QFini = $false
+function QDeposer([hashtable]$corps) {
+    $t = [string][DateTime]::UtcNow.Ticks
+    $corps['t'] = $t
+    try {
+        Set-Content -Path (Join-Path $Dossier ('question-{0}.json' -f $t)) -Value ($corps | ConvertTo-Json -Compress) -Encoding UTF8
+        $script:QAttendu = $t; $script:QDepuis = Get-Date
+        $f = $script:Principale
+        $f.FindName('QValider').IsEnabled = $false
+        $f.FindName('QRetour').Foreground = $f.Resources['Texte2']
+        if ($corps['op'] -ne 'repondre') { $f.FindName('QRetour').Text = Txt 'verrou_ecran.questions_attente' }
+    } catch { }
+}
+function QOuvrir {
+    $f = $script:Principale
+    $script:QFini = $false; $script:QJeton = ''
+    $f.FindName('QTexte').Text = ''; $f.FindName('QProgres').Text = ''; $f.FindName('QReponse').Text = ''
+    $f.FindName('Questions').Visibility = 'Visible'
+    QDeposer @{ op = 'commencer' }
+}
+function QValider {
+    $f = $script:Principale
+    $rep = ([string]$f.FindName('QReponse').Text).Trim()
+    if (-not $rep -or -not $script:QJeton -or $script:QAttendu) { return }
+    QDeposer @{ op = 'repondre'; jeton = $script:QJeton; reponse = $rep }
+}
+function QTour {
+    if (-not $script:QAttendu) { return }
+    $f = $script:Principale
+    $r = $null
+    try { $r = Get-Content -LiteralPath $script:QChemin -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json } catch { }
+    if ($null -eq $r -or [string](Prop $r 't' '') -ne $script:QAttendu) {
+        if (((Get-Date) - $script:QDepuis).TotalSeconds -gt 20) {
+            $script:QAttendu = ''
+            $f.FindName('QRetour').Text = Txt 'verrou_ecran.questions_injoignable'
+            $f.FindName('QValider').IsEnabled = [bool]$script:QJeton
+        }
+        return
+    }
+    $script:QAttendu = ''
+    $retour = $f.FindName('QRetour')
+    if ([bool](Prop $r 'reseau' $false)) { $retour.Text = Txt 'verrou_ecran.questions_injoignable'; $f.FindName('QValider').IsEnabled = [bool]$script:QJeton; return }
+    $x = Prop $r 'r' $null
+    $erreur = [string](Prop $x 'error' '')
+    if ($erreur -eq 'jeton') { QDeposer @{ op = 'commencer' }; return }
+    $texte = ''; $couleur = 'Texte2'
+    if ($x.PSObject.Properties['juste']) {
+        if ([bool]$x.juste) { $texte = Txt 'verrou_ecran.questions_juste'; $couleur = 'Vert' }
+        else { $texte = Txt 'verrou_ecran.questions_faux' @{ reponse = [string](Prop $x 'attendu' '') }; $couleur = 'Rouge' }
+    }
+    if ([string](Prop $x 'retour' '')) { $texte = [string]$x.retour }
+    $s = Prop $x 'serie' $null
+    $q = Prop $s 'question' $null
+    if ($null -ne $q -and -not [string](Prop $x 'fin' '') -and -not $erreur) {
+        $script:QJeton = [string](Prop $q 'jeton' '')
+        $f.FindName('QTexte').Text = ([string](Prop $q 'texte' '')) + ' = ?'
+        $f.FindName('QProgres').Text = Txt 'verrou_ecran.questions_progres' @{ n = [int](Prop $s 'bonnes' 0); total = [int](Prop $s 'objectif' 10); e = [int](Prop $s 'erreurs' 0); emax = [int](Prop $s 'erreurs_max' 3) }
+        $f.FindName('QReponse').Text = ''; $f.FindName('QReponse').IsEnabled = $true; $f.FindName('QValider').IsEnabled = $true
+        [void]$f.FindName('QReponse').Focus()
+    } elseif ($erreur -eq 'trop_vite') {
+        $f.FindName('QValider').IsEnabled = $true
+    } else {
+        # Série finie (gagnée, perdue) ou refusée : plus de question.
+        $script:QJeton = ''; $script:QFini = $true
+        $f.FindName('QTexte').Text = ''; $f.FindName('QReponse').IsEnabled = $false; $f.FindName('QValider').IsEnabled = $false
+        if ([string](Prop $x 'fin' '') -eq 'gagne') { $couleur = 'Vert' }
+    }
+    $retour.Text = $texte
+    $retour.Foreground = $f.Resources[$couleur]
+}
+
 function ListeThemes {
     $liste = $script:Principale.FindName('ListeThemes'); $liste.Children.Clear()
     $noms = Prop $script:Etat 'noms_themes' $null
@@ -2782,6 +2895,7 @@ function Tour {
     if ($null -ne $script:Etat -and -not [bool](Prop $script:Etat 'actif' $true)) { Sortir; return }
     if ($nouveau) { Textes }
     Rafraichir
+    try { QTour } catch { }
     AuDessus
     # Le son reste coupé tant que l'écran est là (sauf si Home Assistant ne le veut pas).
     if ([bool](Prop $script:Etat 'couper_son' $true)) {
@@ -2890,6 +3004,11 @@ $f.FindName('Code').Add_PasswordChanged({ param($s, $e) $script:Principale.FindN
 $f.FindName('MotifDemande').Add_TextChanged({ param($s, $e) $script:Principale.FindName('MotifIndice').Visibility = $(if ($s.Text) { 'Collapsed' } else { 'Visible' }) })
 $f.FindName('BoutonTheme').Add_Click({ ListeThemes; $script:Principale.FindName('Themes').Visibility = 'Visible' })
 $f.FindName('FermerThemes').Add_Click({ $script:Principale.FindName('Themes').Visibility = 'Collapsed' })
+$f.FindName('BoutonQuestions').Add_Click({ QOuvrir })
+$f.FindName('FermerQuestions').Add_Click({ $script:Principale.FindName('Questions').Visibility = 'Collapsed' })
+$f.FindName('QValider').Add_Click({ QValider })
+$f.FindName('QReponse').Add_KeyDown({ param($s, $e) if ($e.Key -eq 'Return') { QValider } })
+$f.FindName('QReponse').Add_TextChanged({ param($s, $e) $script:Principale.FindName('QIndice').Visibility = $(if ($s.Text) { 'Collapsed' } else { 'Visible' }) })
 # L'anneau du cadenas respire.
 $anneau = $f.FindName('Anneau')
 $sbA = New-Object System.Windows.Media.Animation.Storyboard
@@ -7296,6 +7415,48 @@ function Send-Codes {
     }
 }
 
+function Send-Questions {
+    <#
+        1.102.0 : questions bonus (Home Assistant 2.5.12.43, docs/questions.md). L'écran de blocage dépose
+        question-*.json (commencer, ou repondre avec le jeton et la réponse) ; l'agent les porte à Home Assistant, qui
+        tire les questions et corrige, et dépose la réponse dans questions-retour.json (écrit par SYSTEM, lu par
+        l'écran). Rien n'est décidé ici : la bonne réponse n'arrive qu'après correction.
+    #>
+    param($Config)
+    if ($null -eq $Config -or -not (Test-Path $script:SondeDir)) { return }
+    $fichiers = @(Get-ChildItem -Path $script:SondeDir -Filter 'question-*.json' -ErrorAction SilentlyContinue |
+        Sort-Object LastWriteTime | Select-Object -First 3)
+    foreach ($f in $fichiers) {
+        $a = $null
+        try { $a = Get-Content -LiteralPath $f.FullName -Raw -Encoding UTF8 | ConvertFrom-Json } catch { }
+        Remove-Item -LiteralPath $f.FullName -Force -ErrorAction SilentlyContinue
+        if ($null -eq $a) { continue }
+        $op = [string](Get-PropOrDefault $a 'op' 'etat')
+        if (@('etat', 'commencer', 'repondre') -notcontains $op) { continue }
+        $corps = @{ id = $Config.id; secret = $Config.secret; op = $op
+                    langue = $(if ($script:LangueSession) { $script:LangueSession } else { [string](Get-UICulture).Name }) }
+        if ($op -eq 'repondre') {
+            $corps.jeton = [string](Get-PropOrDefault $a 'jeton' '')
+            $rep = [string](Get-PropOrDefault $a 'reponse' '')
+            $corps.reponse = $(if ($rep.Length -gt 300) { $rep.Substring(0, 300) } else { $rep })
+        }
+        $retour = [ordered]@{ t = [string](Get-PropOrDefault $a 't' ''); reseau = $false; r = $null }
+        try {
+            $retour.r = Invoke-Ha -Chemin '/api/pc_parental/questions' -Corps $corps -Config $Config
+        } catch {
+            $corpsErreur = $null
+            try { if ($_.ErrorDetails -and $_.ErrorDetails.Message) { $corpsErreur = [string]$_.ErrorDetails.Message | ConvertFrom-Json } } catch { }
+            if ($null -ne $corpsErreur) { $retour.r = $corpsErreur } else { $retour.reseau = $true }
+        }
+        if ([int](Get-PropOrDefault $retour.r 'minutes' 0) -gt 0) {
+            # Une série gagnée : le relevé suit tout de suite, l'écran de blocage s'en va si le PC est rouvert.
+            $script:VerrouRelever = $true
+            Write-Journal ("Questions bonus : {0} min gagnées." -f [int]$retour.r.minutes)
+        }
+        try { Write-FichierSysteme -Chemin (Join-Path $script:SondeDir 'questions-retour.json') -Texte (([pscustomobject]$retour) | ConvertTo-Json -Compress -Depth 6) } catch { }
+    }
+}
+
 function Send-Accuses {
     <# Les accusés déposés par la fenêtre partent à Home Assistant ; un message fini quitte la file. #>
     param($Config)
@@ -7597,6 +7758,7 @@ function Wait-Tour {
             try { Send-Demandes -Config $script:ConfigCourante } catch { }
             try { Send-Actions -Config $script:ConfigCourante } catch { }
             try { Send-Codes -Config $script:ConfigCourante } catch { }
+            try { Send-Questions -Config $script:ConfigCourante } catch { }
             try { Send-Accuses -Config $script:ConfigCourante } catch { }
         }
     }
@@ -9573,10 +9735,15 @@ function Start-Agent {
                     try { Invoke-EchangeDepannage -Config $config } catch { }
                     try { Send-Codes -Config $config } catch { }
                     try { Send-Demandes -Config $config } catch { }
+                    try { Send-Questions -Config $config } catch { }
                     # 1.100.3 : un message (ou un déverrouillage annoncé par un message) n'attend pas la fin du tour.
                     if (Test-AttenteMessages) { $script:VerrouRelever = $true }
                     Start-AttenteMessages -Config $config
-                    Start-Sleep -Seconds 2
+                    # 1.102.0 : une série de questions en cours, on repasse chaque demi-seconde.
+                    for ($i = 0; $i -lt 4; $i++) {
+                        if (Get-ChildItem -Path $script:SondeDir -Filter 'question-*.json' -ErrorAction SilentlyContinue | Select-Object -First 1) { break }
+                        Start-Sleep -Milliseconds 500
+                    }
                     Stop-LogicielsInterdits -Noms $script:AppsInterdites
                 }
                 continue
