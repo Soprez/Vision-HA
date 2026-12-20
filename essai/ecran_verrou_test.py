@@ -319,5 +319,7 @@ def test_agent_ecran_de_blocage_sur_chaque_ecran():
     # Le thème est posé (fond compris) avant d'afficher quoi que ce soit.
     colorer = verrou[verrou.index("function Colorer"):verrou.index("function Placer")]
     assert "$w.Background = $w.Resources['Fond']" in colorer
+    # Pinceaux rangés sans l'enveloppe PSObject (sinon WPF les refuse et tout reste blanc).
+    assert colorer.count(").psobject.BaseObject") == 2 and "$w.Resources[$k] = Pinceau" not in verrou
     demarrage = verrou[verrou.index("# ------------------------------------------------------------------ Démarrage"):]
     assert demarrage.index("Colorer $script:Principale") < demarrage.index("Synchroniser")

@@ -2809,10 +2809,13 @@ function ListeEcrans {
 }
 function Colorer($w) {
     $p = $script:Themes[$script:ThemeNom]
+    # .psobject.BaseObject : rangé tel quel, le pinceau sorti d'une fonction PowerShell reste enveloppé (PSObject) ;
+    # WPF le lit alors comme du texte (« '#FF120609' n'est pas une valeur valide pour Background ») et l'écran
+    # reste blanc. C'était la cause du fond blanc jusqu'à 1.99.0.
     foreach ($k in 'Fond', 'Carte', 'Haute', 'Ligne', 'Or', 'OrSombre', 'Vert', 'Rouge', 'Texte', 'Texte2', 'Texte3') {
-        $w.Resources[$k] = Pinceau ([string]$p[$k])
+        $w.Resources[$k] = (Pinceau ([string]$p[$k])).psobject.BaseObject
     }
-    $w.Resources['Voile'] = Pinceau ([string]$p.Or) 0x22
+    $w.Resources['Voile'] = (Pinceau ([string]$p.Or) 0x22).psobject.BaseObject
     $w.Background = $w.Resources['Fond']
 }
 function Placer($w) {
