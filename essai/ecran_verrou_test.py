@@ -324,3 +324,24 @@ def test_agent_ecran_de_blocage_sur_chaque_ecran():
     assert colorer.count(").psobject.BaseObject") == 3 and "$w.Resources[$k] = Pinceau" not in verrou
     demarrage = verrou[verrou.index("# ------------------------------------------------------------------ Démarrage"):]
     assert demarrage.index("Colorer $script:Principale") < demarrage.index("Synchroniser")
+
+
+def test_agent_themes_a_scene_et_widgets():
+    """1.102.0 : douze thèmes à scène animée et des widgets sur l'écran de blocage du PC."""
+    import xml.etree.ElementTree as ET
+
+    verrou = _source("VerrouSource")
+    tray = _source("TraySource")
+    scenes = re.findall(r"Scene = '(\w+)'", tray)
+    assert len(scenes) == 12 and len(set(scenes)) == 12
+    corps = verrou[verrou.index("function Scene("):verrou.index("function Voile(")]
+    for nom in scenes:
+        assert f"'{nom}' {{" in corps, nom
+    # Le pinceau des cartes n'a pas la même clé que le style « Verre » (sinon WPF refuse le XAML).
+    assert "{DynamicResource Verre}" not in verrou and "{DynamicResource VerreFond}" in verrou
+    # La barre d'avancement calcule en double : [math]::Min(1, 0.33) rend 0 en PowerShell.
+    assert "[math]::Min(1, [math]::Max(0.02" not in verrou
+    noms = {e.get("{http://schemas.microsoft.com/winfx/2006/xaml}Name") for e in ET.fromstring(_xaml(verrou, "xamlPrincipale")).iter()}
+    assert {"Widgets", "BoutonDemander", "Progres", "Demande", "CarteDemande", "CarteTaches"} <= noms
+    # Widgets : l'heure d'abord, puis 4 entités au plus, lues par l'agent auprès de Home Assistant.
+    assert "widgets/entites" in AGENT and "Select-Object -First 4" in verrou
