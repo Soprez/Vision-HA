@@ -22,7 +22,7 @@ PowerShell ou un diagnostic prédéfini sur un appareil Windows et en lire la so
 `erreur` (lancement impossible), `delai_depasse`, `expire` (l'agent n'a pas répondu à temps : PC éteint, hors ligne),
 `annule` (session fermée).
 
-## Captures d'écran (intégration 2.5.12.35, agent 1.98.0)
+## Captures d'écran (intégration 2.5.12.37, agent 1.99.0)
 
 Pour voir ce que la personne voit (un message d'erreur, une fenêtre bloquée), sans lui demander de photographier
 l'écran.
@@ -57,7 +57,7 @@ l'image.
 Limites : 20 captures par session ; 30 s pour répondre, sinon `delai_depasse`. Erreurs possibles :
 `captures_non_permises`, `aucune_session` (personne n'est connecté), `temoin_muet` (session verrouillée, témoin
 fermé ou bloqué), `capture_echouee: …` (message de Windows), `image_refusee` (pas un JPEG, plus de 4 Mo ou un lien à la place
-du fichier), `image_illisible`, `session_fermee`, `agent_sans_capture` (agent PC antérieur à 1.98.0).
+du fichier), `image_illisible`, `session_fermee`, `agent_sans_capture` (agent PC antérieur à 1.99.0).
 
 Vie privée : la capture montre tout ce qui est à l'écran, messages et mots de passe affichés compris, et l'image
 quitte la maison si on la lit depuis un assistant en ligne. Ne l'ouvrir que pour un dépannage, quand la personne est
@@ -88,7 +88,7 @@ on s'en passe.
   "duree_s"}]}`. Réponse : `{"ok", "actif", "jusqua", "ordres": [{"id", "script", "delai"}], "acquittes": [ids]}`.
 - Un ordre est redonné tant que son résultat n'est pas arrivé ; l'agent garde les identifiants déjà lancés et ne
   relance jamais le même. Un résultat est renvoyé tant qu'il n'est pas acquitté.
-- Captures (2.5.12.35) : le relevé et l'échange portent aussi `captures` (vrai si la session les permet). Un ordre de
+- Captures (2.5.12.37) : le relevé et l'échange portent aussi `captures` (vrai si la session les permet). Un ordre de
   capture porte `type: "capture"` et `ecran`, avec un `script` vide (un agent plus ancien lance donc un script vide
   et ne rend pas d'image : erreur lisible). Le résultat porte `image` (JPEG en base64), `largeur` et `hauteur`.
 - L'agent lance chaque ordre dans un `powershell.exe` à part, sans bloquer sa boucle ; sortie et erreurs sont bornées

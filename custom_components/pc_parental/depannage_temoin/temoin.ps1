@@ -1,5 +1,5 @@
 param([string]$Dossier)
-# 1.98.0 : lancé par l'agent dans la session de l'utilisateur pendant une session de dépannage ouverte avec les
+# 1.99.0 : lancé par l'agent dans la session de l'utilisateur pendant une session de dépannage ouverte avec les
 # captures d'écran. Tant qu'elles sont permises, un témoin reste en haut de l'écran. Pour chaque capture demandée
 # (depannage-ecran.json, écrit par l'agent seul), un bandeau l'annonce trois secondes avant, le témoin s'efface le
 # temps de la prise, puis dit « Capture envoyée ». L'image (JPEG, 1920 px au plus) est déposée dans ce dossier, que

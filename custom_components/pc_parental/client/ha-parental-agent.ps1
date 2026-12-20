@@ -24,7 +24,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-$script:Version           = '1.98.0'
+$script:Version           = '1.99.0'
 $script:Racine            = Split-Path -Parent $ConfigPath
 $script:JournalPath       = Join-Path $script:Racine 'agent.log'
 $script:EtatPath          = Join-Path $script:Racine 'etat.json'
@@ -67,7 +67,7 @@ $script:DepResultats      = @{}   # id -> résultat à rendre, renvoyé tant que
 $script:DepFaits          = @{}   # id -> date : un ordre n'est jamais lancé deux fois
 $script:DepProchain       = [datetime]::MinValue
 $script:DepErreurDite     = $false
-# 1.98.0 : captures d'écran du dépannage, seulement quand Home Assistant a ouvert la session avec « captures ».
+# 1.99.0 : captures d'écran du dépannage, seulement quand Home Assistant a ouvert la session avec « captures ».
 $script:DepCapturesPermises = $false
 $script:DepCaptures       = @{}   # id -> demande de capture en cours (début, écran)
 $script:DepEcranJson      = ''
@@ -140,7 +140,7 @@ $script:VerrouEtatPath    = Join-Path $script:SondeDir 'verrou.json'
 $script:VerrouVivantPath  = Join-Path $script:SondeDir 'verrou-vivant.txt'
 $script:CompteurPath      = Join-Path $script:SondeDir 'compteur.ps1'
 $script:CompteurEtatPath  = Join-Path $script:SondeDir 'compteur.json'
-# 1.98.0 : le témoin du dépannage et les captures d'écran, dans la session de l'utilisateur (script et état écrits par
+# 1.99.0 : le témoin du dépannage et les captures d'écran, dans la session de l'utilisateur (script et état écrits par
 # l'agent seul ; l'image, elle, est déposée par le script et reprise aussitôt par l'agent).
 $script:DepEcranPath      = Join-Path $script:SondeDir 'depannage-ecran.ps1'
 $script:DepEcranEtatPath  = Join-Path $script:SondeDir 'depannage-ecran.json'
@@ -8805,7 +8805,7 @@ function Sync-Depannage {
 }
 
 function Set-CapturesPermises([bool]$Captures) {
-    <# 1.98.0 : Home Assistant a rouvert la session avec ou sans les captures : on suit, et on le dit. #>
+    <# 1.99.0 : Home Assistant a rouvert la session avec ou sans les captures : on suit, et on le dit. #>
     if ($Captures -eq $script:DepCapturesPermises) { return }
     $script:DepCapturesPermises = $Captures
     Write-JournalDepannage "SCREENSHOTS $(if ($Captures) { 'ALLOWED' } else { 'NO LONGER ALLOWED' })"
@@ -8832,7 +8832,7 @@ function Write-DepEcranScript {
 
 function Sync-TemoinDepannage {
     <#
-        1.98.0 : tant que les captures d'écran sont permises, le témoin reste affiché dans la session de
+        1.99.0 : tant que les captures d'écran sont permises, le témoin reste affiché dans la session de
         l'utilisateur ; il reçoit par depannage-ecran.json les captures demandées. Sans captures permises (ou session
         fermée), l'état dit « inactif » et le témoin s'en va de lui-même.
     #>
@@ -8868,7 +8868,7 @@ function Sync-TemoinDepannage {
 }
 
 function Start-CaptureDepannage {
-    <# 1.98.0 : une capture demandée par Home Assistant, faite par le témoin dans la session de l'utilisateur. #>
+    <# 1.99.0 : une capture demandée par Home Assistant, faite par le témoin dans la session de l'utilisateur. #>
     param($Ordre)
     $id = [string](Get-PropOrDefault $Ordre 'id' '')
     if ($id -notmatch '^[0-9a-f]{6,32}$' -or $script:DepFaits.ContainsKey($id)) { return }

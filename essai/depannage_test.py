@@ -168,7 +168,7 @@ async def test_reserve_aux_administrateurs(hass, hass_storage, hass_read_only_us
     assert not hass.data["pc_parental_depannage"].sessions
 
 
-# --------------------------------------------------------------------- Captures d'écran (2.5.12.35, agent 1.98.0)
+# --------------------------------------------------------------------- Captures d'écran (2.5.12.37, agent 1.99.0)
 
 JPEG = b"\xff\xd8\xff\xe0" + b"\x00" * 64 + b"\xff\xd9"
 

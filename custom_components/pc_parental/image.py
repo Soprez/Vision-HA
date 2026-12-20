@@ -1,4 +1,4 @@
-"""La dernière capture d'écran du dépannage à distance (depannage.py, 2.5.12.35).
+"""La dernière capture d'écran du dépannage à distance (depannage.py, 2.5.12.37).
 
 Une seule entité, rattachée à l'appareil « Vision », cachée par défaut : elle ne sert qu'à lire la capture qu'un
 administrateur vient de demander (pc_parental.depannage_capture), par exemple depuis le MCP de Home Assistant.

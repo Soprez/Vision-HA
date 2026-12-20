@@ -28,7 +28,7 @@ Garde-fous :
   redonné tant que son résultat n'est pas arrivé (l'agent ne lance jamais deux fois le même identifiant) ; un
   résultat est renvoyé par l'agent tant qu'il n'est pas acquitté.
 
-Captures d'écran (2.5.12.35, agent 1.98.0) : seulement si la session a été ouverte avec `captures: true`. Le relevé
+Captures d'écran (2.5.12.37, agent 1.99.0) : seulement si la session a été ouverte avec `captures: true`. Le relevé
 et l'échange portent alors `captures: true` (l'agent affiche un témoin sur l'écran tant que c'est permis) ; un ordre
 de capture porte `type: "capture"` et `ecran` (« actif », « tous » ou un numéro) au lieu d'un script. L'agent rend
 `image` (JPEG en base64) avec `largeur` et `hauteur`. Le script du témoin (depannage_temoin/temoin.ps1) part dans l'échange (`temoin_script`, avec
@@ -248,7 +248,7 @@ class Depannage:
         """Vérifie l'image rendue par l'agent et la garde en mémoire. Rend une erreur lisible, ou None."""
         brut = resultat.get("image")
         if not brut:
-            # Un agent antérieur à 1.98.0 ne connaît pas les captures : il a lancé un script vide (agent_sans_capture).
+            # Un agent antérieur à 1.99.0 ne connaît pas les captures : il a lancé un script vide (agent_sans_capture).
             # Les erreurs sont des codes, décrits dans docs/depannage.md.
             return str(resultat.get("erreur") or "") or "agent_sans_capture"
         try:
