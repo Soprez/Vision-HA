@@ -271,6 +271,52 @@ async def test_animation_jointe_et_reglage_par_appareil(hass, hass_storage, hass
     assert "animation" not in m and m["text"] == "Bravo"
 
 
+
+async def test_animation_seule_sans_bandeau(hass, hass_storage, hass_client_no_auth):
+    """2.5.12.35 / agent 1.97.1 : une animation sans texte (ou le type « animation ») part seule : pas de bandeau, en bas
+    à droite, jamais bloquante ; le texte du message, s'il y en a un, va dans la bulle (80 caractères au plus) ; un
+    appareil qui refuse les animations reçoit ce texte en message ordinaire."""
+    _entree, coord = await _monter(hass, hass_storage)
+    client = await hass_client_no_auth()
+    coord = await _rodage(hass, client)
+    # Sans texte : la bulle garde le texte de l'animation (l'ancien « Le message est vide » disparaît).
+    await _envoyer(hass, pc=PC[1], animation="colere", bloquant="parent", position="haut_gauche")
+    (m,) = (await _relever(client, PC))["notify"]
+    assert m["type"] == "animation" and m["bloquant"] == "non" and m["position"] == "bas_droite" and not m["urgent"]
+    assert m["animation"]["id"] == "colere" and m["animation"]["texte"] == "Trop de bruit !" and m["text"] == "Trop de bruit !"
+    # Avec le type « animation » et un texte : le texte (espaces resserrés) remplace celui de la bulle.
+    long = "Baisse   le son, ta sœur dort " + "x" * 120
+    await _envoyer(hass, pc=PC[1], type="animation", message=long, animation="colere")
+    (m,) = (await _relever(client, PC))["notify"]
+    bulle = m["animation"]["texte"]
+    assert m["type"] == "animation" and bulle.startswith("Baisse le son, ta sœur dort x") and len(bulle) == 80
+    assert m["text"] == bulle and 6 <= m["animation"]["duree"] <= 20
+    # Le type « animation » sans animation est refusé ; un texte avec animation garde le bandeau (comme avant).
+    with pytest.raises(HomeAssistantError):
+        await _envoyer(hass, pc=PC[1], type="animation", message="Rien à jouer")
+    await _envoyer(hass, pc=PC[1], message="Le camion passe demain", animation="poubelle")
+    (m,) = (await _relever(client, PC))["notify"]
+    assert m["type"] == "texte" and m["animation"]["texte"] == "La poubelle !"
+    # Animations refusées sur l'appareil : le texte de la bulle part en message ordinaire.
+    await hass.services.async_call(DOMAIN, "ecran_regler", {"pc": PC[1], "animations": False}, blocking=True)
+    await _envoyer(hass, pc=PC[1], type="animation", message="Moins fort !", animation="colere")
+    (m,) = (await _relever(client, PC))["notify"]
+    assert m["type"] == "texte" and m["text"] == "Moins fort !" and "animation" not in m
+
+
+def test_animation_seule_dans_l_agent():
+    """Agent 1.97.1 : un message « animation » n'ouvre pas de fenêtre de message ; le personnage est joué en bas à
+    droite, le message est aussitôt « lu » ; la bulle est collée au personnage (pointe vers lui), y compris en miroir."""
+    src = (source / "client" / "ha-parental-agent.ps1").read_text(encoding="utf-8")
+    tray = src.split("$script:TraySource = @'\n", 1)[1].split("\n'@", 1)[0]
+    assert "if ([string](Prop $m 'type' '') -eq 'animation') { MsgAnimationSeule $m; return }" in tray
+    seule = tray.split("function MsgAnimationSeule($m) {", 1)[1].split("\nfunction ", 1)[0]
+    assert "-Coin droite" in seule and "MsgAccuser $m 'lu'" in seule and "$script:MsgAnimFin" in seule
+    assert "New-Object System.Windows.Window" not in seule
+    moteur = src.split("$script:AnimMsgSource = @'\n", 1)[1].split("\n'@", 1)[0]
+    assert 'x:Name="Pointe"' in moteur and 'Margin="0,0,220,195"' in moteur and "$bulle.Margin = '220,0,0,195'" in moteur
+    assert "$f.FindName('PointeSens').ScaleX = -1" in moteur
+
 def test_animations_connues_de_l_agent():
     """Chaque animation du catalogue a sa planche PNG 32 bits (4 × 4 images de 256 px) et un son que l'agent sait
     jouer ; la fenêtre reste au-dessus sans prendre le clavier, les clics passent au travers ; l'agent télécharge la

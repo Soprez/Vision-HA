@@ -24,7 +24,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-$script:Version           = '1.97.0'
+$script:Version           = '1.97.1'
 $script:Racine            = Split-Path -Parent $ConfigPath
 $script:JournalPath       = Join-Path $script:Racine 'agent.log'
 $script:EtatPath          = Join-Path $script:Racine 'etat.json'
@@ -2942,14 +2942,21 @@ if ($images.Count -eq 0) { exit }
 $xaml = @"
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent" Topmost="True" ShowInTaskbar="False"
-        ShowActivated="False" Focusable="False" ResizeMode="NoResize" Width="460" Height="300" FontFamily="Segoe UI">
+        ShowActivated="False" Focusable="False" ResizeMode="NoResize" Width="500" Height="340" FontFamily="Segoe UI">
   <Grid x:Name="Scene" RenderTransformOrigin="0.8,1">
     <Grid.RenderTransform><TransformGroup><ScaleTransform x:Name="Echelle" ScaleX="1" ScaleY="1"/><TranslateTransform x:Name="Monte" Y="0"/></TransformGroup></Grid.RenderTransform>
-    <Border x:Name="Bulle" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,30,0,0" MaxWidth="210" Background="White" CornerRadius="18" Padding="16,10" Opacity="0">
-      <Border.Effect><DropShadowEffect BlurRadius="18" ShadowDepth="4" Opacity="0.35"/></Border.Effect>
-      <TextBlock x:Name="LeTexte" FontSize="19" FontWeight="Bold" Foreground="#1D2233" TextWrapping="Wrap"/>
-    </Border>
     <Image x:Name="Dessin" Width="250" Height="250" HorizontalAlignment="Right" VerticalAlignment="Bottom" RenderOptions.BitmapScalingMode="HighQuality"/>
+    <!-- 1.97.1 : la bulle collée au personnage (en haut à gauche de sa tête, par-dessus le dessin), sa pointe vers lui ;
+         elle grandit vers le haut. -->
+    <StackPanel x:Name="Bulle" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,220,195" Opacity="0">
+      <StackPanel.Effect><DropShadowEffect BlurRadius="18" ShadowDepth="4" Opacity="0.35"/></StackPanel.Effect>
+      <Border MaxWidth="250" Background="White" CornerRadius="18" Padding="16,10">
+        <TextBlock x:Name="LeTexte" FontSize="19" FontWeight="Bold" Foreground="#1D2233" TextWrapping="Wrap"/>
+      </Border>
+      <Path x:Name="Pointe" Data="M0,0 L22,0 L40,20 Z" Fill="White" HorizontalAlignment="Right" Margin="0,-1,-22,0" RenderTransformOrigin="0.5,0.5">
+        <Path.RenderTransform><ScaleTransform x:Name="PointeSens" ScaleX="1"/></Path.RenderTransform>
+      </Path>
+    </StackPanel>
   </Grid>
 </Window>
 "@
@@ -2963,7 +2970,9 @@ $f.Top = $zone.Bottom - $f.Height - 8
 if ($Coin -eq 'gauche') {
     # Le message est déjà en bas à droite : la scène se met à gauche, en miroir (bulle à droite du dessin).
     $f.Left = $zone.Left + 16
-    $f.FindName('Bulle').HorizontalAlignment = 'Right'; $dessin.HorizontalAlignment = 'Left'
+    $bulle = $f.FindName('Bulle'); $pointe = $f.FindName('Pointe')
+    $bulle.HorizontalAlignment = 'Left'; $bulle.Margin = '220,0,0,195'; $dessin.HorizontalAlignment = 'Left'
+    $pointe.HorizontalAlignment = 'Left'; $pointe.Margin = '-22,-1,0,0'; $f.FindName('PointeSens').ScaleX = -1
     $f.FindName('Scene').RenderTransformOrigin = '0.2,1'
 } else { $f.Left = $zone.Right - $f.Width - 16 }
 
@@ -5416,6 +5425,7 @@ function MsgAnimation($m) {
         $moteur = Join-Path $script:Dossier 'anim-message.ps1'
         if (-not (Test-Path $moteur)) { return }
         $script:MsgAnimA = Get-Date
+        $script:MsgAnimFin = (Get-Date).AddSeconds([double][math]::Min(20, [math]::Max(3, [double](Prop $anim 'duree' 6))) + 1)
         MsgNote ([string]$m.uid) 'animA' ([DateTimeOffset]::UtcNow.ToUnixTimeSeconds())
         $recette = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes(($anim | ConvertTo-Json -Compress)))
         $coin = $(if ([string]$m.position -like '*droite*') { 'gauche' } else { 'droite' })
@@ -5425,7 +5435,34 @@ function MsgAnimation($m) {
         Start-Process -FilePath 'powershell.exe' -ArgumentList $arg -WindowStyle Hidden
     } catch { }
 }
+# 1.97.1 : un message « animation » (Home Assistant 2.5.12.35) n'a pas de bandeau : le personnage seul, en bas à
+# droite, par-dessus ce qui est ouvert, avec le texte du message dans sa bulle. Rien n'est fermé ; le message est
+# aussitôt « lu ». Si une animation joue encore, il attend la fin (le minuteur repasse toutes les 2 s).
+$script:MsgAnimFin = [datetime]::MinValue
+function MsgAnimationSeule($m) {
+    $uid = [string]$m.uid
+    $anim = Prop $m 'animation' $null
+    $moteur = Join-Path $script:Dossier 'anim-message.ps1'
+    if ($null -ne $anim -and (Test-Path $moteur) -and -not (MsgVal $uid 'animA')) {
+        if ((Get-Date) -lt $script:MsgAnimFin) { return }
+        try {
+            $duree = [double][math]::Min(20, [math]::Max(3, [double](Prop $anim 'duree' 6)))
+            $script:MsgAnimFin = (Get-Date).AddSeconds($duree + 1); $script:MsgAnimA = Get-Date
+            MsgNote $uid 'animA' ([DateTimeOffset]::UtcNow.ToUnixTimeSeconds())
+            $recette = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes(($anim | ConvertTo-Json -Compress)))
+            $son = [string](Prop $m 'sound' '')
+            $volume = $(if (-not $son -or $son -match 'Silent|silencieux') { 0 } else { 40 })
+            $arg = ('-NoProfile -NonInteractive -Sta -WindowStyle Hidden -ExecutionPolicy Bypass -File "{0}" -Recette {1} -Volume {2} -Coin droite') -f $moteur, $recette, $volume
+            Start-Process -FilePath 'powershell.exe' -ArgumentList $arg -WindowStyle Hidden
+        } catch { }
+    }
+    $t = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
+    if (-not (MsgVal $uid 'afficheA')) { MsgNote $uid 'afficheA' $t; MsgAccuser $m 'affiche' }
+    MsgNote $uid 'vuA' $t
+    MsgAccuser $m 'lu'
+}
 function MsgMontrer($m) {
+    if ([string](Prop $m 'type' '') -eq 'animation') { MsgAnimationSeule $m; return }
     $uid = [string]$m.uid
     $bloquant = [string]$m.bloquant
     $plein = ([string]$m.position -eq 'plein_ecran' -or $bloquant -ne 'non')

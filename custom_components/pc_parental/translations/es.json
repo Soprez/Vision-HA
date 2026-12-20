@@ -780,7 +780,8 @@
         "texte": "Texto",
         "image": "Imagen",
         "audio": "Audio",
-        "video": "Vídeo"
+        "video": "Vídeo",
+        "animation": "Solo animación"
       }
     },
     "accueil_mode": {
@@ -1511,7 +1512,7 @@
         },
         "animation": {
           "name": "Animación",
-          "description": "Una pequeña escena sobre lo que está abierto: basura, cronómetro, bravo… No cierra nada."
+          "description": "Una pequeña escena sobre lo que esté abierto: basura, cronómetro, bravo… No se cierra nada. Sin mensaje ni medio (o con el tipo «Solo animación»): solo el personaje abajo a la derecha, el mensaje en su bocadillo."
         },
         "limite": {
           "name": "Límite de seguridad",

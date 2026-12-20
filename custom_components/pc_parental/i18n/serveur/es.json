@@ -315,6 +315,7 @@
   "msg.trop_lourd": "Medio demasiado pesado ({taille} MB, como máximo {max} MB).",
   "msg.type_media": "Un mensaje «{genre}» necesita un medio de ese tipo.",
   "msg.animation_inconnue": "Animación «{animation}» desconocida. Disponibles: {liste}.",
+  "msg.animation_requise": "Elige una animación para enviarla sola.",
   "anim.bravo": "¡Bravo!",
   "anim.table": "¡A la mesa!",
   "anim.poubelle": "¡La basura!",

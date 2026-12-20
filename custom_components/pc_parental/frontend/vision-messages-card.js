@@ -38,6 +38,8 @@ const TEXTES = /*i18n-json*/{
     "types_messages": "Types de messages", "nouveau_type": "+ Nouveau type",
     "trois_reponses": "Trois réponses au plus.",
     "carte_nom": "Vision — Messages",
+    "animation": "Animation", "aucune_animation": "Aucune",
+    "case_seule": "Animation seule : le personnage en bas à droite de l’écran, ton message dans sa bulle (court, sinon le texte de l’animation).",
     "carte_description": "Écrire un message, suivre les réponses, gérer les types."
   },
   "en": {
@@ -69,6 +71,8 @@ const TEXTES = /*i18n-json*/{
     "types_messages": "Message types", "nouveau_type": "+ New type",
     "trois_reponses": "Three replies at most.",
     "carte_nom": "Vision — Messages",
+    "animation": "Animation", "aucune_animation": "None",
+    "case_seule": "Animation only: the character at the bottom right of the screen, your message in its bubble (short, otherwise the animation’s own text).",
     "carte_description": "Write a message, follow the replies, manage the types."
   },
   "de": {
@@ -100,6 +104,8 @@ const TEXTES = /*i18n-json*/{
     "types_messages": "Nachrichtenarten", "nouveau_type": "+ Neue Art",
     "trois_reponses": "Höchstens drei Antworten.",
     "carte_nom": "Vision — Nachrichten",
+    "animation": "Animation", "aucune_animation": "Keine",
+    "case_seule": "Nur Animation: die Figur unten rechts auf dem Bildschirm, deine Nachricht in ihrer Sprechblase (kurz, sonst der Text der Animation).",
     "carte_description": "Eine Nachricht schreiben, die Antworten verfolgen, die Arten verwalten."
   },
   "es": {
@@ -131,6 +137,8 @@ const TEXTES = /*i18n-json*/{
     "types_messages": "Tipos de mensajes", "nouveau_type": "+ Nuevo tipo",
     "trois_reponses": "Tres respuestas como máximo.",
     "carte_nom": "Vision — Mensajes",
+    "animation": "Animación", "aucune_animation": "Ninguna",
+    "case_seule": "Solo animación: el personaje abajo a la derecha de la pantalla, tu mensaje en su bocadillo (corto; si no, el texto de la animación).",
     "carte_description": "Escribir un mensaje, seguir las respuestas, gestionar los tipos."
   },
   "it": {
@@ -162,6 +170,8 @@ const TEXTES = /*i18n-json*/{
     "types_messages": "Tipi di messaggi", "nouveau_type": "+ Nuovo tipo",
     "trois_reponses": "Al massimo tre risposte.",
     "carte_nom": "Vision — Messaggi",
+    "animation": "Animazione", "aucune_animation": "Nessuna",
+    "case_seule": "Solo animazione: il personaggio in basso a destra dello schermo, il tuo messaggio nella sua nuvoletta (breve, altrimenti il testo dell’animazione).",
     "carte_description": "Scrivere un messaggio, seguire le risposte, gestire i tipi."
   },
   "nl": {
@@ -193,6 +203,8 @@ const TEXTES = /*i18n-json*/{
     "types_messages": "Berichtsoorten", "nouveau_type": "+ Nieuwe soort",
     "trois_reponses": "Maximaal drie antwoorden.",
     "carte_nom": "Vision — Berichten",
+    "animation": "Animatie", "aucune_animation": "Geen",
+    "case_seule": "Alleen animatie: het figuurtje rechtsonder in beeld, je bericht in het tekstballonnetje (kort, anders de tekst van de animatie).",
     "carte_description": "Een bericht schrijven, de antwoorden volgen, de soorten beheren."
   }
 }/*i18n-json:fin*/;
@@ -316,6 +328,8 @@ class VisionMessagesCard extends HTMLElement {
     this._important = false;
     this._pause = false;
     this._voix = false;
+    this._animation = "";
+    this._seule = false;
     this._statut = "";
     this._ko = false;
     this._occupe = "";
@@ -352,10 +366,17 @@ class VisionMessagesCard extends HTMLElement {
     return ok;
   }
 
+  // Prêt à partir : un destinataire, et un texte (sauf animation seule : son texte est alors facultatif).
+  _pret() {
+    return this._choix.size > 0 && !this._occupe && (this._texte.trim() || (this._animation && this._seule));
+  }
+
   async _envoyer() {
     const ok = await this._poster({
       action: "envoyer", destinataires: [...this._choix], type: this._type, texte: this._texte,
       reponses: this._reponses, important: this._important, pause_tele: this._pause, voix: this._voix,
+      // 2.5.12.35 : l'animation jointe, ou envoyée seule (sans bandeau, le texte dans sa bulle).
+      ...(this._animation ? { animation: this._animation, seule: this._seule } : {}),
     }, "envoyer");
     if (ok) { this._texte = ""; this._rendre(); }
   }
@@ -409,7 +430,7 @@ class VisionMessagesCard extends HTMLElement {
   _contenu(d) {
     const dest = d.destinataires || { personnes: [], appareils: [] };
     const t = (d.types || []).find((x) => x.id === this._type) || (d.types || [])[0] || {};
-    const pret = this._choix.size > 0 && this._texte.trim() && !this._occupe;
+    const pret = this._pret();
     const envois = (d.envois || []).map((e) => `
       <div class="envoi"><div class="envoi-t"><b>${esc(e.texte)}</b>${e.important ? ` <span class="imp">${esc(tr("important"))}</span>` : ""}
         <span class="qui">${esc(e.de)} · ${esc(e.type)} · ${trHeure(new Date(e.ts * 1000))}</span></div>
@@ -435,6 +456,9 @@ class VisionMessagesCard extends HTMLElement {
         ? `<select id="type_choix" aria-label="${esc(tr("type"))}">${(d.types || []).map((x) => `<option value="${esc(x.id)}" ${x.id === t.id ? "selected" : ""}>${esc(x.nom)}</option>`).join("")}</select>`
         : `<div class="puces">${(d.types || []).map((x) => this._puce(x.id, x.nom, x.id === this._type, "data-type")).join("")}</div>`}
       <textarea id="texte" maxlength="1000" placeholder="${esc(tr("ton_message"))}" aria-label="${esc(tr("message"))}">${esc(this._texte)}</textarea>
+      ${(d.animations || []).length ? `<div class="sous">${esc(tr("animation"))}</div>
+      <select id="anim_choix" aria-label="${esc(tr("animation"))}"><option value="">${esc(tr("aucune_animation"))}</option>${(d.animations || []).map((a) => `<option value="${esc(a.id)}" ${a.id === this._animation ? "selected" : ""}>${esc(a.nom)}</option>`).join("")}</select>
+      <label class="case"><input type="checkbox" id="seule" ${this._seule && this._animation ? "checked" : ""} ${this._animation ? "" : "disabled"}> ${esc(tr("case_seule"))}</label>` : ""}
       <div class="sous">${esc(tr("reponses_proposees"))}</div>
       ${this._groupe("rep", tr("reponses_proposees"), [
         ...(d.reponses_proposees || []),
@@ -491,7 +515,11 @@ class VisionMessagesCard extends HTMLElement {
       this._rendre();
     });
     const t = $("texte");
-    if (t) t.addEventListener("input", () => { this._texte = t.value; const b = $("envoyer"); if (b) b.disabled = !(this._choix.size && this._texte.trim() && !this._occupe); });
+    if (t) t.addEventListener("input", () => { this._texte = t.value; const b = $("envoyer"); if (b) b.disabled = !this._pret(); });
+    const ac = $("anim_choix");
+    if (ac) ac.addEventListener("change", () => { this._animation = ac.value; if (!ac.value) this._seule = false; this._rendre(); });
+    const se = $("seule");
+    if (se) se.addEventListener("change", () => { this._seule = se.checked; const b = $("envoyer"); if (b) b.disabled = !this._pret(); });
     for (const [id, cle] of [["important", "_important"], ["pause", "_pause"], ["voix", "_voix"]]) {
       const c = $(id); if (c) c.addEventListener("change", () => { this[cle] = c.checked; });
     }

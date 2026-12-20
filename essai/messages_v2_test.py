@@ -109,3 +109,36 @@ async def test_pause_tele_seulement_si_demandee_et_appli_decideur(hass, hass_sto
     # Destinataire vide, message vide : refus en français.
     r = await client.post("/api/pc_parental/messages/app", json={**PARENT, "action": "envoyer", "destinataires": [], "texte": "x"})
     assert r.status == 400 and (await r.json())["retour"] == "Choisis au moins un destinataire."
+
+
+async def test_animation_seule_depuis_la_carte_et_l_appli(hass, hass_storage, hass_client):
+    """2.5.12.35 : la carte et l'appli d'un décideur listent les animations et peuvent en envoyer une seule (sans bandeau),
+    avec ou sans texte ; sans animation, un texte vide reste refusé."""
+    coord = await _monter(hass, hass_storage)
+    client = await hass_client()
+    d = await (await client.get("/api/pc_parental/messages")).json()
+    assert {"id": "colere", "nom": "Trop de bruit !"} in d["animations"]
+    r = await client.post("/api/pc_parental/messages", json={
+        "action": "envoyer", "destinataires": ["e2"], "type": "message", "texte": "Moins fort, on téléphone",
+        "animation": "colere", "seule": True})
+    j = await r.json()
+    assert r.status == 200 and j["ok"], j
+    m = coord.store.pcs["e2"]["messages"][-1]
+    assert m["type"] == "animation" and m["animation"]["texte"] == "Moins fort, on téléphone" and m["v"] == 2
+    # Sans texte : la bulle de l'animation ; le suivi montre ce texte.
+    r = await client.post("/api/pc_parental/messages", json={"action": "envoyer", "destinataires": ["e2"], "animation": "bravo"})
+    assert r.status == 200, await r.json()
+    assert coord.store.pcs["e2"]["messages"][-1]["type"] == "animation"
+    d = await (await client.get("/api/pc_parental/messages")).json()
+    assert d["envois"][0]["texte"] == "Bravo !"
+    r = await client.post("/api/pc_parental/messages", json={"action": "envoyer", "destinataires": ["e2"], "texte": ""})
+    assert r.status == 400
+    r = await client.post("/api/pc_parental/messages", json={"action": "envoyer", "destinataires": ["e2"], "seule": True})
+    assert r.status == 400
+    # L'appli d'un décideur : même chose, avec son identifiant et son secret.
+    r = await client.post("/api/pc_parental/messages/app", json={**PARENT, "action": "lire"})
+    assert any(a["id"] == "poubelle" for a in (await r.json())["animations"])
+    r = await client.post("/api/pc_parental/messages/app", json={
+        **PARENT, "action": "envoyer", "destinataires": ["person.lou"], "animation": "poubelle", "seule": True})
+    assert r.status == 200, await r.json()
+    assert coord.store.pcs["e1"]["messages"][-1]["type"] == "animation"

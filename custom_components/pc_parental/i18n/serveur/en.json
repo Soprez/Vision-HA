@@ -315,6 +315,7 @@
   "msg.trop_lourd": "Media too large ({taille} MB, {max} MB at most).",
   "msg.type_media": "A “{genre}” message needs media of that type.",
   "msg.animation_inconnue": "Unknown animation “{animation}”. Available: {liste}.",
+  "msg.animation_requise": "Choose an animation to send it on its own.",
   "anim.bravo": "Well done!",
   "anim.table": "Dinner time!",
   "anim.poubelle": "The bins!",

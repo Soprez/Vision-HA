@@ -21,6 +21,7 @@ from homeassistant.components import persistent_notification
 from homeassistant.components.http import HomeAssistantView
 from homeassistant.core import HomeAssistant
 
+from . import animations as _animations
 from . import messages, roles, textes
 from .const import DEFAULT_SOUND, DOMAIN, SOUNDS
 
@@ -163,16 +164,21 @@ async def envoyer(hass: HomeAssistant, coord, donnees: dict[str, Any], expediteu
     if not pcs:
         raise textes.Erreur("msg2.aucun_appareil")
     texte = str(donnees.get("texte") or "").strip()[:1000]
-    if not texte:
-        raise textes.Erreur("commun.message_vide")
     t = type_de(store, str(donnees.get("type") or "message"), textes.ha(hass))
+    animation = donnees.get("animation") or t.get("animation")
+    # 2.5.12.35 : « seule » (ou une animation sans texte) : l'animation seule, sans bandeau, le texte dans sa bulle.
+    seule = bool(donnees.get("seule")) or (bool(donnees.get("animation")) and not texte and not donnees.get("gif"))
+    if seule and not animation:
+        raise textes.Erreur("msg.animation_requise")
+    if not texte and not seule:
+        raise textes.Erreur("commun.message_vide")
     important = bool(donnees.get("important")) or t["priorite"] == "importante"
     de = str(expediteur.get("nom") or expediteur.get("user") or "Vision")[:40]
     envoi_id = secrets.token_hex(6)
     # 1.94 (point 4) : un GIF Giphy (identifiant choisi dans la recherche, mot-clé ou adresse Giphy) accompagne le texte ; HA le
     # télécharge une fois (giphy.py), l'appareil ne voit qu'un média servi par jeton.
     media = None
-    if donnees.get("gif"):
+    if donnees.get("gif") and not seule:
         from . import giphy
 
         media = await giphy.instance(hass, coord).gif(str(donnees["gif"]))
@@ -185,8 +191,9 @@ async def envoyer(hass: HomeAssistant, coord, donnees: dict[str, Any], expediteu
         "duree": 0 if important else 30,
         "expire": 60,
         **({"type": "image"} if media else {}),
+        **({"type": "animation"} if seule else {}),
         # 2.5.12.32 : l'animation choisie à l'envoi, sinon celle du type de message (animations.py).
-        "animation": donnees.get("animation") or t.get("animation"),
+        "animation": animation,
     }
     plus = {"v": 2, "de": de, "reponses": _reponses(donnees.get("reponses")), "important": important,
             "pause_tele": bool(donnees.get("pause_tele")), "voix": bool(donnees.get("voix")),
@@ -197,10 +204,12 @@ async def envoyer(hass: HomeAssistant, coord, donnees: dict[str, Any], expediteu
         # Le nom du type, dans la langue de l'appareil qui le reçoit.
         m.update(plus, type_nom=type_de(store, t["id"], textes.pour(hass, store.pcs.get(pc_id)))["nom"])
         s = store.pcs[pc_id]["messages_suivi"][str(m["id"])]
-        s.update({"expediteur": expediteur, "envoi": envoi_id, "texte": texte[:120]})
+        libelle = texte or str(m.get("text") or "")  # animation seule sans texte : celui de sa bulle
+        s.update({"expediteur": expediteur, "envoi": envoi_id, "texte": libelle[:120]})
         suivi.append({"pc": pc_id, "nom": store.pcs[pc_id].get("name"), "id": m["id"]})
     envois = list(getattr(store, "envois_messages", None) or [])
-    envois.append({"id": envoi_id, "ts": time.time(), "texte": texte[:120], "de": de, "type": t["nom"],
+    libelle = texte or (str(store.pcs[suivi[-1]["pc"]]["messages_suivi"][str(suivi[-1]["id"])].get("texte") or "") if suivi else "")
+    envois.append({"id": envoi_id, "ts": time.time(), "texte": libelle[:120], "de": de, "type": t["nom"],
                    "important": important, "pcs": [{"pc": x["pc"], "id": x["id"]} for x in suivi]})
     store.envois_messages = envois[-ENVOIS_MAX:]
     await coord.async_ecrire()
@@ -288,7 +297,9 @@ def _etat(hass: HomeAssistant, store, langue: str | None = None) -> dict[str, An
     return {"ok": True, "destinataires": destinataires(hass, store), "types": types(store, langue),
             "sons": list(SOUNDS), "priorites": list(PRIORITES), "bloquants": list(messages.BLOQUANTS),
             "reponses_proposees": reponses_proposees(langue), "envois": suivi(store, langue=langue),
-            "giphy": _giphy_pret(store)}
+            "giphy": _giphy_pret(store),
+            # 2.5.12.35 : les animations à joindre (ou à envoyer seules), avec le texte de leur bulle pour nom.
+            "animations": [{"id": a, "nom": textes.t(f"anim.{a}", langue)} for a in _animations.IDS]}
 
 
 def _giphy_pret(store) -> bool:

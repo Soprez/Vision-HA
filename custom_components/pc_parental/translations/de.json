@@ -780,7 +780,8 @@
         "texte": "Text",
         "image": "Bild",
         "audio": "Audio",
-        "video": "Video"
+        "video": "Video",
+        "animation": "Nur Animation"
       }
     },
     "accueil_mode": {
@@ -1511,7 +1512,7 @@
         },
         "animation": {
           "name": "Animation",
-          "description": "Eine kleine Szene über allem Geöffneten: Mülleimer, Stoppuhr, Bravo… Nichts wird geschlossen."
+          "description": "Eine kleine Szene über allem, was offen ist: Mülleimer, Stoppuhr, Bravo… Nichts wird geschlossen. Ohne Nachricht und Medium (oder mit der Art „Nur Animation“): nur die Figur unten rechts, die Nachricht in ihrer Sprechblase."
         },
         "limite": {
           "name": "Sicherheitslimit",

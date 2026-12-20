@@ -593,6 +593,7 @@ envoyer:
           - image
           - audio
           - video
+          - animation
           translation_key: type_message
     titre:
       default: Vision

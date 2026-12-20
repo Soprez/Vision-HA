@@ -780,7 +780,8 @@
         "texte": "Tekst",
         "image": "Afbeelding",
         "audio": "Audio",
-        "video": "Video"
+        "video": "Video",
+        "animation": "Alleen animatie"
       }
     },
     "accueil_mode": {
@@ -1511,7 +1512,7 @@
         },
         "animation": {
           "name": "Animatie",
-          "description": "Een klein tafereel boven wat open staat: vuilnisbak, stopwatch, bravo… Er wordt niets gesloten."
+          "description": "Een kort tafereel over wat open staat: vuilnisbak, stopwatch, bravo… Er wordt niets gesloten. Zonder bericht of media (of met het type ‘Alleen animatie’): alleen het figuurtje rechtsonder, het bericht in het ballonnetje."
         },
         "limite": {
           "name": "Veiligheidslimiet",

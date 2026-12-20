@@ -780,7 +780,8 @@
         "texte": "Text",
         "image": "Image",
         "audio": "Audio",
-        "video": "Video"
+        "video": "Video",
+        "animation": "Animation only"
       }
     },
     "accueil_mode": {
@@ -1511,7 +1512,7 @@
         },
         "animation": {
           "name": "Animation",
-          "description": "A small scene played over whatever is open: bins, stopwatch, well done… Nothing is closed."
+          "description": "A short scene played over whatever is open: bins, stopwatch, well done… Nothing is closed. With no message or media (or with the “Animation only” type): the character alone at the bottom right, the message in its bubble."
         },
         "limite": {
           "name": "Safety limit",

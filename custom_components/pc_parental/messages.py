@@ -30,7 +30,8 @@ from .const import DEFAULT_SOUND, DOMAIN, MAX_MESSAGES, PRODUIT, SOUNDS
 
 _LOGGER = logging.getLogger(__name__)
 
-TYPES = ("texte", "image", "audio", "video")
+# 2.5.12.35 : « animation » = l'animation seule, sans bandeau ; le texte du message va dans sa bulle.
+TYPES = ("texte", "image", "audio", "video", "animation")
 POSITIONS = (
     "plein_ecran", "centre", "haut", "bas", "gauche", "droite",
     "haut_gauche", "haut_droite", "bas_gauche", "bas_droite",
@@ -158,15 +159,36 @@ def preparer(store, pc_id: str, donnees: dict[str, Any], media: dict[str, Any] |
     pc = store.pcs.get(pc_id)
     if pc is None:
         raise textes.Erreur("commun.appareil_disparu")
-    genre = donnees.get("type") or (media["type"] if media else "texte")
     texte = (donnees.get("message") or "").strip()[:1000]
+    # 2.5.12.32 : l'animation jointe, sauf si l'appareil les refuse (ecran_regler, `animations`).
+    try:
+        anim = _animations.recette(donnees.get("animation"), pc.get("langue"))
+    except ValueError:
+        raise textes.Erreur("msg.animation_inconnue", animation=str(donnees.get("animation")),
+                            liste=", ".join(_animations.IDS)) from None
+    # 2.5.12.35 : une animation sans texte ni média (ou le type « animation ») se joue seule, sans bandeau, en bas à
+    # droite ; le texte du message, s'il y en a un, remplace celui de sa bulle.
+    genre = donnees.get("type") or (media["type"] if media else ("animation" if anim and not texte else "texte"))
+    if genre == "animation":
+        if anim is None:
+            raise textes.Erreur("msg.animation_requise")
+        if texte:
+            anim["texte"] = " ".join(texte.split())[:_animations.BULLE_MAX]
+            anim["duree"] = min(_animations.DUREE_MAX, max(int(anim["duree"]), 3 + len(anim["texte"]) // 10))
+        if not _animations.acceptees(pc):
+            # L'appareil refuse les animations : le texte de la bulle part en message ordinaire.
+            genre, texte, anim = "texte", anim["texte"], None
+        else:
+            texte = anim["texte"]
     if genre == "texte" and not texte:
         raise textes.Erreur("commun.message_vide")
-    if genre != "texte" and (media is None or media["type"] != genre):
+    if genre not in ("texte", "animation") and (media is None or media["type"] != genre):
         raise textes.Erreur("msg.type_media", genre=genre)
-    bloquant = donnees.get("bloquant", "non")
+    bloquant = "non" if genre == "animation" else donnees.get("bloquant", "non")
     position = "plein_ecran" if bloquant != "non" else (
         donnees.get("position") or _reglage(pc, "msg_position", POSITIONS, POSITION_DEFAUT))
+    if genre == "animation":
+        position = "bas_droite"
     maintenant = time.time()
     expire = maintenant + int(donnees.get("expire", 15)) * 60
     limite = int(donnees.get("limite", 30)) if bloquant == "parent" else 0
@@ -188,15 +210,9 @@ def preparer(store, pc_id: str, donnees: dict[str, Any], media: dict[str, Any] |
         "limite": limite,
         "expire": expire,
     }
-    # 2.5.12.32 : l'animation jointe, sauf si l'appareil les refuse (ecran_regler, `animations`).
-    try:
-        anim = _animations.recette(donnees.get("animation"), pc.get("langue"))
-    except ValueError:
-        raise textes.Erreur("msg.animation_inconnue", animation=str(donnees.get("animation")),
-                            liste=", ".join(_animations.IDS)) from None
     if anim and _animations.acceptees(pc):
         message["animation"] = anim
-    if media:
+    if media and genre != "animation":
         jeton = secrets.token_urlsafe(24)
         message["media"] = {"jeton": jeton, "mime": media["mime"], "octets": media["octets"]}
         medias = pc.setdefault("medias", {})

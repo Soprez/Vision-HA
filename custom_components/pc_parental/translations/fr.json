@@ -780,7 +780,8 @@
         "texte": "Texte",
         "image": "Image",
         "audio": "Son",
-        "video": "Vidéo"
+        "video": "Vidéo",
+        "animation": "Animation seule"
       }
     },
     "accueil_mode": {
@@ -1511,7 +1512,7 @@
         },
         "animation": {
           "name": "Animation",
-          "description": "Une petite scène jouée par-dessus ce qui est ouvert : poubelle, chronomètre, bravo… Rien n’est fermé."
+          "description": "Une petite scène jouée par-dessus ce qui est ouvert : poubelle, chronomètre, bravo… Rien n’est fermé. Sans message ni média (ou avec le type « Animation seule ») : le personnage seul en bas à droite, le message dans sa bulle."
         },
         "limite": {
           "name": "Limite de sécurité",

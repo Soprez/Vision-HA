@@ -181,10 +181,13 @@ object SceneAnimee {
             if (cle.isEmpty() || dejaJoue(ctx, cle)) continue
             val p = prefs(ctx)
             val maintenant = System.currentTimeMillis()
-            if (maintenant - p.getLong("message_a", 0L) < ECART_MESSAGES_MS) continue
+            // 1.96.1 : une animation seule (type « animation ») est le message lui-même : jamais sautée, toujours en bas
+            // à droite (pas de carte à éviter).
+            val seule = m.optString("type") == "animation"
+            if (!seule && maintenant - p.getLong("message_a", 0L) < ECART_MESSAGES_MS) continue
             p.edit().putLong("message_a", maintenant).apply()
             val volume = volumeMessage(m.optString("sound"), MessagesV2.sonAppareil(ctx))
-            val coin = if (m.optString("position").contains("droite")) Gravity.START else Gravity.END
+            val coin = if (!seule && m.optString("position").contains("droite")) Gravity.START else Gravity.END
             jouer(ctx, recette, volume, coin)
         }
     }

@@ -780,7 +780,8 @@
         "texte": "Testo",
         "image": "Immagine",
         "audio": "Audio",
-        "video": "Video"
+        "video": "Video",
+        "animation": "Solo animazione"
       }
     },
     "accueil_mode": {
@@ -1511,7 +1512,7 @@
         },
         "animation": {
           "name": "Animazione",
-          "description": "Una piccola scena sopra ciò che è aperto: spazzatura, cronometro, bravo… Non chiude nulla."
+          "description": "Una piccola scena sopra ciò che è aperto: spazzatura, cronometro, bravo… Non si chiude nulla. Senza messaggio né media (o con il tipo «Solo animazione»): solo il personaggio in basso a destra, il messaggio nella sua nuvoletta."
         },
         "limite": {
           "name": "Limite di sicurezza",
