@@ -7,12 +7,12 @@
         "pc"
       ],
       "texte": {
-        "fr": "Écran de blocage du PC redessiné : grande heure de réouverture, barre d'avancement, bouton « Demander du temps » et cartes vitrées.",
-        "en": "Redesigned PC lock screen: large reopening time, progress bar, \"Ask for time\" button and glass cards.",
-        "de": "Neu gestalteter Sperrbildschirm des PCs: große Uhrzeit der Wiederöffnung, Fortschrittsbalken, Schaltfläche „Zeit anfragen“ und Glaskarten.",
-        "es": "Pantalla de bloqueo del PC rediseñada: hora de reapertura grande, barra de progreso, botón «Pedir tiempo» y tarjetas translúcidas.",
-        "it": "Schermata di blocco del PC ridisegnata: ora di riapertura grande, barra di avanzamento, pulsante «Chiedi tempo» e schede in vetro.",
-        "nl": "Vernieuwd vergrendelscherm van de pc: grote heropeningstijd, voortgangsbalk, knop „Tijd vragen” en glazen kaarten."
+        "fr": "Écran de blocage du PC redessiné : grande heure de réouverture, barre d'avancement et bouton « Demander du temps ».",
+        "en": "Redesigned PC lock screen: large reopening time, progress bar and an \"Ask for time\" button.",
+        "de": "Neuer Sperrbildschirm des PCs: große Uhrzeit der Wiederöffnung, Fortschrittsbalken und Knopf „Zeit anfragen“.",
+        "es": "Pantalla de bloqueo del PC rediseñada: hora de reapertura grande, barra de progreso y botón «Pedir tiempo».",
+        "it": "Schermata di blocco del PC ridisegnata: ora di riapertura grande, barra di avanzamento e pulsante «Chiedi tempo».",
+        "nl": "Vernieuwd vergrendelscherm van de pc: grote heropeningstijd, voortgangsbalk en knop „Tijd vragen”."
       }
     },
     {
@@ -20,12 +20,12 @@
         "pc"
       ],
       "texte": {
-        "fr": "Douze thèmes animés inspirés des jeux, des sports et des sciences : Jungle, Cavale, Parcours, Protocole, Tribune, Fairway, Parquet, Tapis, Ardoise, Quadrillé, Éprouvette, Silicium.",
-        "en": "Twelve animated themes inspired by games, sports and science: Jungle, Getaway, Obstacle run, Protocol, Stands, Fairway, Hardwood, Mat, Chalkboard, Graph paper, Test tube, Silicon.",
-        "de": "Zwölf animierte Themen nach Spielen, Sport und Wissenschaft: Dschungel, Flucht, Hindernislauf, Protokoll, Tribüne, Fairway, Parkett, Matte, Tafel, Karopapier, Reagenzglas, Silizium.",
-        "es": "Doce temas animados inspirados en juegos, deportes y ciencias: Jungla, Fuga, Recorrido, Protocolo, Grada, Calle, Parqué, Tapiz, Pizarra, Cuadrícula, Probeta, Silicio.",
-        "it": "Dodici temi animati ispirati a giochi, sport e scienze: Giungla, Fuga, Percorso, Protocollo, Tribuna, Fairway, Parquet, Tappeto, Lavagna, Quadretti, Provetta, Silicio.",
-        "nl": "Twaalf geanimeerde thema's naar games, sport en wetenschap: Jungle, Vlucht, Parcours, Protocol, Tribune, Fairway, Parket, Mat, Schoolbord, Ruitjespapier, Reageerbuis, Silicium."
+        "fr": "Douze thèmes animés inspirés des jeux, des sports et des sciences, de Jungle à Silicium, chacun avec sa scène.",
+        "en": "Twelve animated themes inspired by games, sports and science, from Jungle to Silicon, each with its own scene.",
+        "de": "Zwölf animierte Themen nach Spielen, Sport und Wissenschaft, von Dschungel bis Silizium, jedes mit eigener Szene.",
+        "es": "Doce temas animados inspirados en juegos, deportes y ciencias, de Jungla a Silicio, cada uno con su escena.",
+        "it": "Dodici temi animati ispirati a giochi, sport e scienze, da Giungla a Silicio, ognuno con la sua scena.",
+        "nl": "Twaalf geanimeerde thema's naar games, sport en wetenschap, van Jungle tot Silicium, elk met een eigen scène."
       }
     },
     {
@@ -33,12 +33,12 @@
         "pc"
       ],
       "texte": {
-        "fr": "L'écran de blocage du PC affiche des widgets : l'heure et les entités Home Assistant que l'appareil a le droit de voir (4 au plus).",
-        "en": "The PC lock screen shows widgets: the time and the Home Assistant entities the device may see (4 at most).",
-        "de": "Der Sperrbildschirm des PCs zeigt Widgets: die Uhrzeit und die Home-Assistant-Entitäten, die das Gerät sehen darf (höchstens 4).",
-        "es": "La pantalla de bloqueo del PC muestra widgets: la hora y las entidades de Home Assistant que el dispositivo puede ver (4 como máximo).",
-        "it": "La schermata di blocco del PC mostra dei widget: l'ora e le entità di Home Assistant che il dispositivo può vedere (al massimo 4).",
-        "nl": "Het vergrendelscherm van de pc toont widgets: de tijd en de Home Assistant-entiteiten die het apparaat mag zien (maximaal 4)."
+        "fr": "L'écran de blocage du PC affiche des widgets : l'heure et les entités que l'appareil a le droit de voir (4 au plus).",
+        "en": "The PC lock screen shows widgets: the time and the entities the device may see (4 at most).",
+        "de": "Der Sperrbildschirm des PCs zeigt Widgets: die Uhrzeit und die Entitäten, die das Gerät sehen darf (höchstens 4).",
+        "es": "La pantalla de bloqueo del PC muestra widgets: la hora y las entidades que el dispositivo puede ver (4 como máximo).",
+        "it": "La schermata di blocco del PC mostra widget: l'ora e le entità che il dispositivo può vedere (al massimo 4).",
+        "nl": "Het vergrendelscherm van de pc toont widgets: de tijd en de entiteiten die het apparaat mag zien (maximaal 4)."
       }
     }
   ]

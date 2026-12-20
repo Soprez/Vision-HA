@@ -1059,7 +1059,7 @@ function Get-TextesVerrou {
     $t = @{}
     foreach ($c in @('titre', 'reouverture', 'sans_reouverture', 'dans', 'duree_h', 'duree_m', 'min', 'autre', 'demander_titre',
                      'demander_aide', 'motif_indice', 'envoyer', 'envoyee', 'attente', 'redemander', 'ouvrir_titre', 'ouvrir_aide',
-                     'code_indice', 'ouvrir_bouton', 'son_coupe', 'theme', 'fermer', 'ctrl', 'protege', 'taches', 'maintenant')) {
+                     'code_indice', 'ouvrir_bouton', 'son_coupe', 'theme', 'fermer', 'ctrl', 'maintenant', 'protege', 'taches')) {
         $t['verrou_ecran.' + $c] = T ('verrou_ecran.' + $c)
     }
     $t['code.verification'] = T 'code.verification'
@@ -2956,8 +2956,8 @@ $xamlPrincipale = @"
   </Window.Resources>
   <Grid>
     <Canvas x:Name="Decor" IsHitTestVisible="False" ClipToBounds="True"/>
-    <!-- 1.102.0 : la mise en page tient dans 1600 x 900, mise à l'échelle de l'écran. Les marges (6 % sur les côtés,
-         près de 7 % en haut et en bas) gardent tout dans la zone sûre d'une télé ; seul le décor va jusqu'aux bords. -->
+    <!-- 1.102.0 : mise en page en 1600 x 900, agrandie à la taille de chaque écran. Marges de 6 % sur les côtés et
+         près de 7 % en haut et en bas : tout reste dans la zone sûre (télé comprise) ; seul le décor touche les bords. -->
     <Viewbox Stretch="Uniform">
       <Grid Width="1600" Height="900">
         <Grid Margin="96,60,96,54">

@@ -118,7 +118,9 @@ def test_appli_affiche_a_faire():
 
 def test_ecran_de_blocage_sans_code():
     """1.101.0 (demande du 20/12/2026) : plus de code de gestion sur l'écran de blocage du PC ; la demande de temps reste."""
-    assert 'x:Name="CarteOuvrir" Grid.Column="2" Visibility="Collapsed"' in AGENT
+    assert 'x:Name="CarteOuvrir" Visibility="Collapsed"' in AGENT
     debut = AGENT.index("function OuvrirCode {")
     assert AGENT[debut:debut + 200].splitlines()[2].strip() == "return"
-    assert 'x:Name="CarteDemande" Grid.ColumnSpan="3"' in AGENT and "$f.FindName('Envoyer')" in AGENT
+    # 1.102.0 : la demande s'ouvre par-dessus l'écran, depuis le bouton « Demander du temps ».
+    assert 'x:Name="CarteDemande"' in AGENT and "$f.FindName('Envoyer')" in AGENT
+    assert "$f.FindName('BoutonDemander').Add_Click(" in AGENT
