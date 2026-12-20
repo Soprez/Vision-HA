@@ -114,3 +114,11 @@ def test_appli_affiche_a_faire():
     assert 'optJSONArray("taches")' in etat
     for dossier in ("values", "values-fr", "values-de", "values-es", "values-it", "values-nl"):
         assert 'name="verrou_taches"' in (ANDROID / "res" / dossier / "strings_lot6.xml").read_text(encoding="utf-8")
+
+
+def test_ecran_de_blocage_sans_code():
+    """1.101.0 (demande du 20/12/2026) : plus de code de gestion sur l'écran de blocage du PC ; la demande de temps reste."""
+    assert 'x:Name="CarteOuvrir" Grid.Column="2" Visibility="Collapsed"' in AGENT
+    debut = AGENT.index("function OuvrirCode {")
+    assert AGENT[debut:debut + 200].splitlines()[2].strip() == "return"
+    assert 'x:Name="CarteDemande" Grid.ColumnSpan="3"' in AGENT and "$f.FindName('Envoyer')" in AGENT

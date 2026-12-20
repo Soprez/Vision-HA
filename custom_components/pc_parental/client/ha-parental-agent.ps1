@@ -2470,7 +2470,7 @@ $xamlPrincipale = @"
           </Border>
           <Grid Margin="0,30,0,0">
             <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="28"/><ColumnDefinition/></Grid.ColumnDefinitions>
-            <Border x:Name="CarteDemande" Style="{StaticResource CarteS}">
+            <Border x:Name="CarteDemande" Grid.ColumnSpan="3" HorizontalAlignment="Center" MinWidth="560" Style="{StaticResource CarteS}">
               <StackPanel>
                 <TextBlock x:Name="DemanderTitre" FontSize="24" FontWeight="SemiBold" Foreground="{DynamicResource Texte}"/>
                 <TextBlock x:Name="DemanderAide" FontSize="17" Foreground="{DynamicResource Texte2}" TextWrapping="Wrap" Margin="0,6,0,18"/>
@@ -2489,7 +2489,8 @@ $xamlPrincipale = @"
                 </Border>
               </StackPanel>
             </Border>
-            <Border Grid.Column="2" Style="{StaticResource CarteS}">
+            <!-- 1.101.0 : plus de code de gestion sur l'écran de blocage (carte gardée, toujours cachée, pour les FindName). -->
+            <Border x:Name="CarteOuvrir" Grid.Column="2" Visibility="Collapsed" Style="{StaticResource CarteS}">
               <StackPanel>
                 <TextBlock x:Name="OuvrirTitre" FontSize="24" FontWeight="SemiBold" Foreground="{DynamicResource Texte}"/>
                 <TextBlock x:Name="OuvrirAide" FontSize="17" Foreground="{DynamicResource Texte2}" TextWrapping="Wrap" Margin="0,6,0,18"/>
@@ -2718,6 +2719,8 @@ function Envoyer {
     Rafraichir
 }
 function OuvrirCode {
+    # 1.101.0 : l'écran de blocage n'ouvre plus le PC par le code de gestion (carte cachée) ; rien ne part.
+    return
     $pb = $script:Principale.FindName('Code')
     $code = $pb.Password; $pb.Clear()
     if (-not $code -or ((Get-Date) - $script:CodeA).TotalSeconds -lt 15) { return }

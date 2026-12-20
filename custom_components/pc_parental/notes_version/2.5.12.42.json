@@ -17,6 +17,19 @@
     },
     {
       "cibles": [
+        "pc"
+      ],
+      "texte": {
+        "fr": "L'écran de blocage du PC ne propose plus d'ouvrir avec le code de gestion ; la demande de temps reste.",
+        "en": "The PC lock screen no longer offers to open with the management code; asking for time stays.",
+        "de": "Der Sperrbildschirm des PCs bietet kein Öffnen mit dem Verwaltungscode mehr an; die Zeitanfrage bleibt.",
+        "es": "La pantalla de bloqueo del PC ya no permite abrir con el código de gestión; la petición de tiempo sigue.",
+        "it": "La schermata di blocco del PC non permette più di aprire con il codice di gestione; la richiesta di tempo resta.",
+        "nl": "Het vergrendelscherm van de pc biedt niet langer openen met de beheercode aan; tijd vragen blijft."
+      }
+    },
+    {
+      "cibles": [
         "tele",
         "telephone"
       ],
