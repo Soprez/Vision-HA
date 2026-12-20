@@ -1,0 +1,45 @@
+{
+  "version": "2.5.12.39",
+  "date": "2026-12-20",
+  "points": [
+    {
+      "cibles": [
+        "pc"
+      ],
+      "texte": {
+        "fr": "Sur les PC, une fenêtre de message vide ne revient plus sans cesse.",
+        "en": "On PCs, an empty message window no longer keeps coming back.",
+        "de": "Auf PCs kehrt ein leeres Nachrichtenfenster nicht mehr ständig zurück.",
+        "es": "En los PC, una ventana de mensaje vacía ya no vuelve una y otra vez.",
+        "it": "Sui PC una finestra di messaggio vuota non ricompare più di continuo.",
+        "nl": "Op pc's komt een leeg berichtvenster niet meer steeds terug."
+      }
+    },
+    {
+      "cibles": [
+        "pc"
+      ],
+      "texte": {
+        "fr": "Un message lu sur un PC quitte bien la file et n'est plus remontré.",
+        "en": "A message read on a PC now leaves the queue and is not shown again.",
+        "de": "Eine auf einem PC gelesene Nachricht verlässt die Warteschlange und wird nicht erneut gezeigt.",
+        "es": "Un mensaje leído en un PC sale de la cola y no se vuelve a mostrar.",
+        "it": "Un messaggio letto su un PC lascia la coda e non viene più mostrato.",
+        "nl": "Een op een pc gelezen bericht verlaat de wachtrij en wordt niet opnieuw getoond."
+      }
+    },
+    {
+      "cibles": [
+        "ha"
+      ],
+      "texte": {
+        "fr": "Home Assistant reçoit de nouveau l'état des messages des PC : affiché, lu, fermé.",
+        "en": "Home Assistant again receives the status of PC messages: shown, read, closed.",
+        "de": "Home Assistant erhält wieder den Status der PC-Nachrichten: angezeigt, gelesen, geschlossen.",
+        "es": "Home Assistant vuelve a recibir el estado de los mensajes de los PC: mostrado, leído, cerrado.",
+        "it": "Home Assistant riceve di nuovo lo stato dei messaggi dei PC: mostrato, letto, chiuso.",
+        "nl": "Home Assistant ontvangt weer de status van pc-berichten: getoond, gelezen, gesloten."
+      }
+    }
+  ]
+}
