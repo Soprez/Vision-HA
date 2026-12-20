@@ -2280,6 +2280,10 @@
         "minutes": {
           "name": "Dauer",
           "description": "Wie viele Minuten die Sitzung offen bleibt (höchstens 240)."
+        },
+        "captures": {
+          "name": "Bildschirmfotos",
+          "description": "Erlaubt während der Sitzung auch Bildschirmfotos des Geräts. Ein Hinweis bleibt auf dem Bildschirm, solange sie erlaubt sind."
         }
       }
     },
@@ -2334,6 +2338,24 @@
         "attendre": {
           "name": "Warten",
           "description": "Wie viele Sekunden auf das Ergebnis eines noch laufenden Befehls gewartet wird."
+        }
+      }
+    },
+    "depannage_capture": {
+      "name": "Bildschirmfoto für die Fernwartung",
+      "description": "Macht ein Bildschirmfoto eines Windows-Geräts während einer offenen Fernwartungssitzung mit Bildschirmfotos. Ein Banner kündigt es auf dem Bildschirm an; das Bild bleibt höchstens 15 Minuten im Speicher, in der versteckten Entität „Fernwartungs-Bildschirmfoto“.",
+      "fields": {
+        "pc": {
+          "name": "Gerät",
+          "description": "Der Name des Windows-Geräts."
+        },
+        "ecran": {
+          "name": "Bildschirm",
+          "description": "„actif“ (Bildschirm des benutzten Fensters, Standard), „tous“ (alle Bildschirme) oder eine Bildschirmnummer (1, 2…)."
+        },
+        "attendre": {
+          "name": "Warten",
+          "description": "Wie viele Sekunden auf das Bild gewartet wird; danach mit depannage_resultat lesen."
         }
       }
     }
@@ -2827,6 +2849,11 @@
     "update": {
       "agent": {
         "name": "Agent"
+      }
+    },
+    "image": {
+      "capture_depannage": {
+        "name": "Fernwartungs-Bildschirmfoto"
       }
     }
   },

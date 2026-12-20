@@ -24,7 +24,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-$script:Version           = '1.97.0'
+$script:Version           = '1.98.0'
 $script:Racine            = Split-Path -Parent $ConfigPath
 $script:JournalPath       = Join-Path $script:Racine 'agent.log'
 $script:EtatPath          = Join-Path $script:Racine 'etat.json'
@@ -67,6 +67,11 @@ $script:DepResultats      = @{}   # id -> résultat à rendre, renvoyé tant que
 $script:DepFaits          = @{}   # id -> date : un ordre n'est jamais lancé deux fois
 $script:DepProchain       = [datetime]::MinValue
 $script:DepErreurDite     = $false
+# 1.98.0 : captures d'écran du dépannage, seulement quand Home Assistant a ouvert la session avec « captures ».
+$script:DepCapturesPermises = $false
+$script:DepCaptures       = @{}   # id -> demande de capture en cours (début, écran)
+$script:DepEcranJson      = ''
+$script:DepEcranVerifie   = [datetime]::MinValue
 # Quand chaque domaine a ete remonte pour la derniere fois. Sert a faire
 # tourner le choix, pour qu'aucun ne reste invisible.
 $script:VusEnvoyes        = @{}
@@ -131,6 +136,10 @@ $script:VerrouEtatPath    = Join-Path $script:SondeDir 'verrou.json'
 $script:VerrouVivantPath  = Join-Path $script:SondeDir 'verrou-vivant.txt'
 $script:CompteurPath      = Join-Path $script:SondeDir 'compteur.ps1'
 $script:CompteurEtatPath  = Join-Path $script:SondeDir 'compteur.json'
+# 1.98.0 : le témoin du dépannage et les captures d'écran, dans la session de l'utilisateur (script et état écrits par
+# l'agent seul ; l'image, elle, est déposée par le script et reprise aussitôt par l'agent).
+$script:DepEcranPath      = Join-Path $script:SondeDir 'depannage-ecran.ps1'
+$script:DepEcranEtatPath  = Join-Path $script:SondeDir 'depannage-ecran.json'
 $script:VerrouPid         = 0
 $script:VerrouLance       = [datetime]::MinValue
 $script:VerrouLancements  = @()
@@ -2895,6 +2904,174 @@ $minuterie = New-Object System.Windows.Threading.DispatcherTimer
 $minuterie.Interval = [TimeSpan]::FromSeconds(1)
 $minuterie.Add_Tick({ try { Dessiner } catch { } })
 $minuterie.Start()
+$f.Add_Closed({ $minuterie.Stop(); [System.Windows.Threading.Dispatcher]::CurrentDispatcher.InvokeShutdown() })
+$f.Show()
+[System.Windows.Threading.Dispatcher]::Run()
+'@
+
+# 1.98.0 : le témoin du dépannage à distance et les captures d'écran, dans la session de l'utilisateur.
+$script:DepEcranSource = @'
+param([string]$Dossier)
+# 1.98.0 : lancé par l'agent dans la session de l'utilisateur pendant une session de dépannage ouverte avec les
+# captures d'écran. Tant qu'elles sont permises, un témoin reste en haut de l'écran. Pour chaque capture demandée
+# (depannage-ecran.json, écrit par l'agent seul), un bandeau l'annonce trois secondes avant, le témoin s'efface le
+# temps de la prise, puis dit « Capture envoyée ». L'image (JPEG, 1920 px au plus) est déposée dans ce dossier, que
+# l'agent reprend et efface aussitôt. Il ne prend ni le clavier ni la souris et n'apparaît pas dans Alt+Tab.
+
+$verrou = New-Object Threading.Mutex($false, 'Local\VisionDepannageEcran')
+try { $tenu = $verrou.WaitOne(0) } catch [Threading.AbandonedMutexException] { $tenu = $true }
+if (-not $tenu) { exit 0 }
+
+Add-Type -Namespace VisionDepEcran -Name Natif -MemberDefinition @"
+[System.Runtime.InteropServices.DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+[System.Runtime.InteropServices.DllImport("user32.dll")] public static extern System.IntPtr GetForegroundWindow();
+[System.Runtime.InteropServices.DllImport("user32.dll")] public static extern int GetWindowLong(System.IntPtr h, int i);
+[System.Runtime.InteropServices.DllImport("user32.dll")] public static extern int SetWindowLong(System.IntPtr h, int i, int v);
+"@
+# En pixels réels : sans cela, un écran à 150 % serait capturé en partie seulement.
+[void][VisionDepEcran.Natif]::SetProcessDPIAware()
+Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Drawing, System.Windows.Forms
+
+# Les thèmes de Vision, glissés ici par l'agent : le témoin prend celui que l'utilisateur a choisi sur ce PC.
+# @@THEMES@@
+if (-not (Get-Variable -Scope Script -Name Themes -ErrorAction SilentlyContinue)) { $script:Themes = [ordered]@{} }
+$chemin = Join-Path $Dossier 'depannage-ecran.json'
+function Lire {
+    try { return (Get-Content -LiteralPath $chemin -Raw -Encoding UTF8 | ConvertFrom-Json) } catch { return $null }
+}
+function Pinceau([string]$c, [string]$defaut) {
+    if (-not $c) { $c = $defaut }
+    try { return New-Object System.Windows.Media.SolidColorBrush ([System.Windows.Media.ColorConverter]::ConvertFromString($c)) }
+    catch { return New-Object System.Windows.Media.SolidColorBrush ([System.Windows.Media.ColorConverter]::ConvertFromString($defaut)) }
+}
+function Valable($e) { return ($null -ne $e -and [bool]$e.actif -and [double]$e.jusqua -gt [DateTimeOffset]::Now.ToUnixTimeSeconds()) }
+$etat = Lire
+if (-not (Valable $etat)) { exit 0 }
+
+function Capturer([string]$Id, [string]$Ecran) {
+    <# Une capture : l'écran de la fenêtre au premier plan (« actif »), tous les écrans, ou l'écran n° 1, 2… #>
+    $ecrans = @([System.Windows.Forms.Screen]::AllScreens | Sort-Object { $_.Bounds.Left }, { $_.Bounds.Top })
+    if ($Ecran -eq 'tous') { $b = [System.Windows.Forms.SystemInformation]::VirtualScreen }
+    elseif ($Ecran -match '^[1-9]$') {
+        $i = [int]$Ecran - 1
+        if ($i -ge $ecrans.Count) { throw ('Écran {0} absent : {1} écran(s) sur ce PC.' -f $Ecran, $ecrans.Count) }
+        $b = $ecrans[$i].Bounds
+    } else {
+        $h = [VisionDepEcran.Natif]::GetForegroundWindow()
+        $b = $(if ($h -ne [IntPtr]::Zero) { [System.Windows.Forms.Screen]::FromHandle($h).Bounds } else { [System.Windows.Forms.Screen]::PrimaryScreen.Bounds })
+    }
+    $image = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+    try {
+        $g = [System.Drawing.Graphics]::FromImage($image)
+        try { $g.CopyFromScreen($b.Left, $b.Top, 0, 0, $image.Size) } finally { $g.Dispose() }
+        $r = [math]::Min(1.0, 1920.0 / [math]::Max($b.Width, $b.Height))
+        if ($r -lt 1.0) {
+            $petite = New-Object System.Drawing.Bitmap ([int]($b.Width * $r)), ([int]($b.Height * $r))
+            $g = [System.Drawing.Graphics]::FromImage($petite)
+            try {
+                $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+                $g.DrawImage($image, 0, 0, $petite.Width, $petite.Height)
+            } finally { $g.Dispose() }
+            $image.Dispose(); $image = $petite
+        }
+        $codec = [System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object { $_.MimeType -eq 'image/jpeg' } | Select-Object -First 1
+        $reglages = New-Object System.Drawing.Imaging.EncoderParameters 1
+        $reglages.Param[0] = New-Object System.Drawing.Imaging.EncoderParameter ([System.Drawing.Imaging.Encoder]::Quality), ([long]75)
+        $tmp = Join-Path $Dossier ('capture-{0}.tmp' -f $Id)
+        $image.Save($tmp, $codec, $reglages)
+        [IO.File]::WriteAllText((Join-Path $Dossier ('capture-{0}.taille' -f $Id)), ('{0}x{1}' -f $image.Width, $image.Height))
+        Move-Item -LiteralPath $tmp -Destination (Join-Path $Dossier ('capture-{0}.jpg' -f $Id)) -Force
+    } finally { $image.Dispose() }
+}
+
+$xaml = @"
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent" Topmost="True" ShowInTaskbar="False"
+        ShowActivated="False" Focusable="False" ResizeMode="NoResize" SizeToContent="WidthAndHeight" FontFamily="Segoe UI">
+  <Border x:Name="Bulle" CornerRadius="16" BorderThickness="1" Padding="14,7" Margin="8">
+    <Border.Effect><DropShadowEffect BlurRadius="14" ShadowDepth="2" Opacity="0.35"/></Border.Effect>
+    <StackPanel Orientation="Horizontal">
+      <TextBlock x:Name="Icone" FontSize="15" VerticalAlignment="Center" Margin="0,0,8,0"/>
+      <TextBlock x:Name="Texte" FontSize="13" VerticalAlignment="Center"/>
+    </StackPanel>
+  </Border>
+</Window>
+"@
+$f = [Windows.Markup.XamlReader]::Parse($xaml)
+$c = @{}
+try {
+    $nom = [string]((Get-Content (Join-Path $env:APPDATA 'Vision\veille.json') -Raw -Encoding UTF8 | ConvertFrom-Json).theme)
+    if ($nom -and $script:Themes.Contains($nom)) { $c = $script:Themes[$nom] }
+} catch { }
+if (-not $c.Count -and $script:Themes.Contains('Vision')) { $c = $script:Themes['Vision'] }
+$fond = Pinceau ([string]$c.Carte) '#FF27111A'
+$or = Pinceau ([string]$c.Or) '#FFF2C14E'
+$texte2 = Pinceau ([string]$c.Texte2) '#FFCDA8A6'
+$f.FindName('Bulle').Background = $fond
+$f.FindName('Bulle').BorderBrush = Pinceau ([string]$c.Ligne) '#FF4C2231'
+$f.FindName('Icone').Foreground = $or
+$f.FindName('Icone').Text = [char]::ConvertFromUtf32(0x1F4F7)
+$f.FindName('Texte').Foreground = $texte2
+
+function Placer {
+    $zone = [System.Windows.SystemParameters]::WorkArea
+    $f.Left = $zone.Left + ($zone.Width - $f.ActualWidth) / 2; $f.Top = $zone.Top + 6
+}
+$f.Add_SourceInitialized({
+    $h = (New-Object System.Windows.Interop.WindowInteropHelper $f).Handle
+    $ex = [VisionDepEcran.Natif]::GetWindowLong($h, -20)
+    [void][VisionDepEcran.Natif]::SetWindowLong($h, -20, ($ex -bor 0x20 -bor 0x80 -bor 0x08000000))
+})
+$f.Add_SizeChanged({ Placer })
+
+function Dire([string]$Message, [bool]$Fort) {
+    $f.FindName('Texte').Text = $Message
+    $f.FindName('Texte').Foreground = $(if ($Fort) { $or } else { $texte2 })
+    $f.FindName('Texte').FontWeight = $(if ($Fort) { 'SemiBold' } else { 'Normal' })
+    $f.FindName('Texte').FontSize = $(if ($Fort) { 16 } else { 13 })
+}
+
+# Une capture à la fois : 3 s d'annonce, le témoin s'efface, la prise, puis « Capture envoyée » 2 s.
+$script:Faites = @{}
+$script:Courante = $null
+function Tour {
+    $e = Lire
+    if (-not (Valable $e)) { $f.Close(); return }
+    if ($null -eq $script:Courante) {
+        foreach ($d in @($e.demandes)) {
+            if ($null -eq $d -or $script:Faites.ContainsKey([string]$d.id)) { continue }
+            $script:Courante = @{ id = [string]$d.id; ecran = [string]$d.ecran; debut = Get-Date; phase = 'annonce' }
+            $script:Faites[[string]$d.id] = $true
+            break
+        }
+    }
+    $cur = $script:Courante
+    if ($null -eq $cur) { $f.Opacity = 1; Dire ([string]$e.temoin) $false; return }
+    $ecoule = ((Get-Date) - $cur.debut).TotalSeconds
+    switch ($cur.phase) {
+        'annonce' {
+            $reste = [math]::Ceiling(3 - $ecoule)
+            if ($reste -ge 1) { $f.Opacity = 1; Dire (([string]$e.avant).Replace('{n}', [string]$reste)) $true; return }
+            $f.Opacity = 0; $cur.phase = 'prise'; return
+        }
+        'prise' {
+            try { Capturer $cur.id $cur.ecran }
+            catch {
+                try { [IO.File]::WriteAllText((Join-Path $Dossier ('capture-{0}.err' -f $cur.id)), [string]$_.Exception.Message) } catch { }
+            }
+            $f.Opacity = 1; Dire ([string]$e.apres) $true
+            $cur.phase = 'apres'; $cur.debut = Get-Date; return
+        }
+        default {
+            if ($ecoule -ge 2) { $script:Courante = $null }
+        }
+    }
+}
+
+$minuterie = New-Object System.Windows.Threading.DispatcherTimer
+$minuterie.Interval = [TimeSpan]::FromMilliseconds(250)
+$minuterie.Add_Tick({ try { Tour } catch { } })
+$f.Add_Loaded({ Tour; Placer; $minuterie.Start() })
 $f.Add_Closed({ $minuterie.Stop(); [System.Windows.Threading.Dispatcher]::CurrentDispatcher.InvokeShutdown() })
 $f.Show()
 [System.Windows.Threading.Dispatcher]::Run()
@@ -8773,21 +8950,160 @@ function Sync-Depannage {
     $actif = ($null -ne $d) -and [bool](Get-PropOrDefault $d 'actif' $false)
     if ($actif) {
         $script:DepJusqua = [int64](Get-PropOrDefault $d 'jusqua' 0)
+        $captures = [bool](Get-PropOrDefault $d 'captures' $false)
+        $heure = Format-Heure ([DateTimeOffset]::FromUnixTimeSeconds($script:DepJusqua))
         if (-not $script:DepActif) {
             $script:DepActif = $true
-            $heure = Format-Heure ([DateTimeOffset]::FromUnixTimeSeconds($script:DepJusqua))
-            Write-Journal "Dépannage à distance ouvert par Home Assistant jusqu'à $heure." 'WARN'
-            Write-JournalDepannage "SESSION OPEN until $heure"
-            [void](Send-Message -Texte (T 'depannage.ouvert' @{ heure = $heure }) -Titre (T 'depannage.titre') -Secondes 15)
+            $script:DepCapturesPermises = $captures
+            Write-Journal "Dépannage à distance ouvert par Home Assistant jusqu'à $heure (captures d'écran : $captures)." 'WARN'
+            Write-JournalDepannage "SESSION OPEN until $heure (screenshots: $captures)"
+            $cle = $(if ($captures) { 'depannage.ouvert_captures' } else { 'depannage.ouvert' })
+            [void](Send-Message -Texte (T $cle @{ heure = $heure }) -Titre (T 'depannage.titre') -Secondes 15)
+        } else {
+            Set-CapturesPermises $captures
         }
+        Sync-TemoinDepannage
     } elseif ($script:DepActif) {
         Stop-Depannage
     }
 }
 
+function Set-CapturesPermises([bool]$Captures) {
+    <# 1.98.0 : Home Assistant a rouvert la session avec ou sans les captures : on suit, et on le dit. #>
+    if ($Captures -eq $script:DepCapturesPermises) { return }
+    $script:DepCapturesPermises = $Captures
+    Write-JournalDepannage "SCREENSHOTS $(if ($Captures) { 'ALLOWED' } else { 'NO LONGER ALLOWED' })"
+    if ($Captures) {
+        $heure = Format-Heure ([DateTimeOffset]::FromUnixTimeSeconds($script:DepJusqua))
+        [void](Send-Message -Texte (T 'depannage.ouvert_captures' @{ heure = $heure }) -Titre (T 'depannage.titre') -Secondes 15)
+    } else {
+        foreach ($id in @($script:DepCaptures.Keys)) { Stop-CaptureDepannage -Id $id -Etat 'annule' -Erreur '' }
+    }
+}
+
+function Write-DepEcranScript {
+    <# Écrit depannage-ecran.ps1 s'il a changé (ou si quelqu'un y a touché). Rend $true s'il est en place. #>
+    try {
+        $source = $script:DepEcranSource.Replace('# @@THEMES@@', (Get-ThemesSource))
+        $surDisque = ''
+        if (Test-Path -LiteralPath $script:DepEcranPath) { $surDisque = [string](Get-Content -LiteralPath $script:DepEcranPath -Raw -Encoding UTF8 -ErrorAction SilentlyContinue) }
+        $norme = { param($t) ([string]$t -replace "`r`n", "`n").Trim() }
+        if ((& $norme $surDisque) -ne (& $norme $source)) { Write-FichierSysteme -Chemin $script:DepEcranPath -Texte $source }
+        return $true
+    } catch { Write-Journal "Témoin du dépannage non écrit : $_" 'WARN'; return $false }
+}
+
+function Sync-TemoinDepannage {
+    <#
+        1.98.0 : tant que les captures d'écran sont permises, le témoin reste affiché dans la session de
+        l'utilisateur ; il reçoit par depannage-ecran.json les captures demandées. Sans captures permises (ou session
+        fermée), l'état dit « inactif » et le témoin s'en va de lui-même.
+    #>
+    if (-not ($script:DepActif -and $script:DepCapturesPermises)) {
+        if ($script:DepEcranJson -ne '') {
+            try { Write-FichierSysteme -Chemin $script:DepEcranEtatPath -Texte '{"actif":false}' } catch { }
+            $script:DepEcranJson = ''
+        }
+        return
+    }
+    $heure = Format-Heure ([DateTimeOffset]::FromUnixTimeSeconds($script:DepJusqua))
+    $demandes = @(foreach ($k in @($script:DepCaptures.Keys)) { @{ id = $k; ecran = $script:DepCaptures[$k].ecran } })
+    $json = @{
+        actif = $true; jusqua = $script:DepJusqua; demandes = $demandes
+        temoin = (T 'depannage.temoin' @{ heure = $heure }); avant = (T 'depannage.capture_avant'); apres = (T 'depannage.capture_apres')
+    } | ConvertTo-Json -Compress -Depth 4
+    $aVerifier = ($script:DepCaptures.Count -gt 0 -or ((Get-Date) - $script:DepEcranVerifie).TotalSeconds -ge 10)
+    if ($json -eq $script:DepEcranJson -and -not $aVerifier) { return }
+    if (-not (Grant-DossierSonde) -or -not (Write-DepEcranScript)) { return }
+    if ($json -ne $script:DepEcranJson) { Write-FichierSysteme -Chemin $script:DepEcranEtatPath -Texte $json; $script:DepEcranJson = $json }
+    # Le témoin tourne-t-il ? Vérifié toutes les 10 s, ou tout de suite quand une capture attend.
+    if (-not $aVerifier) { return }
+    $script:DepEcranVerifie = Get-Date
+    $session = Get-SessionConsole
+    if ($null -eq $session -or $session.Etat -ne $script:WTS_ACTIVE) { return }
+    $vivants = @(Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" -ErrorAction SilentlyContinue |
+        Where-Object { $_.SessionId -eq $session.Id -and $_.CommandLine -like '*HAParental-session\depannage-ecran.ps1*' })
+    if ($vivants.Count -gt 0) { return }
+    $ligne = ('powershell.exe -NoProfile -NonInteractive -Sta -WindowStyle Hidden ' +
+              '-ExecutionPolicy Bypass -File "{0}" -Dossier "{1}"') -f $script:DepEcranPath, $script:SondeDir
+    if ([Wts]::RunAsUser($session.Id, $ligne)) { Write-Journal "Témoin du dépannage (captures d'écran) affiché." }
+    else { Write-Journal "Témoin du dépannage impossible à lancer dans la session $($session.Id)." 'WARN' }
+}
+
+function Start-CaptureDepannage {
+    <# 1.98.0 : une capture demandée par Home Assistant, faite par le témoin dans la session de l'utilisateur. #>
+    param($Ordre)
+    $id = [string](Get-PropOrDefault $Ordre 'id' '')
+    if ($id -notmatch '^[0-9a-f]{6,32}$' -or $script:DepFaits.ContainsKey($id)) { return }
+    $script:DepFaits[$id] = Get-Date
+    $ecran = ([string](Get-PropOrDefault $Ordre 'ecran' 'actif')).ToLowerInvariant()
+    if ($ecran -notmatch '^(actif|tous|[1-9])$') { $ecran = 'actif' }
+    Write-JournalDepannage "SCREENSHOT $id requested (screen: $ecran)"
+    foreach ($ext in 'jpg', 'tmp', 'taille', 'err') { Remove-Item -LiteralPath (Join-Path $script:SondeDir "capture-$id.$ext") -Force -ErrorAction SilentlyContinue }
+    if (-not $script:DepCapturesPermises) {
+        $script:DepResultats[$id] = @{ id = $id; etat = 'erreur'; code = $null; sortie = ''; erreur = 'captures_non_permises'; duree_s = 0 }
+        return
+    }
+    $script:DepCaptures[$id] = @{ debut = Get-Date; ecran = $ecran }
+    Sync-TemoinDepannage
+}
+
+function Stop-CaptureDepannage {
+    param([string]$Id, [string]$Etat, [string]$Erreur, [string]$Image = '', [string]$Taille = '')
+    $c = $script:DepCaptures[$Id]
+    $script:DepCaptures.Remove($Id)
+    if ($null -eq $c) { return }
+    $resultat = @{ id = $Id; etat = $Etat; code = $(if ($Etat -eq 'termine') { 0 } else { $null }); sortie = ''; erreur = $Erreur
+                   duree_s = [Math]::Round(((Get-Date) - $c.debut).TotalSeconds, 1) }
+    if ($Image) {
+        $resultat.image = $Image
+        if ($Taille -match '^(\d+)x(\d+)$') { $resultat.largeur = [int]$Matches[1]; $resultat.hauteur = [int]$Matches[2] }
+    }
+    $script:DepResultats[$Id] = $resultat
+    Write-JournalDepannage ('SCREENSHOT {0} : {1}, {2} chars of image {3}' -f $Id, $Etat, $Image.Length, $Erreur)
+    foreach ($ext in 'jpg', 'tmp', 'taille', 'err') { Remove-Item -LiteralPath (Join-Path $script:SondeDir "capture-$Id.$ext") -Force -ErrorAction SilentlyContinue }
+}
+
+function Update-CapturesDepannage {
+    <# Ramasse les captures déposées par le témoin (ou son erreur) ; 30 s sans réponse : délai dépassé. #>
+    foreach ($id in @($script:DepCaptures.Keys)) {
+        $c = $script:DepCaptures[$id]
+        $jpg = Join-Path $script:SondeDir "capture-$id.jpg"
+        $err = Join-Path $script:SondeDir "capture-$id.err"
+        if (Test-Path -LiteralPath $jpg) {
+            try {
+                $it = Get-Item -LiteralPath $jpg -Force
+                # Jamais un lien posé à la place de l'image : l'agent (SYSTEM) lirait un fichier qu'il ne faut pas.
+                if ($it.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'reparse point' }
+                if ($it.Length -le 0 -or $it.Length -gt 4MB) { throw "size $($it.Length)" }
+                $octets = [IO.File]::ReadAllBytes($jpg)
+                if ($octets[0] -ne 0xFF -or $octets[1] -ne 0xD8 -or $octets[2] -ne 0xFF) { throw 'not a JPEG' }
+                $taille = ''
+                try { $taille = [string](Get-Content -LiteralPath (Join-Path $script:SondeDir "capture-$id.taille") -Raw -ErrorAction Stop).Trim() } catch { }
+                Stop-CaptureDepannage -Id $id -Etat 'termine' -Erreur '' -Image ([Convert]::ToBase64String($octets)) -Taille $taille
+            } catch {
+                Stop-CaptureDepannage -Id $id -Etat 'erreur' -Erreur "image_refusee: $_"
+            }
+        } elseif (Test-Path -LiteralPath $err) {
+            $texte = ''
+            try { $texte = [string](Get-Content -LiteralPath $err -Raw -Encoding UTF8 -ErrorAction Stop) } catch { }
+            if ($texte.Length -gt 2000) { $texte = $texte.Substring(0, 2000) }
+            Stop-CaptureDepannage -Id $id -Etat 'erreur' -Erreur ('capture_echouee: ' + $texte.Trim())
+        } elseif (((Get-Date) - $c.debut).TotalSeconds -gt 30) {
+            $session = Get-SessionConsole
+            $pourquoi = $(if ($null -eq $session -or $session.Etat -ne $script:WTS_ACTIVE) { 'aucune_session' }
+                          else { 'temoin_muet' })
+            Stop-CaptureDepannage -Id $id -Etat 'delai_depasse' -Erreur $pourquoi
+        }
+    }
+}
+
 function Stop-Depannage {
     foreach ($id in @($script:DepEnCours.Keys)) { Stop-OrdreDepannage -Id $id -Etat 'annule' }
+    foreach ($id in @($script:DepCaptures.Keys)) { Stop-CaptureDepannage -Id $id -Etat 'annule' -Erreur '' }
     $script:DepActif = $false
+    $script:DepCapturesPermises = $false
+    Sync-TemoinDepannage
     Write-Journal 'Dépannage à distance fermé.' 'WARN'
     Write-JournalDepannage 'SESSION CLOSED'
     [void](Send-Message -Texte (T 'depannage.ferme') -Titre (T 'depannage.titre') -Secondes 10)
@@ -8869,6 +9185,7 @@ function Stop-OrdreDepannage {
 }
 
 function Update-OrdresDepannage {
+    Update-CapturesDepannage
     foreach ($id in @($script:DepEnCours.Keys)) {
         $o = $script:DepEnCours[$id]
         if ($o.p.HasExited) { Stop-OrdreDepannage -Id $id -Etat 'termine' }
@@ -8887,7 +9204,7 @@ function Invoke-EchangeDepannage {
     #>
     param($Config)
     if ($null -eq $Config) { return }
-    if (-not $script:DepActif -and $script:DepResultats.Count -eq 0 -and $script:DepEnCours.Count -eq 0) { return }
+    if (-not $script:DepActif -and $script:DepResultats.Count -eq 0 -and $script:DepEnCours.Count -eq 0 -and $script:DepCaptures.Count -eq 0) { return }
     if ((Get-Date) -lt $script:DepProchain) { return }
     $script:DepProchain = (Get-Date).AddSeconds(2)
     Update-OrdresDepannage
@@ -8905,7 +9222,11 @@ function Invoke-EchangeDepannage {
         if ($script:DepActif) { Stop-Depannage }
         return
     }
-    foreach ($o in @(Get-PropOrDefault $r 'ordres' @())) { Start-OrdreDepannage -Ordre $o }
+    Set-CapturesPermises ([bool](Get-PropOrDefault $r 'captures' $false))
+    foreach ($o in @(Get-PropOrDefault $r 'ordres' @())) {
+        if ([string](Get-PropOrDefault $o 'type' '') -eq 'capture') { Start-CaptureDepannage -Ordre $o } else { Start-OrdreDepannage -Ordre $o }
+    }
+    Sync-TemoinDepannage
 }
 
 

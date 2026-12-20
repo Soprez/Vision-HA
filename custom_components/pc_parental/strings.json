@@ -2280,6 +2280,10 @@
         "minutes": {
           "name": "Duration",
           "description": "How many minutes the session stays open (240 at most)."
+        },
+        "captures": {
+          "name": "Screenshots",
+          "description": "Also allows screenshots of the device's screen during the session. A notice stays on the screen while they are allowed."
         }
       }
     },
@@ -2334,6 +2338,24 @@
         "attendre": {
           "name": "Wait",
           "description": "How many seconds to wait for the result of a command still running."
+        }
+      }
+    },
+    "depannage_capture": {
+      "name": "Take a troubleshooting screenshot",
+      "description": "Takes a screenshot of a Windows device during an open troubleshooting session that allows screenshots. A banner announces it on the screen; the image stays in memory in the hidden entity “Troubleshooting screenshot” for 15 minutes at most.",
+      "fields": {
+        "pc": {
+          "name": "Device",
+          "description": "The name of the Windows device."
+        },
+        "ecran": {
+          "name": "Screen",
+          "description": "“actif” (the screen of the window in use, default), “tous” (all screens) or a screen number (1, 2…)."
+        },
+        "attendre": {
+          "name": "Wait",
+          "description": "How many seconds to wait for the image; after that, read it with depannage_resultat."
         }
       }
     }
@@ -2827,6 +2849,11 @@
     "update": {
       "agent": {
         "name": "Agent"
+      }
+    },
+    "image": {
+      "capture_depannage": {
+        "name": "Troubleshooting screenshot"
       }
     }
   },

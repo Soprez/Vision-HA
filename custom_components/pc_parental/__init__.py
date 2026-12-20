@@ -62,6 +62,7 @@ _LOGGER = logging.getLogger(__name__)
 PLATFORMS = [
     Platform.BINARY_SENSOR,
     Platform.BUTTON,
+    Platform.IMAGE,
     Platform.NOTIFY,
     Platform.NUMBER,
     Platform.SELECT,

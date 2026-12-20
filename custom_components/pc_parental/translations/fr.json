@@ -2280,6 +2280,10 @@
         "minutes": {
           "name": "Durée",
           "description": "Combien de minutes la session reste ouverte (240 au plus)."
+        },
+        "captures": {
+          "name": "Captures d'écran",
+          "description": "Autorise aussi les captures de l'écran de l'appareil pendant la session. Un témoin reste affiché sur l'écran tant qu'elles sont permises."
         }
       }
     },
@@ -2334,6 +2338,24 @@
         "attendre": {
           "name": "Attendre",
           "description": "Combien de secondes attendre le résultat d'une commande encore en cours."
+        }
+      }
+    },
+    "depannage_capture": {
+      "name": "Prendre une capture d'écran de dépannage",
+      "description": "Prend une capture de l'écran d'un appareil Windows pendant une session de dépannage ouverte avec les captures. Un bandeau l'annonce sur l'écran ; l'image reste en mémoire dans l'entité cachée « Capture du dépannage », 15 minutes au plus.",
+      "fields": {
+        "pc": {
+          "name": "Appareil",
+          "description": "Le nom de l'appareil Windows."
+        },
+        "ecran": {
+          "name": "Écran",
+          "description": "« actif » (l'écran de la fenêtre utilisée, par défaut), « tous » (tous les écrans) ou un numéro d'écran (1, 2…)."
+        },
+        "attendre": {
+          "name": "Attendre",
+          "description": "Combien de secondes attendre l'image ; ensuite, la lire avec depannage_resultat."
         }
       }
     }
@@ -2827,6 +2849,11 @@
     "update": {
       "agent": {
         "name": "Agent"
+      }
+    },
+    "image": {
+      "capture_depannage": {
+        "name": "Capture du dépannage"
       }
     }
   },

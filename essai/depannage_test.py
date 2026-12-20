@@ -166,3 +166,149 @@ async def test_reserve_aux_administrateurs(hass, hass_storage, hass_read_only_us
     with pytest.raises(Unauthorized):
         await _service(hass, "depannage_autoriser", {"pc": "PC-LOU"}, context=Context(user_id=hass_read_only_user.id))
     assert not hass.data["pc_parental_depannage"].sessions
+
+
+# --------------------------------------------------------------------- Captures d'écran (2.5.12.35, agent 1.98.0)
+
+JPEG = b"\xff\xd8\xff\xe0" + b"\x00" * 64 + b"\xff\xd9"
+
+
+def _image_b64(octets=JPEG):
+    import base64
+
+    return base64.b64encode(octets).decode()
+
+
+async def test_capture_refusee_sans_option(hass, hass_storage, hass_client):
+    """Une session ouverte sans « captures » refuse les captures, et le relevé ne demande pas de témoin."""
+    await _installer(hass, hass_storage)
+    client = await hass_client()
+    with pytest.raises(HomeAssistantError, match="PC-LOU"):
+        await _service(hass, "depannage_capture", {"pc": "PC-LOU", "attendre": 0})
+    ouvert = await _service(hass, "depannage_autoriser", {"pc": "PC-LOU"})
+    assert ouvert["captures"] is False
+    assert (await _releve(client, PC))["depannage"]["captures"] is False
+    with pytest.raises(HomeAssistantError, match="captures: true"):
+        await _service(hass, "depannage_capture", {"pc": "PC-LOU", "attendre": 0})
+    with pytest.raises(Exception):
+        await _service(hass, "depannage_capture", {"pc": "PC-LOU", "ecran": "nimporte", "attendre": 0})
+
+
+async def test_capture_aller_retour(hass, hass_storage, hass_client):
+    """La capture part à l'agent, revient en JPEG, se lit dans l'entité image et s'efface à la fermeture."""
+    from homeassistant.components.image import async_get_image
+    from homeassistant.helpers import entity_registry as er
+
+    await _installer(hass, hass_storage)
+    client = await hass_client()
+    ouvert = await _service(hass, "depannage_autoriser", {"pc": "PC-LOU", "minutes": 30, "captures": True})
+    assert ouvert["captures"] is True
+    assert (await _releve(client, PC))["depannage"]["captures"] is True
+    entite = er.async_get(hass).async_get_entity_id("image", DOMAIN, "pc_parental_capture_depannage")
+    assert entite is not None
+    assert er.async_get(hass).async_get(entite).hidden_by is not None
+    assert hass.states.get(entite).state == "unknown"
+
+    appel = hass.async_create_task(_service(hass, "depannage_capture", {"pc": "PC-LOU", "ecran": "2", "attendre": 30}))
+    await asyncio.sleep(0.05)
+    assert (await _echange(client, AUTRE))[1]["ordres"] == []
+    _, corps = await _echange(client, PC)
+    assert corps["captures"] is True
+    ordre = corps["ordres"][0]
+    assert ordre["type"] == "capture" and ordre["ecran"] == "2" and ordre["script"] == ""
+    _, corps = await _echange(client, PC, [{"id": ordre["id"], "etat": "termine", "code": 0, "image": _image_b64(),
+                                            "largeur": 1920, "hauteur": 1080, "duree_s": 3.4}])
+    assert corps["acquittes"] == [ordre["id"]]
+    rendu = await appel
+    assert rendu["etat"] == "termine" and rendu["entite"] == entite and rendu["restantes"] == 19
+    assert rendu["largeur"] == 1920 and rendu["octets"] == len(JPEG)
+    # L'image ne passe jamais par le journal des commandes.
+    assert "image" not in hass.data["pc_parental_depannage"].ordres[ordre["id"]]
+    await hass.async_block_till_done()
+    etat = hass.states.get(entite)
+    assert etat.state != "unknown" and etat.attributes["appareil"] == "PC-LOU"
+    assert (await async_get_image(hass, entite)).content == JPEG
+
+    # Fermer la session efface l'image.
+    await _service(hass, "depannage_arreter", {"pc": "PC-LOU"})
+    await hass.async_block_till_done()
+    assert hass.states.get(entite).state == "unknown"
+    with pytest.raises(HomeAssistantError):
+        await async_get_image(hass, entite)
+
+
+async def test_capture_refuse_ce_qui_nest_pas_un_jpeg_et_borne(hass, hass_storage, hass_client):
+    await _installer(hass, hass_storage)
+    client = await hass_client()
+    await _service(hass, "depannage_autoriser", {"pc": "PC-LOU", "captures": True})
+    rendu = await _service(hass, "depannage_capture", {"pc": "PC-LOU", "attendre": 0})
+    _, corps = await _echange(client, PC)
+    await _echange(client, PC, [{"id": rendu["id"], "etat": "termine", "image": _image_b64(b"<html>")}])
+    lu = await _service(hass, "depannage_resultat", {"id": rendu["id"]})
+    assert lu["etat"] == "erreur" and "JPEG" in lu["erreur"]
+    assert not hass.data["pc_parental_depannage"].captures
+    # Un agent ancien lance un script vide et ne rend pas d'image : erreur lisible.
+    rendu = await _service(hass, "depannage_capture", {"pc": "PC-LOU", "attendre": 0})
+    await _echange(client, PC)
+    await _echange(client, PC, [{"id": rendu["id"], "etat": "termine", "code": 0, "sortie": ""}])
+    assert "1.98.0" in (await _service(hass, "depannage_resultat", {"id": rendu["id"]}))["erreur"]
+    # 20 captures au plus par session.
+    hass.data["pc_parental_depannage"].sessions["c1"]["nb_captures"] = 20
+    with pytest.raises(HomeAssistantError, match="20"):
+        await _service(hass, "depannage_capture", {"pc": "PC-LOU", "attendre": 0})
+
+
+async def test_capture_oubliee_apres_15_minutes(hass, hass_storage, hass_client):
+    await _installer(hass, hass_storage)
+    client = await hass_client()
+    await _service(hass, "depannage_autoriser", {"pc": "PC-LOU", "captures": True})
+    rendu = await _service(hass, "depannage_capture", {"pc": "PC-LOU", "attendre": 0})
+    await _echange(client, PC)
+    await _echange(client, PC, [{"id": rendu["id"], "etat": "termine", "image": _image_b64()}])
+    g = hass.data["pc_parental_depannage"]
+    assert g.derniere_capture() is not None
+    g.captures["c1"]["quand"] = time.time() - 901
+    assert g.derniere_capture() is None and not g.captures
+
+
+async def test_capture_reservee_aux_administrateurs(hass, hass_storage, hass_read_only_user):
+    await _installer(hass, hass_storage)
+    await _service(hass, "depannage_autoriser", {"pc": "PC-LOU", "captures": True})
+    with pytest.raises(Unauthorized):
+        await _service(hass, "depannage_capture", {"pc": "PC-LOU", "attendre": 0},
+                       context=Context(user_id=hass_read_only_user.id))
+
+
+def test_agent_captures_visibles_et_bornees():
+    """L'agent : captures seulement si permises, faites dans la session de l'utilisateur par le témoin (annonce 3 s
+    avant, témoin effacé le temps de la prise), image vérifiée (JPEG, pas de lien) et jamais écrite au journal."""
+    import pathlib
+    import re
+
+    client = pathlib.Path(__file__).resolve().parent.parent / "custom_components" / "pc_parental" / "client"
+    agent = (client / "ha-parental-agent.ps1").read_text(encoding="utf-8-sig")
+    debut = agent.index("$script:DepEcranSource = @'")
+    temoin = agent[debut:agent.index("\n'@", debut)]
+    # Le témoin : annonce, effacement, prise, « envoyée » ; pas de clavier ni de souris, hors Alt+Tab.
+    assert "'annonce'" in temoin and "$f.Opacity = 0" in temoin and "CopyFromScreen" in temoin
+    assert "0x08000000" in temoin and "SetProcessDPIAware" in temoin and "1920.0" in temoin
+    assert "Local\\VisionDepannageEcran" in temoin
+    # Rien de tout cela dans le compte SYSTEM : la capture ne part que du témoin, lancé dans la session.
+    hors_temoin = agent.replace(temoin, "")
+    assert "CopyFromScreen" not in hors_temoin
+    assert "[Wts]::RunAsUser($session.Id, $ligne)" in agent[agent.index("function Sync-TemoinDepannage"):]
+    # Captures refusées sans la permission de Home Assistant ; une capture jamais faite deux fois.
+    start = agent[agent.index("function Start-CaptureDepannage"):agent.index("function Stop-CaptureDepannage")]
+    assert "DepFaits.ContainsKey($id)" in start and "if (-not $script:DepCapturesPermises)" in start
+    assert re.search(r"\^\(actif\|tous\|\[1-9\]\)\$", start)
+    # L'image : pas de lien, 4 Mo au plus, JPEG, et le journal n'en garde que la taille.
+    maj = agent[agent.index("function Update-CapturesDepannage"):]
+    assert "ReparsePoint" in maj and "4MB" in maj and "0xD8" in maj
+    stop = agent[agent.index("function Stop-CaptureDepannage"):agent.index("function Update-CapturesDepannage")]
+    assert "Write-JournalDepannage ('SCREENSHOT {0} : {1}, {2} chars of image {3}'" in stop
+    # Les textes existent dans les six langues.
+    for langue in ("fr", "en", "de", "es", "it", "nl"):
+        textes = __import__("json").loads((client / "langues" / f"{langue}.json").read_text(encoding="utf-8-sig"))
+        for cle in ("depannage.ouvert_captures", "depannage.temoin", "depannage.capture_avant", "depannage.capture_apres"):
+            assert textes.get(cle), (langue, cle)
+        assert "{heure}" in textes["depannage.temoin"] and "{n}" in textes["depannage.capture_avant"]
