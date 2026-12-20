@@ -3262,7 +3262,8 @@ function Rafraichir {
     # La barre avance du début du blocage (vu par cet écran) jusqu'à la réouverture.
     if ($r -gt $maintenant) {
         $total = [math]::Max(60, $r - $script:DebutEpoch)
-        $f.FindName('Progres').Width = 520 * [math]::Min(1, [math]::Max(0.02, ($maintenant - $script:DebutEpoch) / $total))
+        # [double] partout : [math]::Min(1, 0.33) prend la surcharge entière et rend 0.
+        $f.FindName('Progres').Width = 520.0 * [math]::Min([double]1, [math]::Max([double]0.02, [double]($maintenant - $script:DebutEpoch) / [double]$total))
         $f.FindName('ProgresFond').Visibility = 'Visible'
     } else { $f.FindName('ProgresFond').Visibility = 'Collapsed' }
     if ($r -gt $maintenant) {
