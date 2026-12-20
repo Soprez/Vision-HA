@@ -2950,7 +2950,7 @@ $xamlPrincipale = @"
       <Setter Property="CornerRadius" Value="22"/><Setter Property="Padding" Value="30,26"/>
     </Style>
     <Style x:Key="Verre" TargetType="Border">
-      <Setter Property="Background" Value="{DynamicResource Verre}"/><Setter Property="BorderBrush" Value="{DynamicResource Ligne}"/><Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Background" Value="{DynamicResource VerreFond}"/><Setter Property="BorderBrush" Value="{DynamicResource Ligne}"/><Setter Property="BorderThickness" Value="1"/>
       <Setter Property="CornerRadius" Value="26"/><Setter Property="Padding" Value="26,20"/>
     </Style>
   </Window.Resources>
@@ -2968,9 +2968,9 @@ $xamlPrincipale = @"
               <TextBlock Text="Vision" Margin="14,0,0,0" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" VerticalAlignment="Center"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-              <Border x:Name="PastilleSon" Style="{StaticResource Pastille}" Background="{DynamicResource Verre}"><TextBlock x:Name="TexteSon" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource Texte}"/></Border>
+              <Border x:Name="PastilleSon" Style="{StaticResource Pastille}" Background="{DynamicResource VerreFond}"><TextBlock x:Name="TexteSon" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource Texte}"/></Border>
               <Button x:Name="BoutonTheme" Style="{StaticResource Bouton2}" Height="40" FontSize="17" Margin="12,0,0,0" Padding="0"><TextBlock x:Name="TexteTheme" Margin="20,0"/></Button>
-              <Border Style="{StaticResource Pastille}" Background="{DynamicResource Verre}"><TextBlock FontSize="17" Foreground="{DynamicResource Texte2}"><Run x:Name="Appareil"/><Run Text=" · "/><Run x:Name="Heure" FontWeight="SemiBold" Foreground="{DynamicResource Texte}"/></TextBlock></Border>
+              <Border Style="{StaticResource Pastille}" Background="{DynamicResource VerreFond}"><TextBlock FontSize="17" Foreground="{DynamicResource Texte2}"><Run x:Name="Appareil"/><Run Text=" · "/><Run x:Name="Heure" FontWeight="SemiBold" Foreground="{DynamicResource Texte}"/></TextBlock></Border>
             </StackPanel>
           </DockPanel>
           <Grid Grid.Row="1">
@@ -3436,7 +3436,7 @@ function Colorer($w) {
     }
     $w.Resources['Voile'] = (Pinceau ([string]$p.Or) 0x22).psobject.BaseObject
     # 1.102.0 : les cartes et widgets, presque opaques, posés sur le décor animé.
-    $w.Resources['Verre'] = (Pinceau ([string]$p.Carte) 0xE0).psobject.BaseObject
+    $w.Resources['VerreFond'] = (Pinceau ([string]$p.Carte) 0xE0).psobject.BaseObject
     $w.Background = $w.Resources['Fond']
 }
 function Placer($w) {
