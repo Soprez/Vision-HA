@@ -1,0 +1,48 @@
+{
+  "version": "2.5.12.43",
+  "date": "2026-12-20",
+  "points": [
+    {
+      "cibles": [
+        "ha"
+      ],
+      "public": "decideurs",
+      "texte": {
+        "fr": "Questions bonus : 10 bonnes réponses donnent 10 min en plus (réglable par personne).",
+        "en": "Bonus questions: 10 correct answers give 10 extra min (set per person).",
+        "de": "Bonusfragen: 10 richtige Antworten geben 10 Min. mehr (pro Person einstellbar).",
+        "es": "Preguntas extra: 10 respuestas correctas dan 10 min más (ajustable por persona).",
+        "it": "Domande bonus: 10 risposte giuste danno 10 min in più (regolabile per persona).",
+        "nl": "Bonusvragen: 10 goede antwoorden geven 10 min extra (per persoon in te stellen)."
+      }
+    },
+    {
+      "cibles": [
+        "ha"
+      ],
+      "public": "decideurs",
+      "texte": {
+        "fr": "Deux modes : temps en plus tout de suite, ou réouverture en avance juste avant la fin d'une coupure.",
+        "en": "Two modes: extra time right away, or reopening early just before a block ends.",
+        "de": "Zwei Modi: sofort mehr Zeit oder früher öffnen kurz vor dem Ende einer Sperre.",
+        "es": "Dos modos: tiempo extra al instante, o reabrir antes justo antes de que acabe un corte.",
+        "it": "Due modalità: tempo in più subito, o riapertura anticipata poco prima della fine di un blocco.",
+        "nl": "Twee modi: meteen extra tijd, of eerder openen vlak voor het einde van een blokkering."
+      }
+    },
+    {
+      "cibles": [
+        "ha"
+      ],
+      "public": "decideurs",
+      "texte": {
+        "fr": "Tables de multiplication par niveau, et vos questions par niveau ou par personne (import CSV).",
+        "en": "Multiplication tables per level, plus your own questions per level or per person (CSV import).",
+        "de": "Einmaleins pro Stufe, dazu eigene Fragen pro Stufe oder pro Person (CSV-Import).",
+        "es": "Tablas de multiplicar por nivel, y sus preguntas por nivel o por persona (importar CSV).",
+        "it": "Tabelline per livello, e le vostre domande per livello o per persona (import CSV).",
+        "nl": "Tafels per niveau, plus uw eigen vragen per niveau of per persoon (CSV-import)."
+      }
+    }
+  ]
+}

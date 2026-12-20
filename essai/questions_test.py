@@ -1,0 +1,210 @@
+"""Questions bonus (2.5.12.43) : une série de bonnes réponses donne du temps, tout se décide dans Home Assistant.
+
+    python -m pytest essai/questions_test.py -q -o asyncio_mode=auto
+"""
+from __future__ import annotations
+
+import time
+from datetime import datetime, timedelta
+from types import SimpleNamespace
+
+import pytest
+
+from gestion_attaques_test import (  # noqa: F401  (fixtures du banc)
+    DOMAIN, ENFANT, ENFANT2, PARENT, _fiche, _integrations, expected_lingering_tasks, expected_lingering_timers,
+)
+from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+JOUR = "2026-12-20"
+
+
+def _store():
+    from custom_components.pc_parental import questions as qz
+
+    store = SimpleNamespace()
+    qz.regler(store, "person.demandeur_1", "ce1")
+    return qz, store
+
+
+def _attendu(qz, store, personne="person.demandeur_1"):
+    return qz.donnees(store)["suivi"][personne]["serie"]["question"]["attendu"][0]
+
+
+def test_reglages_refuses():
+    qz, store = _store()
+    for mauvais in (("demandeur_1", "ce1"), ("person.x", "licence"), ("person.x", "ce1", "plus_tard"),
+                    ("person.x", "ce1", "immediat", 0), ("person.x", "ce1", "immediat", 10, 30, 20)):
+        with pytest.raises(ValueError):
+            qz.regler(store, *mauvais)
+    qz.regler(store, "person.demandeur_1", "")
+    assert qz.reglage(store, "person.demandeur_1") is None
+
+
+def test_tables_par_niveau():
+    from custom_components.pc_parental import questions as qz
+
+    ce1 = qz._generees("ce1")
+    assert {q[1] for q in ce1} >= {"2 × 1", "5 × 10"} and not any(q[1].startswith("7 ×") for q in ce1)
+    assert ("x12x12", "12 × 12", ["144"]) in qz._generees("4e")
+
+
+def test_serie_gagnee_sans_reponse_envoyee():
+    qz, store = _store()
+    t = 1000.0
+    serie = qz.commencer(store, "person.demandeur_1", t, JOUR, None)
+    vue = qz.public(serie, 10)
+    assert set(vue["question"]) == {"jeton", "texte"}  # jamais la réponse
+    for i in range(10):
+        jeton = qz.donnees(store)["suivi"]["person.demandeur_1"]["serie"]["question"]["jeton"]
+        t += 3
+        res = qz.repondre(store, "person.demandeur_1", jeton, f" {_attendu(qz, store)} ", t, JOUR)
+        assert res["juste"]
+    assert res["fin"] == "gagne"
+    assert qz.accorder(store, "person.demandeur_1", JOUR) == 10
+    assert qz.reste(store, "person.demandeur_1", JOUR) == 20
+
+
+def test_anti_triche():
+    qz, store = _store()
+    t = 1000.0
+    qz.commencer(store, "person.demandeur_1", t, JOUR, None)
+    jeton = qz.donnees(store)["suivi"]["person.demandeur_1"]["serie"]["question"]["jeton"]
+    with pytest.raises(qz.Refus) as e:
+        qz.repondre(store, "person.demandeur_1", jeton, _attendu(qz, store), t + 0.5, JOUR)
+    assert e.value.cle == "trop_vite"
+    with pytest.raises(qz.Refus):
+        qz.repondre(store, "person.demandeur_1", "faux-jeton", "4", t + 5, JOUR)
+    # Trop tard : comptée fausse, même juste.
+    res = qz.repondre(store, "person.demandeur_1", jeton, _attendu(qz, store), t + 120, JOUR)
+    assert not res["juste"] and res["expiree"]
+    # Un jeton ne sert qu'une fois.
+    with pytest.raises(qz.Refus):
+        qz.repondre(store, "person.demandeur_1", jeton, "4", t + 125, JOUR)
+    # Trois erreurs : série perdue, pause.
+    for _ in range(2):
+        jeton = qz.donnees(store)["suivi"]["person.demandeur_1"]["serie"]["question"]["jeton"]
+        t += 200
+        res = qz.repondre(store, "person.demandeur_1", jeton, "pas un nombre", t, JOUR)
+    assert res["fin"] == "perdu"
+    with pytest.raises(qz.Refus) as e:
+        qz.commencer(store, "person.demandeur_1", t + 10, JOUR, None)
+    assert e.value.cle == "pause"
+    qz.commencer(store, "person.demandeur_1", t + qz.PAUSE_PERTE + 1, JOUR, None)
+
+
+def test_plafond_et_lendemain():
+    qz, store = _store()
+    qz.regler(store, "person.demandeur_1", "ce1", objectif=1, minutes=20, plafond=30)
+    assert qz.accorder(store, "person.demandeur_1", JOUR) == 20
+    assert qz.accorder(store, "person.demandeur_1", JOUR) == 10
+    with pytest.raises(qz.Refus) as e:
+        qz.commencer(store, "person.demandeur_1", 1.0, JOUR, None)
+    assert e.value.cle == "plafond"
+    assert qz.reste(store, "person.demandeur_1", "2026-12-21") == 30
+
+
+def test_banque_saisie_csv():
+    qz, store = _store()
+    qz.regler(store, "person.demandeur_1", "cm2", tables=False)
+    qid = qz.ajouter(store, "Capitale de l'Italie ?", ["Rome"], ["cm2"])
+    qz.ajouter(store, "Pluriel de cheval ?", "chevaux", personnes=["person.demandeur_2"])
+    assert [q[0] for q in qz.reserve(store, "person.demandeur_1")] == [qid]
+    assert qz.normaliser(" RÔME ") == qz.normaliser("rome") and qz.normaliser("2,5") == "2.5"
+    texte = qz.exporter(store)
+    assert texte.splitlines()[0] == "niveaux;personnes;question;reponses"
+    autre = SimpleNamespace()
+    assert qz.importer(autre, texte + "licence;;Faux niveau;x\n;;Sans cible;y\n") == (2, [4, 5])
+    assert len(qz.donnees(autre)["banque"]) == 2
+    qz.activer(store, qid, False)
+    assert qz.reserve(store, "person.demandeur_1") == []
+    with pytest.raises(qz.Refus) as e:
+        qz.commencer(store, "person.demandeur_1", 1.0, JOUR, None)
+    assert e.value.cle == "vide"
+
+
+def test_mode_avance():
+    from custom_components.pc_parental import questions as qz
+
+    moment = datetime(2026, 12, 20, 17, 55)
+
+    class Magasin:
+        def planning_locked(self, pc, m):
+            return pc["ferme"]
+
+        def next_change(self, pc, m):
+            return m + timedelta(minutes=pc["fin_dans"])
+
+    pcs = [{"id": "a", "ferme": True, "fin_dans": 5}, {"id": "b", "ferme": True, "fin_dans": 60}, {"id": "c", "ferme": False, "fin_dans": 3}]
+    raison, cibles = qz.possible(Magasin(), pcs, "avance", 10, moment, time.time())
+    assert raison is None and [p["id"] for p in cibles] == ["a"]
+    assert qz.possible(Magasin(), pcs[1:], "avance", 10, moment, time.time())[0] == "hors_creneau"
+    assert qz.possible(Magasin(), pcs, "immediat", 10, moment, time.time()) == (None, pcs)
+    verrou = [{**pcs[0], "override": {"mode": "locked", "until": time.time() + 600}}]
+    assert qz.possible(Magasin(), verrou, "immediat", 10, moment, time.time())[0] == "verrou"
+
+
+async def test_parcours_appareil(hass, hass_storage, hass_client, monkeypatch):
+    from custom_components.pc_parental import questions as qz
+
+    hass_storage[DOMAIN] = {"version": 1, "minor_version": 1, "key": DOMAIN, "data": {
+        "enroll_key": "x" * 16, "enroll_key_v": 2, "roles_migres": True, "pcs": {
+            "e1": _fiche("e1", "TEL-LOU", ENFANT["secret"], person="person.lou", platform="android", type="telephone"),
+        }}}
+    hass.states.async_set("person.lou", "home", {"friendly_name": "Lou"})
+    entree = MockConfigEntry(domain=DOMAIN, data={"tableau_voulu": True}, unique_id=DOMAIN, title="Vision")
+    entree.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entree.entry_id)
+    await hass.async_block_till_done()
+    coord = hass.data[DOMAIN][entree.entry_id]
+    client = await hass_client()
+    url = "/api/pc_parental/questions"
+    auth = {"id": "e1", "secret": ENFANT["secret"]}
+
+    r = await client.post(url, json={**auth, "op": "etat"})
+    assert (await r.json())["actif"] is False
+    assert (await client.post(url, json={"id": "e1", "secret": "faux", "op": "etat"})).status == 401
+
+    # Réglage par l'administrateur (vue du tableau).
+    admin = "/api/pc_parental/questions/admin"
+    r = await client.post(admin, json={"op": "regler", "personne": "person.lou", "niveau": "ce2", "objectif": 2, "minutes": 10, "max": 30})
+    assert r.status == 200, await r.text()
+    d = await r.json()
+    assert d["personnes"][0]["reglage"]["niveau"] == "ce2"
+
+    d = await (await client.post(url, json={**auth, "op": "etat"})).json()
+    assert d["actif"] and d["possible"] and "2" in d["retour"]
+    d = await (await client.post(url, json={**auth, "op": "commencer"})).json()
+    assert "attendu" not in str(d)
+    horloge = [time.time()]
+    monkeypatch.setattr(qz, "maintenant", lambda: horloge[0])
+    for _ in range(2):
+        horloge[0] += 3
+        jeton = d["serie"]["question"]["jeton"]
+        d = await (await client.post(url, json={**auth, "op": "repondre", "jeton": jeton, "reponse": _attendu(qz, coord.store, "person.lou")})).json()
+        assert d["juste"]
+    assert d["fin"] == "gagne" and d["minutes"] == 10
+    pc = coord.store.pcs["e1"]
+    assert pc["override"]["mode"] == "unlocked" and pc["override"]["until"] > time.time() + 500
+
+    # Fermé par une règle : plus rien à gagner.
+    pc["override"] = {"mode": "locked", "until": time.time() + 3600}
+    d = await (await client.post(url, json={**auth, "op": "commencer"})).json()
+    assert d["error"] == "verrou" and d["retour"]
+
+    # Export.
+    d = await (await client.post(admin, json={"op": "exporter"})).json()
+    assert d["csv"].startswith("niveaux;")
+
+
+def test_bloc_du_releve():
+    from custom_components.pc_parental import questions_http as qh
+
+    qz, store = _store()
+    store.pcs = {}
+    pc = {"id": "e1", "person": "person.demandeur_1"}
+    store.modules = {}
+    assert qh.pour_releve(store, {"id": "e2"}) is None
+    b = qh.pour_releve(store, pc)
+    assert b["mode"] == "immediat" and b["reste"] == 30
+    # La personne n'a aucun appareil (store.pcs vide) : rien à gagner.
+    assert b["possible"] is False and b["raison"] == "aucun_appareil"

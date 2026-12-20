@@ -42,6 +42,7 @@ CARTES = (
     "vision-autorisations-card.js",  # 2.5.12.17 : Autorisations refondues (blocages pour tous, logiciels et leurs sites, gestes)
     "vision-apparence-card.js",
     "vision-messages-card.js",
+    "vision-questions-card.js",  # 2.5.12.43 : questions bonus (réglages par personne, banque, CSV)
 )
 PANNEAU = "vision-veille-panel.js"
 

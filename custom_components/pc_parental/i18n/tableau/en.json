@@ -134,5 +134,6 @@
   "voir_adresses": "Show the addresses 👁",
   "activite_resume": "Today, by device",
   "activite_entete": "| Device | Screen time | Sites blocked | Last 30 days |",
-  "activite_tentatives": "Sites attempted"
+  "activite_tentatives": "Sites attempted",
+  "onglet_questions": "Bonus questions"
 }

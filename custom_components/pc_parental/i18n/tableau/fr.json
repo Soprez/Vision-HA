@@ -134,5 +134,6 @@
   "voir_adresses": "Voir les adresses 👁",
   "activite_resume": "Aujourd'hui, par appareil",
   "activite_entete": "| Appareil | Temps d'écran | Sites bloqués | 30 derniers jours |",
-  "activite_tentatives": "Sites tentés"
+  "activite_tentatives": "Sites tentés",
+  "onglet_questions": "Questions bonus"
 }

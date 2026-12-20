@@ -134,5 +134,6 @@
   "voir_adresses": "Ver las direcciones 👁",
   "activite_resume": "Hoy, por dispositivo",
   "activite_entete": "| Dispositivo | Tiempo de pantalla | Sitios bloqueados | Últimos 30 días |",
-  "activite_tentatives": "Sitios intentados"
+  "activite_tentatives": "Sitios intentados",
+  "onglet_questions": "Preguntas extra"
 }

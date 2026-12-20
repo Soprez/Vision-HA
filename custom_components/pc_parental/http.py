@@ -509,6 +509,15 @@ class PcParentalPollView(HomeAssistantView):
                 reponse["ecran_verrou"] = _ecran
         except Exception:  # noqa: BLE001  un écran raté ne bloque jamais le relevé
             _LOGGER.debug("Vision : écran de blocage non calculé.", exc_info=True)
+        # 2.5.12.43 : questions bonus (docs/questions.md) : l'appareil sait s'il peut proposer une série.
+        try:
+            from . import questions_http
+
+            _qz = questions_http.pour_releve(coord.store, pc)
+            if _qz:
+                reponse["questions"] = _qz
+        except Exception:  # noqa: BLE001  jamais au prix du relevé
+            _LOGGER.debug("Vision : questions bonus non calculées.", exc_info=True)
         # Profils (1.73.0) : la personne voit son temps du jour, cumulé sur ses appareils.
         if pc.get("person") and roles.a(coord.store, pc, "temps") and not modules.coupe(coord.store, "temps"):
             from .parent import temps_personne
@@ -1208,6 +1217,9 @@ def async_register(hass: HomeAssistant) -> None:
     listes.enregistrer(hass)  # 2.5.12 : les grandes listes, à la demande
     hass.http.register_view(PcParentalCatalogueView(hass))
     hass.http.register_view(PcParentalReponseView(hass))
+    from . import questions_http
+
+    questions_http.enregistrer(hass)  # 2.5.12.43 : questions bonus
     hass.http.register_view(PcParentalAndroidView(hass))
     messages.enregistrer_vues(hass)
     hass.http.register_view(installation.PcParentalInstallationQrView(hass))
