@@ -24,7 +24,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-$script:Version           = '1.101.0'
+$script:Version           = '1.102.0'
 $script:Racine            = Split-Path -Parent $ConfigPath
 $script:JournalPath       = Join-Path $script:Racine 'agent.log'
 $script:EtatPath          = Join-Path $script:Racine 'etat.json'
@@ -1059,7 +1059,7 @@ function Get-TextesVerrou {
     $t = @{}
     foreach ($c in @('titre', 'reouverture', 'sans_reouverture', 'dans', 'duree_h', 'duree_m', 'min', 'autre', 'demander_titre',
                      'demander_aide', 'motif_indice', 'envoyer', 'envoyee', 'attente', 'redemander', 'ouvrir_titre', 'ouvrir_aide',
-                     'code_indice', 'ouvrir_bouton', 'son_coupe', 'theme', 'fermer', 'ctrl', 'protege', 'taches')) {
+                     'code_indice', 'ouvrir_bouton', 'son_coupe', 'theme', 'fermer', 'ctrl', 'protege', 'taches', 'maintenant')) {
         $t['verrou_ecran.' + $c] = T ('verrou_ecran.' + $c)
     }
     $t['code.verification'] = T 'code.verification'
@@ -1073,6 +1073,59 @@ function Get-NomsThemes {
         $n[$h] = T ('theme.' + ($h -replace '-', '_'))
     }
     return $n
+}
+
+# 1.102.0 : les widgets de l'écran de blocage. Ce sont ceux que Home Assistant donne à cet appareil (module
+# « entites », docs/widgets-ha.md), relus toutes les deux minutes pendant un blocage : quatre au plus, en lecture seule.
+$script:WidgetsVerrou = @()
+$script:WidgetsVerrouA = [datetime]::MinValue
+function ConvertTo-WidgetVerrou {
+    param($Entite)
+    $etat = [string](Get-PropOrDefault $Entite 'etat' '')
+    if (@('unavailable', 'unknown', '') -contains $etat) { return $null }
+    $titre = [string](Get-PropOrDefault $Entite 'nom' '')
+    $unite = [string](Get-PropOrDefault $Entite 'unite' '')
+    $attr = Get-PropOrDefault $Entite 'attributs_utiles' $null
+    $lignes = @()
+    $valeur = $etat
+    switch ([string](Get-PropOrDefault $Entite 'domaine' '')) {
+        'todo' {
+            $detail = @(Get-PropOrDefault $Entite 'detail' @())
+            $valeur = [string](Get-PropOrDefault $Entite 'detail_total' $detail.Count)
+            $lignes = @($detail | ForEach-Object { [string](Get-PropOrDefault $_ 'texte' '') } | Where-Object { $_ } | Select-Object -First 5)
+        }
+        'weather' {
+            $t = Get-PropOrDefault $attr 'temperature' $null
+            if ($null -eq $t) { return $null }
+            $valeur = ('{0}°' -f [math]::Round([double]$t))
+        }
+        default {
+            $n = 0.0
+            if ([double]::TryParse($etat, [Globalization.NumberStyles]::Float, [Globalization.CultureInfo]::InvariantCulture, [ref]$n)) {
+                $valeur = ([math]::Round($n, 1)).ToString([Globalization.CultureInfo]::CurrentCulture)
+                if ($unite) { $valeur = $valeur + ' ' + $unite }
+            }
+        }
+    }
+    if ($valeur.Length -gt 40) { $valeur = $valeur.Substring(0, 40) }
+    return [ordered]@{ titre = $titre; valeur = $valeur; lignes = $lignes }
+}
+function Update-WidgetsVerrou {
+    param($Config)
+    if (((Get-Date) - $script:WidgetsVerrouA).TotalSeconds -lt 120) { return }
+    $script:WidgetsVerrouA = Get-Date
+    $liste = @()
+    try {
+        $r = Invoke-Ha -Chemin '/api/pc_parental/widgets/entites' -Corps @{ id = $Config.id; secret = $Config.secret } -Config $Config
+        foreach ($e in @(Get-PropOrDefault $r 'entites' @())) {
+            $w = ConvertTo-WidgetVerrou $e
+            if ($null -ne $w) { $liste += $w }
+            if ($liste.Count -ge 4) { break }
+        }
+    } catch {
+        # Module coupé, appareil sans le droit de voir, Home Assistant injoignable : pas de widget, rien d'autre.
+    }
+    $script:WidgetsVerrou = $liste
 }
 
 function Write-VerrouEtat {
@@ -1106,6 +1159,7 @@ function Write-VerrouEtat {
         couper_son = [bool](Get-PropOrDefault $e 'couper_son' $true)
         # 1.101.0 : les tâches de la maison encore à faire (HA 2.5.12.42, taches.py), en lecture seule.
         taches = @(@(Get-PropOrDefault $e 'taches' @()) | ForEach-Object { [string]$_ } | Where-Object { $_ } | Select-Object -First 8)
+        widgets = @($script:WidgetsVerrou)
         choix = @(15, 30, 60, 120)
         code = $code
         appareil = $env:COMPUTERNAME
@@ -2151,6 +2205,9 @@ $script:CodeA = [datetime]::MinValue
 $script:ChoixTemps = 30
 $script:ChoixOuvrir = 30
 $script:Tours = 0
+$script:DebutEpoch = [DateTimeOffset]::Now.ToUnixTimeSeconds()
+$script:WHeure = $null
+$script:WDate = $null
 # Peu de ressources (deux cœurs, ou rendu sans accélération) : moins de particules, ni halos ni reflets.
 $script:Leger = ([Environment]::ProcessorCount -le 2) -or (([System.Windows.Media.RenderCapability]::Tier -shr 16) -lt 2)
 $script:Alea = New-Object System.Random
@@ -2253,6 +2310,460 @@ function Poser($canvas, $el, [double]$x, [double]$y) {
     [System.Windows.Controls.Canvas]::SetLeft($el, $x); [System.Windows.Controls.Canvas]::SetTop($el, $y)
     $canvas.Children.Add($el) | Out-Null
 }
+# ------------------------------------------------------------------ Scènes des thèmes jeux, sports et sciences (1.102.0)
+# Une scène est dessinée dans un repère de 1280 x 720, mis à l'échelle pour couvrir l'écran (comme une image en fond).
+# Les motifs vivent surtout au centre, entre le texte (à gauche) et les widgets (à droite). Tout bouge par les
+# animations de WPF : rien n'est recalculé ici image par image.
+function Geo([string]$d) { $g = [System.Windows.Media.Geometry]::Parse($d); $g.Freeze(); return $g }
+function Trace($c, [string]$d, [string]$coul, [int]$alpha, [double]$ep = 3, [string]$tirets = '') {
+    $p = New-Object System.Windows.Shapes.Path
+    $p.Data = Geo $d; $p.Stroke = Pinceau $coul $alpha; $p.StrokeThickness = $ep
+    $p.StrokeStartLineCap = 'Round'; $p.StrokeEndLineCap = 'Round'; $p.StrokeLineJoin = 'Round'
+    if ($tirets) { $p.StrokeDashArray = [System.Windows.Media.DoubleCollection]::Parse($tirets) }
+    [void]$c.Children.Add($p)
+    return $p
+}
+function Aplat($c, [string]$d, $pinceau) {
+    $p = New-Object System.Windows.Shapes.Path
+    $p.Data = Geo $d; $p.Fill = $pinceau
+    [void]$c.Children.Add($p)
+    return $p
+}
+function Rond($c, [double]$x, [double]$y, [double]$r, $plein, $bord = $null, [double]$ep = 0) {
+    $e = New-Object System.Windows.Shapes.Ellipse
+    $e.Width = 2 * $r; $e.Height = 2 * $r
+    if ($null -ne $plein) { $e.Fill = $plein }
+    if ($null -ne $bord) { $e.Stroke = $bord; $e.StrokeThickness = $ep }
+    Transfo $e; Poser $c $e ($x - $r) ($y - $r)
+    return $e
+}
+function Lueur([string]$coul, [int]$alpha) {
+    $b = New-Object System.Windows.Media.RadialGradientBrush
+    $b.GradientStops.Add((New-Object System.Windows.Media.GradientStop((Coul $coul $alpha), 0)))
+    $b.GradientStops.Add((New-Object System.Windows.Media.GradientStop((Coul $coul 0), 1)))
+    $b.Freeze()
+    return $b
+}
+function Degrade([string]$coul, [int]$haut, [int]$bas) {
+    $b = New-Object System.Windows.Media.LinearGradientBrush
+    $b.StartPoint = New-Object System.Windows.Point(0.5, 0); $b.EndPoint = New-Object System.Windows.Point(0.5, 1)
+    $b.GradientStops.Add((New-Object System.Windows.Media.GradientStop((Coul $coul $haut), 0)))
+    $b.GradientStops.Add((New-Object System.Windows.Media.GradientStop((Coul $coul $bas), 1)))
+    $b.Freeze()
+    return $b
+}
+# Un calque : un Canvas qui tourne, glisse ou grandit d'un bloc. (ox, oy) : son point fixe, en fraction de sa taille.
+function Calque($c, [double]$x, [double]$y, [double]$l, [double]$h, [double]$ox = 0.5, [double]$oy = 0.5) {
+    $k = New-Object System.Windows.Controls.Canvas
+    $k.Width = $l; $k.Height = $h
+    Transfo $k; $k.RenderTransformOrigin = New-Object System.Windows.Point($ox, $oy)
+    Poser $c $k $x $y
+    return $k
+}
+function Texte($c, [string]$t, [double]$x, [double]$y, [double]$taille, $pinceau) {
+    $b = New-Object System.Windows.Controls.TextBlock
+    $b.Text = $t; $b.FontSize = $taille; $b.Foreground = $pinceau; $b.FontStyle = 'Italic'; $b.FontWeight = 'SemiBold'
+    Transfo $b; Poser $c $b $x $y
+    return $b
+}
+# Un élément posé en (0, 0) et centré sur son milieu suit un chemin (son centre reste sur la ligne).
+function SurChemin($sb, $el, [string]$d, [double]$duree, [double]$debut = 0, [double]$cycle = 0) {
+    $g = [System.Windows.Media.PathGeometry]::CreateFromGeometry((Geo $d)); $g.Freeze()
+    $groupe = New-Object System.Windows.Media.Animation.ParallelTimeline
+    $groupe.BeginTime = [TimeSpan]::FromSeconds($debut)
+    $groupe.Duration = [TimeSpan]::FromSeconds([math]::Max($duree, $cycle))
+    $groupe.RepeatBehavior = [System.Windows.Media.Animation.RepeatBehavior]::Forever
+    foreach ($axe in 'X', 'Y') {
+        $a = New-Object System.Windows.Media.Animation.DoubleAnimationUsingPath
+        $a.PathGeometry = $g; $a.Source = $axe; $a.Duration = [TimeSpan]::FromSeconds($duree)
+        [System.Windows.Media.Animation.Storyboard]::SetTarget($a, $el)
+        [System.Windows.Media.Animation.Storyboard]::SetTargetProperty($a, (New-Object System.Windows.PropertyPath $(if ($axe -eq 'X') { $script:PX } else { $script:PY })))
+        $groupe.Children.Add($a)
+    }
+    $sb.Children.Add($groupe)
+}
+# Un trait qui se dessine (pointillé d'un seul tiret, décalé), puis reste affiché jusqu'à la fin du cycle.
+function SeDessine($sb, $p, [double]$longueur, [double]$duree, [double]$cycle) {
+    $u = $longueur / $p.StrokeThickness
+    $p.StrokeDashArray = [System.Windows.Media.DoubleCollection]::Parse(('{0} {0}' -f [math]::Ceiling($u)).Replace(',', '.'))
+    $p.StrokeDashOffset = $u
+    $g = New-Object System.Windows.Media.Animation.ParallelTimeline
+    $g.Duration = [TimeSpan]::FromSeconds($cycle); $g.RepeatBehavior = [System.Windows.Media.Animation.RepeatBehavior]::Forever
+    $g.Children.Add((Anim $p 'StrokeDashOffset' $u 0 0 $duree $false $false))
+    $sb.Children.Add($g)
+}
+function Doux($a) { $e = New-Object System.Windows.Media.Animation.SineEase; $e.EasingMode = 'EaseInOut'; $a.EasingFunction = $e; return $a }
+# Des immeubles, du plus bas au plus haut, répétés deux fois pour défiler sans couture (graine fixe : même ville).
+function Ville([double]$base, [double]$hmax, [int]$graine) {
+    $r = New-Object System.Random $graine
+    $d = 'M0 720 L0 ' + $base
+    $x = 0
+    $immeubles = @()
+    while ($x -lt 1280) { $l = $r.Next(40, 92); $h = $r.Next(40, [int]$hmax); $immeubles += , @($x, $l, $h); $x += $l }
+    foreach ($rep in 0, 1) {
+        foreach ($i in $immeubles) {
+            $x0 = $i[0] + $rep * $x
+            $d += (' L{0} {1} L{2} {1}' -f $x0, ($base - $i[2]), ($x0 + $i[1]))
+        }
+    }
+    $d += (' L{0} {1} L{0} 720 Z' -f (2 * $x), $base)
+    return @($d, $x, $immeubles)
+}
+
+function Scene($canvas, $p, [string]$nom, $fenetre, $sb) {
+    $L = [double]$fenetre.ActualWidth; $H = [double]$fenetre.ActualHeight
+    if ($L -lt 100 -or $H -lt 100) { $L = [double][System.Windows.SystemParameters]::PrimaryScreenWidth; $H = [double][System.Windows.SystemParameters]::PrimaryScreenHeight }
+    $k = [math]::Max($L / 1280, $H / 720)
+    $s = New-Object System.Windows.Controls.Canvas
+    $s.Width = 1280; $s.Height = 720
+    $s.RenderTransform = New-Object System.Windows.Media.ScaleTransform($k, $k)
+    Poser $canvas $s (($L - 1280 * $k) / 2) (($H - 720 * $k) / 2)
+    $or = [string]$p.Or; $tx = [string]$p.Texte; $fond = [string]$p.Fond; $haute = [string]$p.Haute
+    $vif = -not $script:Leger
+    switch ($nom) {
+        'jungle' {
+            [void](Rond $s 1000 140 520 (Lueur $or 0x1A))
+            $xs = @(90, 210, 330, 950, 1080, 1200)
+            for ($v = 0; $v -lt 6; $v++) {
+                $long = 300 + ($v * 97) % 260
+                $g = Calque $s ($xs[$v] - 60) -10 120 ($long + 20) 0.5 0
+                [void](Trace $g ('M60 0 C90 {0} 30 {1} 70 {2}' -f [int]($long * 0.35), [int]($long * 0.7), $long) $or 0x52 3)
+                for ($f = 1; $f -lt 5; $f++) {
+                    $y = $long * $f / 5; $sens = $(if ($f % 2) { 1 } else { -1 })
+                    $feuille = New-Object System.Windows.Shapes.Ellipse
+                    $feuille.Width = 36; $feuille.Height = 14; $feuille.Fill = Pinceau $or 0x48
+                    $feuille.RenderTransform = New-Object System.Windows.Media.RotateTransform((40 * $sens), 0, 7)
+                    Poser $g $feuille (60 + 6 * $sens) ($y - 7)
+                }
+                $sb.Children.Add((Doux (Anim $g $script:PR (-3 - $v % 2) (3 + $v % 3) ($v * 0.4) (3 + $v * 0.3) $true)))
+            }
+            if ($vif) {
+                for ($i = 0; $i -lt 9; $i++) {
+                    $f = New-Object System.Windows.Shapes.Ellipse
+                    $f.Width = 24; $f.Height = 10; $f.Fill = Pinceau $or 0x5A; Transfo $f
+                    Poser $s $f (($i * 151) % 1280) -30
+                    $du = 12 + ($i % 4) * 2
+                    $sb.Children.Add((Anim $f $script:PY 0 790 ($i * 1.6) $du))
+                    $sb.Children.Add((Anim $f $script:PR 0 360 0 (2.5 + $i % 3)))
+                    $sb.Children.Add((Doux (Anim $f $script:PX -40 40 0 (2 + $i % 2) $true)))
+                }
+            }
+            [void](Trace $s 'M0 712 H1280' $or 0x33 2)
+            $t = Calque $s -36 640 72 72
+            [void](Rond $t 36 36 33 $null (Pinceau $or 0x8C) 4)
+            [void](Trace $t 'M3 36 H69 M36 3 V69' $or 0x66 3)
+            $sb.Children.Add((Anim $t $script:PX -160 1440 0 14))
+            $sb.Children.Add((Anim $t $script:PR 0 2620 0 14))
+        }
+        'cavale' {
+            [void](Aplat $s 'M0 0 H1280 V720 H0 Z' (Degrade $or 0 0x29))
+            $soleil = Calque $s 550 200 260 260
+            $soleil.Clip = New-Object System.Windows.Media.EllipseGeometry((New-Object System.Windows.Point(130, 130)), 130, 130)
+            $disque = New-Object System.Windows.Shapes.Rectangle
+            $disque.Width = 260; $disque.Height = 260; $disque.Fill = Degrade $or 0xE6 0x40
+            Poser $soleil $disque 0 0
+            $bandes = Calque $soleil 0 0 260 300
+            for ($i = 0; $i -lt 8; $i++) {
+                $b = New-Object System.Windows.Shapes.Rectangle
+                $b.Width = 260; $b.Height = 3 + $i * 1.6; $b.Fill = Pinceau $fond
+                Poser $bandes $b 0 (130 + $i * 34 - 34)
+            }
+            $sb.Children.Add((Anim $bandes $script:PY -34 0 0 2.2))
+            $arriere = Ville 560 150 7
+            $avant = Ville 600 220 3
+            $c1 = Calque $s 0 0 ($arriere[1] * 2) 720
+            [void](Aplat $c1 $arriere[0] (Pinceau $haute))
+            $c2 = Calque $s 0 0 ($avant[1] * 2) 720
+            [void](Aplat $c2 $avant[0] (Pinceau $fond))
+            if ($vif) {
+                $n = 0
+                foreach ($rep in 0, 1) {
+                    foreach ($i in $avant[2]) {
+                        $n++
+                        if ($n % 3) { continue }
+                        $fenetreLumiere = New-Object System.Windows.Shapes.Rectangle
+                        $fenetreLumiere.Width = 6; $fenetreLumiere.Height = 8; $fenetreLumiere.Fill = Pinceau $or 0x99
+                        Poser $c2 $fenetreLumiere ($i[0] + $rep * $avant[1] + 12) (600 - $i[2] + 16)
+                        $sb.Children.Add((Anim $fenetreLumiere 'Opacity' 1 0.1 ($n % 7) (1.2 + ($n % 5) * 0.7) $true))
+                    }
+                }
+            }
+            $sb.Children.Add((Anim $c1 $script:PX 0 (-$arriere[1]) 0 60))
+            $sb.Children.Add((Anim $c2 $script:PX 0 (-$avant[1]) 0 34))
+            $route = Trace $s 'M0 690 H1280' $or 0x99 3 '13 17'
+            $sb.Children.Add((Anim $route 'StrokeDashOffset' 0 -30 0 0.6))
+        }
+        'parcours' {
+            [void](Rond $s 640 780 620 (Lueur $or 0x3A))
+            $Y = @(470, 400, 520, 430, 500)
+            $c = Calque $s 0 0 3000 720
+            for ($i = 0; $i -lt 10; $i++) {
+                $x = $i * 300 + 560; $y = $Y[$i % 5]
+                [void](Aplat $c ('M{0} {1} h170 v22 h-170 Z' -f $x, $y) (Pinceau $or 0x38))
+                [void](Aplat $c ('M{0} {1} h170 v4 h-170 Z' -f $x, $y) (Pinceau $or 0x80))
+            }
+            $sb.Children.Add((Anim $c $script:PX 0 -1500 0 9.375))
+            $cube = Calque $s 655 0 30 30
+            $carre = New-Object System.Windows.Shapes.Rectangle
+            $carre.Width = 30; $carre.Height = 30; $carre.Fill = Pinceau $or 0xF2
+            Poser $cube $carre 0 0
+            $saut = New-Object System.Windows.Media.Animation.DoubleAnimationUsingKeyFrames
+            $saut.Duration = [TimeSpan]::FromSeconds(9.375); $saut.RepeatBehavior = [System.Windows.Media.Animation.RepeatBehavior]::Forever
+            for ($j = 0; $j -le 5; $j++) {
+                $t0 = $j * 1.875
+                $bas = New-Object System.Windows.Media.Animation.EasingDoubleKeyFrame(($Y[$j % 5] - 30), [System.Windows.Media.Animation.KeyTime]::FromTimeSpan([TimeSpan]::FromSeconds($t0)))
+                $e1 = New-Object System.Windows.Media.Animation.QuadraticEase; $e1.EasingMode = 'EaseIn'; $bas.EasingFunction = $e1
+                $saut.KeyFrames.Add($bas)
+                if ($j -lt 5) {
+                    $haut = New-Object System.Windows.Media.Animation.EasingDoubleKeyFrame(([math]::Min($Y[$j % 5], $Y[($j + 1) % 5]) - 180), [System.Windows.Media.Animation.KeyTime]::FromTimeSpan([TimeSpan]::FromSeconds($t0 + 0.94)))
+                    $e2 = New-Object System.Windows.Media.Animation.QuadraticEase; $e2.EasingMode = 'EaseOut'; $haut.EasingFunction = $e2
+                    $saut.KeyFrames.Add($haut)
+                }
+            }
+            [System.Windows.Media.Animation.Storyboard]::SetTarget($saut, $cube)
+            [System.Windows.Media.Animation.Storyboard]::SetTargetProperty($saut, (New-Object System.Windows.PropertyPath $script:PY))
+            $sb.Children.Add($saut)
+            $sb.Children.Add((Anim $cube $script:PR 0 450 0 9.375))
+            if ($vif) {
+                for ($i = 0; $i -lt 16; $i++) {
+                    $e = New-Object System.Windows.Shapes.Rectangle
+                    $e.Width = 4; $e.Height = 4; $e.Fill = Pinceau $or 0x99; Transfo $e
+                    Poser $s $e (($i * 83) % 1280) 720
+                    $sb.Children.Add((Anim $e $script:PY 0 -230 ($i * 0.25) 4))
+                    $sb.Children.Add((Anim $e 'Opacity' 1 0 ($i * 0.25) 4))
+                }
+            }
+        }
+        'protocole' {
+            $grille = ''
+            for ($x = 64; $x -lt 1280; $x += 64) { $grille += " M$x 0 V720" }
+            for ($y = 64; $y -lt 720; $y += 64) { $grille += " M0 $y H1280" }
+            [void](Trace $s $grille $or 0x14 1)
+            $scan = Calque $s 0 -90 1280 82
+            [void](Aplat $scan 'M0 0 H1280 V80 H0 Z' (Degrade $or 0 0x38))
+            [void](Trace $scan 'M0 80 H1280' $or 0x99 2)
+            $sb.Children.Add((Anim $scan $script:PY 0 900 0 5.6))
+            $cx = 680; $cy = 330
+            $arcs = Calque $s ($cx - 160) ($cy - 160) 320 320
+            [void](Trace $arcs 'M300 160 A140 140 0 0 1 216 289 M160 300 A140 140 0 0 1 31 216 M20 160 A140 140 0 0 1 104 31 M160 20 A140 140 0 0 1 289 104' $or 0x73 3)
+            $sb.Children.Add((Anim $arcs $script:PR 0 360 0 15))
+            $pointilles = Calque $s ($cx - 110) ($cy - 110) 220 220
+            [void](Trace $pointilles 'M110 0 A110 110 0 1 1 109.9 0 Z' $or 0x4D 2 '3 5')
+            $sb.Children.Add((Anim $pointilles $script:PR 360 0 0 6))
+            [void](Trace $s ('M{0} {1} h28 M{2} {1} h28 M{3} {4} v28 M{3} {5} v28' -f ($cx - 40), $cy, ($cx + 12), $cx, ($cy - 40), ($cy + 12)) $or 0xB3 2)
+            [void](Rond $s $cx $cy 3 (Pinceau $or 0xE6))
+            [void](Trace $s 'M120 40 H40 V120 M1160 40 H1240 V120 M120 680 H40 V600 M1160 680 H1240 V600' $or 0x80 3)
+            $losange = Calque $s ($cx - 14) ($cy - 224) 28 28
+            [void](Aplat $losange 'M14 0 L28 14 L14 28 L0 14 Z' (Pinceau $or 0x99))
+            $sb.Children.Add((Anim $losange 'Opacity' 1 0.25 0 1.1 $true))
+        }
+        'tribune' {
+            foreach ($cote in @(@(120, 1), @(1160, -1))) {
+                $f = Calque $s ($cote[0] - 200) -40 400 900 0.5 0
+                [void](Aplat $f 'M190 0 L30 900 L370 900 L210 0 Z' (Degrade $tx 0x29 0))
+                $f.RenderTransform.Children[1].Angle = 26 * $cote[1]
+                $sb.Children.Add((Doux (Anim $f $script:PR (20 * $cote[1]) (33 * $cote[1]) 0 (6 + ($cote[1] + 1)) $true)))
+            }
+            [void](Trace $s 'M70 50 H1210 V670 H70 Z M640 50 V670 M70 210 H250 V510 H70 M1210 210 H1030 V510 H1210 M70 300 H130 V420 H70 M1210 300 H1150 V420 H1210 M640 250 A110 110 0 1 1 639.9 250 Z' $or 0x4D 2.5)
+            $J = @(@(300, 200), @(480, 520), @(700, 260), @(880, 480), @(1060, 330), @(560, 380))
+            $i = 0
+            foreach ($j in $J) {
+                $e = Rond $s $j[0] $j[1] 9 (Pinceau $or 0x66)
+                $sb.Children.Add((Doux (Anim $e $script:PX -6 6 0 (1.6 + $i * 0.2) $true)))
+                $sb.Children.Add((Doux (Anim $e $script:PY -4 4 0 (2.1 + $i * 0.15) $true)))
+                $i++
+            }
+            $chemin = 'M' + (($J + , $J[0] | ForEach-Object { '{0} {1}' -f $_[0], $_[1] }) -join ' L')
+            $halo = Rond $s 0 0 40 (Lueur $tx 0x59)
+            $balle = Rond $s 0 0 7 (Pinceau $tx)
+            SurChemin $sb $halo $chemin 9.6
+            SurChemin $sb $balle $chemin 9.6
+        }
+        'fairway' {
+            foreach ($n in 0, 1, 2) {
+                $d = 'M0 720'
+                $onde = 1280 / (2 + $n)
+                for ($x = 0; $x -le 2560; $x += 20) { $d += (' L{0} {1}' -f $x, [int](560 + $n * 50 + 30 * [math]::Sin(2 * [math]::PI * $x / $onde + $n))) }
+                $d += ' L2560 720 Z'
+                $c = Calque $s 0 0 2560 720
+                [void](Aplat $c $d (Pinceau $or (0x12 + $n * 0x0F)))
+                $sb.Children.Add((Anim $c $script:PX 0 -1280 0 (90 - $n * 25)))
+            }
+            $fx = 720; $fy = 610
+            [void](Trace $s ('M{0} {1} V300' -f $fx, $fy) $or 0xCC 4)
+            $drapeau = Calque $s $fx 300 100 60 0 0.5
+            [void](Aplat $drapeau 'M0 0 L100 32 L0 60 Z' (Pinceau $or 0xBF))
+            $sb.Children.Add((Doux (Anim $drapeau $script:PSY 1 0.78 0 0.9 $true)))
+            $sb.Children.Add((Doux (Anim $drapeau $script:PR -4 5 0 1.3 $true)))
+            [void](Aplat $s ('M{0} {1} A34 9 0 1 0 {2} {1} A34 9 0 1 0 {0} {1} Z' -f ($fx - 34), ($fy + 4), ($fx + 34)) (Pinceau $or 0x80))
+            $courbe = 'M400 610 Q550 -150 700 600'
+            [void](Trace $s $courbe $or 0x4D 2.5 '4 5')
+            $ombre = Rond $s 0 0 12 (Lueur $tx 0x66)
+            $balle = Rond $s 0 0 9 (Pinceau '#FFFFFFFF') (Pinceau $or 0x80) 1.5
+            SurChemin $sb $ombre $courbe 3.6 0 4.5
+            SurChemin $sb $balle $courbe 3.6 0 4.5
+        }
+        'parquet' {
+            $lames = ''
+            for ($y = 0; $y -lt 720; $y += 36) { $lames += " M0 $y H1280" }
+            [void](Trace $s $lames $tx 0x0F 1)
+            [void](Aplat $s 'M60 270 H290 V450 H60 Z M990 270 H1220 V450 H990 Z' (Pinceau $or 0x1F))
+            [void](Trace $s 'M60 60 H1220 V660 H60 Z M640 60 V660 M640 270 A90 90 0 1 1 639.9 270 Z M60 270 H290 V450 H60 M1220 270 H990 V450 H1220 M60 100 A260 260 0 0 1 60 620 M1220 100 A260 260 0 0 0 1220 620' $or 0x61 3)
+            $chemin = 'M480 600 L600 500 L720 600 L650 440 L720 360'
+            $ballon = Calque $s 0 0 0 0
+            $b = Rond $ballon 0 0 24 (Pinceau $or) (Pinceau '#FF000000' 0x59) 2
+            [void](Trace $ballon 'M-24 0 H24 M0 -24 V24' '#FF000000' 0x59 2)
+            SurChemin $sb $ballon $chemin 2.8 0 3.2
+            $sb.Children.Add((Doux (Anim $b $script:PSX 1 1.28 0 0.2 $true)))
+            $sb.Children.Add((Doux (Anim $b $script:PSY 1 1.28 0 0.2 $true)))
+            $onde = Rond $s 720 360 30 $null (Pinceau $or 0xB3) 4
+            $g = New-Object System.Windows.Media.Animation.ParallelTimeline
+            $g.Duration = [TimeSpan]::FromSeconds(3.2); $g.RepeatBehavior = [System.Windows.Media.Animation.RepeatBehavior]::Forever
+            $g.Children.Add((Anim $onde $script:PSX 0.6 2.6 2.8 0.4 $false $false))
+            $g.Children.Add((Anim $onde $script:PSY 0.6 2.6 2.8 0.4 $false $false))
+            $g.Children.Add((Anim $onde 'Opacity' 1 0 2.8 0.4 $false $false))
+            $onde.Opacity = 0
+            $sb.Children.Add($g)
+        }
+        'tapis' {
+            [void](Rond $s 640 360 330 (Pinceau $or 0x2E))
+            [void](Rond $s 640 360 290 (Pinceau $fond))
+            for ($i = 0; $i -lt 4; $i++) {
+                $r = Rond $s 640 360 300 $null (Pinceau $or 0x80) 3
+                $sb.Children.Add((Anim $r $script:PSX 0.13 1 ($i * 0.72) 2.86))
+                $sb.Children.Add((Anim $r $script:PSY 0.13 1 ($i * 0.72) 2.86))
+                $sb.Children.Add((Anim $r 'Opacity' 1 0 ($i * 0.72) 2.86))
+            }
+            $bord = Calque $s 290 10 700 700
+            [void](Trace $bord 'M350 0 A350 350 0 1 1 349.9 0 Z' $tx 0x40 2 '9 11')
+            $sb.Children.Add((Anim $bord $script:PR 0 360 0 42))
+            $centre = Rond $s 640 360 34 (Pinceau $or 0xCC)
+            $sb.Children.Add((Doux (Anim $centre $script:PSX 1 1.1 0 1 $true)))
+            $sb.Children.Add((Doux (Anim $centre $script:PSY 1 1.1 0 1 $true)))
+            [void](Trace $s 'M590 360 H615 M665 360 H690' $tx 0x80 5)
+        }
+        'ardoise' {
+            [void](Rond $s 400 300 600 (Lueur $tx 0x0D))
+            $axes = 'M100 620 H1200 M140 670 V70'
+            for ($x = 240; $x -lt 1200; $x += 100) { $axes += " M$x 614 V626" }
+            [void](Trace $s $axes $tx 0x59 2.5)
+            $sinus = 'M140 360'
+            for ($x = 150; $x -le 1730; $x += 10) { $sinus += (' L{0} {1}' -f $x, [int](360 - 90 * [math]::Sin(($x - 140) / 530 * 2 * [math]::PI))) }
+            $zone = New-Object System.Windows.Controls.Canvas
+            $zone.Width = 1280; $zone.Height = 720
+            $zone.Clip = New-Object System.Windows.Media.RectangleGeometry((New-Object System.Windows.Rect(140, 0, 1060, 720)))
+            Poser $s $zone 0 0
+            $vague = Calque $zone 0 0 1800 720
+            [void](Trace $vague $sinus $or 0x73 3 '3.3 4')
+            $sb.Children.Add((Anim $vague $script:PX 0 -530 0 3.5))
+            $parabole = Trace $s 'M260 140 Q640 1080 1020 140' $or 0xE6 3.5
+            SeDessine $sb $parabole 1150 4 7
+            $point = Rond $s 0 0 7 (Pinceau $or)
+            $halo = Rond $s 0 0 36 (Lueur $or 0x80)
+            SurChemin $sb $halo 'M260 140 Q640 1080 1020 140' 4 0 7
+            SurChemin $sb $point 'M260 140 Q640 1080 1020 140' 4 0 7
+            [void](Texte $s 'f(x) = x²' 560 96 30 (Pinceau $tx 0x59))
+            [void](Texte $s 'sin x' 700 226 30 (Pinceau $tx 0x59))
+        }
+        'quadrille' {
+            $grille = ''
+            for ($x = 40; $x -lt 1280; $x += 40) { $grille += " M$x 0 V720" }
+            for ($y = 40; $y -lt 720; $y += 40) { $grille += " M0 $y H1280" }
+            [void](Trace $s $grille $or 0x1A 1)
+            [void](Trace $s 'M120 0 V720' '#FFD63031' 0x73 2)
+            $pts = @(@(470, 600), @(530, 530), @(590, 560), @(650, 420), @(710, 450), @(770, 300), @(820, 330))
+            [void](Aplat $s ('M470 640 L' + (($pts | ForEach-Object { '{0} {1}' -f $_[0], $_[1] }) -join ' L') + ' L820 640 Z') (Pinceau $or 0x1A))
+            [void](Trace $s 'M450 640 H840' $or 0x59 2)
+            $ligne = Trace $s ('M' + (($pts | ForEach-Object { '{0} {1}' -f $_[0], $_[1] }) -join ' L')) $or 0xD9 3.5
+            SeDessine $sb $ligne 820 4 6
+            foreach ($q in $pts) { [void](Rond $s $q[0] $q[1] 6 (Pinceau $or)) }
+            $i = 0
+            foreach ($f in @(@('π ≈ 3,14', 480, 150), @('a² + b² = c²', 560, 210), @('∑', 720, 140), @('√2', 790, 230))) {
+                $t = Texte $s $f[0] $f[1] $f[2] 28 (Pinceau $or 0x4D)
+                $sb.Children.Add((Doux (Anim $t $script:PY -14 14 0 (3 + $i * 0.6) $true)))
+                $i++
+            }
+        }
+        'eprouvette' {
+            $fx = 680
+            $fiole = ('M{0} 250 V380 L{1} 590 Q{2} 630 {3} 630 H{4} Q{5} 630 {6} 590 L{7} 380 V250 Z' -f ($fx - 26), ($fx - 120), ($fx - 128), ($fx - 92), ($fx + 92), ($fx + 128), ($fx + 120), ($fx + 26))
+            $dedans = New-Object System.Windows.Controls.Canvas
+            $dedans.Width = 1280; $dedans.Height = 720; $dedans.Clip = Geo $fiole
+            Poser $s $dedans 0 0
+            $d = 'M0 720'
+            for ($x = 0; $x -le 640; $x += 10) { $d += (' L{0} {1}' -f ($fx - 200 + $x), [int](520 + 8 * [math]::Sin($x / 160 * 2 * [math]::PI))) }
+            $d += (' L{0} 720 Z' -f ($fx + 440))
+            $liquide = Calque $dedans 0 0 1280 720
+            [void](Aplat $liquide $d (Pinceau $or 0x4D))
+            $sb.Children.Add((Anim $liquide $script:PX 0 -160 0 1.8))
+            for ($i = 0; $i -lt 10; $i++) {
+                $b = Rond $dedans ($fx - 70 + ($i * 37) % 140) 620 (4 + ($i % 3) * 2) $null (Pinceau $or 0xB3) 2
+                $sb.Children.Add((Anim $b $script:PY 0 -130 ($i * 0.25) 2.5))
+                $sb.Children.Add((Anim $b 'Opacity' 1 0 ($i * 0.25) 2.5))
+            }
+            [void](Trace $s $fiole $or 0x80 3)
+            [void](Trace $s ('M{0} 250 H{1}' -f ($fx - 40), ($fx + 40)) $or 0x80 3)
+            if ($vif) {
+                for ($i = 0; $i -lt 8; $i++) {
+                    $b = Rond $s ($fx + ($i % 3 - 1) * 12) 240 (3 + $i % 4) $null (Pinceau $or 0x80) 1.5
+                    $sb.Children.Add((Anim $b $script:PY 0 -190 ($i * 0.42) 3.4))
+                    $sb.Children.Add((Doux (Anim $b $script:PX -18 18 0 (1.2 + $i * 0.1) $true)))
+                    $sb.Children.Add((Anim $b 'Opacity' 1 0 ($i * 0.42) 3.4))
+                }
+            }
+            $mol = Calque $s 920 60 260 220
+            $hexa = {
+                param([double]$cx, [double]$cy, [double]$r)
+                $pts = for ($j = 0; $j -lt 6; $j++) { $a = [math]::PI / 6 + $j * [math]::PI / 3; '{0} {1}' -f [int]($cx + $r * [math]::Cos($a)), [int]($cy + $r * [math]::Sin($a)) }
+                return 'M' + ($pts -join ' L') + ' Z'
+            }
+            [void](Trace $mol ((& $hexa 80 90 50) + ' ' + (& $hexa 167 90 50) + ' ' + (& $hexa 123 165 50)) $or 0x8C 3)
+            foreach ($a in @(@(80, 40), @(217, 65), @(37, 115), @(167, 140))) {
+                $at = Rond $mol $a[0] $a[1] 7 (Pinceau $or)
+                $sb.Children.Add((Anim $at 'Opacity' 1 0.35 ($a[0] / 100) 1.4 $true))
+            }
+            $sb.Children.Add((Anim $mol $script:PR 0 360 0 60))
+        }
+        'silicium' {
+            $pistes = @('M0 140 H220 L300 220 H520', 'M0 600 H160 L260 500 H440', 'M1280 110 H1080 L1000 190 H860',
+                        'M1280 600 H1120 L1040 680 H800', 'M300 0 V80 L380 160 V330', 'M980 720 V640 L900 560 H760',
+                        'M1280 330 H1200', 'M0 400 H90 L140 350')
+            $fins = @(@(520, 220), @(440, 500), @(860, 190), @(800, 680), @(380, 330), @(760, 560), @(1200, 330), @(140, 350))
+            foreach ($d in $pistes) { [void](Trace $s $d $or 0x47 3) }
+            foreach ($f in $fins) { [void](Rond $s $f[0] $f[1] 8 (Pinceau $or 0x80)); [void](Rond $s $f[0] $f[1] 3 (Pinceau $fond)) }
+            for ($i = 0; $i -lt $pistes.Count; $i++) {
+                $halo = Rond $s 0 0 30 (Lueur $or 0x8C)
+                $point = Rond $s 0 0 3.5 (Pinceau '#FFFFFFFF')
+                $du = 3 + ($i % 3) * 1.1
+                SurChemin $sb $halo $pistes[$i] $du ($i * 0.45)
+                SurChemin $sb $point $pistes[$i] $du ($i * 0.45)
+            }
+            $cx = 560; $cy = 230
+            [void](Rond $s ($cx + 75) ($cy + 75) 110 (Lueur $or 0x33))
+            [void](Aplat $s ('M{0} {1} h150 v150 h-150 Z' -f $cx, $cy) (Pinceau $or 0x24))
+            [void](Trace $s ('M{0} {1} h150 v150 h-150 Z' -f $cx, $cy) $or 0x8C 3)
+            for ($i = 0; $i -lt 6; $i++) {
+                $x = $cx + 15 + $i * 24
+                $broche = Trace $s ('M{0} {1} v-22 M{0} {2} v22' -f $x, $cy, ($cy + 150)) $or 0xE6 3
+                $sb.Children.Add((Anim $broche 'Opacity' 1 0.35 ($i * 0.3) 0.8 $true))
+            }
+        }
+    }
+}
+
+# Un voile du côté du texte (à gauche) : le texte reste net quand le décor bouge derrière.
+function Voile($canvas, $p, [double]$L, [double]$H) {
+    $v = New-Object System.Windows.Shapes.Rectangle
+    $v.Width = $L * 0.56; $v.Height = $H
+    $g = New-Object System.Windows.Media.LinearGradientBrush
+    $g.StartPoint = New-Object System.Windows.Point(0, 0.5); $g.EndPoint = New-Object System.Windows.Point(1, 0.5)
+    $g.GradientStops.Add((New-Object System.Windows.Media.GradientStop((Coul ([string]$p.Fond) 0xC8), 0)))
+    $g.GradientStops.Add((New-Object System.Windows.Media.GradientStop((Coul ([string]$p.Fond) 0x80), 0.6)))
+    $g.GradientStops.Add((New-Object System.Windows.Media.GradientStop((Coul ([string]$p.Fond) 0), 1)))
+    $v.Fill = $g
+    Poser $canvas $v 0 0
+}
+
 function Effets($canvas, $p, [string]$fx, $fenetre) {
     if ($canvas.Tag -is [System.Windows.Media.Animation.Storyboard]) { try { $canvas.Tag.Stop($fenetre) } catch { } }
     $canvas.Children.Clear()
@@ -2260,6 +2771,14 @@ function Effets($canvas, $p, [string]$fx, $fenetre) {
     if ($L -lt 100 -or $H -lt 100) { $L = [double][System.Windows.SystemParameters]::PrimaryScreenWidth; $H = [double][System.Windows.SystemParameters]::PrimaryScreenHeight }
     $sb = New-Object System.Windows.Media.Animation.Storyboard
     $or = [string]$p.Or; $t2 = [string]$p.Texte2; $vert = [string]$p.Vert; $rouge = [string]$p.Rouge
+    # 1.102.0 : un thème à scène (jeux, sports, sciences) dessine sa scène à la place des halos et des particules.
+    if ($p.ContainsKey('Scene') -and $p.Scene) {
+        try { Scene $canvas $p ([string]$p.Scene) $fenetre $sb } catch { }
+        Voile $canvas $p $L $H
+        $canvas.Tag = $sb
+        $sb.Begin($fenetre, $true)
+        return
+    }
     # Le fond : un dégradé doux vers l'accent, en haut.
     $voile = New-Object System.Windows.Shapes.Rectangle
     $voile.Width = $L; $voile.Height = $H
@@ -2382,6 +2901,7 @@ function Effets($canvas, $p, [string]$fx, $fenetre) {
             }
         }
     }
+    Voile $canvas $p $L $H
     $canvas.Tag = $sb
     $sb.Begin($fenetre, $true)
 }
@@ -2429,88 +2949,116 @@ $xamlPrincipale = @"
       <Setter Property="Background" Value="{DynamicResource Carte}"/><Setter Property="BorderBrush" Value="{DynamicResource Ligne}"/><Setter Property="BorderThickness" Value="1"/>
       <Setter Property="CornerRadius" Value="22"/><Setter Property="Padding" Value="30,26"/>
     </Style>
+    <Style x:Key="Verre" TargetType="Border">
+      <Setter Property="Background" Value="{DynamicResource Verre}"/><Setter Property="BorderBrush" Value="{DynamicResource Ligne}"/><Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="26"/><Setter Property="Padding" Value="26,20"/>
+    </Style>
   </Window.Resources>
   <Grid>
     <Canvas x:Name="Decor" IsHitTestVisible="False" ClipToBounds="True"/>
-    <Grid Margin="48,34,48,30">
-      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-      <DockPanel>
-        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-          <Grid Width="44" Height="28"><Ellipse Stroke="{DynamicResource Or}" StrokeThickness="3"/><Ellipse Width="12" Height="12" Fill="{DynamicResource Or}"/></Grid>
-          <TextBlock Text="Vision" Margin="14,0,0,0" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" VerticalAlignment="Center"/>
-        </StackPanel>
-        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-          <Border x:Name="PastilleSon" Style="{StaticResource Pastille}"><TextBlock x:Name="TexteSon" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource Texte}"/></Border>
-          <Button x:Name="BoutonTheme" Style="{StaticResource Bouton2}" Height="40" FontSize="17" Margin="12,0,0,0" Padding="0"><TextBlock x:Name="TexteTheme" Margin="20,0"/></Button>
-          <Border Style="{StaticResource Pastille}"><TextBlock FontSize="17" Foreground="{DynamicResource Texte2}"><Run x:Name="Appareil"/><Run Text=" · "/><Run x:Name="Heure" FontWeight="SemiBold" Foreground="{DynamicResource Texte}"/></TextBlock></Border>
-        </StackPanel>
-      </DockPanel>
-      <Viewbox Grid.Row="1" StretchDirection="DownOnly" Margin="0,10">
-        <StackPanel Width="1180" HorizontalAlignment="Center" VerticalAlignment="Center">
-          <Grid Width="140" Height="140" HorizontalAlignment="Center" Margin="0,0,0,6">
-            <Ellipse x:Name="Anneau" Width="96" Height="96" Stroke="{DynamicResource Or}" StrokeThickness="3" RenderTransformOrigin="0.5,0.5"><Ellipse.RenderTransform><ScaleTransform/></Ellipse.RenderTransform></Ellipse>
-            <Ellipse Width="90" Height="90" Fill="{DynamicResource Haute}"/>
-            <Path Fill="{DynamicResource Or}" Data="M 8,18 H 36 A 4,4 0 0 1 40,22 V 40 A 4,4 0 0 1 36,44 H 8 A 4,4 0 0 1 4,40 V 22 A 4,4 0 0 1 8,18 Z" Width="44" Height="46" Stretch="None" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,4,0,0"/>
-            <Path Stroke="{DynamicResource Or}" StrokeThickness="5" Data="M 11,19 V 13 A 11,11 0 0 1 33,13 V 19" Width="44" Height="46" Stretch="None" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,4,0,0"/>
-          </Grid>
-          <TextBlock x:Name="Titre" FontSize="58" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"/>
-          <TextBlock x:Name="Motif" FontSize="24" Foreground="{DynamicResource Texte2}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="0,10,0,0"/>
-          <Border Style="{StaticResource CarteS}" HorizontalAlignment="Center" Margin="0,30,0,0" Padding="34,16">
-            <StackPanel Orientation="Horizontal">
-              <TextBlock x:Name="ReouvertureTexte" FontSize="22" Foreground="{DynamicResource Texte2}" VerticalAlignment="Bottom" Margin="0,0,18,12"/>
-              <TextBlock x:Name="ReouvertureHeure" FontSize="64" FontWeight="SemiBold" Foreground="{DynamicResource Or}"/>
-              <TextBlock x:Name="ReouvertureDans" FontSize="22" Foreground="{DynamicResource Texte3}" VerticalAlignment="Bottom" Margin="18,0,0,12"/>
+    <!-- 1.102.0 : la mise en page tient dans 1600 x 900, mise à l'échelle de l'écran. Les marges (6 % sur les côtés,
+         près de 7 % en haut et en bas) gardent tout dans la zone sûre d'une télé ; seul le décor va jusqu'aux bords. -->
+    <Viewbox Stretch="Uniform">
+      <Grid Width="1600" Height="900">
+        <Grid Margin="96,60,96,54">
+          <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+          <DockPanel>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+              <Grid Width="44" Height="28"><Ellipse Stroke="{DynamicResource Texte}" StrokeThickness="3"/><Ellipse Width="12" Height="12" Fill="{DynamicResource Or}"/></Grid>
+              <TextBlock Text="Vision" Margin="14,0,0,0" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" VerticalAlignment="Center"/>
             </StackPanel>
-          </Border>
-          <Border x:Name="CarteTaches" Visibility="Collapsed" Style="{StaticResource CarteS}" HorizontalAlignment="Center" MinWidth="520" MaxWidth="900" Margin="0,22,0,0" Padding="30,14">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+              <Border x:Name="PastilleSon" Style="{StaticResource Pastille}" Background="{DynamicResource Verre}"><TextBlock x:Name="TexteSon" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource Texte}"/></Border>
+              <Button x:Name="BoutonTheme" Style="{StaticResource Bouton2}" Height="40" FontSize="17" Margin="12,0,0,0" Padding="0"><TextBlock x:Name="TexteTheme" Margin="20,0"/></Button>
+              <Border Style="{StaticResource Pastille}" Background="{DynamicResource Verre}"><TextBlock FontSize="17" Foreground="{DynamicResource Texte2}"><Run x:Name="Appareil"/><Run Text=" · "/><Run x:Name="Heure" FontWeight="SemiBold" Foreground="{DynamicResource Texte}"/></TextBlock></Border>
+            </StackPanel>
+          </DockPanel>
+          <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="48"/><ColumnDefinition Width="520"/></Grid.ColumnDefinitions>
+            <StackPanel VerticalAlignment="Center" MaxWidth="680" HorizontalAlignment="Left">
+              <StackPanel Orientation="Horizontal">
+                <Grid Width="16" Height="16" VerticalAlignment="Center">
+                  <Ellipse x:Name="Anneau" Width="16" Height="16" Fill="{DynamicResource Or}" RenderTransformOrigin="0.5,0.5"><Ellipse.RenderTransform><ScaleTransform/></Ellipse.RenderTransform></Ellipse>
+                  <Ellipse Width="12" Height="12" Fill="{DynamicResource Or}"/>
+                </Grid>
+                <TextBlock x:Name="Titre" FontSize="24" Foreground="{DynamicResource Texte2}" Margin="14,0,0,0" VerticalAlignment="Center" TextWrapping="Wrap"/>
+              </StackPanel>
+              <TextBlock x:Name="Motif" FontSize="56" FontWeight="SemiBold" FontFamily="Segoe UI Variable Display, Segoe UI" LineHeight="62" Foreground="{DynamicResource Texte}" TextWrapping="Wrap" Margin="0,16,0,0"/>
+              <StackPanel Orientation="Horizontal" Margin="0,26,0,0">
+                <TextBlock x:Name="ReouvertureTexte" FontSize="26" Foreground="{DynamicResource Texte2}" VerticalAlignment="Bottom" Margin="0,0,20,22"/>
+                <TextBlock x:Name="ReouvertureHeure" FontSize="150" FontWeight="Light" FontFamily="Segoe UI Variable Display, Segoe UI" Foreground="{DynamicResource Or}" LineHeight="150" LineStackingStrategy="BlockLineHeight"/>
+                <TextBlock x:Name="ReouvertureDans" FontSize="26" Foreground="{DynamicResource Texte2}" VerticalAlignment="Bottom" Margin="20,0,0,22"/>
+              </StackPanel>
+              <Grid x:Name="ProgresFond" Width="520" Height="8" HorizontalAlignment="Left" Margin="0,18,0,0">
+                <Border CornerRadius="4" Background="{DynamicResource Ligne}"/>
+                <Border x:Name="Progres" CornerRadius="4" Background="{DynamicResource Or}" HorizontalAlignment="Left" Width="0"/>
+              </Grid>
+              <StackPanel Orientation="Horizontal" Margin="0,34,0,0">
+                <Button x:Name="BoutonDemander" Style="{StaticResource Bouton}" Height="62"><TextBlock x:Name="DemanderBoutonTexte" FontSize="22" Margin="36,0"/></Button>
+              </StackPanel>
+              <Border x:Name="EtatDemande" Visibility="Collapsed" Margin="0,18,0,0" Style="{StaticResource Verre}" Padding="18,12" HorizontalAlignment="Left" CornerRadius="16">
+                <StackPanel Orientation="Horizontal">
+                  <Ellipse x:Name="Point" Width="10" Height="10" Fill="{DynamicResource Or}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                  <TextBlock x:Name="EtatDemandeTexte" FontSize="18" Foreground="{DynamicResource Texte2}" TextWrapping="Wrap" MaxWidth="600"/>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+            <StackPanel Grid.Column="2" VerticalAlignment="Center">
+              <Border x:Name="CarteTaches" Visibility="Collapsed" Style="{StaticResource Verre}" Margin="0,0,0,16">
+                <StackPanel>
+                  <DockPanel>
+                    <TextBlock x:Name="TachesNombre" DockPanel.Dock="Right" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource Texte2}"/>
+                    <TextBlock x:Name="TachesTitre" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource Texte2}"/>
+                  </DockPanel>
+                  <TextBlock x:Name="TachesListe" FontSize="22" Foreground="{DynamicResource Texte}" TextWrapping="Wrap" LineHeight="36" Margin="0,8,0,0"/>
+                </StackPanel>
+              </Border>
+              <WrapPanel x:Name="Widgets" Width="536" Margin="0,0,-16,0"/>
+            </StackPanel>
+          </Grid>
+          <DockPanel Grid.Row="2">
+            <TextBlock x:Name="Protege" DockPanel.Dock="Right" FontSize="16" Foreground="{DynamicResource Texte3}"/>
+            <TextBlock x:Name="Ctrl" FontSize="16" Foreground="{DynamicResource Texte3}"/>
+          </DockPanel>
+        </Grid>
+      </Grid>
+    </Viewbox>
+    <!-- La demande de temps s'ouvre par-dessus, au bouton ; la carte « Ouvrir » (code de gestion) reste cachée (1.101.0). -->
+    <Border x:Name="Demande" Visibility="Collapsed" Background="#CC000000">
+      <Viewbox StretchDirection="DownOnly" Margin="40">
+        <Grid Width="640">
+          <Border x:Name="CarteDemande" Style="{StaticResource CarteS}">
             <StackPanel>
-              <TextBlock x:Name="TachesTitre" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource Or}"/>
-              <TextBlock x:Name="TachesListe" FontSize="22" Foreground="{DynamicResource Texte}" TextWrapping="Wrap" LineHeight="34" Margin="0,6,0,0"/>
+              <DockPanel>
+                <Button x:Name="FermerDemande" DockPanel.Dock="Right" Style="{StaticResource Bouton2}" Height="42" FontSize="17"><TextBlock x:Name="FermerDemandeTexte" Margin="20,0"/></Button>
+                <TextBlock x:Name="DemanderTitre" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" VerticalAlignment="Center"/>
+              </DockPanel>
+              <TextBlock x:Name="DemanderAide" FontSize="17" Foreground="{DynamicResource Texte2}" TextWrapping="Wrap" Margin="0,8,0,18"/>
+              <WrapPanel x:Name="ChoixTemps" Margin="0,0,0,14"/>
+              <TextBox x:Name="AutreMinutes" Visibility="Collapsed" FontSize="18" Padding="12,10" Margin="0,0,0,12" MaxLength="3" Background="{DynamicResource Fond}" Foreground="{DynamicResource Texte}" BorderBrush="{DynamicResource Ligne}" CaretBrush="{DynamicResource Or}"/>
+              <Grid Margin="0,0,0,16">
+                <TextBox x:Name="MotifDemande" FontSize="18" Padding="14,12" MaxLength="140" Background="{DynamicResource Fond}" Foreground="{DynamicResource Texte}" BorderBrush="{DynamicResource Ligne}" CaretBrush="{DynamicResource Or}"/>
+                <TextBlock x:Name="MotifIndice" FontSize="18" Margin="17,13,0,0" Foreground="{DynamicResource Texte3}" IsHitTestVisible="False"/>
+              </Grid>
+              <Button x:Name="Envoyer" Style="{StaticResource Bouton}"><TextBlock x:Name="EnvoyerTexte"/></Button>
             </StackPanel>
           </Border>
-          <Grid Margin="0,30,0,0">
-            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="28"/><ColumnDefinition/></Grid.ColumnDefinitions>
-            <Border x:Name="CarteDemande" Grid.ColumnSpan="3" HorizontalAlignment="Center" MinWidth="560" Style="{StaticResource CarteS}">
-              <StackPanel>
-                <TextBlock x:Name="DemanderTitre" FontSize="24" FontWeight="SemiBold" Foreground="{DynamicResource Texte}"/>
-                <TextBlock x:Name="DemanderAide" FontSize="17" Foreground="{DynamicResource Texte2}" TextWrapping="Wrap" Margin="0,6,0,18"/>
-                <WrapPanel x:Name="ChoixTemps" Margin="0,0,0,14"/>
-                <TextBox x:Name="AutreMinutes" Visibility="Collapsed" FontSize="18" Padding="12,10" Margin="0,0,0,12" MaxLength="3" Background="{DynamicResource Fond}" Foreground="{DynamicResource Texte}" BorderBrush="{DynamicResource Ligne}" CaretBrush="{DynamicResource Or}"/>
-                <Grid Margin="0,0,0,16">
-                  <TextBox x:Name="MotifDemande" FontSize="18" Padding="14,12" MaxLength="140" Background="{DynamicResource Fond}" Foreground="{DynamicResource Texte}" BorderBrush="{DynamicResource Ligne}" CaretBrush="{DynamicResource Or}"/>
-                  <TextBlock x:Name="MotifIndice" FontSize="18" Margin="17,13,0,0" Foreground="{DynamicResource Texte3}" IsHitTestVisible="False"/>
-                </Grid>
-                <Button x:Name="Envoyer" Style="{StaticResource Bouton}"><TextBlock x:Name="EnvoyerTexte"/></Button>
-                <Border x:Name="EtatDemande" Visibility="Collapsed" Margin="0,16,0,0" Background="{DynamicResource Fond}" BorderBrush="{DynamicResource Ligne}" BorderThickness="1" CornerRadius="12" Padding="16,12">
-                  <StackPanel Orientation="Horizontal">
-                    <Ellipse x:Name="Point" Width="10" Height="10" Fill="{DynamicResource Or}" VerticalAlignment="Center" Margin="0,0,12,0"/>
-                    <TextBlock x:Name="EtatDemandeTexte" FontSize="17" Foreground="{DynamicResource Texte2}" TextWrapping="Wrap" MaxWidth="440"/>
-                  </StackPanel>
-                </Border>
-              </StackPanel>
-            </Border>
-            <!-- 1.101.0 : plus de code de gestion sur l'écran de blocage (carte gardée, toujours cachée, pour les FindName). -->
-            <Border x:Name="CarteOuvrir" Grid.Column="2" Visibility="Collapsed" Style="{StaticResource CarteS}">
-              <StackPanel>
-                <TextBlock x:Name="OuvrirTitre" FontSize="24" FontWeight="SemiBold" Foreground="{DynamicResource Texte}"/>
-                <TextBlock x:Name="OuvrirAide" FontSize="17" Foreground="{DynamicResource Texte2}" TextWrapping="Wrap" Margin="0,6,0,18"/>
-                <WrapPanel x:Name="ChoixOuvrir" Margin="0,0,0,14"/>
-                <Grid Margin="0,0,0,16">
-                  <PasswordBox x:Name="Code" FontSize="22" Padding="14,10" MaxLength="32" Background="{DynamicResource Fond}" Foreground="{DynamicResource Or}" BorderBrush="{DynamicResource Ligne}" CaretBrush="{DynamicResource Or}"/>
-                  <TextBlock x:Name="CodeIndice" FontSize="18" Margin="17,13,0,0" Foreground="{DynamicResource Texte3}" IsHitTestVisible="False"/>
-                </Grid>
-                <Button x:Name="Ouvrir" Style="{StaticResource Bouton2}"><TextBlock x:Name="OuvrirTexte"/></Button>
-                <TextBlock x:Name="CodeNote" Visibility="Collapsed" FontSize="17" TextWrapping="Wrap" Margin="2,14,0,0"/>
-              </StackPanel>
-            </Border>
-          </Grid>
-        </StackPanel>
+          <Border x:Name="CarteOuvrir" Visibility="Collapsed" Style="{StaticResource CarteS}">
+            <StackPanel>
+              <TextBlock x:Name="OuvrirTitre" FontSize="24" FontWeight="SemiBold" Foreground="{DynamicResource Texte}"/>
+              <TextBlock x:Name="OuvrirAide" FontSize="17" Foreground="{DynamicResource Texte2}" TextWrapping="Wrap" Margin="0,6,0,18"/>
+              <WrapPanel x:Name="ChoixOuvrir" Margin="0,0,0,14"/>
+              <Grid Margin="0,0,0,16">
+                <PasswordBox x:Name="Code" FontSize="22" Padding="14,10" MaxLength="32" Background="{DynamicResource Fond}" Foreground="{DynamicResource Or}" BorderBrush="{DynamicResource Ligne}" CaretBrush="{DynamicResource Or}"/>
+                <TextBlock x:Name="CodeIndice" FontSize="18" Margin="17,13,0,0" Foreground="{DynamicResource Texte3}" IsHitTestVisible="False"/>
+              </Grid>
+              <Button x:Name="Ouvrir" Style="{StaticResource Bouton2}"><TextBlock x:Name="OuvrirTexte"/></Button>
+              <TextBlock x:Name="CodeNote" Visibility="Collapsed" FontSize="17" TextWrapping="Wrap" Margin="2,14,0,0"/>
+            </StackPanel>
+          </Border>
+        </Grid>
       </Viewbox>
-      <DockPanel Grid.Row="2">
-        <TextBlock x:Name="Protege" DockPanel.Dock="Right" FontSize="16" Foreground="{DynamicResource Texte3}"/>
-        <TextBlock x:Name="Ctrl" FontSize="16" Foreground="{DynamicResource Texte3}"/>
-      </DockPanel>
-    </Grid>
+    </Border>
     <Border x:Name="Themes" Visibility="Collapsed" Background="#CC000000">
       <Border Style="{StaticResource CarteS}" MaxWidth="1100" MaxHeight="760" Margin="60" VerticalAlignment="Center">
         <DockPanel>
@@ -2624,6 +3172,9 @@ function Textes {
     $f.FindName('Protege').Text = (Txt 'verrou_ecran.protege') + ' · Vision ' + [string](Prop $script:Etat 'version' '')
     $f.FindName('ThemesTitre').Text = Txt 'verrou_ecran.theme'
     $f.FindName('FermerThemesTexte').Text = Txt 'verrou_ecran.fermer'
+    $f.FindName('FermerDemandeTexte').Text = Txt 'verrou_ecran.fermer'
+    $f.FindName('DemanderBoutonTexte').Text = Txt 'verrou_ecran.demander_titre'
+    $f.FindName('BoutonDemander').Visibility = $(if ([bool](Prop $script:Etat 'demandes' $true)) { 'Visible' } else { 'Collapsed' })
     $f.FindName('Appareil').Text = [string](Prop $script:Etat 'appareil' $env:COMPUTERNAME)
     $f.FindName('CarteDemande').Visibility = $(if ([bool](Prop $script:Etat 'demandes' $true)) { 'Visible' } else { 'Collapsed' })
     $f.FindName('PastilleSon').Visibility = $(if ([bool](Prop $script:Etat 'couper_son' $true)) { 'Visible' } else { 'Collapsed' })
@@ -2638,7 +3189,43 @@ function Textes {
         $t = Puce $p (Txt 'verrou_ecran.min' @{ n = $m }) $m { param($v) $script:ChoixOuvrir = [int]$v }
         if ($m -eq $script:ChoixOuvrir) { $t.IsChecked = $true }
     }
+    Widgets
     foreach ($a in $script:Fenetres) { if ($a -ne $f) { RemplirAutre $a } }
+}
+
+# 1.102.0 : les widgets de droite. D'abord l'heure (toujours là), puis ceux que Home Assistant donne à cet appareil
+# (l'agent les dépose dans verrou.json). Deux par ligne ; un dernier tout seul prend toute la largeur.
+function TexteW([string]$t, [double]$taille, [string]$couleur, [bool]$gras = $false) {
+    $b = New-Object System.Windows.Controls.TextBlock
+    $b.Text = $t; $b.FontSize = $taille; $b.Foreground = $script:Principale.Resources[$couleur]; $b.TextWrapping = 'Wrap'
+    if ($gras) { $b.FontWeight = 'SemiBold' }
+    return $b
+}
+function Widgets {
+    $f = $script:Principale
+    $p = $f.FindName('Widgets'); $p.Children.Clear()
+    $liste = @([pscustomobject]@{ id = 'horloge' }) + @(@(Prop $script:Etat 'widgets' @()) | Select-Object -First 4)
+    $n = $liste.Count
+    for ($i = 0; $i -lt $n; $i++) {
+        $w = $liste[$i]
+        $b = New-Object System.Windows.Controls.Border
+        $b.Style = $f.Resources['Verre']; $b.Margin = '0,0,16,16'
+        $b.Width = $(if ($i -eq $n - 1 -and $n % 2 -eq 1) { 520 } else { 252 })
+        $pile = New-Object System.Windows.Controls.StackPanel
+        if ([string](Prop $w 'id' '') -eq 'horloge') {
+            $pile.Children.Add((TexteW (Txt 'verrou_ecran.maintenant') 16 'Texte2' $true)) | Out-Null
+            $script:WHeure = TexteW '' 36 'Texte' $true; $script:WHeure.FontFamily = 'Segoe UI Variable Display, Segoe UI'
+            $script:WDate = TexteW '' 17 'Texte2'
+            $pile.Children.Add($script:WHeure) | Out-Null; $pile.Children.Add($script:WDate) | Out-Null
+        } else {
+            $pile.Children.Add((TexteW ([string](Prop $w 'titre' '')) 16 'Texte2' $true)) | Out-Null
+            $v = TexteW ([string](Prop $w 'valeur' '')) 36 'Texte' $true; $v.FontFamily = 'Segoe UI Variable Display, Segoe UI'
+            $pile.Children.Add($v) | Out-Null
+            foreach ($l in @(Prop $w 'lignes' @())) { $pile.Children.Add((TexteW ([string][char]0x2022 + '  ' + [string]$l) 17 'Texte2')) | Out-Null }
+        }
+        $b.Child = $pile
+        $p.Children.Add($b) | Out-Null
+    }
 }
 
 # 1.100.0 : les autres écrans disent la même chose que l'écran principal (titre, raison, heure de réouverture), dans
@@ -2669,7 +3256,15 @@ function Rafraichir {
     $f.FindName('TachesTitre').Text = Txt 'verrou_ecran.taches'
     $f.FindName('TachesListe').Text = (($taches | ForEach-Object { [char]0x2022 + '  ' + $_ }) -join "`n")
     $f.FindName('CarteTaches').Visibility = $(if ($taches.Count -gt 0) { 'Visible' } else { 'Collapsed' })
+    $f.FindName('TachesNombre').Text = [string]$taches.Count
+    if ($null -ne $script:WHeure) { $script:WHeure.Text = $heure; $script:WDate.Text = (Get-Date).ToString('dddd d MMMM') }
     $r = [double](Prop $script:Etat 'reouverture' 0)
+    # La barre avance du début du blocage (vu par cet écran) jusqu'à la réouverture.
+    if ($r -gt $maintenant) {
+        $total = [math]::Max(60, $r - $script:DebutEpoch)
+        $f.FindName('Progres').Width = 520 * [math]::Min(1, [math]::Max(0.02, ($maintenant - $script:DebutEpoch) / $total))
+        $f.FindName('ProgresFond').Visibility = 'Visible'
+    } else { $f.FindName('ProgresFond').Visibility = 'Collapsed' }
     if ($r -gt $maintenant) {
         $f.FindName('ReouvertureTexte').Text = Txt 'verrou_ecran.reouverture'
         $f.FindName('ReouvertureHeure').Text = [string](Prop $script:Etat 'reouverture_texte' '')
@@ -2715,6 +3310,7 @@ function Envoyer {
         Set-Content -Path (Join-Path $Dossier ('demande-{0}.json' -f [DateTime]::UtcNow.Ticks)) -Value $json -Encoding UTF8
         $script:EnvoiA = Get-Date
         $f.FindName('MotifDemande').Text = ''
+        $f.FindName('Demande').Visibility = 'Collapsed'
     } catch { }
     Rafraichir
 }
@@ -2839,6 +3435,8 @@ function Colorer($w) {
         $w.Resources[$k] = (Pinceau ([string]$p[$k])).psobject.BaseObject
     }
     $w.Resources['Voile'] = (Pinceau ([string]$p.Or) 0x22).psobject.BaseObject
+    # 1.102.0 : les cartes et widgets, presque opaques, posés sur le décor animé.
+    $w.Resources['Verre'] = (Pinceau ([string]$p.Carte) 0xE0).psobject.BaseObject
     $w.Background = $w.Resources['Fond']
 }
 function Placer($w) {
@@ -2913,6 +3511,8 @@ $f.FindName('Code').Add_PasswordChanged({ param($s, $e) $script:Principale.FindN
 $f.FindName('MotifDemande').Add_TextChanged({ param($s, $e) $script:Principale.FindName('MotifIndice').Visibility = $(if ($s.Text) { 'Collapsed' } else { 'Visible' }) })
 $f.FindName('BoutonTheme').Add_Click({ ListeThemes; $script:Principale.FindName('Themes').Visibility = 'Visible' })
 $f.FindName('FermerThemes').Add_Click({ $script:Principale.FindName('Themes').Visibility = 'Collapsed' })
+$f.FindName('BoutonDemander').Add_Click({ $script:Principale.FindName('Demande').Visibility = 'Visible'; [void]$script:Principale.FindName('MotifDemande').Focus() })
+$f.FindName('FermerDemande').Add_Click({ $script:Principale.FindName('Demande').Visibility = 'Collapsed' })
 # L'anneau du cadenas respire.
 $anneau = $f.FindName('Anneau')
 $sbA = New-Object System.Windows.Media.Animation.Storyboard
@@ -3528,6 +4128,19 @@ $script:Themes = [ordered]@{
     'Studio' = @{ Fond = '#FF0F0F0F'; Carte = '#FF1C1C1C'; Haute = '#FF2A2A2A'; Ligne = '#FF333333'; Or = '#FFFF0033'; OrSombre = '#FFFFFFFF'; Vert = '#FF4CC38A'; Rouge = '#FFFF6B6B'; Texte = '#FFF1F1F1'; Texte2 = '#FFAAAAAA'; Texte3 = '#FF717171'; Horloge = 'studio'; Fx = 'halos' }
     'Serveur' = @{ Fond = '#FF1E1F22'; Carte = '#FF2B2D31'; Haute = '#FF35373C'; Ligne = '#FF3F4147'; Or = '#FF5865F2'; OrSombre = '#FFFFFFFF'; Vert = '#FF4CC38A'; Rouge = '#FFFF6B6B'; Texte = '#FFF2F3F5'; Texte2 = '#FFB5BAC1'; Texte3 = '#FF80848E'; Horloge = 'serveur'; Fx = 'bulles' }
     'Platine' = @{ Fond = '#FF121212'; Carte = '#FF181818'; Haute = '#FF282828'; Ligne = '#FF2A2A2A'; Or = '#FF1ED760'; OrSombre = '#FF04140A'; Vert = '#FF4CC38A'; Rouge = '#FFFF6B6B'; Texte = '#FFFFFFFF'; Texte2 = '#FFB3B3B3'; Texte3 = '#FF7A7A7A'; Horloge = 'platine'; Fx = 'halos' }
+    # 1.102.0 : douze thèmes jeux, sports et sciences, chacun avec sa scène animée (Scene, écran de blocage).
+    'Jungle' = @{ Fond = '#FF1C140C'; Carte = '#FF2B231B'; Haute = '#FF383027'; Ligne = '#FF433312'; Or = '#FFF5C02E'; OrSombre = '#FF1A1205'; Vert = '#FF4CC38A'; Rouge = '#FFFF6B6B'; Texte = '#FFF6EEDC'; Texte2 = '#FFB5AD9E'; Texte3 = '#FF8D8578'; Horloge = 'jungle'; Fx = 'scene'; Scene = 'jungle' }
+    'Cavale' = @{ Fond = '#FF11151C'; Carte = '#FF21242A'; Haute = '#FF2E3136'; Ligne = '#FF3A2D22'; Or = '#FFF29A3E'; OrSombre = '#FF1A0E00'; Vert = '#FF4CC38A'; Rouge = '#FFFF6B6B'; Texte = '#FFF3EEE6'; Texte2 = '#FFAFADA9'; Texte3 = '#FF878685'; Horloge = 'cavale'; Fx = 'scene'; Scene = 'cavale' }
+    'Parcours' = @{ Fond = '#FF151C27'; Carte = '#FF242B36'; Haute = '#FF313842'; Ligne = '#FF3F272A'; Or = '#FFFF5A36'; OrSombre = '#FF1A0A05'; Vert = '#FF4CC38A'; Rouge = '#FFFF6B6B'; Texte = '#FFEEF2F8'; Texte2 = '#FFADB2B9'; Texte3 = '#FF868B94'; Horloge = 'parcours'; Fx = 'scene'; Scene = 'parcours' }
+    'Protocole' = @{ Fond = '#FF0B1620'; Carte = '#FF1A252F'; Haute = '#FF27333B'; Ligne = '#FF13393E'; Or = '#FF35D6C6'; OrSombre = '#FF04201C'; Vert = '#FF4CC38A'; Rouge = '#FFFF6B6B'; Texte = '#FFE6F2F2'; Texte2 = '#FFA4B0B3'; Texte3 = '#FF7D888D'; Horloge = 'protocole'; Fx = 'scene'; Scene = 'protocole' }
+    'Tribune' = @{ Fond = '#FF0A1830'; Carte = '#FF1A273E'; Haute = '#FF28354A'; Ligne = '#FF193655'; Or = '#FF5BC0FF'; OrSombre = '#FF04121F'; Vert = '#FF4CC38A'; Rouge = '#FFFF6B6B'; Texte = '#FFEEF4FB'; Texte2 = '#FFAAB2BE'; Texte3 = '#FF818A9A'; Horloge = 'tribune'; Fx = 'scene'; Scene = 'tribune' }
+    'Fairway' = @{ Fond = '#FFE7F0DF'; Carte = '#FFF5F9F2'; Haute = '#FFD9E2D1'; Ligne = '#FFC9D2C2'; Or = '#FF2E6B3A'; OrSombre = '#FFFFFFFF'; Vert = '#FF2E7D57'; Rouge = '#FFB3261E'; Texte = '#FF1C2A1E'; Texte2 = '#FF636F62'; Texte3 = '#FF828D7E'; Horloge = 'fairway'; Fx = 'scene'; Scene = 'fairway' }
+    'Parquet' = @{ Fond = '#FFE8CFA6'; Carte = '#FFF6ECDB'; Haute = '#FFDBC29B'; Ligne = '#FFCCB48F'; Or = '#FFB5400E'; OrSombre = '#FFFFFFFF'; Vert = '#FF2E7D57'; Rouge = '#FFB3261E'; Texte = '#FF2A1A0E'; Texte2 = '#FF6C5943'; Texte3 = '#FF89745A'; Horloge = 'parquet'; Fx = 'scene'; Scene = 'parquet' }
+    'Tapis' = @{ Fond = '#FF0E2347'; Carte = '#FF1E3154'; Haute = '#FF2B3E5E'; Ligne = '#FF322445'; Or = '#FFD7263D'; OrSombre = '#FFFFFFFF'; Vert = '#FF4CC38A'; Rouge = '#FFFF6B6B'; Texte = '#FFEEF2FA'; Texte2 = '#FFABB4C4'; Texte3 = '#FF828FA4'; Horloge = 'tapis'; Fx = 'scene'; Scene = 'tapis' }
+    'Ardoise' = @{ Fond = '#FF1E2B25'; Carte = '#FF2D3933'; Haute = '#FF39453E'; Ligne = '#FF444932'; Or = '#FFF2D16B'; OrSombre = '#FF1A1405'; Vert = '#FF4CC38A'; Rouge = '#FFFF6B6B'; Texte = '#FFEEF0E8'; Texte2 = '#FFB0B5AE'; Texte3 = '#FF8A918A'; Horloge = 'ardoise'; Fx = 'scene'; Scene = 'ardoise' }
+    'Quadrille' = @{ Fond = '#FFF4F6FA'; Carte = '#FFFBFBFD'; Haute = '#FFE5E7ED'; Ligne = '#FFD3D6DD'; Or = '#FF1E5BD8'; OrSombre = '#FFFFFFFF'; Vert = '#FF2E7D57'; Rouge = '#FFB3261E'; Texte = '#FF18233A'; Texte2 = '#FF656D7D'; Texte3 = '#FF868C9A'; Horloge = 'quadrille'; Fx = 'scene'; Scene = 'quadrille' }
+    'Eprouvette' = @{ Fond = '#FF0A1D23'; Carte = '#FF1A2C31'; Haute = '#FF27393E'; Ligne = '#FF1D4338'; Or = '#FF72EE95'; OrSombre = '#FF05200F'; Vert = '#FF4CC38A'; Rouge = '#FFFF6B6B'; Texte = '#FFE8F6F2'; Texte2 = '#FFA5B5B4'; Texte3 = '#FF7D8E8F'; Horloge = 'eprouvette'; Fx = 'scene'; Scene = 'eprouvette' }
+    'Silicium' = @{ Fond = '#FF0A2A1F'; Carte = '#FF1A382D'; Haute = '#FF27443A'; Ligne = '#FF313E27'; Or = '#FFE39B4C'; OrSombre = '#FF1F1203'; Vert = '#FF4CC38A'; Rouge = '#FFFF6B6B'; Texte = '#FFECF3EE'; Texte2 = '#FFA8B7B0'; Texte3 = '#FF80938B'; Horloge = 'silicium'; Fx = 'scene'; Scene = 'silicium' }
 }
 function NomTheme([string]$nom) {
     $p = $script:Themes[$nom]
@@ -9592,6 +10205,7 @@ function Start-Agent {
                 $fin = (Get-Date).AddSeconds($attente)
                 $script:VerrouRelever = $false
                 while ((Get-Date) -lt $fin -and -not $script:VerrouRelever) {
+                    try { Update-WidgetsVerrou -Config $config } catch { }
                     try { Set-EcranVerrou -Decision $decision } catch { Write-Journal "Écran de blocage : $_" 'WARN'; Lock-Poste | Out-Null }
                     try { Invoke-EchangeDepannage -Config $config } catch { }
                     try { Send-Codes -Config $config } catch { }
