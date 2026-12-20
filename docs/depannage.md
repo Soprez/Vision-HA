@@ -53,8 +53,8 @@ l'image.
 
 Limites : 20 captures par session ; 30 s pour répondre, sinon `delai_depasse`. Erreurs possibles :
 `captures_non_permises`, `aucune_session` (personne n'est connecté), `temoin_muet` (session verrouillée, témoin
-fermé ou bloqué), `capture_echouee: …` (message de Windows), `image_refusee: …` (pas un JPEG, plus de 4 Mo ou un
-lien à la place du fichier).
+fermé ou bloqué), `capture_echouee: …` (message de Windows), `image_refusee` (pas un JPEG, plus de 4 Mo ou un lien à la place
+du fichier), `image_illisible`, `session_fermee`, `agent_sans_capture` (agent PC antérieur à 1.98.0).
 
 Vie privée : la capture montre tout ce qui est à l'écran, messages et mots de passe affichés compris, et l'image
 quitte la maison si on la lit depuis un assistant en ligne. Ne l'ouvrir que pour un dépannage, quand la personne est

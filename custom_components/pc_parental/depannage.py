@@ -237,17 +237,18 @@ class Depannage:
         """Vérifie l'image rendue par l'agent et la garde en mémoire. Rend une erreur lisible, ou None."""
         brut = resultat.get("image")
         if not brut:
-            # Un agent antérieur à 1.98.0 ne connaît pas les captures : il a lancé un script vide.
-            return str(resultat.get("erreur") or "") or "aucune image (agent PC antérieur à 1.98.0 ?)"
+            # Un agent antérieur à 1.98.0 ne connaît pas les captures : il a lancé un script vide (agent_sans_capture).
+            # Les erreurs sont des codes, décrits dans docs/depannage.md.
+            return str(resultat.get("erreur") or "") or "agent_sans_capture"
         try:
             octets = base64.b64decode(str(brut), validate=True)
         except (binascii.Error, ValueError):
-            return "image illisible"
+            return "image_illisible"
         if len(octets) > CAPTURE_OCTETS_MAX or octets[:3] != b"\xff\xd8\xff":
-            return "image refusée (JPEG attendu, 4 Mo au plus)"
+            return "image_refusee"
         session = self.sessions.get(ordre["pc"])
         if session is None:
-            return "session fermée"
+            return "session_fermee"
 
         def _entier(cle: str) -> int | None:
             try:
@@ -529,7 +530,7 @@ async def async_installer(hass: HomeAssistant) -> Depannage:
             raise HomeAssistantError(textes.t("depannage.captures_epuisees", lg, nom=nom, maxi=CAPTURES_MAX))
         ecran = str(call.data["ecran"]).strip().lower()
         session["nb_captures"] = int(session.get("nb_captures") or 0) + 1
-        ordre = g.creer(pc["id"], "", CAPTURE_DELAI_S, f"[capture {ecran}]", await _qui(call),
+        ordre = g.creer(pc["id"], "", CAPTURE_DELAI_S, f"[capture:{ecran}]", await _qui(call),
                         type_ordre="capture", ecran=ecran)
         attente = int(call.data.get("attendre", CAPTURE_ATTENTE_DEFAUT_S))
         if attente > 0:

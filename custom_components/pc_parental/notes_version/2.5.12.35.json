@@ -7,12 +7,25 @@
         "pc"
       ],
       "texte": {
-        "fr": "Dépannage à distance : un administrateur peut prendre une capture d'écran du PC, si la session a été ouverte avec les captures. Un témoin reste en haut de l'écran tant qu'elles sont permises, et chaque capture est annoncée trois secondes avant.",
-        "en": "Remote troubleshooting: an administrator can take a screenshot of the PC if the session was opened with screenshots. A notice stays at the top of the screen while they are allowed, and every screenshot is announced three seconds before.",
-        "de": "Fernwartung: Ein Administrator kann ein Bildschirmfoto des PCs machen, wenn die Sitzung mit Bildschirmfotos geöffnet wurde. Ein Hinweis bleibt oben auf dem Bildschirm, solange sie erlaubt sind, und jedes Bildschirmfoto wird drei Sekunden vorher angekündigt.",
-        "es": "Asistencia remota: un administrador puede tomar una captura de pantalla del PC si la sesión se abrió con capturas. Un aviso queda arriba de la pantalla mientras estén permitidas, y cada captura se anuncia tres segundos antes.",
-        "it": "Assistenza remota: un amministratore può fare una schermata del PC se la sessione è stata aperta con le schermate. Un avviso resta in alto sullo schermo finché sono consentite, e ogni schermata viene annunciata tre secondi prima.",
-        "nl": "Hulp op afstand: een beheerder kan een schermafbeelding van de pc maken als de sessie met schermafbeeldingen is geopend. Een melding blijft bovenaan het scherm zolang ze zijn toegestaan, en elke schermafbeelding wordt drie seconden vooraf aangekondigd."
+        "fr": "Dépannage à distance : un administrateur peut prendre une capture d'écran du PC, si la session le permet.",
+        "en": "Remote troubleshooting: an administrator can take a screenshot of the PC, if the session allows it.",
+        "de": "Fernwartung: Ein Administrator kann ein Bildschirmfoto des PCs machen, wenn die Sitzung es erlaubt.",
+        "es": "Asistencia remota: un administrador puede tomar una captura de pantalla del PC, si la sesión lo permite.",
+        "it": "Assistenza remota: un amministratore può fare una schermata del PC, se la sessione lo consente.",
+        "nl": "Hulp op afstand: een beheerder kan een schermafbeelding van de pc maken, als de sessie het toestaat."
+      }
+    },
+    {
+      "cibles": [
+        "pc"
+      ],
+      "texte": {
+        "fr": "Toujours visible : un témoin reste en haut de l'écran, et chaque capture est annoncée trois secondes avant.",
+        "en": "Always visible: a notice stays at the top of the screen, and every screenshot is announced three seconds before.",
+        "de": "Immer sichtbar: Ein Hinweis bleibt oben am Bildschirm, jedes Bildschirmfoto wird drei Sekunden vorher angekündigt.",
+        "es": "Siempre visible: un aviso queda arriba de la pantalla y cada captura se anuncia tres segundos antes.",
+        "it": "Sempre visibile: un avviso resta in alto sullo schermo e ogni schermata è annunciata tre secondi prima.",
+        "nl": "Altijd zichtbaar: een melding blijft bovenaan het scherm en elke schermafbeelding wordt vooraf gemeld."
       }
     },
     {
@@ -20,12 +33,12 @@
         "ha"
       ],
       "texte": {
-        "fr": "Nouveau service « Prendre une capture d'écran de dépannage » (20 par session au plus). L'image reste en mémoire dans l'entité cachée « Capture du dépannage » et disparaît à la fin de la session ou au bout de 15 minutes.",
-        "en": "New service “Take a troubleshooting screenshot” (20 per session at most). The image stays in memory in the hidden entity “Troubleshooting screenshot” and disappears when the session ends or after 15 minutes.",
-        "de": "Neuer Dienst „Bildschirmfoto für die Fernwartung“ (höchstens 20 pro Sitzung). Das Bild bleibt im Speicher, in der versteckten Entität „Fernwartungs-Bildschirmfoto“, und verschwindet am Ende der Sitzung oder nach 15 Minuten.",
-        "es": "Nuevo servicio «Tomar una captura de asistencia» (20 por sesión como máximo). La imagen queda en memoria en la entidad oculta «Captura de la asistencia» y desaparece al cerrar la sesión o a los 15 minutos.",
-        "it": "Nuovo servizio «Fare una schermata di assistenza» (al massimo 20 per sessione). L'immagine resta in memoria nell'entità nascosta «Schermata dell'assistenza» e sparisce alla fine della sessione o dopo 15 minuti.",
-        "nl": "Nieuwe dienst ‘Schermafbeelding voor hulp op afstand’ (hoogstens 20 per sessie). De afbeelding blijft in het geheugen, in de verborgen entiteit ‘Schermafbeelding van hulp op afstand’, en verdwijnt aan het einde van de sessie of na 15 minuten."
+        "fr": "Nouveau service de capture (20 par session). L'image reste en mémoire 15 minutes au plus, jamais sur le disque.",
+        "en": "New screenshot service (20 per session). The image stays in memory for 15 minutes at most, never on disk.",
+        "de": "Neuer Bildschirmfoto-Dienst (20 pro Sitzung). Das Bild bleibt höchstens 15 Minuten im Speicher, nie auf der Platte.",
+        "es": "Nuevo servicio de captura (20 por sesión). La imagen queda en memoria 15 minutos como máximo, nunca en disco.",
+        "it": "Nuovo servizio di schermata (20 per sessione). L'immagine resta in memoria al massimo 15 minuti, mai su disco.",
+        "nl": "Nieuwe dienst voor schermafbeeldingen (20 per sessie). Het beeld blijft max. 15 minuten in geheugen, nooit op schijf."
       }
     }
   ]

@@ -245,13 +245,13 @@ async def test_capture_refuse_ce_qui_nest_pas_un_jpeg_et_borne(hass, hass_storag
     _, corps = await _echange(client, PC)
     await _echange(client, PC, [{"id": rendu["id"], "etat": "termine", "image": _image_b64(b"<html>")}])
     lu = await _service(hass, "depannage_resultat", {"id": rendu["id"]})
-    assert lu["etat"] == "erreur" and "JPEG" in lu["erreur"]
+    assert lu["etat"] == "erreur" and lu["erreur"] == "image_refusee"
     assert not hass.data["pc_parental_depannage"].captures
     # Un agent ancien lance un script vide et ne rend pas d'image : erreur lisible.
     rendu = await _service(hass, "depannage_capture", {"pc": "PC-LOU", "attendre": 0})
     await _echange(client, PC)
     await _echange(client, PC, [{"id": rendu["id"], "etat": "termine", "code": 0, "sortie": ""}])
-    assert "1.98.0" in (await _service(hass, "depannage_resultat", {"id": rendu["id"]}))["erreur"]
+    assert (await _service(hass, "depannage_resultat", {"id": rendu["id"]}))["erreur"] == "agent_sans_capture"
     # 20 captures au plus par session.
     hass.data["pc_parental_depannage"].sessions["c1"]["nb_captures"] = 20
     with pytest.raises(HomeAssistantError, match="20"):
