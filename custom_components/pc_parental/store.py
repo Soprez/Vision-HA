@@ -490,6 +490,8 @@ class PcStore:
         self.delai_redemande: int = DELAI_REDEMANDE
         # 1.94 (point 4) : GIF Giphy, désactivé par défaut ; la clé API est celle de l'utilisateur (giphy.py).
         self.giphy: dict[str, Any] = {}
+        # 2.5.12.42 : la liste de tâches (entité todo) affichée sur les écrans de blocage (taches.py) ; vide = aucune.
+        self.taches_liste: str = ""
         # PC supprimés dont l'agent doit encore apprendre son congé.
         self.retraits: dict[str, dict[str, Any]] = {}
         # Étiquettes des logiciels et des sites. Elles appartiennent à la
@@ -656,6 +658,7 @@ class PcStore:
         self.delai_refus = int(data.get("delai_refus", DELAI_REFUS))
         self.delai_redemande = int(data.get("delai_redemande", DELAI_REDEMANDE))
         self.giphy = dict(data.get("giphy") or {})
+        self.taches_liste = str(data.get("taches_liste") or "")
         self.retraits = data.get("retraits") or {}
         etiquettes = data.get("etiquettes") or {}
         self.etiquettes = {
@@ -883,6 +886,7 @@ class PcStore:
                 "delai_refus": self.delai_refus,
                 "delai_redemande": self.delai_redemande,
                 "giphy": self.giphy,
+                "taches_liste": self.taches_liste,
                 "retraits": self.retraits,
                 "etiquettes": self.etiquettes,
                 "ajouts": self.ajouts,

@@ -477,6 +477,7 @@
   "verrou_ecran.fermer": "Schließen",
   "verrou_ecran.ctrl": "Strg + Alt + Entf bleibt verfügbar (Task-Manager, Abmelden)",
   "verrou_ecran.protege": "Vision schützt diesen Computer",
+  "verrou_ecran.taches": "Zu erledigen",
   "compteur.titre": "Schließt in",
   "reglages.preavis": "Vor einer Sperre warnen",
   "reglages.preavis_min": "{n} Min.",

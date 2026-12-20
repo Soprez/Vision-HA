@@ -15,7 +15,7 @@ Ce module dit à l'agent, au relevé d'un PC fermé (`ecran_verrou`) :
 blocage dise la vraie raison ; `mode` et `couper_son` n'y servent pas.
 
 Un agent plus ancien ignore ce bloc ; un agent 1.96.0 face à un Home Assistant plus ancien (pas de bloc) garde la
-déconnexion. Le code tapé sur l'écran passe par `POST /api/pc_parental/code` avec `ouvrir` (code_gestion.py).
+déconnexion. 2.5.12.42 : `taches`, la liste « À faire » de la maison (taches.py). Le code tapé sur l'écran passe par `POST /api/pc_parental/code` avec `ouvrir` (code_gestion.py).
 """
 
 from __future__ import annotations
@@ -88,8 +88,11 @@ def raison(store, pc: dict[str, Any], etat: dict[str, Any], langue: str | None =
     return textes.t("ecran_verrou.raison_plage_sans_nom", langue, debut=debut, fin=fin)
 
 
-def pour_releve(store, pc: dict[str, Any], etat: dict[str, Any], langue: str | None = None) -> dict[str, Any] | None:
-    """Le bloc `ecran_verrou` du relevé d'un PC fermé ; None quand il est ouvert."""
+def pour_releve(store, pc: dict[str, Any], etat: dict[str, Any], langue: str | None = None,
+                hass=None) -> dict[str, Any] | None:
+    """Le bloc `ecran_verrou` du relevé d'un PC fermé ; None quand il est ouvert.
+
+    2.5.12.42 : `taches`, les tâches encore à faire de la liste choisie (taches.py), affichées en lecture seule."""
     if not etat.get("locked"):
         return None
     from .store import _ts
@@ -116,4 +119,13 @@ def pour_releve(store, pc: dict[str, Any], etat: dict[str, Any], langue: str | N
         "demande": demande,
         "redemander": redemander,
         "couper_son": True,
+        "taches": _taches(hass, store),
     }
+
+
+def _taches(hass, store) -> list[str]:
+    if hass is None:
+        return []
+    from . import taches
+
+    return taches.ouvertes(hass, store)

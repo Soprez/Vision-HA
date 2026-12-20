@@ -4,6 +4,7 @@
     <string name="lot6_ferme_par_appareil">Gesloten door</string>
     <string name="lot6_ferme_par_appli">Geblokkeerd door</string>
     <string name="lot6_jusqua">Tot</string>
+    <string name="verrou_taches">Te doen</string>
     <string name="lot6_resume">%1$s: %2$s</string>
     <string name="lot6_resume_jusqua">%1$s: %2$s, tot %3$s</string>
     <string name="lot6_heure_aujourdhui">%1$s</string>

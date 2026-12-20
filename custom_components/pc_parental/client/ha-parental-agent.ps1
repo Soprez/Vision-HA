@@ -1059,11 +1059,11 @@ function Get-TextesVerrou {
     $t = @{}
     foreach ($c in @('titre', 'reouverture', 'sans_reouverture', 'dans', 'duree_h', 'duree_m', 'min', 'autre', 'demander_titre',
                      'demander_aide', 'motif_indice', 'envoyer', 'envoyee', 'attente', 'redemander', 'ouvrir_titre', 'ouvrir_aide',
-                     'code_indice', 'ouvrir_bouton', 'son_coupe', 'theme', 'fermer', 'ctrl', 'protege',
                      # 1.102.0 : questions bonus (Home Assistant 2.5.12.43, docs/questions.md).
                      'questions_bouton', 'questions_aide_immediat', 'questions_aide_avance', 'questions_titre', 'questions_progres',
                      'questions_valider', 'questions_juste', 'questions_faux', 'questions_attente', 'questions_injoignable',
-                     'questions_indice')) {
+                     'questions_indice',
+                     'code_indice', 'ouvrir_bouton', 'son_coupe', 'theme', 'fermer', 'ctrl', 'protege', 'taches')) {
         $t['verrou_ecran.' + $c] = T ('verrou_ecran.' + $c)
     }
     $t['code.verification'] = T 'code.verification'
@@ -1110,6 +1110,8 @@ function Write-VerrouEtat {
         # 1.102.0 : questions bonus, si Home Assistant en propose à ce PC (bloc « questions » du relevé).
         questions = (Get-PropOrDefault $Decision 'questions' $null)
         couper_son = [bool](Get-PropOrDefault $e 'couper_son' $true)
+        # 1.101.0 : les tâches de la maison encore à faire (HA 2.5.12.42, taches.py), en lecture seule.
+        taches = @(@(Get-PropOrDefault $e 'taches' @()) | ForEach-Object { [string]$_ } | Where-Object { $_ } | Select-Object -First 8)
         choix = @(15, 30, 60, 120)
         code = $code
         appareil = $env:COMPUTERNAME
@@ -2466,9 +2468,15 @@ $xamlPrincipale = @"
               <TextBlock x:Name="ReouvertureDans" FontSize="22" Foreground="{DynamicResource Texte3}" VerticalAlignment="Bottom" Margin="18,0,0,12"/>
             </StackPanel>
           </Border>
+          <Border x:Name="CarteTaches" Visibility="Collapsed" Style="{StaticResource CarteS}" HorizontalAlignment="Center" MinWidth="520" MaxWidth="900" Margin="0,22,0,0" Padding="30,14">
+            <StackPanel>
+              <TextBlock x:Name="TachesTitre" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource Or}"/>
+              <TextBlock x:Name="TachesListe" FontSize="22" Foreground="{DynamicResource Texte}" TextWrapping="Wrap" LineHeight="34" Margin="0,6,0,0"/>
+            </StackPanel>
+          </Border>
           <Grid Margin="0,30,0,0">
             <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="28"/><ColumnDefinition/></Grid.ColumnDefinitions>
-            <Border x:Name="CarteDemande" Style="{StaticResource CarteS}">
+            <Border x:Name="CarteDemande" Grid.ColumnSpan="3" HorizontalAlignment="Center" MinWidth="560" Style="{StaticResource CarteS}">
               <StackPanel>
                 <TextBlock x:Name="DemanderTitre" FontSize="24" FontWeight="SemiBold" Foreground="{DynamicResource Texte}"/>
                 <TextBlock x:Name="DemanderAide" FontSize="17" Foreground="{DynamicResource Texte2}" TextWrapping="Wrap" Margin="0,6,0,18"/>
@@ -2489,7 +2497,8 @@ $xamlPrincipale = @"
                 </Border>
               </StackPanel>
             </Border>
-            <Border Grid.Column="2" Style="{StaticResource CarteS}">
+            <!-- 1.101.0 : plus de code de gestion sur l'écran de blocage (carte gardée, toujours cachée, pour les FindName). -->
+            <Border x:Name="CarteOuvrir" Grid.Column="2" Visibility="Collapsed" Style="{StaticResource CarteS}">
               <StackPanel>
                 <TextBlock x:Name="OuvrirTitre" FontSize="24" FontWeight="SemiBold" Foreground="{DynamicResource Texte}"/>
                 <TextBlock x:Name="OuvrirAide" FontSize="17" Foreground="{DynamicResource Texte2}" TextWrapping="Wrap" Margin="0,6,0,18"/>
@@ -2578,6 +2587,12 @@ $xamlAutre = @"
               <TextBlock x:Name="ReouvertureTexte" FontSize="24" Foreground="{DynamicResource Texte2}" VerticalAlignment="Bottom" Margin="0,0,18,14"/>
               <TextBlock x:Name="ReouvertureHeure" FontSize="72" FontWeight="SemiBold" Foreground="{DynamicResource Or}"/>
               <TextBlock x:Name="ReouvertureDans" FontSize="24" Foreground="{DynamicResource Texte3}" VerticalAlignment="Bottom" Margin="18,0,0,14"/>
+            </StackPanel>
+          </Border>
+          <Border x:Name="CarteTaches" Visibility="Collapsed" Background="{DynamicResource Carte}" BorderBrush="{DynamicResource Ligne}" BorderThickness="1" CornerRadius="22" HorizontalAlignment="Center" MinWidth="520" MaxWidth="900" Margin="0,26,0,0" Padding="34,16">
+            <StackPanel>
+              <TextBlock x:Name="TachesTitre" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource Or}"/>
+              <TextBlock x:Name="TachesListe" FontSize="24" Foreground="{DynamicResource Texte}" TextWrapping="Wrap" LineHeight="34" Margin="0,6,0,0"/>
             </StackPanel>
           </Border>
         </StackPanel>
@@ -2672,10 +2687,11 @@ function RemplirAutre($a) {
     $a.FindName('Titre').Text = $p.FindName('Titre').Text
     $a.FindName('Appareil').Text = $p.FindName('Appareil').Text
     $a.FindName('Horloge').Text = $p.FindName('Heure').Text
-    foreach ($n in 'Motif', 'ReouvertureTexte', 'ReouvertureHeure', 'ReouvertureDans') {
+    foreach ($n in 'Motif', 'ReouvertureTexte', 'ReouvertureHeure', 'ReouvertureDans', 'TachesTitre', 'TachesListe') {
         $de = $p.FindName($n); $vers = $a.FindName($n)
         $vers.Text = $de.Text; $vers.Visibility = $de.Visibility
     }
+    $a.FindName('CarteTaches').Visibility = $p.FindName('CarteTaches').Visibility
     $a.FindName('ReouvertureTexte').Margin = $(if ($p.FindName('ReouvertureHeure').Visibility -eq 'Visible') { '0,0,18,14' } else { '0' })
 }
 
@@ -2687,6 +2703,11 @@ function Rafraichir {
     $motif = [string](Prop $script:Etat 'motif' '')
     $f.FindName('Motif').Text = $motif
     $f.FindName('Motif').Visibility = $(if ($motif) { 'Visible' } else { 'Collapsed' })
+    # 1.101.0 : « À faire », les tâches de la maison (lecture seule).
+    $taches = @(@(Prop $script:Etat 'taches' @()) | ForEach-Object { [string]$_ } | Where-Object { $_ })
+    $f.FindName('TachesTitre').Text = Txt 'verrou_ecran.taches'
+    $f.FindName('TachesListe').Text = (($taches | ForEach-Object { [char]0x2022 + '  ' + $_ }) -join "`n")
+    $f.FindName('CarteTaches').Visibility = $(if ($taches.Count -gt 0) { 'Visible' } else { 'Collapsed' })
     $r = [double](Prop $script:Etat 'reouverture' 0)
     if ($r -gt $maintenant) {
         $f.FindName('ReouvertureTexte').Text = Txt 'verrou_ecran.reouverture'
@@ -2737,6 +2758,8 @@ function Envoyer {
     Rafraichir
 }
 function OuvrirCode {
+    # 1.101.0 : l'écran de blocage n'ouvre plus le PC par le code de gestion (carte cachée) ; rien ne part.
+    return
     $pb = $script:Principale.FindName('Code')
     $code = $pb.Password; $pb.Clear()
     if (-not $code -or ((Get-Date) - $script:CodeA).TotalSeconds -lt 15) { return }

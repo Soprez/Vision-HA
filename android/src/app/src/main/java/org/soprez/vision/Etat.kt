@@ -23,6 +23,8 @@ object Etat {
      *  règle, bruit, « Tout fermer »), et l'heure de réouverture en ms (0 : inconnue). Vides avec un Home Assistant d'avant. */
     @Volatile var motifVerrou = ""
     @Volatile var reouvertureVerrou: Long = 0
+    /** 1.98.0 (Home Assistant 2.5.12.42) : les tâches de la maison encore à faire, affichées en lecture seule. */
+    @Volatile var tachesVerrou: List<String> = emptyList()
     /** 1.95.0 : la prochaine fermeture annoncée dans l'heure (`fermeture_prevue`, sinon `preavis`), en ms ; 0 : aucune. */
     @Volatile var fermeturePrevue: Long = 0
     @Volatile var poll = 20
@@ -151,6 +153,7 @@ object Etat {
         r.optJSONObject("ecran_verrou").let { e ->
             motifVerrou = e?.optString("motif", "")?.trim() ?: ""
             reouvertureVerrou = (e?.optLong("reouverture", 0L) ?: 0L) * 1000
+            tachesVerrou = liste(e?.optJSONArray("taches")).map { it.trim() }.filter { it.isNotEmpty() }.take(8)
         }
         fermeturePrevue = ((r.optJSONObject("fermeture_prevue") ?: r.optJSONObject("preavis"))?.optLong("fin", 0L) ?: 0L) * 1000
         derniereReponse = System.currentTimeMillis()

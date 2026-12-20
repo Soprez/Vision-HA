@@ -2026,6 +2026,16 @@
         }
       }
     },
+    "taches_regler": {
+      "name": "Pantalla de bloqueo – lista de tareas",
+      "description": "Lista de tareas cuyas tareas pendientes se muestran, solo lectura, en la pantalla de los dispositivos bloqueados (solo administradores y automatizaciones). Vacía: ninguna.",
+      "fields": {
+        "liste": {
+          "name": "Lista de tareas",
+          "description": "Una lista de tareas de Home Assistant. Déjala vacía para no mostrar nada."
+        }
+      }
+    },
     "veille_regler": {
       "name": "Salvapantallas — opciones del dispositivo",
       "description": "Opciones del salvapantallas de un dispositivo (solo administradores y automatizaciones). El dispositivo aplica el ajuste más reciente, de Home Assistant o de la propia televisión.",

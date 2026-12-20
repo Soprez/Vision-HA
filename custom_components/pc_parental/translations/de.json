@@ -2026,6 +2026,16 @@
         }
       }
     },
+    "taches_regler": {
+      "name": "Sperrbildschirm – Aufgabenliste",
+      "description": "Aufgabenliste, deren offene Aufgaben schreibgeschützt auf dem Bildschirm gesperrter Geräte erscheinen (nur Administratoren und Automationen). Leer: keine.",
+      "fields": {
+        "liste": {
+          "name": "Aufgabenliste",
+          "description": "Eine Aufgabenliste von Home Assistant. Leer lassen, um nichts mehr anzuzeigen."
+        }
+      }
+    },
     "veille_regler": {
       "name": "Bildschirmschoner — Geräteoptionen",
       "description": "Optionen des Bildschirmschoners eines Geräts (nur Administratoren und Automationen). Das Gerät übernimmt die neueste Einstellung, aus Home Assistant oder vom Fernseher selbst.",

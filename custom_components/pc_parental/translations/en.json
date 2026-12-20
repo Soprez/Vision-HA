@@ -2026,6 +2026,16 @@
         }
       }
     },
+    "taches_regler": {
+      "name": "Lock screen – task list",
+      "description": "To-do list whose open tasks are shown, read-only, on the screen of locked devices (administrators and automations only). Empty: none.",
+      "fields": {
+        "liste": {
+          "name": "To-do list",
+          "description": "A Home Assistant to-do list. Leave empty to show nothing."
+        }
+      }
+    },
     "veille_regler": {
       "name": "Screensaver — device options",
       "description": "Options of the screensaver of one device (administrators and automations only). The device applies the most recent setting, from Home Assistant or from the TV itself.",

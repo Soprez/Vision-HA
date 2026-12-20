@@ -477,6 +477,7 @@
   "verrou_ecran.fermer": "Close",
   "verrou_ecran.ctrl": "Ctrl + Alt + Del still works (running tasks, sign out)",
   "verrou_ecran.protege": "Vision looks after this computer",
+  "verrou_ecran.taches": "To do",
   "compteur.titre": "Closing in",
   "reglages.preavis": "Warn before a lock",
   "reglages.preavis_min": "{n} min",

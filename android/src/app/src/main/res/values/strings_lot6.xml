@@ -4,6 +4,7 @@
     <string name="lot6_ferme_par_appareil">Closed by</string>
     <string name="lot6_ferme_par_appli">Blocked by</string>
     <string name="lot6_jusqua">Until</string>
+    <string name="verrou_taches">To do</string>
     <string name="lot6_resume">%1$s: %2$s</string>
     <string name="lot6_resume_jusqua">%1$s: %2$s, until %3$s</string>
     <string name="lot6_heure_aujourdhui">%1$s</string>

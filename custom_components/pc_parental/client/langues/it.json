@@ -477,6 +477,7 @@
   "verrou_ecran.fermer": "Chiudi",
   "verrou_ecran.ctrl": "Ctrl + Alt + Canc resta disponibile (Gestione attività, disconnessione)",
   "verrou_ecran.protege": "Vision protegge questo computer",
+  "verrou_ecran.taches": "Da fare",
   "compteur.titre": "Chiusura tra",
   "reglages.preavis": "Avvisa prima di un blocco",
   "reglages.preavis_min": "{n} min",

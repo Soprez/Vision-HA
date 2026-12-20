@@ -2026,6 +2026,16 @@
         }
       }
     },
+    "taches_regler": {
+      "name": "Écran de blocage – liste de tâches",
+      "description": "Liste de tâches dont les tâches à faire s'affichent, en lecture seule, sur l'écran des appareils fermés (administrateurs et automatisations seulement). Vide : aucune.",
+      "fields": {
+        "liste": {
+          "name": "Liste de tâches",
+          "description": "Une liste de tâches de Home Assistant. Laisser vide pour ne plus rien afficher."
+        }
+      }
+    },
     "veille_regler": {
       "name": "Écran de veille — options de l'appareil",
       "description": "Options de l'écran de veille d'un appareil (administrateurs et automatisations seulement). L'appareil applique le réglage le plus récent, de Home Assistant ou de la télé elle-même.",

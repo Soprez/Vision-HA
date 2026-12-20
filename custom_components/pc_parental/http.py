@@ -504,7 +504,7 @@ class PcParentalPollView(HomeAssistantView):
         # 2.5.12.31 : l'écran Vision qui remplace la déconnexion sur un PC verrouillé (ecran_verrou.py).
         # 2.5.12.33 : aussi aux téléphones et aux télés, dont l'écran de blocage dit la même raison.
         try:
-            _ecran = ecran_verrou.pour_releve(coord.store, pc, etat, textes.pour(self.hass, pc))
+            _ecran = ecran_verrou.pour_releve(coord.store, pc, etat, textes.pour(self.hass, pc), hass=self.hass)
             if _ecran:
                 reponse["ecran_verrou"] = _ecran
         except Exception:  # noqa: BLE001  un écran raté ne bloque jamais le relevé

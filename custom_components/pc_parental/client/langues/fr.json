@@ -477,6 +477,7 @@
   "verrou_ecran.fermer": "Fermer",
   "verrou_ecran.ctrl": "Ctrl + Alt + Suppr reste disponible (liste des tâches, déconnexion)",
   "verrou_ecran.protege": "Vision protège cet ordinateur",
+  "verrou_ecran.taches": "À faire",
   "compteur.titre": "Fermeture dans",
   "reglages.preavis": "Prévenir avant une fermeture",
   "reglages.preavis_min": "{n} min",
