@@ -2040,8 +2040,8 @@ namespace VisionVerrouEcrans {
         [DllImport("user32.dll")] static extern bool EnumDisplayMonitors(IntPtr dc, IntPtr zone, Rappel rappel, IntPtr donnee);
         [DllImport("user32.dll")] static extern bool GetMonitorInfo(IntPtr moniteur, ref MONITORINFO info);
         [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out RECT r);
-        // Chaque écran branché, lu à l'instant (jamais de cache) : { x, y, largeur, hauteur, principal (1/0) }.
-        // L'écran principal d'abord, puis de gauche à droite et de haut en bas.
+        /// Chaque écran branché, lu à l'instant (jamais de cache) : { x, y, largeur, hauteur, principal (1/0) }.
+        /// L'écran principal d'abord, puis de gauche à droite et de haut en bas.
         public static int[][] Liste() {
             List<int[]> l = new List<int[]>();
             Rappel r = delegate (IntPtr m, IntPtr dc, IntPtr rect, IntPtr d) {
@@ -2060,7 +2060,7 @@ namespace VisionVerrouEcrans {
             });
             return l.ToArray();
         }
-        // Vrai si la fenêtre couvre tout le rectangle (sinon on la remet en place).
+        /// Vrai si la fenêtre couvre tout le rectangle (sinon on la remet en place).
         public static bool Couvre(IntPtr h, int x, int y, int l, int ht) {
             RECT r;
             if (!GetWindowRect(h, out r)) return false;
