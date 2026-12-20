@@ -5498,7 +5498,10 @@ function MsgVal([string]$uid, [string]$cle) { $h = MsgEtat; if ($h.ContainsKey($
 function MsgListe() {
     $l = Lire 'messages.json'
     if ($null -eq $l) { return @() }
-    return @(@($l) | Where-Object { $_ -and -not (MsgVal ([string]$_.uid) 'fini') })
+    # 1.100.1 : une file écrite par Windows PowerShell 5.1 ({"value":[…],"Count":n}) est défaite ; un élément sans
+    # uid n'est jamais montré (il ne pourrait pas être marqué lu et reviendrait sans cesse).
+    $plats = @(@($l) | ForEach-Object { if ($_ -and -not $_.PSObject.Properties['uid'] -and $_.PSObject.Properties['value']) { @($_.value) } else { $_ } })
+    return @($plats | Where-Object { $_ -and [string]$_.uid -and -not (MsgVal ([string]$_.uid) 'fini') })
 }
 function MsgAccuser($m, [string]$etat, [string]$detail = '') {
     $nom = Join-Path $script:Dossier ('accuse-{0}.json' -f [DateTime]::UtcNow.Ticks)
@@ -7103,9 +7106,30 @@ function Sync-Maison {
 $script:MessagesPath  = Join-Path $script:SondeDir 'messages.json'
 $script:MediasDir     = Join-Path $script:SondeDir 'messages'
 
+function Get-FileAplatie {
+    <#
+        1.100.1 : Windows PowerShell 5.1 rend un tableau JSON lu par ConvertFrom-Json comme UN seul objet. Mis dans
+        @(…), il devenait un tableau dans un tableau, et ConvertTo-Json l'écrivait {"value":[…],"Count":n} : la
+        fenêtre montrait alors un message vide qu'on ne pouvait jamais marquer lu (pas d'uid), et il revenait sans
+        cesse. On énumère toujours les éléments, et on défait les enveloppes déjà écrites.
+    #>
+    param($Brut)
+    $sortie = New-Object System.Collections.ArrayList
+    foreach ($e in @($Brut | ForEach-Object { $_ })) {
+        if ($null -eq $e) { continue }
+        if ($e -is [System.Management.Automation.PSCustomObject] -and -not $e.PSObject.Properties['uid'] -and
+            $e.PSObject.Properties['value'] -and $e.PSObject.Properties['Count']) {
+            foreach ($x in @(Get-FileAplatie -Brut $e.value)) { [void]$sortie.Add($x) }
+        } else {
+            [void]$sortie.Add($e)
+        }
+    }
+    return $sortie.ToArray()
+}
+
 function Read-MessagesRiches {
     if (-not (Test-Path $script:MessagesPath)) { return @() }
-    try { return @(Get-Content $script:MessagesPath -Raw -Encoding UTF8 | ConvertFrom-Json) } catch { return @() }
+    try { return @(Get-FileAplatie -Brut (Get-Content $script:MessagesPath -Raw -Encoding UTF8 | ConvertFrom-Json)) } catch { return @() }
 }
 
 function Write-MessagesRiches {
