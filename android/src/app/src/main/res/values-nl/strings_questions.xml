@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 1.99.0 : questions bonus (Home Assistant 2.5.12.43, docs/questions.md). -->
+<resources>
+    <string name="qz_bouton">Tijd verdienen met vragen</string>
+    <string name="qz_bouton_court">Vragen</string>
+    <string name="qz_titre">Tijd verdienen</string>
+    <string name="qz_regle">%1$d goede antwoorden = %2$d min</string>
+    <string name="qz_commencer">Beginnen</string>
+    <string name="qz_valider">Controleren</string>
+    <string name="qz_fermer">Sluiten</string>
+    <string name="qz_reessayer">Opnieuw proberen</string>
+    <string name="qz_chargement">Laden…</string>
+    <string name="qz_verification">Controleren…</string>
+    <string name="qz_reponse">Jouw antwoord</string>
+    <string name="qz_juste">Goed!</string>
+    <string name="qz_faux">Net niet: het antwoord was %1$s</string>
+    <string name="qz_faux_simple">Net niet.</string>
+    <string name="qz_expiree">Tijd is om: het antwoord was %1$s</string>
+    <string name="qz_trop_vite">Neem de tijd om de vraag te lezen.</string>
+    <string name="qz_progression">Goed: %1$d / %2$d · Fouten: %3$d / %4$d</string>
+    <string name="qz_injoignable">Home Assistant is niet bereikbaar. Controleer de verbinding en probeer het opnieuw.</string>
+    <string name="qz_gagne">Goed gedaan! %1$d min verdiend.</string>
+</resources>

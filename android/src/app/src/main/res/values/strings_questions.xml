@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 1.99.0 : questions bonus (Home Assistant 2.5.12.43, docs/questions.md). -->
+<resources>
+    <string name="qz_bouton">Earn time with questions</string>
+    <string name="qz_bouton_court">Questions</string>
+    <string name="qz_titre">Earn time</string>
+    <string name="qz_regle">%1$d correct answers = %2$d min</string>
+    <string name="qz_commencer">Start</string>
+    <string name="qz_valider">Check</string>
+    <string name="qz_fermer">Close</string>
+    <string name="qz_reessayer">Try again</string>
+    <string name="qz_chargement">Loading…</string>
+    <string name="qz_verification">Checking…</string>
+    <string name="qz_reponse">Your answer</string>
+    <string name="qz_juste">Correct!</string>
+    <string name="qz_faux">Not quite: the answer was %1$s</string>
+    <string name="qz_faux_simple">Not quite.</string>
+    <string name="qz_expiree">Time is up: the answer was %1$s</string>
+    <string name="qz_trop_vite">Take the time to read the question.</string>
+    <string name="qz_progression">Correct: %1$d / %2$d · Mistakes: %3$d / %4$d</string>
+    <string name="qz_injoignable">Home Assistant cannot be reached. Check the connection and try again.</string>
+    <string name="qz_gagne">Well done! %1$d min earned.</string>
+</resources>

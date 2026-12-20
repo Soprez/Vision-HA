@@ -40,8 +40,8 @@ android {
         // 36 (Android 16) depuis la 1.34.2. Le service au premier plan déclare
         // foregroundServiceType="specialUse", exigé à partir de la cible 34.
         targetSdk = 36
-        versionCode = 199
-        versionName = "1.98.0"
+        versionCode = 200
+        versionName = "1.99.0"
         buildConfigField("boolean", "RECETTE", "false")
         buildConfigField("String", "SITE_SIGNALEMENT", "\"https://soprez.org/api/signalement/\"")
         // Essais sur émulateur (androidTest) : le lanceur d'essais du système, sans bibliothèque à télécharger.

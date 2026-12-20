@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 1.99.0 : questions bonus (Home Assistant 2.5.12.43, docs/questions.md). -->
+<resources>
+    <string name="qz_bouton">Ganar tiempo con preguntas</string>
+    <string name="qz_bouton_court">Preguntas</string>
+    <string name="qz_titre">Ganar tiempo</string>
+    <string name="qz_regle">%1$d respuestas correctas = %2$d min</string>
+    <string name="qz_commencer">Empezar</string>
+    <string name="qz_valider">Comprobar</string>
+    <string name="qz_fermer">Cerrar</string>
+    <string name="qz_reessayer">Reintentar</string>
+    <string name="qz_chargement">Cargando…</string>
+    <string name="qz_verification">Comprobando…</string>
+    <string name="qz_reponse">Tu respuesta</string>
+    <string name="qz_juste">¡Correcto!</string>
+    <string name="qz_faux">Casi: la respuesta era %1$s</string>
+    <string name="qz_faux_simple">Casi.</string>
+    <string name="qz_expiree">Se acabó el tiempo: la respuesta era %1$s</string>
+    <string name="qz_trop_vite">Tómate tiempo para leer la pregunta.</string>
+    <string name="qz_progression">Correctas: %1$d / %2$d · Errores: %3$d / %4$d</string>
+    <string name="qz_injoignable">No se puede conectar con Home Assistant. Comprueba la conexión y vuelve a intentarlo.</string>
+    <string name="qz_gagne">¡Bien hecho! %1$d min ganados.</string>
+</resources>

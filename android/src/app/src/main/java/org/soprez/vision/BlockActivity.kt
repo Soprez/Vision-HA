@@ -217,6 +217,7 @@ class BlockActivity : Activity(), ZoneSure.Geree {
     private fun construireDemande() {
         zoneDemande.removeAllViews()
         attenteVue = 0L
+        construireQuestions()
         construireDeverrouillage()
         // Module « demandes » coupé dans Home Assistant : ni accès ni temps à demander d'ici.
         if (!Modules.actif(this, Modules.DEMANDES)) return
@@ -275,6 +276,30 @@ class BlockActivity : Activity(), ZoneSure.Geree {
         zoneDemande.addView(r)
         if (attenteTemps > 0) { zoneDemande.addView(Ui.texte(this, Acces.attenteTexte(this, attenteTemps), 13f, Ui.TEXTE_2, centre = true), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = Ui.dp(this@BlockActivity, 6f) }); attenteVue = attenteTemps }
         premier?.requestFocus()
+    }
+
+    /** 1.99.0 : le bouton des questions bonus est-il affiché (pour reconstruire la zone quand le relevé change d'avis) ? */
+    private var questionsVues = false
+
+    private fun questionsProposees(): Boolean =
+        Config(this).inscrit && QuestionsBonus.proposer(Etat.questions, Etat.verrouilleEffectif() && (intent.getStringExtra("pkg") ?: "").isEmpty())
+
+    /**
+     * Questions bonus (1.99.0, Home Assistant 2.5.12.43) : « Gagner du temps avec des questions », quand le relevé dit
+     * qu'une série est possible et que c'est l'appareil entier qui est fermé. Une série gagnée rouvre l'appareil.
+     */
+    private fun construireQuestions() {
+        questionsVues = questionsProposees()
+        if (!questionsVues) return
+        val b = Ui.boutonPrimaire(this, getString(R.string.qz_bouton)) { QuestionsActivity.ouvrir(this) }
+        b.isFocusableInTouchMode = false
+        zoneDemande.addView(b, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        Etat.questions?.let { q ->
+            if (q.minutes > 0) zoneDemande.addView(Ui.texte(this, getString(R.string.qz_regle, q.objectif, q.minutes), 13f, Ui.TEXTE_2, centre = true),
+                LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                    topMargin = Ui.dp(this@BlockActivity, 6f); bottomMargin = Ui.dp(this@BlockActivity, 14f) })
+        }
+        b.requestFocus()
     }
 
     /** Déverrouillage à distance (1.68.0) : un parent approuve, l'appareil s'ouvre pour cette action. */
@@ -347,6 +372,8 @@ class BlockActivity : Activity(), ZoneSure.Geree {
         val aFaire = if (pkg.isEmpty() && Etat.verrouilleEffectif()) Etat.tachesVerrou else emptyList()
         taches.text = aFaire.joinToString("\n") { "• $it" }
         ligneTaches.visibility = if (aFaire.isEmpty()) View.GONE else View.VISIBLE
+        // 1.99.0 : le relevé ouvre ou ferme la possibilité de questions bonus : la zone des demandes suit.
+        if (questionsProposees() != questionsVues && dialogueDemande?.isShowing != true) construireDemande()
         // 1.94 : l'attente avant de redemander est finie : le bouton redevient actif.
         if (attenteVue > 0 && System.currentTimeMillis() >= attenteVue) { attenteVue = 0; construireDemande() }
         // Une demande restée sans réponse : au bout de dix minutes, on laisse redemander.
