@@ -3,9 +3,22 @@
 lock:
   fields:
     pc:
-      required: true
       selector:
         text: null
+    personne:
+      selector:
+        entity:
+          domain: person
+    types:
+      selector:
+        select:
+          multiple: true
+          translation_key: type_appareil
+          options:
+            - pc
+            - telephone
+            - tablette
+            - tv
     minutes:
       default: 0
       selector:
@@ -20,9 +33,22 @@ lock:
 unlock:
   fields:
     pc:
-      required: true
       selector:
         text: null
+    personne:
+      selector:
+        entity:
+          domain: person
+    types:
+      selector:
+        select:
+          multiple: true
+          translation_key: type_appareil
+          options:
+            - pc
+            - telephone
+            - tablette
+            - tv
     minutes:
       default: 0
       selector:
@@ -34,9 +60,22 @@ unlock:
 reset:
   fields:
     pc:
-      required: true
       selector:
         text: null
+    personne:
+      selector:
+        entity:
+          domain: person
+    types:
+      selector:
+        select:
+          multiple: true
+          translation_key: type_appareil
+          options:
+            - pc
+            - telephone
+            - tablette
+            - tv
 create_pc:
   fields:
     nom:
@@ -442,6 +481,16 @@ fermer_categorie:
       example: moyenne
       selector:
         text: null
+    types:
+      selector:
+        select:
+          multiple: true
+          translation_key: type_appareil
+          options:
+            - pc
+            - telephone
+            - tablette
+            - tv
 ouvrir_categorie:
   fields:
     personne:

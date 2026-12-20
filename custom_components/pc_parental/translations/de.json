@@ -872,6 +872,14 @@
         "mises_a_jour": "Updates",
         "journal_agent": "Agentenprotokoll"
       }
+    },
+    "type_appareil": {
+      "options": {
+        "pc": "PC",
+        "telephone": "Telefon",
+        "tablette": "Tablet",
+        "tv": "Fernseher"
+      }
     }
   },
   "services": {
@@ -881,7 +889,7 @@
       "fields": {
         "pc": {
           "name": "Gerät",
-          "description": "Name des Geräts, wie er in Home Assistant angezeigt wird."
+          "description": "Name des Geräts wie in Home Assistant angezeigt. Sonst eine Person wählen."
         },
         "minutes": {
           "name": "Dauer",
@@ -890,6 +898,14 @@
         "motif": {
           "name": "Grund",
           "description": "Wird auf dem Sperrbildschirm des Geräts angezeigt (z. B. „Schnitt unter 12“). Leer: „eine automatische Regel“."
+        },
+        "personne": {
+          "name": "Person",
+          "description": "Alle Geräte dieser Person (nicht die mit ihr geteilten), statt eines benannten Geräts."
+        },
+        "types": {
+          "name": "Gerätetypen",
+          "description": "Nur diese Gerätetypen. Leer: alle."
         }
       }
     },
@@ -899,11 +915,19 @@
       "fields": {
         "pc": {
           "name": "Gerät",
-          "description": "Name des Geräts, wie er in Home Assistant angezeigt wird."
+          "description": "Name des Geräts wie in Home Assistant angezeigt. Sonst eine Person wählen."
         },
         "minutes": {
           "name": "Dauer",
           "description": "Dauer in Minuten. Lass 0 stehen, damit es bis zum nächsten Wechsel im Zeitplan gilt."
+        },
+        "personne": {
+          "name": "Person",
+          "description": "Alle Geräte dieser Person (nicht die mit ihr geteilten), statt eines benannten Geräts."
+        },
+        "types": {
+          "name": "Gerätetypen",
+          "description": "Nur diese Gerätetypen. Leer: alle."
         }
       }
     },
@@ -913,7 +937,15 @@
       "fields": {
         "pc": {
           "name": "Gerät",
-          "description": "Name des Geräts, wie er in Home Assistant angezeigt wird."
+          "description": "Name des Geräts wie in Home Assistant angezeigt. Sonst eine Person wählen."
+        },
+        "personne": {
+          "name": "Person",
+          "description": "Alle Geräte dieser Person (nicht die mit ihr geteilten), statt eines benannten Geräts."
+        },
+        "types": {
+          "name": "Gerätetypen",
+          "description": "Nur diese Gerätetypen. Leer: alle."
         }
       }
     },
@@ -1326,6 +1358,10 @@
         "source": {
           "name": "Quelle",
           "description": "Der Name dessen, was sperrt („Notenschnitt“, „Hausaufgaben“). Eine Kategorie bleibt gesperrt, solange eine Quelle sie sperrt; „Wieder freigeben“ mit derselben Quelle hebt nur diese auf. Leer: die Standardquelle."
+        },
+        "types": {
+          "name": "Gerätetypen",
+          "description": "Nur auf diesen Gerätetypen sperren (zum Beispiel PCs). Leer: alle ihre Geräte."
         }
       }
     },

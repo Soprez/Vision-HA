@@ -872,6 +872,14 @@
         "mises_a_jour": "Actualizaciones",
         "journal_agent": "Registro del agente"
       }
+    },
+    "type_appareil": {
+      "options": {
+        "pc": "PC",
+        "telephone": "Teléfono",
+        "tablette": "Tableta",
+        "tv": "Televisor"
+      }
     }
   },
   "services": {
@@ -881,7 +889,7 @@
       "fields": {
         "pc": {
           "name": "Dispositivo",
-          "description": "Nombre del dispositivo tal como aparece en Home Assistant."
+          "description": "Nombre del dispositivo tal como aparece en Home Assistant. Si no, elegir una persona."
         },
         "minutes": {
           "name": "Duración",
@@ -890,6 +898,14 @@
         "motif": {
           "name": "Motivo",
           "description": "Se muestra en la pantalla de bloqueo del dispositivo (p. ej. «Media por debajo de 12»). Vacío: «una regla automática»."
+        },
+        "personne": {
+          "name": "Persona",
+          "description": "Todos los dispositivos de esta persona (no los compartidos con ella), en lugar de un dispositivo concreto."
+        },
+        "types": {
+          "name": "Tipos de dispositivo",
+          "description": "Solo estos tipos de dispositivo. Vacío: todos."
         }
       }
     },
@@ -899,11 +915,19 @@
       "fields": {
         "pc": {
           "name": "Dispositivo",
-          "description": "Nombre del dispositivo tal como aparece en Home Assistant."
+          "description": "Nombre del dispositivo tal como aparece en Home Assistant. Si no, elegir una persona."
         },
         "minutes": {
           "name": "Duración",
           "description": "Duración en minutos. Deja 0 para que dure hasta el próximo cambio del horario."
+        },
+        "personne": {
+          "name": "Persona",
+          "description": "Todos los dispositivos de esta persona (no los compartidos con ella), en lugar de un dispositivo concreto."
+        },
+        "types": {
+          "name": "Tipos de dispositivo",
+          "description": "Solo estos tipos de dispositivo. Vacío: todos."
         }
       }
     },
@@ -913,7 +937,15 @@
       "fields": {
         "pc": {
           "name": "Dispositivo",
-          "description": "Nombre del dispositivo tal como aparece en Home Assistant."
+          "description": "Nombre del dispositivo tal como aparece en Home Assistant. Si no, elegir una persona."
+        },
+        "personne": {
+          "name": "Persona",
+          "description": "Todos los dispositivos de esta persona (no los compartidos con ella), en lugar de un dispositivo concreto."
+        },
+        "types": {
+          "name": "Tipos de dispositivo",
+          "description": "Solo estos tipos de dispositivo. Vacío: todos."
         }
       }
     },
@@ -1326,6 +1358,10 @@
         "source": {
           "name": "Origen",
           "description": "El nombre de lo que bloquea («media», «deberes»). Una categoría sigue bloqueada mientras un origen la bloquee; «Volver a permitir» con el mismo origen solo quita ese. Vacío: el origen por defecto."
+        },
+        "types": {
+          "name": "Tipos de dispositivo",
+          "description": "Cerrar solo en estos tipos de dispositivo (por ejemplo los PC). Vacío: todos sus dispositivos."
         }
       }
     },

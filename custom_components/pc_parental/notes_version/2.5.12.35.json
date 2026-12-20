@@ -1,0 +1,45 @@
+{
+  "version": "2.5.12.35",
+  "date": "2026-12-20",
+  "points": [
+    {
+      "cibles": [
+        "ha"
+      ],
+      "texte": {
+        "fr": "Une automatisation peut fermer une catégorie sur certains types d'appareil seulement, par exemple les PC.",
+        "en": "An automation can close a category on some device types only, for example PCs.",
+        "de": "Eine Automatisierung kann eine Kategorie nur auf bestimmten Gerätetypen sperren, zum Beispiel auf PCs.",
+        "es": "Una automatización puede cerrar una categoría solo en algunos tipos de dispositivo, por ejemplo los PC.",
+        "it": "Un'automazione può chiudere una categoria solo su alcuni tipi di dispositivo, ad esempio i PC.",
+        "nl": "Een automatisering kan een categorie alleen op bepaalde apparaattypes sluiten, bijvoorbeeld pc's."
+      }
+    },
+    {
+      "cibles": [
+        "ha"
+      ],
+      "texte": {
+        "fr": "Verrouiller, ouvrir ou rendre au planning les appareils d'une personne, tous ou d'un seul type.",
+        "en": "Lock, open or return to the schedule a person's devices, all of them or one type only.",
+        "de": "Die Geräte einer Person sperren, öffnen oder dem Zeitplan zurückgeben, alle oder nur einen Typ.",
+        "es": "Bloquear, abrir o devolver al horario los dispositivos de una persona, todos o de un solo tipo.",
+        "it": "Bloccare, aprire o riportare al programma i dispositivi di una persona, tutti o di un solo tipo.",
+        "nl": "De apparaten van een persoon vergrendelen, openen of terug naar het schema zetten, alle of één type."
+      }
+    },
+    {
+      "cibles": [
+        "ha"
+      ],
+      "texte": {
+        "fr": "Le capteur d'état de chaque appareil indique son type : PC, téléphone, tablette ou télé.",
+        "en": "Each device's status sensor shows its type: PC, phone, tablet or TV.",
+        "de": "Der Statussensor jedes Geräts zeigt seinen Typ: PC, Telefon, Tablet oder Fernseher.",
+        "es": "El sensor de estado de cada dispositivo indica su tipo: PC, teléfono, tableta o televisor.",
+        "it": "Il sensore di stato di ogni dispositivo indica il suo tipo: PC, telefono, tablet o TV.",
+        "nl": "De statussensor van elk apparaat toont het type: pc, telefoon, tablet of tv."
+      }
+    }
+  ]
+}
