@@ -60,7 +60,7 @@ fermé ou bloqué), `capture_echouee: …` (message de Windows), `image_refusee`
 du fichier), `image_illisible`, `session_fermee`, `agent_sans_capture` (agent PC antérieur à 1.99.0).
 
 Vie privée : la capture montre tout ce qui est à l'écran, messages et mots de passe affichés compris, et l'image
-quitte la maison si on la lit depuis un assistant en ligne. Ne l'ouvrir que pour un dépannage, quand la personne est
+quitte le lieu si on la lit depuis un assistant en ligne. Ne l'ouvrir que pour un dépannage, quand la personne est
 prévenue. Un antivirus qui bloque le témoin ne se contourne pas : on le signale comme faux positif à l'éditeur, ou
 on s'en passe.
 
