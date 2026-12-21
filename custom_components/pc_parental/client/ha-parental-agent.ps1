@@ -3048,11 +3048,12 @@ $xamlPrincipale = @"
                 <Border CornerRadius="4" Background="{DynamicResource Ligne}"/>
                 <Border x:Name="Progres" CornerRadius="4" Background="{DynamicResource Or}" HorizontalAlignment="Left" Width="0"/>
               </Grid>
-              <StackPanel Orientation="Horizontal" Margin="0,34,0,0">
-                <Button x:Name="BoutonDemander" Style="{StaticResource Bouton}" Height="62"><TextBlock x:Name="DemanderBoutonTexte" FontSize="22" Margin="36,0"/></Button>
-                <Button x:Name="BoutonQuestions" Visibility="Collapsed" Style="{StaticResource Bouton2}" Height="62" Margin="16,0,0,0"><TextBlock x:Name="BoutonQuestionsTexte" FontSize="22" Margin="30,0"/></Button>
-              </StackPanel>
-              <TextBlock x:Name="QuestionsAide" Visibility="Collapsed" FontSize="17" Foreground="{DynamicResource Texte3}" TextWrapping="Wrap" MaxWidth="600" HorizontalAlignment="Left" Margin="2,12,0,0"/>
+              <!-- Le bouton des questions passe à la ligne si les deux ne tiennent pas côte à côte (langues longues). -->
+              <WrapPanel Margin="0,34,0,0" MaxWidth="680">
+                <Button x:Name="BoutonDemander" Style="{StaticResource Bouton}" Height="62" Margin="0,0,16,12"><TextBlock x:Name="DemanderBoutonTexte" FontSize="22" Margin="36,0"/></Button>
+                <Button x:Name="BoutonQuestions" Visibility="Collapsed" Style="{StaticResource Bouton2}" Height="62" Margin="0,0,0,12"><TextBlock x:Name="BoutonQuestionsTexte" FontSize="20" Margin="28,0"/></Button>
+              </WrapPanel>
+              <TextBlock x:Name="QuestionsAide" Visibility="Collapsed" FontSize="17" Foreground="{DynamicResource Texte3}" TextWrapping="Wrap" MaxWidth="600" HorizontalAlignment="Left" Margin="2,0,0,0"/>
               <Border x:Name="EtatDemande" Visibility="Collapsed" Margin="0,18,0,0" Style="{StaticResource Verre}" Padding="18,12" HorizontalAlignment="Left" CornerRadius="16">
                 <StackPanel Orientation="Horizontal">
                   <Ellipse x:Name="Point" Width="10" Height="10" Fill="{DynamicResource Or}" VerticalAlignment="Center" Margin="0,0,12,0"/>
