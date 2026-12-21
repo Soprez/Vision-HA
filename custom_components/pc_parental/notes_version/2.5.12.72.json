@@ -1,0 +1,47 @@
+{
+  "version": "2.5.12.72",
+  "date": "2026-12-22",
+  "points": [
+    {
+      "cibles": [
+        "ha"
+      ],
+      "texte": {
+        "fr": "Agendas et tâches : pour chacun, l'administrateur choisit une source intégrée ou un service externe (Google).",
+        "en": "Calendars and tasks: for each, the administrator picks a built-in source or an external service (Google).",
+        "de": "Kalender und Aufgaben: Der Administrator wählt jeweils eine integrierte Quelle oder einen externen Dienst (Google).",
+        "es": "Calendarios y tareas: el administrador elige para cada uno una fuente integrada o un servicio externo (Google).",
+        "it": "Calendari e attività: l'amministratore sceglie per ciascuno una fonte integrata o un servizio esterno (Google).",
+        "nl": "Agenda's en taken: de beheerder kiest per dienst een ingebouwde bron of een externe dienst (Google)."
+      }
+    },
+    {
+      "cibles": [
+        "ha"
+      ],
+      "texte": {
+        "fr": "Chacun relie son agenda et sa liste de tâches ; l'administrateur choisit l'agenda et la liste communs.",
+        "en": "Everyone links their own calendar and task list; the administrator picks the shared calendar and list.",
+        "de": "Jeder verknüpft seinen Kalender und seine Aufgabenliste; der Administrator wählt den gemeinsamen Kalender und die Liste.",
+        "es": "Cada uno vincula su calendario y su lista de tareas; el administrador elige el calendario y la lista comunes.",
+        "it": "Ognuno collega il proprio calendario e la propria lista; l'amministratore sceglie calendario e lista comuni.",
+        "nl": "Iedereen koppelt zijn eigen agenda en takenlijst; de beheerder kiest de gedeelde agenda en lijst."
+      }
+    },
+    {
+      "cibles": [
+        "pc",
+        "tele",
+        "telephone"
+      ],
+      "texte": {
+        "fr": "Veille et écran de blocage : ce qui est commun, plus l'agenda et les tâches des personnes de l'appareil.",
+        "en": "Screensaver and lock screen: the shared items, plus the calendar and tasks of the device's people.",
+        "de": "Bildschirmschoner und Sperrbildschirm: das Gemeinsame plus Kalender und Aufgaben der Personen des Geräts.",
+        "es": "Salvapantallas y bloqueo: lo común, más el calendario y las tareas de las personas del dispositivo.",
+        "it": "Salvaschermo e blocco: ciò che è comune, più calendario e attività delle persone del dispositivo.",
+        "nl": "Schermbeveiliging en vergrendelscherm: het gedeelde, plus agenda en taken van de personen van het apparaat."
+      }
+    }
+  ]
+}

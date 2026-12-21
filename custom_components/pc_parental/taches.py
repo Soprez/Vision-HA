@@ -27,32 +27,54 @@ def regler(store, liste: str | None) -> str:
     return valeur
 
 
-def ouvertes(hass: HomeAssistant, store) -> list[str]:
-    """Les tâches encore à faire de la liste réglée (au plus MAX_TACHES, chacune coupée à MAX_CARACTERES)."""
-    liste = str(getattr(store, "taches_liste", "") or "")
-    if not liste:
-        return []
+def _elements(hass: HomeAssistant, liste: str) -> list[Any]:
     try:
-        from homeassistant.components.todo import TodoItemStatus
         from homeassistant.components.todo.const import DATA_COMPONENT
 
         composant = hass.data.get(DATA_COMPONENT)
         entite = composant.get_entity(liste) if composant is not None else None
-        elements = list(getattr(entite, "todo_items", None) or [])
+        return list(getattr(entite, "todo_items", None) or [])
     except Exception:  # noqa: BLE001  (une liste illisible n'empêche jamais l'écran de blocage)
         return []
+
+
+def listes(hass: HomeAssistant, store, pc: dict[str, Any] | None = None) -> list[str]:
+    """Les listes lues pour un appareil : celle de la maison, puis (2.5.12.72, sources.py) celles des personnes de
+    l'appareil quand l'administrateur a réglé la source des tâches."""
+    sortie = [str(getattr(store, "taches_liste", "") or "")] if getattr(store, "taches_liste", "") else []
+    if pc is not None:
+        from . import sources
+
+        try:
+            if sources.configure(store, "taches"):
+                for e in sources.entites_appareil(hass, store, pc, "taches"):
+                    if e not in sortie:
+                        sortie.append(e)
+        except Exception:  # noqa: BLE001
+            pass
+    return sortie
+
+
+def ouvertes(hass: HomeAssistant, store, pc: dict[str, Any] | None = None) -> list[str]:
+    """Les tâches encore à faire des listes de l'appareil (au plus MAX_TACHES, chacune coupée à MAX_CARACTERES) :
+    la maison d'abord, une tâche présente dans deux listes une seule fois."""
+    from homeassistant.components.todo import TodoItemStatus
+
     resultat: list[str] = []
-    for element in elements:
-        if getattr(element, "status", None) != TodoItemStatus.NEEDS_ACTION:
-            continue
-        texte = " ".join(str(getattr(element, "summary", "") or "").split())
-        if not texte:
-            continue
-        if len(texte) > MAX_CARACTERES:
-            texte = texte[: MAX_CARACTERES - 1].rstrip() + "…"
-        resultat.append(texte)
-        if len(resultat) >= MAX_TACHES:
-            break
+    for liste in listes(hass, store, pc):
+        for element in _elements(hass, liste):
+            if getattr(element, "status", None) != TodoItemStatus.NEEDS_ACTION:
+                continue
+            texte = " ".join(str(getattr(element, "summary", "") or "").split())
+            if not texte:
+                continue
+            if len(texte) > MAX_CARACTERES:
+                texte = texte[: MAX_CARACTERES - 1].rstrip() + "…"
+            if texte in resultat:
+                continue
+            resultat.append(texte)
+            if len(resultat) >= MAX_TACHES:
+                return resultat
     return resultat
 
 

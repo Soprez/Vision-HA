@@ -127,13 +127,13 @@ def pour_releve(store, pc: dict[str, Any], etat: dict[str, Any], langue: str | N
         "demande": demande,
         "redemander": redemander,
         "couper_son": True,
-        "taches": _taches(hass, store),
+        "taches": _taches(hass, store, pc),
     }
 
 
-def _taches(hass, store) -> list[str]:
+def _taches(hass, store, pc=None) -> list[str]:
     if hass is None:
         return []
     from . import taches
 
-    return taches.ouvertes(hass, store)
+    return taches.ouvertes(hass, store, pc)

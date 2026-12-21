@@ -462,7 +462,7 @@ async def etat_veille(hass: HomeAssistant, coord: PcParentalCoordinator, moi: di
         "musique": str(getattr(coord.store, "veille_musique", "") or ""),
         "reglages": plus.reglages(coord),
         "ecole": plus.ecole(hass),
-        "agenda": await plus.agenda(hass),
+        "agenda": await plus.agenda(hass, coord, moi),
         "pluie": plus.pluie(hass),
         **_demandes_accueil(hass, coord, moi),
         "chauffage": await plus.chauffage(hass, coord),

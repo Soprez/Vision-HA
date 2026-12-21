@@ -497,6 +497,10 @@ class PcStore:
         self.giphy: dict[str, Any] = {}
         # 2.5.12.42 : la liste de tâches (entité todo) affichée sur les écrans de blocage (taches.py) ; vide = aucune.
         self.taches_liste: str = ""
+        # 2.5.12.72 : agenda et tâches, source intégrée ou externe au choix de l'administrateur (sources.py).
+        self.sources: dict[str, dict[str, Any]] = {}
+        self.sources_personnes: dict[str, dict[str, list[str]]] = {}
+        self.sources_crees: list[str] = []
         # PC supprimés dont l'agent doit encore apprendre son congé.
         self.retraits: dict[str, dict[str, Any]] = {}
         # Étiquettes des logiciels et des sites. Elles appartiennent à la
@@ -667,6 +671,11 @@ class PcStore:
         }
         self.giphy = dict(data.get("giphy") or {})
         self.taches_liste = str(data.get("taches_liste") or "")
+        self.sources = {str(k): dict(v) for k, v in dict(data.get("sources") or {}).items() if isinstance(v, dict)}
+        self.sources_personnes = {
+            str(p): {str(sv): [str(e) for e in (ids or [])] for sv, ids in dict(s or {}).items()}
+            for p, s in dict(data.get("sources_personnes") or {}).items()}
+        self.sources_crees = [str(e) for e in (data.get("sources_crees") or [])]
         self.retraits = data.get("retraits") or {}
         etiquettes = data.get("etiquettes") or {}
         self.etiquettes = {
@@ -896,6 +905,9 @@ class PcStore:
                 "vacances_calendriers": self.vacances_calendriers,
                 "giphy": self.giphy,
                 "taches_liste": self.taches_liste,
+                "sources": self.sources,
+                "sources_personnes": self.sources_personnes,
+                "sources_crees": self.sources_crees,
                 "retraits": self.retraits,
                 "etiquettes": self.etiquettes,
                 "ajouts": self.ajouts,

@@ -386,6 +386,17 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     from . import veille_musique as _veille_reprise
     entry.async_on_unload(_veille_reprise.ecouter(hass))
 
+    # 2.5.12.72 : agenda et tâches (sources.py) — une connexion finie est rattachée à sa personne ; les sources
+    # externes (Google) relevées toutes les 5 min au lieu de 15 ou 30.
+    from . import sources as _sources
+
+    entry.async_on_unload(_sources.ecouter(hass, coordinator))
+
+    async def _sources_releve(_maintenant=None) -> None:
+        await _sources.rafraichir(hass, coordinator.store)
+
+    entry.async_on_unload(async_track_time_interval(hass, _sources_releve, _sources.RELEVE))
+
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = coordinator
     # Module Réveil — le moteur (évaluation, contrôle de synchronisation) existe avant les entités.
     from . import reveil as _reveil

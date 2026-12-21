@@ -185,9 +185,17 @@ def ecole(hass: HomeAssistant) -> list[dict[str, Any]]:
 
 # --- Agenda --------------------------------------------------------------------
 
-async def agenda(hass: HomeAssistant) -> list[dict[str, Any]]:
-    """Les rendez-vous d'aujourd'hui et de demain, tous calendriers sauf Pronote."""
-    ids = [s.entity_id for s in hass.states.async_all("calendar") if "pronote" not in s.entity_id]
+async def agenda(hass: HomeAssistant, coord=None, moi: dict[str, Any] | None = None) -> list[dict[str, Any]]:
+    """Les rendez-vous d'aujourd'hui et de demain, tous calendriers sauf Pronote.
+
+    2.5.12.72 (sources.py) : quand l'administrateur a réglé la source de l'agenda, seulement l'agenda de la maison
+    et ceux des personnes de l'appareil ; un même rendez-vous vu dans deux agendas (agenda partagé) une seule fois."""
+    from . import sources
+
+    if coord is not None and sources.configure(coord.store, "agenda"):
+        ids = [e for e in sources.entites_appareil(hass, coord.store, moi, "agenda") if hass.states.get(e) is not None]
+    else:
+        ids = [s.entity_id for s in hass.states.async_all("calendar") if "pronote" not in s.entity_id]
     if not ids:
         return []
     maintenant = dt_util.now()
@@ -229,7 +237,14 @@ async def agenda(hass: HomeAssistant) -> list[dict[str, Any]]:
                 "lieu": str(ev.get("location") or "")[:40],
             })
     sortie.sort(key=lambda e: (e["ts"], e["titre"]))
-    return sortie[:10]
+    vus: set[tuple[int, str]] = set()
+    uniques = []
+    for e in sortie:
+        if (e["ts"], e["titre"]) in vus:
+            continue
+        vus.add((e["ts"], e["titre"]))
+        uniques.append(e)
+    return uniques[:10]
 
 
 # --- Pluie dans l'heure ----------------------------------------------------------

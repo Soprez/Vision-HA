@@ -1263,6 +1263,8 @@ def async_register(hass: HomeAssistant) -> None:
     hass.http.register_view(PcParentalReglagesAdminView(hass))  # Refonte lot 5 : Réglages › Réservé
     from .canaux import PcParentalCanauxView
     hass.http.register_view(PcParentalCanauxView(hass))  # 2.5.6 : Réglages › Mes notifications
+    from .sources import PcParentalSourcesView
+    hass.http.register_view(PcParentalSourcesView(hass))  # 2.5.12.72 : Réglages › Mes agendas et tâches
     from .apparence import PcParentalApparenceView
     hass.http.register_view(PcParentalApparenceView(hass))  # 1.95.0 : apparence du tableau
     hass.http.register_view(PcParentalDemandeView(hass))

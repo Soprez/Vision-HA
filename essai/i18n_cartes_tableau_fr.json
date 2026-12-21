@@ -681,6 +681,18 @@
     {
      "cards": [
       {
+       "grid_options": {
+        "columns": "full"
+       },
+       "type": "custom:vision-sources-card"
+      }
+     ],
+     "column_span": 2,
+     "type": "grid"
+    },
+    {
+     "cards": [
+      {
        "heading": "Réservé aux décideurs 🔒",
        "icon": "mdi:lock-outline",
        "type": "heading"
@@ -774,6 +786,13 @@
        },
        "personne": "person.lou",
        "type": "custom:vision-personne-card"
+      },
+      {
+       "grid_options": {
+        "columns": "full"
+       },
+       "personne": "person.lou",
+       "type": "custom:vision-sources-card"
       }
      ],
      "column_span": 3,
@@ -798,6 +817,13 @@
        },
        "personne": "person.mia",
        "type": "custom:vision-personne-card"
+      },
+      {
+       "grid_options": {
+        "columns": "full"
+       },
+       "personne": "person.mia",
+       "type": "custom:vision-sources-card"
       }
      ],
      "column_span": 3,
@@ -822,6 +848,13 @@
        },
        "personne": "person.noa",
        "type": "custom:vision-personne-card"
+      },
+      {
+       "grid_options": {
+        "columns": "full"
+       },
+       "personne": "person.noa",
+       "type": "custom:vision-sources-card"
       }
      ],
      "column_span": 3,
@@ -846,6 +879,13 @@
        },
        "personne": "person.nolan",
        "type": "custom:vision-personne-card"
+      },
+      {
+       "grid_options": {
+        "columns": "full"
+       },
+       "personne": "person.nolan",
+       "type": "custom:vision-sources-card"
       }
      ],
      "column_span": 3,

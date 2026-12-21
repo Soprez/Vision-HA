@@ -1368,7 +1368,9 @@ def _vue_personne(
             "max_columns": 3,
             "sections": [{"type": "grid", "column_span": 3, "cards": [{
                 "type": "custom:vision-personne-card", "grid_options": {"columns": "full"},
-                "personne": personne["entite"], "chemin": f"/{URL_PATH}"}]}],
+                "personne": personne["entite"], "chemin": f"/{URL_PATH}"}, {
+                "type": "custom:vision-sources-card", "grid_options": {"columns": "full"},
+                "personne": personne["entite"]}]}],
         }
     sections: list[dict[str, Any]] = [
         {
@@ -1917,6 +1919,9 @@ def _vue_reglages(hass: HomeAssistant, coord: PcParentalCoordinator, pour_tous: 
                 # 2.5.6 (l'auteur, 15/10) : chaque Décideur choisit comment il reçoit demandes, alertes et résumé.
                 {"type": "grid", "column_span": 2, "cards": [
                     {"type": "custom:vision-canaux-card", "grid_options": {"columns": "full"}}]},
+                # 2.5.12.72 (l'auteur, 21/12) : chacun relie ses agendas et ses tâches ; l'administrateur choisit la source.
+                {"type": "grid", "column_span": 2, "cards": [
+                    {"type": "custom:vision-sources-card", "grid_options": {"columns": "full"}}]},
                 {"type": "grid", "column_span": 2, "cards": [
                     {"type": "heading", "heading": _t(hass, "reglages_reserve"), "icon": "mdi:lock-outline"},
                     {"type": "custom:vision-reglages-card", "grid_options": {"columns": "full"}}]},
