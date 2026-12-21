@@ -2724,6 +2724,52 @@ function Scene($canvas, $p, [string]$nom, $fenetre, $sb) {
             }
             $sb.Children.Add((Anim $mol $script:PR 0 360 0 60))
         }
+        'code' {
+            # 1.102.0 : une pluie de chiffres qui tombent en colonnes, la tête claire, la traîne qui s'efface.
+            $police = New-Object System.Windows.Media.FontFamily('Consolas')
+            $colonnes = New-Object System.Collections.ArrayList
+            $plans = @(@{ taille = 14; pas = 22; alpha = 0x55; lent = 1.6 }, @{ taille = 22; pas = 32; alpha = 0xC0; lent = 1.0 })
+            if (-not $vif) { $plans = @(@{ taille = 22; pas = 48; alpha = 0xB0; lent = 1.0 }) }
+            foreach ($pl in $plans) {
+                for ($x = 6; $x -lt 1280; $x += $pl.pas) {
+                    $n = $script:Alea.Next(10, 24)
+                    $lignes = New-Object System.Collections.ArrayList
+                    for ($i = 0; $i -lt $n; $i++) { [void]$lignes.Add([string]$script:Alea.Next(0, 10)) }
+                    $t = New-Object System.Windows.Controls.TextBlock
+                    $t.FontFamily = $police; $t.FontSize = $pl.taille; $t.LineHeight = $pl.taille * 1.1
+                    $t.LineStackingStrategy = 'BlockLineHeight'; $t.TextAlignment = 'Center'
+                    $t.Text = $lignes -join "`n"
+                    # La traîne : transparente en haut, couleur du thème vers le bas, la dernière ligne presque blanche.
+                    $g = New-Object System.Windows.Media.LinearGradientBrush
+                    $g.StartPoint = New-Object System.Windows.Point(0.5, 0); $g.EndPoint = New-Object System.Windows.Point(0.5, 1)
+                    $g.GradientStops.Add((New-Object System.Windows.Media.GradientStop((Coul $or 0), 0)))
+                    $g.GradientStops.Add((New-Object System.Windows.Media.GradientStop((Coul $or $pl.alpha), (1 - 1.5 / $n))))
+                    $g.GradientStops.Add((New-Object System.Windows.Media.GradientStop((Coul $tx $pl.alpha), (1 - 0.9 / $n))))
+                    $g.Freeze(); $t.Foreground = $g
+                    Transfo $t; Poser $s $t $x 0
+                    $haut = $n * $pl.taille * 1.1
+                    $du = (Entre 5 11) * $pl.lent
+                    $sb.Children.Add((Anim $t $script:PY (-$haut) 740 (Entre 0 $du) $du))
+                    [void]$colonnes.Add(@($t, $lignes))
+                }
+            }
+            if ($vif) {
+                # Les chiffres changent : une ligne au hasard toutes les 60 ms. ($alea : dans un GetNewClosure,
+                # $script: désigne un autre module et $script:Alea y serait vide.)
+                $alea = $script:Alea
+                $min = New-Object System.Windows.Threading.DispatcherTimer
+                $min.Interval = [TimeSpan]::FromMilliseconds(60)
+                $min.Add_Tick({
+                    for ($j = 0; $j -lt 3; $j++) {
+                        $c = $colonnes[$alea.Next(0, $colonnes.Count)]
+                        $c[1][$alea.Next(0, $c[1].Count)] = [string]$alea.Next(0, 10)
+                        $c[0].Text = $c[1] -join "`n"
+                    }
+                }.GetNewClosure())
+                $s.Tag = $min
+                $min.Start()
+            }
+        }
         'silicium' {
             $pistes = @('M0 140 H220 L300 220 H520', 'M0 600 H160 L260 500 H440', 'M1280 110 H1080 L1000 190 H860',
                         'M1280 600 H1120 L1040 680 H800', 'M300 0 V80 L380 160 V330', 'M980 720 V640 L900 560 H760',
@@ -2766,6 +2812,8 @@ function Voile($canvas, $p, [double]$L, [double]$H) {
 
 function Effets($canvas, $p, [string]$fx, $fenetre) {
     if ($canvas.Tag -is [System.Windows.Media.Animation.Storyboard]) { try { $canvas.Tag.Stop($fenetre) } catch { } }
+    # Une scène qui change ses chiffres elle-même (Code) range sa minuterie dans le Tag de son calque : on l'arrête.
+    foreach ($c in @($canvas.Children)) { if ($c.Tag -is [System.Windows.Threading.DispatcherTimer]) { $c.Tag.Stop() } }
     $canvas.Children.Clear()
     $L = [double]$fenetre.ActualWidth; $H = [double]$fenetre.ActualHeight
     if ($L -lt 100 -or $H -lt 100) { $L = [double][System.Windows.SystemParameters]::PrimaryScreenWidth; $H = [double][System.Windows.SystemParameters]::PrimaryScreenHeight }
@@ -4099,7 +4147,7 @@ $script:Themes = [ordered]@{
     'Sommet' = @{ Fond = '#FFE9EDF1'; Carte = '#FFF8FAFC'; Haute = '#FFD9DDE2'; Ligne = '#FFCBD3DB'; Or = '#FFC2553A'; OrSombre = '#FFFFFFFF'; Vert = '#FF2E7D57'; Rouge = '#FFB3261E'; Texte = '#FF1F2933'; Texte2 = '#FF5C6B7A'; Texte3 = '#FF8D98A4'; Horloge = 'sommet' }
     'Sous-bois' = @{ Fond = '#FF1A2119'; Carte = '#FF252E23'; Haute = '#FF373F33'; Ligne = '#FF36422F'; Or = '#FFC58B3B'; OrSombre = '#FF1A1408'; Vert = '#FF4CC38A'; Rouge = '#FFFF6B6B'; Texte = '#FFECE6D6'; Texte2 = '#FFA9B19C'; Texte3 = '#FF777F6E'; Horloge = 'sous-bois' }
     # Thèmes d'histoires : écran (Code, Plume, Galaxie, Rétro 85, Grimoire), contes (Féerie, Banquise, Lagon), créatures (Étincelle)
-    'Code' = @{ Fond = '#FF030A05'; Carte = '#FF0A1A10'; Haute = '#FF1C2F23'; Ligne = '#FF13301F'; Or = '#FF2BEA6B'; OrSombre = '#FF1A1408'; Vert = '#FF4CC38A'; Rouge = '#FFFF6B6B'; Texte = '#FFD7FFE0'; Texte2 = '#FF6FBF87'; Texte3 = '#FF49805A'; Horloge = 'code' }
+    'Code' = @{ Fond = '#FF030A05'; Carte = '#FF0A1A10'; Haute = '#FF1C2F23'; Ligne = '#FF13301F'; Or = '#FF2BEA6B'; OrSombre = '#FF1A1408'; Vert = '#FF4CC38A'; Rouge = '#FFFF6B6B'; Texte = '#FFD7FFE0'; Texte2 = '#FF6FBF87'; Texte3 = '#FF49805A'; Horloge = 'code'; Fx = 'scene'; Scene = 'code' }
     'Plume' = @{ Fond = '#FFE8F1F7'; Carte = '#FFF8FBFD'; Haute = '#FFE5E9EC'; Ligne = '#FFC9D8E2'; Or = '#FFA8552F'; OrSombre = '#FFFFFFFF'; Vert = '#FF2E7D57'; Rouge = '#FFB3261E'; Texte = '#FF23313D'; Texte2 = '#FF5F7482'; Texte3 = '#FF8FA0AB'; Horloge = 'plume' }
     'Galaxie' = @{ Fond = '#FF05060A'; Carte = '#FF10131C'; Haute = '#FF25272E'; Ligne = '#FF23283A'; Or = '#FFFFD426'; OrSombre = '#FF1A1408'; Vert = '#FF4CC38A'; Rouge = '#FFFF6B6B'; Texte = '#FFF4F1E4'; Texte2 = '#FF9AA0B4'; Texte3 = '#FF666A78'; Horloge = 'galaxie' }
     'Rétro 85' = @{ Fond = '#FF14100E'; Carte = '#FF221B17'; Haute = '#FF352E29'; Ligne = '#FF3A2E27'; Or = '#FFFF7A1A'; OrSombre = '#FF1A1408'; Vert = '#FF4CC38A'; Rouge = '#FFFF6B6B'; Texte = '#FFF6EDE2'; Texte2 = '#FFB8A698'; Texte3 = '#FF7F7268'; Horloge = 'retro-85' }

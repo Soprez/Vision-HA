@@ -327,13 +327,13 @@ def test_agent_ecran_de_blocage_sur_chaque_ecran():
 
 
 def test_agent_themes_a_scene_et_widgets():
-    """1.102.0 : douze thèmes à scène animée et des widgets sur l'écran de blocage du PC."""
+    """1.102.0 : douze thèmes à scène animée (plus Code, en pluie de chiffres) et des widgets sur l'écran de blocage."""
     import xml.etree.ElementTree as ET
 
     verrou = _source("VerrouSource")
     tray = _source("TraySource")
     scenes = re.findall(r"Scene = '(\w+)'", tray)
-    assert len(scenes) == 12 and len(set(scenes)) == 12
+    assert len(scenes) == 13 and len(set(scenes)) == 13 and "code" in scenes
     corps = verrou[verrou.index("function Scene("):verrou.index("function Voile(")]
     for nom in scenes:
         assert f"'{nom}' {{" in corps, nom
