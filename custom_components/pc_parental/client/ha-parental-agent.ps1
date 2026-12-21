@@ -24,7 +24,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-$script:Version           = '1.102.0'
+$script:Version           = '1.102.1'
 $script:Racine            = Split-Path -Parent $ConfigPath
 $script:JournalPath       = Join-Path $script:Racine 'agent.log'
 $script:EtatPath          = Join-Path $script:Racine 'etat.json'
@@ -8229,15 +8229,19 @@ function Save-Etat {
     try {
         # « modules » : la grâce hors ligne applique la dernière décision avec les modules de ce moment-là.
         # « dns_pose » : un filtre DNS posé avant un redémarrage de l'agent se retire même s'il n'est plus voulu.
+        # 1.102.1 : « ecran_verrou » aussi. Sans lui, Home Assistant injoignable (redémarrage, mise à jour), la décision
+        # gardée passait pour celle d'un Home Assistant ancien : retour à la déconnexion de Windows, et l'enfant qui
+        # tapait son code retombait sur l'écran de connexion au lieu de l'écran de blocage de Vision.
         @{
             action     = $Decision.action
+            ecran_verrou = (Get-PropOrDefault $Decision 'ecran_verrou' $null)
             apps       = @($Decision.apps)
             sites      = @($Decision.sites)
             exceptions = @(Get-PropOrDefault $Decision 'exceptions' @())
             modules    = $script:Modules
             dns_pose   = $script:DnsPose
             quand      = (Get-Date).ToString('o')
-        } | ConvertTo-Json -Depth 5 | Set-Content -Path $script:EtatPath -Encoding UTF8
+        } | ConvertTo-Json -Depth 6 | Set-Content -Path $script:EtatPath -Encoding UTF8
     } catch { }
 }
 
