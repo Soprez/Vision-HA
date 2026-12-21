@@ -1067,6 +1067,7 @@
   "qz.perdu": "{erreurs} errori: serie persa. Nuova serie tra {minutes} min.",
   "qz.invite_par_bonne": "Ogni risposta giusta anticipa la riapertura di {minutes} min (prevista alle {heure}).",
   "qz.progres_par_bonne": "{bonnes} risposte giuste · riapertura alle {heure}",
+  "qz.progres_serie": "Risposte giuste: {bonnes} su {objectif} (un errore ne toglie una)",
   "qz.avance": "Giusto! Riapertura anticipata di {minutes} min: {heure}.",
   "qz.gagne_par_bonne": "Bravo! {bonnes} risposte giuste: il dispositivo si riapre ora ({minutes} min prima).",
   "qz.hors_creneau_par_bonne": "Le domande sono possibili quando il dispositivo è bloccato con un orario di riapertura.",

@@ -76,21 +76,25 @@ def test_anti_triche():
     with pytest.raises(qz.Refus):
         qz.repondre(store, "person.demandeur_1", "faux-jeton", "4", t + 5, JOUR)
     # Trop tard : comptée fausse, même juste.
-    res = qz.repondre(store, "person.demandeur_1", jeton, _attendu(qz, store), t + 120, JOUR)
+    res = qz.repondre(store, "person.demandeur_1", jeton, _attendu(qz, store), t + qz.DELAI_MAX + 1, JOUR)
     assert not res["juste"] and res["expiree"]
     # Un jeton ne sert qu'une fois.
     with pytest.raises(qz.Refus):
-        qz.repondre(store, "person.demandeur_1", jeton, "4", t + 125, JOUR)
-    # Trois erreurs : série perdue, pause.
+        qz.repondre(store, "person.demandeur_1", jeton, "4", t + qz.DELAI_MAX + 5, JOUR)
+    # 2.5.12.50 : plus de série perdue ni de pause ; une erreur reprend une bonne réponse (jamais sous zéro).
+    t += qz.DELAI_MAX + 10
     for _ in range(2):
+        q = qz.donnees(store)["suivi"]["person.demandeur_1"]["serie"]["question"]
+        t += 2
+        res = qz.repondre(store, "person.demandeur_1", q["jeton"], q["attendu"][0], t, JOUR)
+    assert res["serie"]["bonnes"] == 2
+    for _ in range(5):
         jeton = qz.donnees(store)["suivi"]["person.demandeur_1"]["serie"]["question"]["jeton"]
-        t += 200
+        t += 2
         res = qz.repondre(store, "person.demandeur_1", jeton, "pas un nombre", t, JOUR)
-    assert res["fin"] == "perdu"
-    with pytest.raises(qz.Refus) as e:
-        qz.commencer(store, "person.demandeur_1", t + 10, JOUR, None)
-    assert e.value.cle == "pause"
-    qz.commencer(store, "person.demandeur_1", t + qz.PAUSE_PERTE + 1, JOUR, None)
+        assert res["fin"] is None
+    assert res["serie"]["bonnes"] == 0 and res["serie"]["erreurs"] >= 5
+    qz.commencer(store, "person.demandeur_1", t + 1, JOUR, None)
 
 
 def test_plafond_et_lendemain():
@@ -433,3 +437,20 @@ def test_statistiques_par_personne():
     # Une personne sans réponse : tout à zéro, taux inconnu.
     vide = qz.statistiques(store, "person.inconnue", JOUR)
     assert vide["tout"]["total"] == 0 and vide["tout"]["taux"] is None and vide["depuis"] == ""
+
+
+def test_par_bonne_une_erreur_reprend_une_minute():
+    """2.5.12.50 : en « par_bonne », une erreur reprend les minutes d'une bonne réponse, jamais sous zéro."""
+    from custom_components.pc_parental import questions as qz
+
+    store = SimpleNamespace()
+    qz.regler(store, "person.demandeur_1", "cm1", "par_bonne", minutes=1, plafond=60)
+    fin = 50_000.0
+    qz.crediter(store, "person.demandeur_1", JOUR, fin)
+    qz.crediter(store, "person.demandeur_1", JOUR, fin)
+    assert qz.debiter(store, "person.demandeur_1", JOUR, fin) == 1
+    assert qz.reste(store, "person.demandeur_1", JOUR) == 59
+    assert qz.debiter(store, "person.demandeur_1", JOUR, fin) == 0
+    assert qz.debiter(store, "person.demandeur_1", JOUR, fin) == 0
+    assert qz.reste(store, "person.demandeur_1", JOUR) == 60
+    assert qz.debiter(store, "person.demandeur_1", JOUR, fin + 3600) == 0  # autre coupure : rien à reprendre

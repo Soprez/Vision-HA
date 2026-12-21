@@ -486,6 +486,7 @@
   "verrou_ecran.ouvert": "Code akzeptiert: {min} Min. entsperrt…",
   "verrou_ecran.son_coupe": "Ton aus",
   "verrou_ecran.theme": "Design",
+  "verrou_ecran.chrome": "Chrome öffnen",
   "verrou_ecran.fermer": "Schließen",
   "verrou_ecran.ctrl": "Strg + Alt + Entf bleibt verfügbar (Task-Manager, Abmelden)",
   "verrou_ecran.protege": "Vision schützt diesen Computer",

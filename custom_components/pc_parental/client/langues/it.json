@@ -486,6 +486,7 @@
   "verrou_ecran.ouvert": "Codice accettato: sblocco per {min} min…",
   "verrou_ecran.son_coupe": "Audio disattivato",
   "verrou_ecran.theme": "Tema",
+  "verrou_ecran.chrome": "Apri Chrome",
   "verrou_ecran.fermer": "Chiudi",
   "verrou_ecran.ctrl": "Ctrl + Alt + Canc resta disponibile (Gestione attività, disconnessione)",
   "verrou_ecran.protege": "Vision protegge questo computer",

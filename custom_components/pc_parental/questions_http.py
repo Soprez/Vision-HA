@@ -54,8 +54,13 @@ async def assurer_banque(hass: HomeAssistant) -> None:
     global _CHARGE
     if qz._INTEGREE is not None:
         return
-    if _CHARGE is None:
-        _CHARGE = hass.async_create_task(hass.async_add_executor_job(qz.charger_integree, dossier_images(hass)))
+    if _CHARGE is None or (_CHARGE.done() and _CHARGE.exception() is not None):
+        # 2.5.12.50 : une coroutine (une tâche ne prend pas de « future » : TypeError au premier appel, d'où une
+        # erreur 500 tant que rien d'autre n'avait lu la banque).
+        async def _lire() -> None:
+            await hass.async_add_executor_job(qz.charger_integree, dossier_images(hass))
+
+        _CHARGE = hass.async_create_task(_lire())
     await asyncio.shield(_CHARGE)
 
 
@@ -178,9 +183,7 @@ class PcParentalQuestionsView(HomeAssistantView):
         reste = qz.reste(store, personne, jour)
         if not raison and reste <= 0:
             raison = "plafond"
-        pause = float(suivi.get("pause") or 0) - qz.maintenant()
-        if not raison and pause > 0:
-            raison = "pause"
+        pause = 0.0  # 2.5.12.50 : plus de pause après des erreurs
         invite = ""
         if not raison:
             heure = ""
@@ -197,6 +200,9 @@ class PcParentalQuestionsView(HomeAssistantView):
     def _serie(self, store, personne: str, serie, r: dict[str, Any], langue: str) -> dict[str, Any] | None:
         """La série vue par l'appareil ; en mode « par_bonne », la ligne de progression (réouverture visée)."""
         vue = qz.public(serie, r["objectif"] if r["mode"] != "par_bonne" else 0)
+        if vue is not None and r["mode"] != "par_bonne":
+            # 2.5.12.50 : plus de limite d'erreurs ; la ligne de progression vient d'ici (les appareils l'affichent).
+            vue["progres"] = textes.t("qz.progres_serie", langue, bonnes=vue["bonnes"], objectif=r["objectif"])
         if vue is not None and r["mode"] == "par_bonne":
             fin_ref = _fin_par_bonne(store, _possible(store, personne)[1])
             if fin_ref:
@@ -254,8 +260,13 @@ class PcParentalQuestionsView(HomeAssistantView):
             sortie["retour"] = (textes.t("qz.gagne", langue, bonnes=r["objectif"], minutes=minutes, heure=textes.heure(fin, langue))
                                 if minutes else _refus(f"gagne_sans_{raison}" if raison in ("plafond", "verrou", "hors_creneau")
                                                        else "gagne_sans_plafond", langue, bonnes=r["objectif"], max=r["max"]))
-        elif res["fin"] == "perdu":
-            sortie["retour"] = textes.t("qz.perdu", langue, erreurs=qz.ERREURS_MAX, minutes=qz.PAUSE_PERTE // 60)
+        elif r["mode"] == "par_bonne" and not res["juste"]:
+            # 2.5.12.50 : une erreur reprend les minutes d'une bonne réponse (le hasard ne rapporte rien).
+            raison, cibles = _possible(store, personne)
+            if not raison:
+                fin_ref = _fin_par_bonne(store, cibles)
+                qz.debiter(store, personne, jour, fin_ref)
+            sortie["serie"] = self._serie(store, personne, res["serie"], r, langue)
             await store.async_save()
         elif r["mode"] == "par_bonne" and res["juste"]:
             a = await avancer(self.hass, coord, personne)

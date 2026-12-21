@@ -486,6 +486,7 @@
   "verrou_ecran.ouvert": "Code accepté : ouverture pour {min} min…",
   "verrou_ecran.son_coupe": "Son coupé",
   "verrou_ecran.theme": "Thème",
+  "verrou_ecran.chrome": "Ouvrir Chrome",
   "verrou_ecran.fermer": "Fermer",
   "verrou_ecran.ctrl": "Ctrl + Alt + Suppr reste disponible (liste des tâches, déconnexion)",
   "verrou_ecran.protege": "Vision protège cet ordinateur",

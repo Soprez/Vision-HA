@@ -486,6 +486,7 @@
   "verrou_ecran.ouvert": "Code geaccepteerd: {min} min ontgrendeld…",
   "verrou_ecran.son_coupe": "Geluid uit",
   "verrou_ecran.theme": "Thema",
+  "verrou_ecran.chrome": "Chrome openen",
   "verrou_ecran.fermer": "Sluiten",
   "verrou_ecran.ctrl": "Ctrl + Alt + Del blijft beschikbaar (Taakbeheer, afmelden)",
   "verrou_ecran.protege": "Vision beschermt deze computer",

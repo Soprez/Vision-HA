@@ -486,6 +486,7 @@
   "verrou_ecran.ouvert": "Código aceptado: desbloqueo durante {min} min…",
   "verrou_ecran.son_coupe": "Sonido silenciado",
   "verrou_ecran.theme": "Tema",
+  "verrou_ecran.chrome": "Abrir Chrome",
   "verrou_ecran.fermer": "Cerrar",
   "verrou_ecran.ctrl": "Ctrl + Alt + Supr sigue disponible (Administrador de tareas, cerrar sesión)",
   "verrou_ecran.protege": "Vision protege este ordenador",

@@ -1,0 +1,46 @@
+{
+  "version": "2.5.12.50",
+  "date": "2026-12-21",
+  "points": [
+    {
+      "cibles": [
+        "ha"
+      ],
+      "public": "decideurs",
+      "texte": {
+        "fr": "Questions bonus : plus de série perdue ni de pause ; une erreur reprend simplement une bonne réponse.",
+        "en": "Bonus questions: no more lost series or pause; a mistake simply takes back one correct answer.",
+        "de": "Bonusfragen: keine verlorene Serie und keine Pause mehr; ein Fehler nimmt nur eine richtige Antwort zurück.",
+        "es": "Preguntas extra: ya no se pierde la serie ni hay pausa; un error solo quita una respuesta correcta.",
+        "it": "Domande bonus: niente più serie persa né pausa; un errore toglie solo una risposta giusta.",
+        "nl": "Bonusvragen: geen verloren reeks of pauze meer; een fout neemt alleen één goed antwoord terug."
+      }
+    },
+    {
+      "cibles": [
+        "pc"
+      ],
+      "texte": {
+        "fr": "Sur le PC, la correction d'une réponse s'affiche bien plus vite.",
+        "en": "On the PC, an answer is marked much faster.",
+        "de": "Auf dem PC wird eine Antwort viel schneller korrigiert.",
+        "es": "En el PC, la corrección de una respuesta aparece mucho más rápido.",
+        "it": "Sul PC, la correzione di una risposta appare molto più in fretta.",
+        "nl": "Op de pc wordt een antwoord veel sneller nagekeken."
+      }
+    },
+    {
+      "cibles": [
+        "pc"
+      ],
+      "texte": {
+        "fr": "PC fermé sans heure de réouverture : un bouton ouvre Chrome, avec le filtrage habituel.",
+        "en": "PC closed with no reopening time: a button opens Chrome, with the usual filtering.",
+        "de": "PC ohne Öffnungszeit gesperrt: Eine Schaltfläche öffnet Chrome, mit dem üblichen Filter.",
+        "es": "PC cerrado sin hora de reapertura: un botón abre Chrome, con el filtrado habitual.",
+        "it": "PC chiuso senza ora di riapertura: un pulsante apre Chrome, con il filtro abituale.",
+        "nl": "Pc gesloten zonder heropeningstijd: een knop opent Chrome, met de gewone filtering."
+      }
+    }
+  ]
+}

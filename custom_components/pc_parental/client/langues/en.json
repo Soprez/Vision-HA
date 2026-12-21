@@ -486,6 +486,7 @@
   "verrou_ecran.ouvert": "Code accepted: unlocking for {min} min…",
   "verrou_ecran.son_coupe": "Sound off",
   "verrou_ecran.theme": "Theme",
+  "verrou_ecran.chrome": "Open Chrome",
   "verrou_ecran.fermer": "Close",
   "verrou_ecran.ctrl": "Ctrl + Alt + Del still works (running tasks, sign out)",
   "verrou_ecran.protege": "Vision looks after this computer",

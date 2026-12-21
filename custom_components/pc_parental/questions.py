@@ -46,10 +46,12 @@ REVISION_DEFAUT = ("3e", "term")
 OBJECTIF_DEFAUT = 10
 MINUTES_DEFAUT = 10
 MAX_DEFAUT = 30
-ERREURS_MAX = 3
-PAUSE_PERTE = 5 * 60
-DELAI_MIN = 1.5
-DELAI_MAX = 60
+# 2.5.12.50 (retour de l'auteur) : plus de série perdue ni de pause après 3 erreurs (« pas motivant »). Une erreur
+# reprend une bonne réponse (série) ou les minutes d'une bonne réponse (« par_bonne ») : cliquer au hasard sur un QCM
+# (une chance sur quatre) ne rapporte donc rien, et on peut toujours continuer à répondre.
+ERREURS_MAX = 0  # gardé dans le contrat des appareils (0 : pas de limite)
+DELAI_MIN = 1.0
+DELAI_MAX = 300
 BANQUE_MAX = 2000
 TEXTE_MAX = 300
 CHOIX_MAX = 5           # mauvais choix d'un QCM (plus la bonne réponse)
@@ -440,8 +442,7 @@ def commencer(store, personne: str, maintenant: float, jour: str, possible: str 
     serie = s.get("serie")
     if serie and serie.get("question"):
         return serie
-    if float(s.get("pause") or 0) > maintenant:
-        raise Refus("pause", minutes=max(1, int((float(s["pause"]) - maintenant + 59) // 60)))
+    s.pop("pause", None)  # 2.5.12.50 : plus de pause après des erreurs (une pause d'avant est levée)
     if reste(store, personne, jour) <= 0:
         raise Refus("plafond", max=r["max"])
     if possible:
@@ -454,7 +455,7 @@ def commencer(store, personne: str, maintenant: float, jour: str, possible: str 
 
 
 def repondre(store, personne: str, jeton: str, reponse: Any, maintenant: float, jour: str) -> dict[str, Any]:
-    """Corrige une réponse. Rend {"juste", "attendu", "fin": None|"gagne"|"perdu", "serie"}.
+    """Corrige une réponse. Rend {"juste", "attendu", "fin": None|"gagne", "serie"}.
 
     "gagne" : l'appelant donne le temps (`accorder`). Refus("jeton"/"trop_vite"/"expiree") si la réponse n'est pas lue.
     """
@@ -473,17 +474,17 @@ def repondre(store, personne: str, jeton: str, reponse: Any, maintenant: float, 
         juste = normaliser(reponse) in {normaliser(a) for a in attendu}
     serie["question"] = None
     noter(store, personne, q, juste, jour)
+    r = reglage(store, personne) or {"objectif": OBJECTIF_DEFAUT}
     if juste:
         serie["bonnes"] = int(serie.get("bonnes") or 0) + 1
     else:
         serie["erreurs"] = int(serie.get("erreurs") or 0) + 1
-    r = reglage(store, personne) or {"objectif": OBJECTIF_DEFAUT}
+        if r.get("mode") != "par_bonne":
+            serie["bonnes"] = max(0, int(serie.get("bonnes") or 0) - 1)
+    s.pop("pause", None)
     fin = None
     if r.get("mode") != "par_bonne" and serie["bonnes"] >= int(r["objectif"]):
         fin = "gagne"
-    elif serie["erreurs"] >= ERREURS_MAX:
-        fin = "perdu"
-        s["pause"] = maintenant + PAUSE_PERTE
     if fin:
         s.pop("serie", None)
         s["series"] = int(s.get("series") or 0) + 1
@@ -523,6 +524,19 @@ def crediter(store, personne: str, jour: str, fin_coupure: float) -> int:
     s["accorde"] = int(s.get("accorde") or 0) + donne
     c["min"] = int(c.get("min") or 0) + donne
     s["credit"] = c
+    return int(c["min"])
+
+
+def debiter(store, personne: str, jour: str, fin_coupure: float) -> int:
+    """Mode « par_bonne » : une erreur reprend les minutes d'une bonne réponse (jamais sous zéro). Rend l'avance."""
+    r = reglage(store, personne)
+    s = _suivi(store, personne, jour)
+    c = s.get("credit") or {}
+    if not r or abs(float(c.get("fin") or 0) - fin_coupure) > 60:
+        return 0
+    repris = min(int(r["minutes"]), int(c.get("min") or 0))
+    c["min"] = int(c.get("min") or 0) - repris
+    s["accorde"] = max(0, int(s.get("accorde") or 0) - repris)
     return int(c["min"])
 
 

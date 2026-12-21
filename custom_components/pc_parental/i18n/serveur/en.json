@@ -1067,6 +1067,7 @@
   "qz.perdu": "{erreurs} mistakes: round lost. New round in {minutes} min.",
   "qz.invite_par_bonne": "Each correct answer brings reopening forward by {minutes} min (now at {heure}).",
   "qz.progres_par_bonne": "{bonnes} correct answers · reopens at {heure}",
+  "qz.progres_serie": "Correct answers: {bonnes} of {objectif} (a mistake takes one back)",
   "qz.avance": "Correct! Reopening {minutes} min earlier: {heure}.",
   "qz.gagne_par_bonne": "Well done! {bonnes} correct answers: your device reopens now ({minutes} min early).",
   "qz.hors_creneau_par_bonne": "Questions are possible when your device is locked with a known reopening time.",

@@ -24,7 +24,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-$script:Version           = '1.104.0'
+$script:Version           = '1.105.0'
 $script:Racine            = Split-Path -Parent $ConfigPath
 $script:JournalPath       = Join-Path $script:Racine 'agent.log'
 $script:EtatPath          = Join-Path $script:Racine 'etat.json'
@@ -1063,6 +1063,8 @@ function Get-TextesVerrou {
                      'questions_bouton', 'questions_aide_immediat', 'questions_aide_avance', 'questions_titre', 'questions_progres',
                      # 1.104.0 : QCM, images, mode « par_bonne » (Home Assistant 2.5.12.46).
                      'questions_aide_par_bonne',
+                     # 1.105.0 : Chrome pendant une fermeture sans heure de réouverture.
+                     'chrome',
                      'questions_valider', 'questions_juste', 'questions_faux', 'questions_attente', 'questions_injoignable',
                      'questions_indice',
                      'code_indice', 'ouvrir_bouton', 'son_coupe', 'theme', 'fermer', 'ctrl', 'maintenant', 'protege', 'taches')) {
@@ -3026,6 +3028,7 @@ $xamlPrincipale = @"
             </StackPanel>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
               <Border x:Name="PastilleSon" Style="{StaticResource Pastille}" Background="{DynamicResource VerreFond}"><TextBlock x:Name="TexteSon" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource Texte}"/></Border>
+              <Button x:Name="BoutonChrome" Style="{StaticResource Bouton2}" Height="40" FontSize="17" Margin="12,0,0,0" Padding="0" Visibility="Collapsed"><TextBlock x:Name="TexteChrome" Margin="20,0"/></Button>
               <Button x:Name="BoutonTheme" Style="{StaticResource Bouton2}" Height="40" FontSize="17" Margin="12,0,0,0" Padding="0"><TextBlock x:Name="TexteTheme" Margin="20,0"/></Button>
               <Border Style="{StaticResource Pastille}" Background="{DynamicResource VerreFond}"><TextBlock FontSize="17" Foreground="{DynamicResource Texte2}"><Run x:Name="Appareil"/><Run Text=" · "/><Run x:Name="Heure" FontWeight="SemiBold" Foreground="{DynamicResource Texte}"/></TextBlock></Border>
             </StackPanel>
@@ -3243,6 +3246,7 @@ function Textes {
     $f.FindName('Titre').Text = Txt 'verrou_ecran.titre'
     $f.FindName('TexteSon').Text = [char]::ConvertFromUtf32(0x1F507) + ' ' + (Txt 'verrou_ecran.son_coupe')
     $f.FindName('TexteTheme').Text = Txt 'verrou_ecran.theme'
+    $f.FindName('TexteChrome').Text = Txt 'verrou_ecran.chrome'
     $f.FindName('DemanderTitre').Text = Txt 'verrou_ecran.demander_titre'
     $f.FindName('DemanderAide').Text = Txt 'verrou_ecran.demander_aide'
     $f.FindName('MotifIndice').Text = Txt 'verrou_ecran.motif_indice'
@@ -3368,10 +3372,12 @@ function Rafraichir {
         $f.FindName('ReouvertureDans').Text = Txt 'verrou_ecran.dans' @{ duree = (Duree ($r - $maintenant)) }
         $f.FindName('ReouvertureHeure').Visibility = 'Visible'; $f.FindName('ReouvertureDans').Visibility = 'Visible'
     } else {
+        # 1.105.0 (décision de l'auteur) : sans heure de réouverture, Chrome reste ouvrable, avec le filtrage habituel.
         $f.FindName('ReouvertureTexte').Text = Txt 'verrou_ecran.sans_reouverture'
         $f.FindName('ReouvertureTexte').Margin = '0'
         $f.FindName('ReouvertureHeure').Visibility = 'Collapsed'; $f.FindName('ReouvertureDans').Visibility = 'Collapsed'
     }
+    $f.FindName('BoutonChrome').Visibility = $(if ($r -le $maintenant -and (CheminChrome)) { 'Visible' } else { 'Collapsed' })
     foreach ($a in $script:Fenetres) { if ($a -ne $f) { RemplirAutre $a } }
     # La demande en cours, ou l'attente avant de redemander, ou celle que l'on vient d'envoyer.
     $d = Prop $script:Etat 'demande' $null
@@ -3615,6 +3621,53 @@ function AuDessus {
     try { [void]$script:Principale.Activate() } catch { }
 }
 
+# 1.105.0 (décision de l'auteur, 21/12) : pendant une fermeture sans heure de réouverture, un bouton ouvre Chrome
+# par-dessus l'écran de blocage, avec le filtrage habituel (sites et catégories bloqués le restent). L'écran s'efface
+# tant que Chrome est au premier plan, et revient dès qu'une autre fenêtre passe devant ou que Chrome est fermé.
+$script:ChromeDepuis = $null
+$script:ChromeExe = $null
+function CheminChrome {
+    if ($null -ne $script:ChromeExe) { return $script:ChromeExe }
+    $script:ChromeExe = ''
+    foreach ($cle in @('HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\chrome.exe',
+                       'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\chrome.exe')) {
+        try { $v = [string](Get-ItemProperty -Path $cle -ErrorAction Stop).'(default)'; if ($v -and (Test-Path $v)) { $script:ChromeExe = $v; break } } catch { }
+    }
+    if (-not $script:ChromeExe) {
+        foreach ($c in @("$env:ProgramFiles\Google\Chrome\Application\chrome.exe", "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe",
+                         "$env:LOCALAPPDATA\Google\Chrome\Application\chrome.exe")) {
+            if ($c -and (Test-Path $c)) { $script:ChromeExe = $c; break }
+        }
+    }
+    return $script:ChromeExe
+}
+function OuvrirChrome {
+    $exe = CheminChrome
+    if (-not $exe) { return }
+    try { Start-Process -FilePath $exe | Out-Null } catch { return }
+    $script:ChromeDepuis = Get-Date
+    foreach ($w in $script:Fenetres) { try { $w.Topmost = $false; $w.Hide() } catch { } }
+}
+function RevenirDeChrome {
+    $script:ChromeDepuis = $null
+    foreach ($w in $script:Fenetres) { try { $w.Show(); $w.Topmost = $true } catch { } }
+    try { [void]$script:Principale.Activate() } catch { }
+}
+function TourChrome {
+    # Rend $true tant que Chrome garde la main (l'écran reste effacé).
+    if ($null -eq $script:ChromeDepuis) { return $false }
+    $r = [double](Prop $script:Etat 'reouverture' 0)
+    if ($r -gt [DateTimeOffset]::Now.ToUnixTimeSeconds()) { RevenirDeChrome; return $false }  # une heure de fin est arrivée
+    if (((Get-Date) - $script:ChromeDepuis).TotalSeconds -lt 4) { return $true }  # Chrome démarre
+    $premier = [VisionVerrou.Natif]::GetForegroundWindow()
+    $pid2 = 0; [void][VisionVerrou.Natif]::GetWindowThreadProcessId($premier, [ref]$pid2)
+    $nom = ''
+    try { $nom = (Get-Process -Id $pid2 -ErrorAction Stop).ProcessName.ToLowerInvariant() } catch { }
+    if (@('chrome', 'taskmgr', 'logonui', 'consent', 'lockapp', 'credentialuibroker') -contains $nom) { return $true }
+    RevenirDeChrome
+    return $false
+}
+
 function Tour {
     if ($script:Sortie) { return }
     $script:Tours++
@@ -3623,6 +3676,10 @@ function Tour {
     if ($nouveau) { Textes }
     Rafraichir
     try { QTour } catch { }
+    if (TourChrome) {
+        if ($script:Tours % 2 -eq 0) { try { Set-Content -Path $script:VivantChemin -Value ([DateTime]::UtcNow.Ticks) -Encoding ASCII } catch { } }
+        return
+    }
     AuDessus
     # Le son reste coupé tant que l'écran est là (sauf si Home Assistant ne le veut pas).
     if ([bool](Prop $script:Etat 'couper_son' $true)) {
@@ -3816,6 +3873,7 @@ $f.FindName('Code').Add_KeyDown({ param($s, $e) if ($e.Key -eq 'Return') { Ouvri
 $f.FindName('Code').Add_PasswordChanged({ param($s, $e) $script:Principale.FindName('CodeIndice').Visibility = $(if ($s.Password) { 'Collapsed' } else { 'Visible' }) })
 $f.FindName('MotifDemande').Add_TextChanged({ param($s, $e) $script:Principale.FindName('MotifIndice').Visibility = $(if ($s.Text) { 'Collapsed' } else { 'Visible' }) })
 $f.FindName('BoutonTheme').Add_Click({ ListeThemes; $script:Principale.FindName('Themes').Visibility = 'Visible' })
+$f.FindName('BoutonChrome').Add_Click({ OuvrirChrome })
 $f.FindName('FermerThemes').Add_Click({ $script:Principale.FindName('Themes').Visibility = 'Collapsed' })
 $f.FindName('BoutonDemander').Add_Click({ $script:Principale.FindName('Demande').Visibility = 'Visible'; [void]$script:Principale.FindName('MotifDemande').Focus() })
 $f.FindName('FermerDemande').Add_Click({ $script:Principale.FindName('Demande').Visibility = 'Collapsed' })
@@ -3842,6 +3900,11 @@ $minuterie = New-Object System.Windows.Threading.DispatcherTimer
 $minuterie.Interval = [TimeSpan]::FromSeconds(1)
 $minuterie.Add_Tick({ try { Tour } catch { } })
 $minuterie.Start()
+# 1.105.0 : une réponse aux questions attendue est relue toutes les 150 ms (avant : au tour suivant, chaque seconde).
+$script:QTic = New-Object System.Windows.Threading.DispatcherTimer
+$script:QTic.Interval = [TimeSpan]::FromMilliseconds(150)
+$script:QTic.Add_Tick({ if ($script:QAttendu) { try { QTour } catch { } } })
+$script:QTic.Start()
 try { Tour } catch { }
 [System.Windows.Threading.Dispatcher]::Run()
 '@
@@ -10563,6 +10626,9 @@ function Start-Agent {
                 $fin = (Get-Date).AddSeconds($attente)
                 $script:VerrouRelever = $false
                 while ((Get-Date) -lt $fin -and -not $script:VerrouRelever) {
+                    # 1.105.0 : une réponse aux questions passe avant tout le reste du tour (elle attendait derrière
+                    # les widgets, le dépannage et les messages : plusieurs secondes entre le clic et la correction).
+                    try { Send-Questions -Config $config } catch { }
                     try { Update-WidgetsVerrou -Config $config } catch { }
                     try { Set-EcranVerrou -Decision $decision } catch { Write-Journal "Écran de blocage : $_" 'WARN'; Lock-Poste | Out-Null }
                     try { Invoke-EchangeDepannage -Config $config } catch { }
@@ -10572,10 +10638,13 @@ function Start-Agent {
                     # 1.100.3 : un message (ou un déverrouillage annoncé par un message) n'attend pas la fin du tour.
                     if (Test-AttenteMessages) { $script:VerrouRelever = $true }
                     Start-AttenteMessages -Config $config
-                    # 1.102.0 : une série de questions en cours, on repasse chaque demi-seconde.
-                    for ($i = 0; $i -lt 4; $i++) {
-                        if (Get-ChildItem -Path $script:SondeDir -Filter 'question-*.json' -ErrorAction SilentlyContinue | Select-Object -First 1) { break }
-                        Start-Sleep -Milliseconds 500
+                    # 1.102.0 : une série de questions en cours, on repasse chaque demi-seconde. 1.105.0 : une réponse
+                    # déposée part tout de suite (toutes les 100 ms), sans attendre la fin de l'attente ni le tour suivant.
+                    for ($i = 0; $i -lt 20; $i++) {
+                        if (Get-ChildItem -Path $script:SondeDir -Filter 'question-*.json' -ErrorAction SilentlyContinue | Select-Object -First 1) {
+                            try { Send-Questions -Config $config } catch { }
+                        }
+                        Start-Sleep -Milliseconds 100
                     }
                     Stop-LogicielsInterdits -Noms $script:AppsInterdites
                 }
