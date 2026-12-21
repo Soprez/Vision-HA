@@ -1044,8 +1044,34 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
                 .apply { layoutParams = LinearLayout.LayoutParams(if (z in DispositionAccueil.RANGEES) px(tv(200f)) * w.w else ViewGroup.LayoutParams.MATCH_PARENT,
                     if (grille) ViewGroup.LayoutParams.WRAP_CONTENT else px(tv(124f)) * w.h) }
         }
+        // 1.106.0 (l'auteur : « il y a une taille minimale sur l'horloge qui me pose problème ») : dans la grille, l'horloge
+        // se réduit (sans se déformer) pour tenir dans la tuile qu'on lui donne, aussi petite soit-elle.
+        grille && code == ZoneHaut.HORLOGE -> widgetZone(code, tele = true, tailleTexte = tailleTexte, coteOeil = coteOeil, lierDate = lierDate, souple = true)
+            ?.let { v -> Reduit(this).apply { addView(v); layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT) } }
         else -> widgetZone(code, tele = true, tailleTexte = tailleTexte, coteOeil = coteOeil, lierDate = lierDate, rangee = z in DispositionAccueil.RANGEES,
             souple = z !in DispositionAccueil.RANGEES)
+    }
+
+    /** 1.106.0 : un contenu montré à sa taille naturelle, ou réduit d'un bloc (centré, sans déformer) s'il manque de place. */
+    private class Reduit(ctx: android.content.Context) : FrameLayout(ctx) {
+        private var f = 1f
+        override fun onMeasure(l: Int, h: Int) {
+            val c = getChildAt(0) ?: return super.onMeasure(l, h)
+            c.measure(MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
+            val cw = c.measuredWidth.coerceAtLeast(1); val ch = c.measuredHeight.coerceAtLeast(1)
+            val aw = if (MeasureSpec.getMode(l) == MeasureSpec.UNSPECIFIED) Int.MAX_VALUE else MeasureSpec.getSize(l)
+            val ah = if (MeasureSpec.getMode(h) == MeasureSpec.UNSPECIFIED) Int.MAX_VALUE else MeasureSpec.getSize(h)
+            f = minOf(1f, aw.toFloat() / cw, ah.toFloat() / ch)
+            val w = if (MeasureSpec.getMode(l) == MeasureSpec.EXACTLY) MeasureSpec.getSize(l) else (cw * f).toInt()
+            val ht = if (MeasureSpec.getMode(h) == MeasureSpec.EXACTLY) MeasureSpec.getSize(h) else (ch * f).toInt()
+            setMeasuredDimension(w, ht)
+        }
+        override fun onLayout(changed: Boolean, g: Int, t: Int, d: Int, b: Int) {
+            val c = getChildAt(0) ?: return
+            c.layout(0, 0, c.measuredWidth, c.measuredHeight)
+            c.pivotX = 0f; c.pivotY = 0f; c.scaleX = f; c.scaleY = f
+            c.translationX = ((d - g) - c.measuredWidth * f) / 2f; c.translationY = ((b - t) - c.measuredHeight * f) / 2f
+        }
     }
 
     /**
@@ -4070,7 +4096,7 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
                     }
                     val carte = carteZoneTele(z, code, v)
                     grille.addView(carte, GrilleWidgets.Lp(t?.pistes ?: GrilleCalcul.largeurDefaut(widgetLarge(code), pistes), t?.rangees ?: 0, t?.x ?: -1, t?.y ?: -1).apply {
-                        compressible = DispositionAccueil.estWidgetVision(code) && DispositionAccueil.codeWidgetVision(code) == "camera" })
+                        compressible = code == ZoneHaut.HORLOGE || (DispositionAccueil.estWidgetVision(code) && DispositionAccueil.codeWidgetVision(code) == "camera") })
                     if (entreeAccueil) Vivant.entree(carte, rangEntree++)
                 }
                 zones[z] = grille
