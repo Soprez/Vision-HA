@@ -27,7 +27,16 @@ class MosaiqueCameras(ctx: Context, private val ecart: Int) : ViewGroup(ctx) {
 
     override fun onMeasure(l: Int, h: Int) {
         val largeur = MeasureSpec.getSize(l)
-        rects = Disposition.placer((0 until childCount).map { format(it) }, largeur, ecart)
+        val formatsVus = (0 until childCount).map { format(it) }
+        rects = Disposition.placer(formatsVus, largeur, ecart)
+        // Plus haute que la place donnée : la mosaïque se réduit (même format) et se centre, au lieu de déborder de la tuile.
+        val haute = rects.maxOfOrNull { it[1] + it[3] } ?: 0
+        val dispo = MeasureSpec.getSize(h)
+        if (MeasureSpec.getMode(h) != MeasureSpec.UNSPECIFIED && dispo > 0 && haute > dispo) {
+            val w2 = (largeur * dispo.toFloat() / haute).toInt().coerceAtLeast(1)
+            val dx = (largeur - w2) / 2
+            rects = Disposition.placer(formatsVus, w2, ecart).map { intArrayOf(it[0] + dx, it[1], it[2], it[3]) }
+        }
         for (i in 0 until childCount) {
             val r = rects[i]
             getChildAt(i).measure(MeasureSpec.makeMeasureSpec(r[2], MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(r[3], MeasureSpec.EXACTLY))

@@ -2432,7 +2432,10 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
      * télé ; [lp] sa place. OK : son action (caméra : la vue en direct), sinon le menu ; Menu ou appui long : retirer.
      */
     private fun widgetIntegreTele(code: String, w: Int, h: Int, auContenu: Boolean = false, retirer: () -> Unit): View {
-        val base = Agrandi(this, px(92f) * w, px(84f) * h, auContenu).apply { tag = "widget_tele:$code"; addView(contenuWidget(code)) }
+        // 1.106.0 (l'auteur : « quand on redimensionne les widgets, on redimensionne aussi la taille des textes, c'est pas très
+        // logique ; la taille des bordures non plus ») : le widget n'est plus agrandi d'un bloc ; il se dessine à la vraie taille
+        // de sa tuile : une tuile plus grande donne plus de place (image, graphique), textes et bordures gardent leur taille.
+        val base = Agrandi(this, px(92f) * w, px(84f) * h, auContenu, natif = true).apply { tag = "widget_tele:$code"; addView(contenuWidget(code)) }
         val cadre = FrameLayout(this).apply {
             setPadding(px(6f), px(6f), px(6f), px(6f)); isFocusable = true; isClickable = true; clipChildren = false
             contentDescription = Accueil.widget(code)?.nom ?: code; tag = "carte_widget_$code"
@@ -2499,10 +2502,23 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
                            * 1.105.0 (l'auteur : « sous le 19,6, j'ai une zone libre que je dois pas avoir ») : la hauteur est celle du
                            * contenu (mesuré à la largeur du téléphone), agrandi à la largeur de la case ; plus de bande vide dessous.
                            */
-                          private val auContenu: Boolean = false) : FrameLayout(ctx) {
+                          private val auContenu: Boolean = false,
+                          /** 1.106.0 : le contenu se mesure à la vraie taille de la tuile, sans agrandissement (widget Caméra). */
+                          private val natif: Boolean = false) : FrameLayout(ctx) {
         private var hauteurContenu = hauteur
         override fun onMeasure(l: Int, h: Int) {
             val c = getChildAt(0)
+            if (natif && c != null) {
+                val w = if (MeasureSpec.getMode(l) == MeasureSpec.UNSPECIFIED) largeur else MeasureSpec.getSize(l)
+                val mh = if (MeasureSpec.getMode(h) == MeasureSpec.UNSPECIFIED) MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
+                    else MeasureSpec.makeMeasureSpec(MeasureSpec.getSize(h), MeasureSpec.getMode(h))
+                c.measure(MeasureSpec.makeMeasureSpec(w, MeasureSpec.EXACTLY), mh)
+                val ht = if (MeasureSpec.getMode(h) == MeasureSpec.EXACTLY) MeasureSpec.getSize(h) else c.measuredHeight
+                if (MeasureSpec.getMode(h) == MeasureSpec.EXACTLY && c.measuredHeight != ht) c.measure(MeasureSpec.makeMeasureSpec(w, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(ht, MeasureSpec.EXACTLY))
+                hauteurContenu = ht
+                setMeasuredDimension(w, ht)
+                return
+            }
             if (auContenu && c != null) {
                 c.measure(MeasureSpec.makeMeasureSpec(largeur, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
                 hauteurContenu = c.measuredHeight.takeIf { it > 0 } ?: hauteur
@@ -2531,6 +2547,7 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
         }
         override fun onLayout(changed: Boolean, g: Int, t: Int, d: Int, b: Int) {
             val c = getChildAt(0) ?: return
+            if (natif) { c.layout(0, 0, d - g, b - t); c.scaleX = 1f; c.scaleY = 1f; c.translationX = 0f; c.translationY = 0f; return }
             c.layout(0, 0, largeur, hauteurContenu)
             val f = minOf((d - g).toFloat() / largeur, (b - t).toFloat() / hauteurContenu).coerceAtLeast(0.1f)
             c.pivotX = 0f; c.pivotY = 0f; c.scaleX = f; c.scaleY = f
@@ -3271,10 +3288,10 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
             images.add(im)
             val ecran = FrameLayout(this)
             ecran.addView(im, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-            ecran.addView(texte(if (mosaique) noms[k] else "", 9.5f, 0xFFFFFFFF.toInt(), Polices.demiGras(this)).apply {
-                setPadding(px(6f), px(2f), px(6f), px(2f)); tag = "cam_nom"
-                background = GradientDrawable().apply { cornerRadius = px(6f).toFloat(); setColor(0x99000000.toInt()) }
-            }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.START).apply { setMargins(px(4f), 0, 0, px(4f)) })
+            ecran.addView(texte(if (mosaique) noms[k] else "", tv(17f), 0xFFFFFFFF.toInt(), Polices.demiGras(this)).apply {
+                setPadding(px(tv(8f)), px(tv(2f)), px(tv(8f)), px(tv(2f))); tag = "cam_nom"
+                background = GradientDrawable().apply { cornerRadius = px(tv(8f)).toFloat(); setColor(0x88000000.toInt()) }
+            }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.START).apply { setMargins(px(tv(6f)), 0, px(tv(6f)), px(tv(6f))) })
             cases.add(ecran)
             return ecran
         }
@@ -3286,18 +3303,19 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
         // L'aide du choix de caméra, posée sur l'image tant qu'on choisit.
         val boite = FrameLayout(this)
         boite.addView(mos, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        val aide = texte(getString(if (mosaique) R.string.accueil_camera_choix_mosaique else R.string.accueil_camera_choix_une), 9.5f, 0xFFFFFFFF.toInt(), Polices.demiGras(this)).apply {
+        val aide = texte(getString(if (mosaique) R.string.accueil_camera_choix_mosaique else R.string.accueil_camera_choix_une), tv(17f), 0xFFFFFFFF.toInt(), Polices.demiGras(this)).apply {
             setPadding(px(8f), px(3f), px(8f), px(3f)); visibility = View.GONE; gravity = Gravity.CENTER
             background = GradientDrawable().apply { cornerRadius = px(8f).toFloat(); setColor(0xCC000000.toInt()); setStroke(px(1f), theme.or) }
         }
         boite.addView(aide, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = px(5f) })
         c.addView(boite, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        val pastille = LinearLayout(this).apply {
-            gravity = Gravity.CENTER_VERTICAL; setPadding(px(7f), px(3f), px(8f), px(3f)); visibility = View.INVISIBLE; tag = "cam_en_direct"
-            background = GradientDrawable().apply { cornerRadius = px(8f).toFloat(); setColor(0xAA000000.toInt()) }
+        // La vidéo en direct : un petit point rouge discret dans le coin (l'auteur, photo : la pastille cachait l'image).
+        val pastille = FrameLayout(this).apply {
+            visibility = View.INVISIBLE; tag = "cam_en_direct"; contentDescription = getString(R.string.accueil_camera_direct)
+            setPadding(px(tv(4f)), px(tv(4f)), px(tv(4f)), px(tv(4f)))
+            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0x66000000) }
             val point = View(context).apply { background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0xFFE5484D.toInt()) } }
-            addView(point, LinearLayout.LayoutParams(px(7f), px(7f)).apply { rightMargin = px(5f) })
-            addView(texte(getString(R.string.accueil_camera_direct), 10f, 0xFFFFFFFF.toInt(), Polices.demiGras(this@LanceurActivity)))
+            addView(point, FrameLayout.LayoutParams(px(tv(10f)), px(tv(10f))))
             Vivant.pulser(point, 1.35f, 900L)
         }
         val cadreOr = GradientDrawable().apply { cornerRadius = px(6f).toFloat(); setStroke(px(2.5f), theme.or) }
@@ -3307,7 +3325,7 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
             (direct.parent as? ViewGroup)?.removeView(direct); (pastille.parent as? ViewGroup)?.removeView(pastille)
             val ecran = cases[if (mosaique) k else 0]
             ecran.addView(direct, 1, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-            ecran.addView(pastille, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.START).apply { setMargins(px(5f), px(5f), 0, 0) })
+            ecran.addView(pastille, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END).apply { setMargins(0, px(tv(6f)), px(tv(6f)), 0) })
             cases.forEachIndexed { i, e -> e.foreground = if (mosaique && i == k) cadreOr else null }
             if (!mosaique) {
                 cases[0].findViewWithTag<TextView>("cam_nom")?.text = if (n > 1) noms[k] + "  ·  " + (k + 1) + "/" + n else noms[k]
