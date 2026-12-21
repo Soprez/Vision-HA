@@ -529,3 +529,22 @@ def test_explication_seulement_apres_la_reponse():
     autre = SimpleNamespace()
     assert qz.importer(autre, qz.exporter(store)) == (1, [])
     assert qz.donnees(autre)["banque"][0]["explication"].startswith("Le diamètre")
+
+
+def test_widget_questions_de_l_accueil():
+    """2.5.12.60 : /veille envoie, par personne qui a répondu, les compteurs du jour et des 7 jours (widget de la télé)."""
+    from custom_components.pc_parental import questions as qz
+    from custom_components.pc_parental import veille
+
+    store = SimpleNamespace(pcs={"a": {"person": "person.demandeur_1"}, "b": {"person": "person.demandeur_2"},
+                                 "c": {"person": "person.commun"}},
+                            est_ecran_commun=lambda p: p == "person.commun")
+    jour = veille.dt_util.now().strftime("%Y-%m-%d")
+    for juste in (True, True, True, False):
+        qz.noter(store, "person.demandeur_1", {"niveau": "6e", "theme": "Maths"}, juste, jour)
+    qz.noter(store, "person.commun", {"niveau": "6e", "theme": "Maths"}, True, jour)
+    hass = SimpleNamespace(states=SimpleNamespace(get=lambda eid: SimpleNamespace(name="Lou") if eid == "person.demandeur_1" else None))
+    sortie = veille._questions(hass, SimpleNamespace(store=store))
+    # Personne sans réponse et écran commun : absents ; jamais de texte de question.
+    assert sortie == [{"prenom": "Lou", "jour": {"justes": 3, "total": 4, "taux": 75},
+                       "semaine": {"justes": 3, "total": 4, "taux": 75}}]

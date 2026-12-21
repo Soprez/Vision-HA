@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 1.104.0 : widget « Résultats aux questions » de l'accueil (télé, téléphone). -->
+<resources>
+    <string name="accueil_widget_questions">Résultats aux questions</string>
+    <string name="questions_widget_jour">%1$d/%2$d aujourd\'hui</string>
+    <string name="questions_widget_semaine">%1$d %% sur 7 jours</string>
+</resources>

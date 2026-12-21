@@ -373,6 +373,9 @@ object Accueil {
         Widget("ecole", Tr.s(R.string.accueil_widget_ecole), 4, 2),
         Widget("camera", Tr.s(R.string.accueil_widget_camera), 2, 2),
         Widget("batteries", Tr.s(R.string.accueil_widget_batteries), 2, 2),
+        // 1.104.0 : les résultats aux questions bonus, par personne (aujourd'hui et sur 7 jours) ; Home Assistant ne le propose
+        // (widgets_disponibles) qu'une fois des réponses données et le temps gagné actif.
+        Widget("questions", Tr.s(R.string.accueil_widget_questions), 4, 2),
         Widget("maison", Tr.s(R.string.accueil_widget_presents), 4, 1),
         // 1.94 : ouvre l'interface de Music Assistant ; Home Assistant ne le propose (widgets_disponibles) que si Music Assistant
         // est installé et que le rôle de l'appareil le permet.
@@ -387,7 +390,7 @@ object Accueil {
      * personnes…) : proposés seulement si le lieu a ces données (l'auteur : Vision va dans d'autres foyers, rien en dur).
      * Les autres (horloge stylisée, temps d'écran, demandes) suivent seulement les modules.
      */
-    val DEPENDANTS = setOf("horloge", "chauffage", "fioul", "ecole", "infos", "devoirs", "camera", "batteries", "enfants", "maison", "ma")
+    val DEPENDANTS = setOf("horloge", "chauffage", "fioul", "ecole", "infos", "devoirs", "camera", "batteries", "enfants", "maison", "ma", "questions")
 
     /** Retient « widgets_disponibles » du dernier relevé /veille (absent : un ancien Home Assistant, rien ne change). */
     fun noterDisponibles(ctx: Context, r: JSONObject) {

@@ -2773,6 +2773,7 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
             "ecole" -> widgetEcole()
             "camera" -> widgetCamera()
             "batteries" -> widgetBatteries()
+            "questions" -> widgetQuestions()
             "maison" -> widgetMaison()
             "ma" -> widgetMusicAssistant()
             else -> carte().also { it.addView(texte(code, 13f, theme.encre3)) }
@@ -3089,6 +3090,25 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
             val barre = FrameLayout(this).apply { background = GradientDrawable().apply { cornerRadius = px(2f).toFloat(); setColor(Palette.melanger(theme.carte, theme.encre, 0.08f)) } }
             barre.addView(View(this).apply { background = GradientDrawable().apply { cornerRadius = px(2f).toFloat(); setColor(if (niveau <= 20) theme.pourpre else theme.or) } }, FrameLayout.LayoutParams(0, px(4f)).also { lp -> barre.post { lp.width = (barre.width * niveau / 100f).toInt().coerceAtLeast(px(3f)); barre.requestLayout() } })
             c.addView(barre, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(4f)).apply { topMargin = px(3f); bottomMargin = px(5f) })
+        }
+        return c
+    }
+
+    /** 1.104.0 : les résultats aux questions bonus : par personne, les bonnes réponses du jour et le taux sur 7 jours. */
+    private fun widgetQuestions(): View {
+        val l = donnees?.optJSONArray("questions")
+        val c = w(getString(R.string.accueil_widget_questions))
+        if (l == null || l.length() == 0) { c.addView(texte("–", 13f, theme.encre3)); return c }
+        for (i in 0 until minOf(4, l.length())) {
+            val p = l.getJSONObject(i)
+            val jour = p.optJSONObject("jour"); val sem = p.optJSONObject("semaine")
+            val parts = ArrayList<String>()
+            if ((jour?.optInt("total") ?: 0) > 0) parts.add(getString(R.string.questions_widget_jour, jour!!.optInt("justes"), jour.optInt("total")))
+            if (sem != null && !sem.isNull("taux")) parts.add(getString(R.string.questions_widget_semaine, sem.optInt("taux")))
+            val ligne = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; minimumHeight = px(30f) }
+            ligne.addView(texte(p.optString("prenom"), 14f, theme.encre, Polices.demiGras(this)), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            ligne.addView(texte(if (parts.isEmpty()) "–" else parts.joinToString(" · "), 13f, theme.encre2))
+            c.addView(ligne)
         }
         return c
     }

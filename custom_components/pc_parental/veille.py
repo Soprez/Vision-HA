@@ -374,6 +374,31 @@ def _demandes_accueil(hass: HomeAssistant, coord: PcParentalCoordinator, moi: di
     return sortie
 
 
+def _questions(hass: HomeAssistant, coord: PcParentalCoordinator) -> list[dict[str, Any]]:
+    """2.5.12.60 : widget « Questions » de l'accueil : par personne qui a déjà répondu, aujourd'hui et sur 7 jours
+    (justes, total, taux en %). Seulement des compteurs, jamais les questions ni les réponses. Rien si le temps gagné est
+    coupé. Les personnes viennent des appareils inscrits, comme « Personnes »."""
+    from . import questions as qz
+
+    store = coord.store
+    if modules.coupe(store, "temps_gagne") or modules.coupe(store, "temps"):
+        return []
+    jour = dt_util.now().strftime("%Y-%m-%d")
+    sortie = []
+    for personne in sorted({str(pc.get("person") or "") for pc in store.pcs.values()} - {""}):
+        if store.est_ecran_commun(personne):
+            continue
+        st = qz.statistiques(store, personne, jour, 7)
+        if not st["tout"]["total"]:
+            continue
+        etat_p = hass.states.get(personne)
+        prenom = str(etat_p.name) if etat_p is not None and etat_p.name else personne.split(".")[-1]
+        sortie.append({"prenom": prenom,
+                       "jour": {k: st["aujourdhui"][k] for k in ("justes", "total", "taux")},
+                       "semaine": {k: st["periode"][k] for k in ("justes", "total", "taux")}})
+    return sortie
+
+
 def widgets_disponibles(d: dict[str, Any]) -> list[str]:
     """2.5.3 (retour d'essai) : les widgets intégrés de l'accueil que les données de CE lieu permettent, d'après ce que /veille
     envoie (aucun nom d'entité ici : Vision va dans d'autres foyers). L'appli ne propose que ceux-là ; ceux déjà posés
@@ -395,6 +420,9 @@ def widgets_disponibles(d: dict[str, Any]) -> list[str]:
         disponibles.append("camera")
     if d.get("batteries"):
         disponibles.append("batteries")
+    # 2.5.12.60 : les résultats aux questions bonus, dès qu'une personne a répondu.
+    if d.get("questions"):
+        disponibles.append("questions")
     # Les personnes (et celles qui sont là) : des appareils inscrits, rangés par personne.
     if d.get("maison"):
         disponibles += ["enfants", "maison"]
@@ -437,6 +465,7 @@ async def etat_veille(hass: HomeAssistant, coord: PcParentalCoordinator, moi: di
         "chauffage": await plus.chauffage(hass, coord),
         "photos": await plus.photos(hass),
         "batteries": await _sans_erreur(plus.batteries(hass), []),
+        "questions": _questions_sans_erreur(hass, coord),
         "tableaux": await _sans_erreur(tableaux.pour_appareil(hass, coord, moi, ecran), None),
         "moi": _moi(hass, coord, moi),
         "musique_ma": await _sans_erreur(_ma(hass, coord, moi), None),
@@ -448,6 +477,14 @@ async def etat_veille(hass: HomeAssistant, coord: PcParentalCoordinator, moi: di
 
 
 _dernieres_erreurs: list[str] = []
+
+
+def _questions_sans_erreur(hass: HomeAssistant, coord: PcParentalCoordinator) -> list[dict[str, Any]]:
+    try:
+        return _questions(hass, coord)
+    except Exception:  # noqa: BLE001
+        _LOGGER.exception("Vision : widget « Questions » de l'accueil")
+        return []
 
 
 def _moi(hass: HomeAssistant, coord: PcParentalCoordinator, pc: dict[str, Any] | None) -> dict[str, Any] | None:

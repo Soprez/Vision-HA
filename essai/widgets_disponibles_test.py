@@ -51,3 +51,9 @@ def test_fioul_avec_une_consommation():
 def test_donnees_absentes_ou_mal_formees():
     # Clés manquantes (ancien serveur, module coupé) : rien de plus que le minimum, jamais d'erreur.
     assert V.widgets_disponibles({}) == ["temps", "demandes"]
+
+
+def test_questions_dès_qu_une_personne_a_répondu():
+    # 2.5.12.60 : le widget « Questions » (résultats aux questions bonus) n'est proposé qu'avec des résultats.
+    assert "questions" not in V.widgets_disponibles({"questions": []})
+    assert "questions" in V.widgets_disponibles({"questions": [{"prenom": "Lou", "jour": {}, "semaine": {}}]})
