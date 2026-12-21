@@ -133,8 +133,8 @@ object DispositionAccueil {
      * 1.105.0 (l'auteur : « on pourrait imaginer avoir 2 ou 3 colonnes de widgets ») : le nombre de colonnes de widgets d'une
      * zone de côté de la télé. Chaque colonne se coupe en deux pistes ([GrilleWidgets]) : un widget fait ½, 1, 1½… colonne.
      */
-    /** 1.106.0 (l'auteur : « c'est la taille de la grille qu'il faut pouvoir gérer », tuiles plus petites) : 2, 3, 4 ou 6 colonnes. */
-    val CHOIX_COLONNES = listOf(2, 3, 4, 6)
+    /** 1.106.0 (l'auteur : « c'est la taille de la grille qu'il faut pouvoir gérer », tuiles plus petites) : 2, 3, 4 ou 5 colonnes (l'auteur : « 6, c'est énorme »). */
+    val CHOIX_COLONNES = listOf(2, 3, 4, 5)
     fun colonnesWidgets(ctx: Context): Int = p(ctx).getInt("tele_colonnes_widgets", 3).takeIf { it in CHOIX_COLONNES } ?: 3
     fun colonnesSuivantes(n: Int): Int = CHOIX_COLONNES[(CHOIX_COLONNES.indexOf(n) + 1) % CHOIX_COLONNES.size]
 
