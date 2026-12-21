@@ -196,7 +196,16 @@ class BlockActivity : Activity(), ZoneSure.Geree {
             setPadding(m.zoneCote, m.zoneHaut, m.zoneCote, m.zoneHaut); clipToPadding = true
             addView(fond)
         }
-        setContentView(defile, ViewGroup.LayoutParams(
+        // 1.101.0 : un thème à scène (jeux, sports, sciences, Code) anime le décor derrière le texte, comme sur le PC.
+        val th = Ui.themeActif(this)
+        val scene = ScenesVerrou.sceneDe(th.nom)
+        val racine: View = if (scene == null) defile else android.widget.FrameLayout(this).apply {
+            addView(SceneVerrou(this@BlockActivity, th, scene, tele), android.widget.FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            addView(defile, android.widget.FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        }
+        setContentView(racine, ViewGroup.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         peindre()
     }
