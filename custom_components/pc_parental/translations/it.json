@@ -881,6 +881,13 @@
         "tablette": "Tablet",
         "tv": "TV"
       }
+    },
+    "periode": {
+      "options": {
+        "toujours": "Sempre",
+        "hors_vacances": "Fuori dalle vacanze",
+        "vacances": "Solo in vacanza"
+      }
     }
   },
   "services": {
@@ -1013,6 +1020,10 @@
         "couleur": {
           "name": "Colore (scheda programma)",
           "description": "Formato #RRGGBB; vuoto = colore automatico."
+        },
+        "periode": {
+          "name": "Periodo",
+          "description": "Quando vale la fascia: sempre, fuori dalle vacanze o solo in vacanza (calendario scelto con «Vacanze — calendario»)."
         }
       }
     },
@@ -1085,6 +1096,10 @@
         "couleur": {
           "name": "Colore (scheda programma)",
           "description": "Formato #RRGGBB; vuoto = colore automatico."
+        },
+        "periode": {
+          "name": "Periodo",
+          "description": "Quando vale la fascia: sempre, fuori dalle vacanze o solo in vacanza (calendario scelto con «Vacanze — calendario»)."
         }
       }
     },
@@ -2447,6 +2462,20 @@
           "description": "Quanti secondi attendere l'immagine; poi leggerla con depannage_resultat."
         }
       }
+    },
+    "vacances_regler": {
+      "name": "Vacanze — calendario",
+      "description": "Il calendario che dice quando una persona è in vacanza (solo amministratori e automazioni). Una fascia «fuori dalle vacanze» tace durante i suoi eventi, una «solo in vacanza» vale solo durante essi. Senza persona: per tutti. Calendario vuoto: rimosso.",
+      "fields": {
+        "personne": {
+          "name": "Persona",
+          "description": "La persona interessata; vuoto per tutti."
+        },
+        "calendrier": {
+          "name": "Calendario",
+          "description": "Calendario il cui evento in corso significa «in vacanza»; vuoto per rimuoverlo."
+        }
+      }
     }
   },
   "entity": {
@@ -2710,6 +2739,14 @@
         "state": {
           "general": "Generale",
           "plages": "Per fascia"
+        }
+      },
+      "plage_periode": {
+        "name": "Fascia {nom} periodo",
+        "state": {
+          "toujours": "Sempre",
+          "hors_vacances": "Fuori dalle vacanze",
+          "vacances": "Solo in vacanza"
         }
       }
     },

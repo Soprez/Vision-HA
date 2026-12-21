@@ -71,6 +71,11 @@ class PcParentalCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     async def _async_update_data(self) -> dict[str, Any]:
         etats: dict[str, Any] = {}
+        # 2.5.12.61 : vacances ou pas, selon le calendrier de chaque personne (plages « hors vacances » / « vacances »).
+        try:
+            self.store.maj_vacances(lambda e: (st.state if (st := self.hass.states.get(e)) else None))
+        except Exception:  # noqa: BLE001 - un calendrier illisible ne fait pas tomber le tour
+            _LOGGER.debug("Vacances : calendrier illisible", exc_info=True)
         # 2.5.12.54 : une avance gagnée aux questions qui rattrape la réouverture rouvre l'appareil à l'heure dite.
         try:
             from . import questions_http as _qzh

@@ -881,6 +881,13 @@
         "tablette": "Tablet",
         "tv": "Tv"
       }
+    },
+    "periode": {
+      "options": {
+        "toujours": "Altijd",
+        "hors_vacances": "Buiten de vakanties",
+        "vacances": "Alleen in de vakanties"
+      }
     }
   },
   "services": {
@@ -1013,6 +1020,10 @@
         "couleur": {
           "name": "Kleur (planningskaart)",
           "description": "Formaat #RRGGBB; leeg = automatische kleur."
+        },
+        "periode": {
+          "name": "Periode",
+          "description": "Wanneer het tijdvak geldt: altijd, buiten de vakanties of alleen in de vakanties (agenda gekozen met „Vakanties — agenda”)."
         }
       }
     },
@@ -1085,6 +1096,10 @@
         "couleur": {
           "name": "Kleur (planningskaart)",
           "description": "Formaat #RRGGBB; leeg = automatische kleur."
+        },
+        "periode": {
+          "name": "Periode",
+          "description": "Wanneer het tijdvak geldt: altijd, buiten de vakanties of alleen in de vakanties (agenda gekozen met „Vakanties — agenda”)."
         }
       }
     },
@@ -2447,6 +2462,20 @@
           "description": "Hoeveel seconden op de afbeelding wachten; lees ze daarna met depannage_resultat."
         }
       }
+    },
+    "vacances_regler": {
+      "name": "Vakanties — agenda",
+      "description": "De agenda die zegt wanneer iemand vakantie heeft (alleen beheerders en automatiseringen). Een tijdvak „buiten de vakanties” zwijgt tijdens de afspraken, een tijdvak „alleen in de vakanties” geldt alleen dan. Zonder persoon: voor iedereen. Lege agenda: verwijderd.",
+      "fields": {
+        "personne": {
+          "name": "Persoon",
+          "description": "De betrokken persoon; leeg voor iedereen."
+        },
+        "calendrier": {
+          "name": "Agenda",
+          "description": "Agenda waarvan een lopende afspraak „op vakantie” betekent; leeg om te verwijderen."
+        }
+      }
     }
   },
   "entity": {
@@ -2710,6 +2739,14 @@
         "state": {
           "general": "Algemeen",
           "plages": "Per tijdvak"
+        }
+      },
+      "plage_periode": {
+        "name": "Tijdvak {nom} periode",
+        "state": {
+          "toujours": "Altijd",
+          "hors_vacances": "Buiten de vakanties",
+          "vacances": "Alleen in de vakanties"
         }
       }
     },

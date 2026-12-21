@@ -151,6 +151,15 @@ add_schedule:
       example: '#e5405e'
       selector:
         text: null
+    periode:
+      default: toujours
+      selector:
+        select:
+          options:
+          - toujours
+          - hors_vacances
+          - vacances
+          translation_key: periode
 remove_schedule:
   fields:
     pc:
@@ -226,6 +235,14 @@ update_schedule:
       example: '#e5405e'
       selector:
         text: null
+    periode:
+      selector:
+        select:
+          options:
+          - toujours
+          - hors_vacances
+          - vacances
+          translation_key: periode
 set_apps:
   fields:
     pc:
@@ -1140,6 +1157,16 @@ giphy_regler:
       selector:
         select:
           options: [g, pg, pg-13, r]
+vacances_regler:
+  fields:
+    personne:
+      selector:
+        entity:
+          domain: person
+    calendrier:
+      selector:
+        entity:
+          domain: calendar
 delai_redemande_regler:
   fields:
     personne:

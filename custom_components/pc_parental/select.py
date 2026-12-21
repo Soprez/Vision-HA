@@ -39,7 +39,7 @@ from .const import (
 )
 from . import listes
 from .coordinator import PcParentalCoordinator
-from .planner import days_label, jours_depuis_texte
+from .planner import PERIODES, days_label, jours_depuis_texte
 from .entity import HubEntity, PcEntity, appliquer, categorie, erreur, langue, nom_traduit, prune_stale, texte
 
 
@@ -109,6 +109,11 @@ async def async_setup_entry(
     ]
     entites += [
         RuleJoursSelect(coordinator, pc_id, regle["id"])
+        for pc_id in coordinator.pcs
+        for regle in coordinator.rules(pc_id)
+    ]
+    entites += [
+        RulePeriodeSelect(coordinator, pc_id, regle["id"])
         for pc_id in coordinator.pcs
         for regle in coordinator.rules(pc_id)
     ]
@@ -317,6 +322,55 @@ class RulePorteeSelect(PcEntity, SelectEntity):
 
         def _faire() -> None:
             rule["portee"] = portee
+
+        await appliquer(self.coordinator, _faire)
+
+
+class RulePeriodeSelect(PcEntity, SelectEntity):
+    """2.5.12.61 : quand cette plage vaut dans l'année — toujours, hors vacances, ou pendant les vacances seulement.
+
+    Les vacances se lisent dans le calendrier choisi pour la personne (service « vacances_regler »).
+    """
+
+    _attr_icon = "mdi:beach"
+    _attr_options = list(PERIODES)
+    _attr_translation_key = "plage_periode"
+
+    def __init__(
+        self, coordinator: PcParentalCoordinator, pc_id: str, rule_id: int
+    ) -> None:
+        super().__init__(coordinator, pc_id)
+        self.rule_id = rule_id
+        self._attr_unique_id = f"{DOMAIN}_ruleperiode_{pc_id}_{rule_id}"
+        self._nom = (self._rule() or {}).get("name", str(rule_id))
+
+    def _rule(self) -> dict | None:
+        return self.coordinator.store.rule(self.pc_id, self.rule_id)
+
+    @property
+    def name(self) -> str:
+        if rule := self._rule():
+            self._nom = rule["name"]
+        return nom_traduit(self.coordinator.hass, "select", "plage_periode", nom=self._nom)
+
+    @property
+    def available(self) -> bool:
+        return super().available and self._rule() is not None
+
+    @property
+    def current_option(self) -> str:
+        periode = str((self._rule() or {}).get("periode") or PERIODES[0])
+        return periode if periode in PERIODES else PERIODES[0]
+
+    async def async_select_option(self, option: str) -> None:
+        rule = self._rule()
+        if rule is None:
+            raise erreur("plage_disparue")
+        if option not in PERIODES:
+            return
+
+        def _faire() -> None:
+            rule["periode"] = option
 
         await appliquer(self.coordinator, _faire)
 

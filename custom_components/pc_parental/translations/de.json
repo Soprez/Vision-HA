@@ -881,6 +881,13 @@
         "tablette": "Tablet",
         "tv": "Fernseher"
       }
+    },
+    "periode": {
+      "options": {
+        "toujours": "Immer",
+        "hors_vacances": "Außerhalb der Ferien",
+        "vacances": "Nur in den Ferien"
+      }
     }
   },
   "services": {
@@ -1013,6 +1020,10 @@
         "couleur": {
           "name": "Farbe (Zeitplan-Karte)",
           "description": "Format #RRGGBB; leer = automatische Farbe."
+        },
+        "periode": {
+          "name": "Zeitraum",
+          "description": "Wann das Zeitfenster gilt: immer, außerhalb der Ferien oder nur in den Ferien (Kalender über „Ferien — Kalender“)."
         }
       }
     },
@@ -1085,6 +1096,10 @@
         "couleur": {
           "name": "Farbe (Zeitplan-Karte)",
           "description": "Format #RRGGBB; leer = automatische Farbe."
+        },
+        "periode": {
+          "name": "Zeitraum",
+          "description": "Wann das Zeitfenster gilt: immer, außerhalb der Ferien oder nur in den Ferien (Kalender über „Ferien — Kalender“)."
         }
       }
     },
@@ -2447,6 +2462,20 @@
           "description": "Wie viele Sekunden auf das Bild gewartet wird; danach mit depannage_resultat lesen."
         }
       }
+    },
+    "vacances_regler": {
+      "name": "Ferien — Kalender",
+      "description": "Der Kalender, der sagt, wann eine Person Ferien hat (nur Administratoren und Automatisierungen). Ein Zeitfenster „außerhalb der Ferien“ ruht während seiner Termine, eines „nur in den Ferien“ gilt nur dann. Ohne Person: für alle. Leerer Kalender: entfernt.",
+      "fields": {
+        "personne": {
+          "name": "Person",
+          "description": "Die betroffene Person; leer für alle."
+        },
+        "calendrier": {
+          "name": "Kalender",
+          "description": "Kalender, dessen laufender Termin „in den Ferien“ bedeutet; leer zum Entfernen."
+        }
+      }
     }
   },
   "entity": {
@@ -2710,6 +2739,14 @@
         "state": {
           "general": "Allgemein",
           "plages": "Je Zeitplan"
+        }
+      },
+      "plage_periode": {
+        "name": "Zeitfenster {nom} Zeitraum",
+        "state": {
+          "toujours": "Immer",
+          "hors_vacances": "Außerhalb der Ferien",
+          "vacances": "Nur in den Ferien"
         }
       }
     },

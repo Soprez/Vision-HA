@@ -1089,5 +1089,6 @@
   "questions.x_table_9": "9 times is 10 times minus 1 time: {n} × 10 − {n} = {dix} − {n} = {p}.",
   "questions.x_table_5": "5 times is half of 10 times: {n} × 10 = {dix}, and half of it is {p}.",
   "questions.x_table_2": "2 times is the double: {n} + {n} = {p}.",
-  "questions.x_table_autre": "{k} × {g} = {g} × {k1} + {g} = {g_k1} + {g} = {p} (and {a} × {b} = {b} × {a})."
+  "questions.x_table_autre": "{k} × {g} = {g} × {k1} + {g} = {g_k1} + {g} = {p} (and {a} × {b} = {b} × {a}).",
+  "store.calendrier_vacances": "Choose a calendar (calendar.…) for the holidays."
 }

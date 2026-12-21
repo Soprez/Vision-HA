@@ -1089,5 +1089,6 @@
   "questions.x_table_9": "9 keer is 10 keer min 1 keer: {n} × 10 − {n} = {dix} − {n} = {p}.",
   "questions.x_table_5": "5 keer is de helft van 10 keer: {n} × 10 = {dix}, en de helft is {p}.",
   "questions.x_table_2": "2 keer is het dubbele: {n} + {n} = {p}.",
-  "questions.x_table_autre": "{k} × {g} = {g} × {k1} + {g} = {g_k1} + {g} = {p} (en {a} × {b} = {b} × {a})."
+  "questions.x_table_autre": "{k} × {g} = {g} × {k1} + {g} = {g_k1} + {g} = {p} (en {a} × {b} = {b} × {a}).",
+  "store.calendrier_vacances": "Kies een agenda (calendar.…) voor de vakanties."
 }

@@ -881,6 +881,13 @@
         "tablette": "Tableta",
         "tv": "Televisor"
       }
+    },
+    "periode": {
+      "options": {
+        "toujours": "Siempre",
+        "hors_vacances": "Fuera de vacaciones",
+        "vacances": "Solo en vacaciones"
+      }
     }
   },
   "services": {
@@ -1013,6 +1020,10 @@
         "couleur": {
           "name": "Color (tarjeta del horario)",
           "description": "Formato #RRGGBB; vacío = color automático."
+        },
+        "periode": {
+          "name": "Periodo",
+          "description": "Cuándo vale la franja: siempre, fuera de vacaciones o solo en vacaciones (calendario elegido con «Vacaciones — calendario»)."
         }
       }
     },
@@ -1085,6 +1096,10 @@
         "couleur": {
           "name": "Color (tarjeta del horario)",
           "description": "Formato #RRGGBB; vacío = color automático."
+        },
+        "periode": {
+          "name": "Periodo",
+          "description": "Cuándo vale la franja: siempre, fuera de vacaciones o solo en vacaciones (calendario elegido con «Vacaciones — calendario»)."
         }
       }
     },
@@ -2447,6 +2462,20 @@
           "description": "Cuántos segundos esperar la imagen; después, leerla con depannage_resultat."
         }
       }
+    },
+    "vacances_regler": {
+      "name": "Vacaciones — calendario",
+      "description": "El calendario que indica cuándo una persona está de vacaciones (solo administradores y automatizaciones). Una franja «fuera de vacaciones» se calla durante sus eventos; una «solo en vacaciones» solo vale durante ellos. Sin persona: para todos. Calendario vacío: se quita.",
+      "fields": {
+        "personne": {
+          "name": "Persona",
+          "description": "La persona afectada; vacío para todos."
+        },
+        "calendrier": {
+          "name": "Calendario",
+          "description": "Calendario cuyo evento en curso significa «de vacaciones»; vacío para quitarlo."
+        }
+      }
     }
   },
   "entity": {
@@ -2710,6 +2739,14 @@
         "state": {
           "general": "General",
           "plages": "Por franja"
+        }
+      },
+      "plage_periode": {
+        "name": "Franja {nom} periodo",
+        "state": {
+          "toujours": "Siempre",
+          "hors_vacances": "Fuera de vacaciones",
+          "vacances": "Solo en vacaciones"
         }
       }
     },

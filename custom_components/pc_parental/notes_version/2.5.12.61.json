@@ -1,0 +1,48 @@
+{
+  "version": "2.5.12.61",
+  "date": "2026-12-21",
+  "points": [
+    {
+      "cibles": [
+        "ha"
+      ],
+      "public": "decideurs",
+      "texte": {
+        "fr": "Chaque plage a une période : toujours, hors vacances ou vacances seulement (calendrier par personne).",
+        "en": "Each schedule has a period: always, outside holidays or holidays only (calendar per person).",
+        "de": "Jedes Zeitfenster hat einen Zeitraum: immer, außerhalb der Ferien oder nur in den Ferien (Kalender pro Person).",
+        "es": "Cada franja tiene un periodo: siempre, fuera de vacaciones o solo en vacaciones (calendario por persona).",
+        "it": "Ogni fascia ha un periodo: sempre, fuori dalle vacanze o solo in vacanza (calendario per persona).",
+        "nl": "Elk tijdvak heeft een periode: altijd, buiten de vakanties of alleen in de vakanties (agenda per persoon)."
+      }
+    },
+    {
+      "cibles": [
+        "ha"
+      ],
+      "public": "decideurs",
+      "texte": {
+        "fr": "Nouveau réglage « Plage … période » sur chaque appareil, à côté des jours et de ce que la plage ferme.",
+        "en": "New “Schedule … period” setting on each device, next to the days and what the schedule closes.",
+        "de": "Neue Einstellung „Zeitfenster … Zeitraum“ auf jedem Gerät, neben den Tagen und dem, was gesperrt wird.",
+        "es": "Nuevo ajuste «Franja … periodo» en cada dispositivo, junto a los días y a lo que cierra la franja.",
+        "it": "Nuova impostazione «Fascia … periodo» su ogni dispositivo, accanto ai giorni e a ciò che la fascia chiude.",
+        "nl": "Nieuwe instelling „Tijdvak … periode” op elk apparaat, naast de dagen en wat het tijdvak sluit."
+      }
+    },
+    {
+      "cibles": [
+        "ha"
+      ],
+      "public": "decideurs",
+      "texte": {
+        "fr": "Service « Vacances — calendrier » : un calendrier par personne ou pour tous. Sans calendrier, rien ne change.",
+        "en": "“Holidays — calendar” action: one calendar per person or for everyone. Without one, nothing changes.",
+        "de": "Aktion „Ferien — Kalender“: ein Kalender pro Person oder für alle. Ohne Kalender ändert sich nichts.",
+        "es": "Acción «Vacaciones — calendario»: un calendario por persona o para todos. Sin calendario, nada cambia.",
+        "it": "Azione «Vacanze — calendario»: un calendario per persona o per tutti. Senza calendario non cambia nulla.",
+        "nl": "Actie „Vakanties — agenda”: een agenda per persoon of voor iedereen. Zonder agenda verandert er niets."
+      }
+    }
+  ]
+}

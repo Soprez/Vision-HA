@@ -124,6 +124,7 @@ SCHEMA_ADD = PC.extend(
         vol.Optional("elements"): vol.All(cv.ensure_list, [dict]),
         vol.Optional("sauf"): vol.All(cv.ensure_list, [cv.string]),
         vol.Optional("couleur"): vol.Any("", vol.Match(r"^#[0-9a-fA-F]{6}$")),
+        vol.Optional("periode", default="toujours"): vol.In(["toujours", "hors_vacances", "vacances"]),
     }
 )
 SCHEMA_REMOVE = PC.extend(
@@ -142,6 +143,7 @@ SCHEMA_UPDATE = PC.extend(
         vol.Optional("elements"): vol.All(cv.ensure_list, [dict]),
         vol.Optional("sauf"): vol.All(cv.ensure_list, [cv.string]),
         vol.Optional("couleur"): vol.Any("", vol.Match(r"^#[0-9a-fA-F]{6}$")),
+        vol.Optional("periode"): vol.In(["toujours", "hors_vacances", "vacances"]),
     }
 )
 SCHEMA_LISTE = PC.extend(
@@ -750,6 +752,8 @@ def _async_register_services(hass: HomeAssistant) -> None:
                     )
                 if data.get("sauf"):
                     coord.store.update_rule(pc["id"], nouvelle["id"], sauf=_epargnes(coord, pc, data["sauf"]))
+                if data.get("periode", "toujours") != "toujours":
+                    coord.store.update_rule(pc["id"], nouvelle["id"], periode=data["periode"])
             elif service == SERVICE_REMOVE_SCHEDULE:
                 pc = _pc(coord, data["pc"])
                 if data.get("id") is not None:
@@ -787,6 +791,8 @@ def _async_register_services(hass: HomeAssistant) -> None:
                     champs["elements"] = data["elements"]
                 if "sauf" in data:
                     champs["sauf"] = _epargnes(coord, pc, data["sauf"])
+                if "periode" in data:
+                    champs["periode"] = data["periode"]
                 if champs:
                     coord.store.update_rule(pc["id"], int(data["id"]), **champs)
                 if "couleur" in data:
@@ -1324,6 +1330,26 @@ def _async_register_services(hass: HomeAssistant) -> None:
         coord.async_update_listeners()
         return {"personne": personne, "minutes": effectif, "propre": call.data.get("minutes") is not None}
 
+    async def _vacances_regler(call: ServiceCall) -> dict:
+        """2.5.12.61 : le calendrier qui dit les vacances d'une personne (sans personne : de tout le monde)."""
+        coord = _coordinator()
+        personne = call.data.get("personne") or ""
+        if personne and hass.states.get(personne) is None:
+            raise HomeAssistantError(textes.t("fiche.personne_inconnue", textes.ha(hass)))
+        try:
+            coord.store.regler_vacances(personne, call.data.get("calendrier"))
+        except textes.Erreur as err:
+            raise HomeAssistantError(textes.erreur(err, textes.ha(hass))) from err
+        coord.store.maj_vacances(lambda e: (st.state if (st := hass.states.get(e)) else None))
+        await coord.store.async_save()
+        await coord.async_request_refresh()
+        cle = personne or "*"
+        return {
+            "personne": personne,
+            "calendrier": coord.store.calendrier_vacances(personne),
+            "en_vacances": bool(coord.store.vacances_etat.get(cle, coord.store.vacances_etat.get("*", False))),
+        }
+
     async def _giphy_regler(call: ServiceCall) -> dict:
         """1.94 (point 4) : GIF Giphy (option) : activer, clé API de l'utilisateur, classification. Jamais la clé en retour."""
         from . import giphy as _giphy
@@ -1407,6 +1433,11 @@ def _async_register_services(hass: HomeAssistant) -> None:
     service_admin(hass, "delai_redemande_regler", _delai_redemande_regler, schema=vol.Schema({
         vol.Required("personne"): cv.entity_id,
         vol.Optional("minutes"): vol.All(vol.Coerce(int), vol.Range(min=0, max=1440)),
+    }), supports_response=SupportsResponse.OPTIONAL)
+
+    service_admin(hass, "vacances_regler", _vacances_regler, schema=vol.Schema({
+        vol.Optional("personne"): vol.Any("", cv.entity_id),
+        vol.Optional("calendrier"): vol.Any("", cv.entity_id),
     }), supports_response=SupportsResponse.OPTIONAL)
 
     service_admin(hass, "giphy_regler", _giphy_regler, schema=vol.Schema({

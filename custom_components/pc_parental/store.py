@@ -96,6 +96,7 @@ from .planner import (
     is_locked,
     next_change,
     normalise_rule,
+    selon_periode,
     prochaine_fermeture,
     rule_covers,
 )
@@ -488,6 +489,10 @@ class PcStore:
         self.idle_minutes: int = IDLE_MINUTES
         self.delai_refus: int = DELAI_REFUS
         self.delai_redemande: int = DELAI_REDEMANDE
+        # 2.5.12.61 : calendrier des vacances par personne (clé « * » : tout le monde), et ce qu'il dit
+        # en ce moment (recalculé par le coordinateur, jamais enregistré).
+        self.vacances_calendriers: dict[str, str] = {}
+        self.vacances_etat: dict[str, bool] = {}
         # 1.94 (point 4) : GIF Giphy, désactivé par défaut ; la clé API est celle de l'utilisateur (giphy.py).
         self.giphy: dict[str, Any] = {}
         # 2.5.12.42 : la liste de tâches (entité todo) affichée sur les écrans de blocage (taches.py) ; vide = aucune.
@@ -657,6 +662,9 @@ class PcStore:
         self.idle_minutes = int(data.get("idle_minutes", IDLE_MINUTES))
         self.delai_refus = int(data.get("delai_refus", DELAI_REFUS))
         self.delai_redemande = int(data.get("delai_redemande", DELAI_REDEMANDE))
+        self.vacances_calendriers = {
+            str(k): str(v) for k, v in (data.get("vacances_calendriers") or {}).items() if str(v).startswith("calendar.")
+        }
         self.giphy = dict(data.get("giphy") or {})
         self.taches_liste = str(data.get("taches_liste") or "")
         self.retraits = data.get("retraits") or {}
@@ -885,6 +893,7 @@ class PcStore:
                 "idle_minutes": self.idle_minutes,
                 "delai_refus": self.delai_refus,
                 "delai_redemande": self.delai_redemande,
+                "vacances_calendriers": self.vacances_calendriers,
                 "giphy": self.giphy,
                 "taches_liste": self.taches_liste,
                 "retraits": self.retraits,
@@ -4730,7 +4739,44 @@ class PcStore:
         if _modules.coupe(self, "plages"):
             return []
         moi = str(pc.get("id") or "")
-        return [r for r in (pc.get("rules") or []) if moi not in (r.get("sauf") or [])]
+        regles = [r for r in (pc.get("rules") or []) if moi not in (r.get("sauf") or [])]
+        # 2.5.12.61 : une plage « hors vacances » se tait pendant les vacances de la personne, et inversement.
+        return selon_periode(regles, self.en_vacances(pc))
+
+    # ---------------------------------------------------------- Vacances (2.5.12.61)
+
+    def calendrier_vacances(self, personne: str) -> str:
+        """Le calendrier qui dit les vacances de cette personne : le sien, sinon celui de tout le monde."""
+        cal = self.vacances_calendriers
+        return str(cal.get(str(personne or "")) or cal.get("*") or "")
+
+    def en_vacances(self, pc: dict[str, Any]) -> bool:
+        """La personne de cet appareil est-elle en vacances ? Sans calendrier : non."""
+        personne = str((pc or {}).get("person") or "")
+        if personne in self.vacances_etat:
+            return bool(self.vacances_etat[personne])
+        return bool(self.vacances_etat.get("*", False))
+
+    def regler_vacances(self, personne: str | None, calendrier: str | None) -> None:
+        """Pose (ou retire, calendrier vide) le calendrier des vacances d'une personne ; sans personne : tout le monde."""
+        cle = str(personne or "").strip() or "*"
+        calendrier = str(calendrier or "").strip()
+        if calendrier and not calendrier.startswith("calendar."):
+            raise textes.Erreur("store.calendrier_vacances")
+        if calendrier:
+            self.vacances_calendriers[cle] = calendrier
+        else:
+            self.vacances_calendriers.pop(cle, None)
+            self.vacances_etat.pop(cle, None)
+
+    def maj_vacances(self, lire_etat) -> bool:
+        """Relit chaque calendrier (``lire_etat(entity_id)`` rend « on », « off » ou None). Vrai si quelque chose a changé."""
+        nouveau: dict[str, bool] = {}
+        for cle, entite in self.vacances_calendriers.items():
+            nouveau[cle] = lire_etat(entite) == "on"
+        change = nouveau != self.vacances_etat
+        self.vacances_etat = nouveau
+        return change
 
     def planning_locked(self, pc: dict[str, Any], moment: datetime) -> bool:
         # `is_locked` écarte lui-même les plages d'étiquettes : une plage

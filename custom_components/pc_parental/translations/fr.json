@@ -881,6 +881,13 @@
         "tablette": "Tablette",
         "tv": "Télé"
       }
+    },
+    "periode": {
+      "options": {
+        "toujours": "Toujours",
+        "hors_vacances": "Hors vacances",
+        "vacances": "Vacances seulement"
+      }
     }
   },
   "services": {
@@ -1013,6 +1020,10 @@
         "couleur": {
           "name": "Couleur (carte planning)",
           "description": "Format #RRGGBB ; vide = couleur automatique."
+        },
+        "periode": {
+          "name": "Période",
+          "description": "Quand la plage vaut : toujours, hors vacances, ou pendant les vacances seulement (calendrier choisi par « Vacances — calendrier »)."
         }
       }
     },
@@ -1085,6 +1096,10 @@
         "couleur": {
           "name": "Couleur (carte planning)",
           "description": "Format #RRGGBB ; vide = couleur automatique."
+        },
+        "periode": {
+          "name": "Période",
+          "description": "Quand la plage vaut : toujours, hors vacances, ou pendant les vacances seulement (calendrier choisi par « Vacances — calendrier »)."
         }
       }
     },
@@ -2447,6 +2462,20 @@
           "description": "Combien de secondes attendre l'image ; ensuite, la lire avec depannage_resultat."
         }
       }
+    },
+    "vacances_regler": {
+      "name": "Vacances — calendrier",
+      "description": "Le calendrier qui dit quand une personne est en vacances (administrateurs et automatisations seulement). Une plage « hors vacances » se tait pendant ses événements, une plage « vacances seulement » ne vaut que pendant eux. Sans personne : pour tout le monde. Calendrier vide : retiré.",
+      "fields": {
+        "personne": {
+          "name": "Personne",
+          "description": "La personne concernée ; vide pour tout le monde."
+        },
+        "calendrier": {
+          "name": "Calendrier",
+          "description": "Calendrier dont un événement en cours signifie « en vacances » ; vide pour le retirer."
+        }
+      }
     }
   },
   "entity": {
@@ -2710,6 +2739,14 @@
         "state": {
           "general": "Général",
           "plages": "Par plage"
+        }
+      },
+      "plage_periode": {
+        "name": "Plage {nom} période",
+        "state": {
+          "toujours": "Toujours",
+          "hors_vacances": "Hors vacances",
+          "vacances": "Vacances seulement"
         }
       }
     },

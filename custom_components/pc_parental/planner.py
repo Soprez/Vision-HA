@@ -39,6 +39,15 @@ WEEKDAY_NAMES = [
 PORTEE_SESSION = "session"
 PORTEE_ETIQUETTES = "etiquettes"
 
+# 2.5.12.61 : une plage vaut toujours, seulement hors vacances, ou seulement pendant les vacances.
+# « Hors vacances » est l'année ordinaire (école, club, bureau) ; les vacances se lisent dans un
+# calendrier choisi par personne (store.vacances_calendriers). Sans calendrier, personne n'est en
+# vacances : une plage « toujours » ou « hors vacances » ferme comme avant.
+PERIODE_TOUJOURS = "toujours"
+PERIODE_HORS_VACANCES = "hors_vacances"
+PERIODE_VACANCES = "vacances"
+PERIODES = [PERIODE_TOUJOURS, PERIODE_HORS_VACANCES, PERIODE_VACANCES]
+
 
 def normalise_rule(rule: dict[str, Any]) -> dict[str, Any]:
     """Complète une plage avec des valeurs sûres.
@@ -76,6 +85,9 @@ def normalise_rule(rule: dict[str, Any]) -> dict[str, Any]:
             continue
         vus.add(cle)
         elements.append({"genre": genre, "nom": nom})
+    periode = str(rule.get("periode") or PERIODE_TOUJOURS)
+    if periode not in PERIODES:
+        periode = PERIODE_TOUJOURS
     return {
         "id": int(rule.get("id", 0)),
         "name": str(rule.get("name") or "Plage"),
@@ -88,7 +100,25 @@ def normalise_rule(rule: dict[str, Any]) -> dict[str, Any]:
         "elements": elements,
         # Le planning est celui de la personne ; une plage peut épargner certains de ses appareils.
         "sauf": list(dict.fromkeys(str(i) for i in (rule.get("sauf") or []) if str(i).strip())),
+        "periode": periode,
     }
+
+
+def vaut_en_periode(rule: dict[str, Any], en_vacances: bool) -> bool:
+    """Cette plage s'applique-t-elle, vacances ou pas ?"""
+    periode = normalise_rule(rule)["periode"]
+    if periode == PERIODE_VACANCES:
+        return bool(en_vacances)
+    if periode == PERIODE_HORS_VACANCES:
+        return not en_vacances
+    return True
+
+
+def selon_periode(
+    rules: Iterable[dict[str, Any]], en_vacances: bool
+) -> list[dict[str, Any]]:
+    """Les plages qui valent en ce moment de l'année (vacances ou non), dans leur forme d'origine."""
+    return [r for r in rules if vaut_en_periode(r, en_vacances)]
 
 
 def cibles_label(rule: dict[str, Any], langue: str | None = None) -> str:

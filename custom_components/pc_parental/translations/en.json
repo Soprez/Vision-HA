@@ -881,6 +881,13 @@
         "tablette": "Tablet",
         "tv": "TV"
       }
+    },
+    "periode": {
+      "options": {
+        "toujours": "Always",
+        "hors_vacances": "Outside holidays",
+        "vacances": "Holidays only"
+      }
     }
   },
   "services": {
@@ -1013,6 +1020,10 @@
         "couleur": {
           "name": "Color (schedule card)",
           "description": "Format #RRGGBB; empty = automatic color."
+        },
+        "periode": {
+          "name": "Period",
+          "description": "When the schedule applies: always, outside holidays, or during holidays only (calendar set with “Holidays — calendar”)."
         }
       }
     },
@@ -1085,6 +1096,10 @@
         "couleur": {
           "name": "Color (schedule card)",
           "description": "Format #RRGGBB; empty = automatic color."
+        },
+        "periode": {
+          "name": "Period",
+          "description": "When the schedule applies: always, outside holidays, or during holidays only (calendar set with “Holidays — calendar”)."
         }
       }
     },
@@ -2447,6 +2462,20 @@
           "description": "How many seconds to wait for the image; after that, read it with depannage_resultat."
         }
       }
+    },
+    "vacances_regler": {
+      "name": "Holidays — calendar",
+      "description": "The calendar that says when a person is on holiday (administrators and automations only). An “outside holidays” schedule is silent during its events, a “holidays only” schedule applies only during them. No person: for everyone. Empty calendar: removed.",
+      "fields": {
+        "personne": {
+          "name": "Person",
+          "description": "The person concerned; empty for everyone."
+        },
+        "calendrier": {
+          "name": "Calendar",
+          "description": "Calendar whose current event means “on holiday”; empty to remove it."
+        }
+      }
     }
   },
   "entity": {
@@ -2710,6 +2739,14 @@
         "state": {
           "general": "General",
           "plages": "Per time slot"
+        }
+      },
+      "plage_periode": {
+        "name": "Schedule {nom} period",
+        "state": {
+          "toujours": "Always",
+          "hors_vacances": "Outside holidays",
+          "vacances": "Holidays only"
         }
       }
     },

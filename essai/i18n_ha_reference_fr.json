@@ -507,6 +507,14 @@
   "select.pc_alex_plage_matin_jours",
   "PC-ALEX Plage Matin jours"
  ],
+ "pc_parental_ruleperiode_g1_1": [
+  "select.google_pixel_8a_plage_matin_periode",
+  "Google Pixel 8a Plage Matin période"
+ ],
+ "pc_parental_ruleperiode_j1_1": [
+  "select.pc_alex_plage_matin_periode",
+  "PC-ALEX Plage Matin période"
+ ],
  "pc_parental_ruleportee_g1_1": [
   "select.google_pixel_8a_plage_matin_ferme",
   "Google Pixel 8a Plage Matin ferme"

@@ -1089,5 +1089,6 @@
   "questions.x_table_9": "9 fois, c'est 10 fois moins 1 fois : {n} × 10 − {n} = {dix} − {n} = {p}.",
   "questions.x_table_5": "5 fois, c'est la moitié de 10 fois : {n} × 10 = {dix}, et la moitié fait {p}.",
   "questions.x_table_2": "2 fois, c'est le double : {n} + {n} = {p}.",
-  "questions.x_table_autre": "{k} × {g} = {g} × {k1} + {g} = {g_k1} + {g} = {p} (et {a} × {b} = {b} × {a})."
+  "questions.x_table_autre": "{k} × {g} = {g} × {k1} + {g} = {g_k1} + {g} = {p} (et {a} × {b} = {b} × {a}).",
+  "store.calendrier_vacances": "Choisissez un calendrier (calendar.…) pour les vacances."
 }
