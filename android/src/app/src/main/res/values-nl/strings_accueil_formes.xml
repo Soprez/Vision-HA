@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 1.106.0 : accueil de la télé : forme des widgets, caméra en direct, agenda et tâches. -->
+<resources>
+    <string name="accueil_forme">Vorm</string>
+    <string name="accueil_forme_indicateur">Indicator (waarde)</string>
+    <string name="accueil_forme_courbe">Lijn over %1$s</string>
+    <string name="accueil_forme_barres">Staven over %1$s</string>
+    <string name="accueil_camera_direct">Live</string>
+    <string name="accueil_widget_agenda">Agenda en taken</string>
+    <string name="agenda_tout_fait">Alles gedaan</string>
+    <string name="agenda_a_faire">Te doen · %1$d</string>
+    <plurals name="agenda_et_autres">
+        <item quantity="one">+ %1$d andere</item>
+        <item quantity="other">+ %1$d andere</item>
+    </plurals>
+</resources>

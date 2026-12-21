@@ -2315,6 +2315,11 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
             val choix = ArrayList<Pair<String, () -> Unit>>()
             choix.add(getString(R.string.lanceur_voir_detail) to { v.voirDetails() })
             choix.add(getString(R.string.lanceur_modifier_points) to { autoriserWidget { (modifier ?: { ouvrirEditeurHa(r.id) })() } })
+            // 1.106.0 : la forme (indicateur, jauge, courbe, barres…) se choisit ici, à la télécommande.
+            if (r.entites.size == 1) WidgetsHaStock.entite(this, r.entites[0])?.let { e ->
+                val formes = WidgetsHa.formes(e)
+                if (formes.size > 1) choix.add(getString(R.string.accueil_forme) to { autoriserWidget { choisirFormeHa(cadre, r, formes) } })
+            }
             // 1.105.0 : dans une zone de côté de la télé (grille), on déplace et on redimensionne la tuile à la télécommande.
             choixGrille(cadre, choix)
             choix.add(getString(R.string.lanceur_retirer_accueil) to { autoriserWidget { (retirer ?: { Accueil.retirerDeLaGrille(this, pl.cle); construire() })() } })
@@ -2332,6 +2337,33 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
             (code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_DPAD_DOWN) && v.dispatchKeyEvent(ev)
         }
         return cadre
+    }
+
+    /** Le nom d'une forme dans le menu « Forme » de la télé. */
+    private fun nomForme(f: WidgetsHa.Forme): String = when {
+        f.style == WidgetsHa.TUILE -> getString(R.string.accueil_forme_indicateur)
+        f.style == WidgetsHa.GRAPHIQUE -> getString(if (f.variante == "barres") R.string.accueil_forme_barres else R.string.accueil_forme_courbe,
+            if (f.periode == "7j") resources.getQuantityString(R.plurals.commun_lot2_jours, 7, 7) else Tr.duree(24 * 60))
+        else -> WidgetsHa.nomStyle(f.style)
+    }
+
+    /**
+     * 1.106.0 : « Forme » d'un widget Home Assistant sur la télé : la liste des formes, l'actuelle cochée ; le choix est gardé
+     * dans le réglage du widget et la hauteur de sa tuile repart au contenu (la nouvelle forme n'a pas la même).
+     */
+    private fun choisirFormeHa(cadre: View, r: WidgetsHa.Reglage, formes: List<WidgetsHa.Forme>) {
+        val actuelle = formes.indexOf(WidgetsHa.formeDe(r))
+        Ui.dialogue(this).setTitle(getString(R.string.accueil_forme)).setSingleChoiceItems(formes.map { nomForme(it) }.toTypedArray(), actuelle) { d, k ->
+            d.dismiss()
+            if (k == actuelle) return@setSingleChoiceItems
+            WidgetsHaStock.ecrire(this, WidgetsHa.avecForme(r, formes[k]))
+            grilleDe(cadre)?.let { (_, tuile) ->
+                (tuile.getTag(R.id.cadre_tele) as? CadreTele)?.let { c ->
+                    DispositionAccueil.tailleWidget(this, c.zone, c.cle)?.let { t -> DispositionAccueil.poserTailleWidget(this, c.zone, c.cle, t.copy(rangees = 0)) }
+                }
+            }
+            construire()
+        }.show()
     }
 
     /**
@@ -2802,6 +2834,7 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
             "camera" -> widgetCamera()
             "batteries" -> widgetBatteries()
             "questions" -> widgetQuestions()
+            "agenda" -> widgetAgenda()
             "maison" -> widgetMaison()
             "ma" -> widgetMusicAssistant()
             else -> carte().also { it.addView(texte(code, 13f, theme.encre3)) }
@@ -3090,17 +3123,69 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
         return c
     }
 
+    /** 1.106.0 : la caméra montrée par le widget Caméra de la télé (OK passe à la suivante), et la liste qu'il montre. */
+    private var cameraTele = 0
+    private var camerasTeleSig = ""
+    private fun signatureCameras(): String = donnees?.optJSONArray("cameras")?.let { a -> (0 until a.length()).joinToString(",") { a.optJSONObject(it)?.optString("id").orEmpty() } }.orEmpty()
+
     private fun widgetCamera(): View {
         val cams = donnees?.optJSONArray("cameras")
         val c = w(null).apply { setPadding(px(8f), px(8f), px(8f), px(8f)) }
         if (cams == null || cams.length() == 0) { c.addView(texte(getString(R.string.lanceur_camera), 13f, theme.encre3)); return c }
         val img = ImageView(this).apply { tag = "cam_img"; scaleType = ImageView.ScaleType.CENTER_CROP; clipToOutline = true; outlineProvider = object : android.view.ViewOutlineProvider() { override fun getOutline(v: View, o: android.graphics.Outline) { o.setRoundRect(0, 0, v.width, v.height, px(16f).toFloat()) } } }
-        c.addView(img, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
-        val cam = cams.getJSONObject(0)
-        c.addView(texte(cam.optString("nom"), 11.5f, theme.encre2).apply { setPadding(px(4f), px(4f), 0, 0) })
-        chargerImageCamera(cam.optString("id"), img)
-        // Toucher la caméra ouvre sa vue en direct dans Home Assistant (l'appli, sinon le navigateur).
-        c.setOnClickListener { ouvrirDansHA("/lovelace?more-info-entity-id=" + cam.optString("id")) }
+        if (!tele) {
+            c.addView(img, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+            val cam = cams.getJSONObject(0)
+            c.addView(texte(cam.optString("nom"), 11.5f, theme.encre2).apply { setPadding(px(4f), px(4f), 0, 0) })
+            chargerImageCamera(cam.optString("id"), img)
+            // Toucher la caméra ouvre sa vue en direct dans Home Assistant (l'appli, sinon le navigateur).
+            c.setOnClickListener { ouvrirDansHA("/lovelace?more-info-entity-id=" + cam.optString("id")) }
+            return c
+        }
+        // 1.106.0 (l'auteur : « les caméras, il faut les voir en direct ») : sur la télé, la vidéo par-dessus l'image du
+        // moment, la pastille « En direct » quand elle passe, le nom et la place (2/4) ; OK passe à la caméra suivante.
+        val ecran = FrameLayout(this)
+        ecran.addView(img, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        val direct = CameraDirecte(this, px(16f).toFloat()).apply { tag = "cam_direct" }
+        ecran.addView(direct, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        val pastille = LinearLayout(this).apply {
+            gravity = Gravity.CENTER_VERTICAL; setPadding(px(7f), px(3f), px(8f), px(3f)); visibility = View.INVISIBLE; tag = "cam_en_direct"
+            background = GradientDrawable().apply { cornerRadius = px(10f).toFloat(); setColor(0xAA000000.toInt()) }
+            val point = View(context).apply { background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0xFFE5484D.toInt()) } }
+            addView(point, LinearLayout.LayoutParams(px(7f), px(7f)).apply { rightMargin = px(5f) })
+            addView(texte(getString(R.string.accueil_camera_direct), 10f, 0xFFFFFFFF.toInt(), Polices.demiGras(this@LanceurActivity)))
+            Vivant.pulser(point, 1.35f, 900L)
+        }
+        ecran.addView(pastille, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.START).apply { setMargins(px(8f), px(8f), 0, 0) })
+        c.addView(ecran, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        val nom = texte("", 11.5f, theme.encre2).apply { setPadding(px(4f), px(4f), 0, 0) }
+        c.addView(nom)
+        fun montrer() {
+            val n = cams.length()
+            val k = Math.floorMod(cameraTele, n)
+            val cam = cams.getJSONObject(k)
+            nom.text = if (n > 1) cam.optString("nom") + "  ·  " + (k + 1) + "/" + n else cam.optString("nom")
+            img.setImageDrawable(null)
+            chargerImageCamera(cam.optString("id"), img)
+            direct.camera = cam.optString("id")
+        }
+        montrer()
+        camerasTeleSig = signatureCameras()
+        // La pastille suit le flux : visible seulement quand la vidéo passe vraiment ; sans vidéo, l'image se renouvelle (15 s).
+        var tours = 0
+        val suivi = object : Runnable {
+            override fun run() {
+                val enDirect = direct.enDirect()
+                pastille.visibility = if (enDirect) View.VISIBLE else View.INVISIBLE
+                if (!enDirect && ++tours % 21 == 0 && direct.camera.isNotEmpty()) chargerImageCamera(direct.camera, img)
+                if (c.isAttachedToWindow) c.postDelayed(this, 700)
+            }
+        }
+        c.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(v: View) { c.removeCallbacks(suivi); c.post(suivi) }
+            override fun onViewDetachedFromWindow(v: View) { c.removeCallbacks(suivi) }
+        })
+        c.setOnClickListener { if (cams.length() > 1) { cameraTele++; montrer() } else ouvrirDansHA("/lovelace?more-info-entity-id=" + cams.getJSONObject(0).optString("id")) }
         return c
     }
 
@@ -3143,6 +3228,56 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
             ligne.addView(texte(if (parts.isEmpty()) "–" else parts.joinToString(" · "), 13f, theme.encre2))
             c.addView(ligne)
         }
+        return c
+    }
+
+    /**
+     * 1.106.0 (l'auteur : « agenda et tâches, reliés à nos tâches ») : les rendez-vous d'aujourd'hui puis de demain (tous les
+     * agendas de Home Assistant sauf l'école ; la journée entière d'abord), le prochain marqué d'un point qui bat, et les
+     * tâches encore à faire de la liste de la maison (celle des écrans de blocage), en lecture seule.
+     */
+    private fun widgetAgenda(): View {
+        val c = w(getString(R.string.accueil_widget_agenda))
+        val a = donnees?.optJSONArray("agenda")
+        val evs = (0 until (a?.length() ?: 0)).mapNotNull { a!!.optJSONObject(it) }
+            .sortedWith(compareBy<JSONObject>({ it.optBoolean("demain") }, { !it.optBoolean("journee") }, { it.optLong("ts") }))
+        val maintenant = System.currentTimeMillis() / 1000
+        val prochain = evs.firstOrNull { !it.optBoolean("demain") && !it.optBoolean("journee") && it.optLong("ts") >= maintenant - 3600 }
+        fun groupe(titre: String, l: List<JSONObject>, max: Int) {
+            if (l.isEmpty()) return
+            c.addView(texte(titre, 11f, theme.or, Polices.demiGras(this)).apply { setPadding(0, px(4f), 0, px(2f)) })
+            for (e in l.take(max)) {
+                val ligne = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; minimumHeight = px(24f) }
+                val point = View(this).apply { background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(if (e === prochain) theme.or else Palette.melanger(theme.carte, theme.encre, 0.25f)) } }
+                ligne.addView(point, LinearLayout.LayoutParams(px(7f), px(7f)).apply { rightMargin = px(8f) })
+                if (e === prochain) Vivant.pulser(point, 1.5f, 1000L)
+                val heure = if (e.optBoolean("journee")) getString(R.string.agenda_journee) else heureJolie(e.optString("heure"))
+                ligne.addView(texte(heure, 12f, theme.encre2, Polices.demiGras(this)).apply { minWidth = px(46f); setPadding(0, 0, px(8f), 0) })
+                ligne.addView(texte(e.optString("titre"), 13f, theme.encre, if (e === prochain) Polices.demiGras(this) else Polices.texte(this)), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                c.addView(ligne)
+            }
+            if (l.size > max) c.addView(texte(resources.getQuantityString(R.plurals.agenda_et_autres, l.size - max, l.size - max), 11f, theme.encre3).apply { setPadding(px(15f), 0, 0, 0) })
+        }
+        val aujourdhui = evs.filter { !it.optBoolean("demain") }
+        val demain = evs.filter { it.optBoolean("demain") }
+        if (evs.isEmpty()) c.addView(texte(getString(R.string.agenda_vide), 13f, theme.encre3))
+        groupe(getString(R.string.agenda_aujourdhui), aujourdhui, 4)
+        groupe(getString(R.string.agenda_demain), demain, if (aujourdhui.isEmpty()) 4 else 2)
+        // Les tâches : la liste réglée dans Home Assistant (absente : rien de plus).
+        val t = donnees?.optJSONObject("taches") ?: return c
+        val l = t.optJSONArray("taches")
+        val n = l?.length() ?: 0
+        c.addView(View(this).apply { setBackgroundColor(Palette.melanger(theme.carte, theme.encre, 0.1f)) }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(1f)).apply { topMargin = px(8f); bottomMargin = px(4f) })
+        c.addView(texte(if (n == 0) getString(R.string.agenda_tout_fait) else getString(R.string.agenda_a_faire, n), 11f, theme.or, Polices.demiGras(this)).apply { setPadding(0, 0, 0, px(2f)) })
+        for (k in 0 until minOf(5, n)) {
+            val ligne = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; minimumHeight = px(24f) }
+            val rond = View(this).apply { background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setStroke(px(1.5f), theme.or) } }
+            ligne.addView(rond, LinearLayout.LayoutParams(px(11f), px(11f)).apply { rightMargin = px(8f) })
+            ligne.addView(texte(l!!.optString(k), 13f, theme.encre), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            c.addView(ligne)
+            if (tele) Vivant.entree(ligne, k)
+        }
+        if (n > 5) c.addView(texte(resources.getQuantityString(R.plurals.agenda_et_autres, n - 5, n - 5), 11f, theme.encre3).apply { setPadding(px(19f), 0, 0, 0) })
         return c
     }
 
@@ -3321,6 +3456,9 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
             val hote = v as? ViewGroup ?: continue
             val code = (v.tag as String).removePrefix("widget_tele:")
             val ancien = hote.getChildAt(0)
+            // 1.106.0 : la caméra en direct n'est pas reconstruite à chaque relevé (le flux repartirait) : seulement si la
+            // liste des caméras change.
+            if (code == "camera" && ancien?.findViewWithTag<View>("cam_direct") != null && signatureCameras() == camerasTeleSig) continue
             val n = contenuWidget(code)
             if (ancien != null && Ui.empreinteVue(n) == Ui.empreinteVue(ancien)) continue
             remplacementsWidgets++

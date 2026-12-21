@@ -1,0 +1,50 @@
+{
+  "version": "2.5.12.63",
+  "date": "2026-12-21",
+  "points": [
+    {
+      "cibles": [
+        "ha",
+        "telephone",
+        "tele"
+      ],
+      "public": "tous",
+      "texte": {
+        "fr": "Nouveau widget « Agenda et tâches » sur l'accueil : rendez-vous d'aujourd'hui et de demain, tâches à faire.",
+        "en": "New “Calendar and tasks” widget on the start screen: today's and tomorrow's events, tasks still to do.",
+        "de": "Neues Widget „Kalender und Aufgaben“ auf dem Startbildschirm: Termine von heute und morgen, offene Aufgaben.",
+        "es": "Nuevo widget «Agenda y tareas» en la pantalla de inicio: citas de hoy y mañana, tareas pendientes.",
+        "it": "Nuovo widget «Agenda e attività» nella schermata iniziale: appuntamenti di oggi e domani, attività da fare.",
+        "nl": "Nieuwe widget „Agenda en taken” op het startscherm: afspraken van vandaag en morgen, open taken."
+      }
+    },
+    {
+      "cibles": [
+        "tele"
+      ],
+      "public": "tous",
+      "texte": {
+        "fr": "Télé : la forme de chaque widget se choisit à la télécommande (indicateur, jauge, courbe, barres…).",
+        "en": "TV: choose each widget's form with the remote (indicator, gauge, line, bars…).",
+        "de": "TV: Die Form jedes Widgets wird mit der Fernbedienung gewählt (Anzeige, Messuhr, Kurve, Balken…).",
+        "es": "TV: la forma de cada widget se elige con el mando (indicador, medidor, curva, barras…).",
+        "it": "TV: la forma di ogni widget si sceglie col telecomando (indicatore, quadrante, linea, barre…).",
+        "nl": "Tv: kies de vorm van elke widget met de afstandsbediening (indicator, meter, lijn, staven…)."
+      }
+    },
+    {
+      "cibles": [
+        "tele"
+      ],
+      "public": "tous",
+      "texte": {
+        "fr": "Télé : le widget Caméra montre la vidéo en direct ; OK passe à la caméra suivante.",
+        "en": "TV: the Camera widget shows live video; OK switches to the next camera.",
+        "de": "TV: Das Kamera-Widget zeigt Live-Video; OK wechselt zur nächsten Kamera.",
+        "es": "TV: el widget Cámara muestra vídeo en directo; OK pasa a la cámara siguiente.",
+        "it": "TV: il widget Telecamera mostra il video in diretta; OK passa alla telecamera successiva.",
+        "nl": "Tv: de camerawidget toont live beeld; OK gaat naar de volgende camera."
+      }
+    }
+  ]
+}

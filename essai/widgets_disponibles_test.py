@@ -57,3 +57,10 @@ def test_questions_dès_qu_une_personne_a_répondu():
     # 2.5.12.60 : le widget « Questions » (résultats aux questions bonus) n'est proposé qu'avec des résultats.
     assert "questions" not in V.widgets_disponibles({"questions": []})
     assert "questions" in V.widgets_disponibles({"questions": [{"prenom": "Lou", "jour": {}, "semaine": {}}]})
+
+
+def test_agenda_et_taches():
+    # 2.5.12.63 : « Agenda et tâches » : un rendez-vous, ou une liste de tâches réglée (même vide : « rien à faire »).
+    assert "agenda" not in V.widgets_disponibles({"agenda": [], "taches": None})
+    assert "agenda" in V.widgets_disponibles({"agenda": [{"titre": "Dentiste", "heure": "10:00"}]})
+    assert "agenda" in V.widgets_disponibles({"agenda": [], "taches": {"nom": "Tâches", "taches": []}})

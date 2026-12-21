@@ -41,6 +41,9 @@ object Veille {
     /** Instant (horloge murale) de la dernière fermeture : l'inactivité repart de là. */
     @Volatile var fermeeA = 0L
 
+    /** 1.106.0 : l'écran de veille est-il affiché ? (la caméra en direct de l'accueil se ferme pendant ce temps). */
+    fun ouverte(): Boolean = couche != null
+
     fun permise(ctx: Context): Boolean = Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(ctx)
 
     /** Veille de repli (accueil du fabricant) : le premier appui la retire, sans autre effet (volume excepté). */
