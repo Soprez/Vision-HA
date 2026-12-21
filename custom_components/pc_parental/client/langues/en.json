@@ -494,5 +494,16 @@
   "compteur.titre": "Closing in",
   "reglages.preavis": "Warn before a lock",
   "reglages.preavis_min": "{n} min",
-  "reglages.preavis_aide": "The “Closing in” countdown shows at the bottom right this long before a time slot or the end of granted time."
+  "reglages.preavis_aide": "The “Closing in” countdown shows at the bottom right this long before a time slot or the end of granted time.",
+  "verrou_ecran.questions_bouton": "Earn time with questions",
+  "verrou_ecran.questions_aide_immediat": "{n} correct answers = {min} extra min.",
+  "verrou_ecran.questions_aide_avance": "{n} correct answers = reopens {min} min early.",
+  "verrou_ecran.questions_titre": "Bonus questions",
+  "verrou_ecran.questions_progres": "Correct: {n} of {total} · mistakes: {e} of {emax}",
+  "verrou_ecran.questions_valider": "Check",
+  "verrou_ecran.questions_juste": "Correct!",
+  "verrou_ecran.questions_faux": "Wrong: the answer was {reponse}.",
+  "verrou_ecran.questions_attente": "One moment…",
+  "verrou_ecran.questions_injoignable": "Home Assistant isn't answering: try again in a moment.",
+  "verrou_ecran.questions_indice": "Your answer"
 }

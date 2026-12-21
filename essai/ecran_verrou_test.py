@@ -320,14 +320,14 @@ def test_agent_ecran_de_blocage_sur_chaque_ecran():
     colorer = verrou[verrou.index("function Colorer"):verrou.index("function Placer")]
     assert "$w.Background = $w.Resources['Fond']" in colorer
     # Pinceaux rangés sans l'enveloppe PSObject (sinon WPF les refuse et tout reste blanc).
-    # 1.102.0 : un troisième, « Verre », pour le fond des cartes.
+    # 1.103.0 : un troisième, « Verre », pour le fond des cartes.
     assert colorer.count(").psobject.BaseObject") == 3 and "$w.Resources[$k] = Pinceau" not in verrou
     demarrage = verrou[verrou.index("# ------------------------------------------------------------------ Démarrage"):]
     assert demarrage.index("Colorer $script:Principale") < demarrage.index("Synchroniser")
 
 
 def test_agent_themes_a_scene_et_widgets():
-    """1.102.0 : douze thèmes à scène animée (plus Code, en pluie de chiffres) et des widgets sur l'écran de blocage."""
+    """1.103.0 : douze thèmes à scène animée (plus Code, en pluie de chiffres) et des widgets sur l'écran de blocage."""
     import xml.etree.ElementTree as ET
 
     verrou = _source("VerrouSource")

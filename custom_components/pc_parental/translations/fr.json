@@ -2026,6 +2026,40 @@
         }
       }
     },
+    "questions_regler": {
+      "name": "Questions bonus – réglage d'une personne",
+      "description": "Temps gagné en répondant à des questions : niveau, mode, bonnes réponses, minutes, maximum du jour (administrateurs et automatisations seulement). Niveau vide : coupé.",
+      "fields": {
+        "personne": {
+          "name": "Personne",
+          "description": "La personne."
+        },
+        "niveau": {
+          "name": "Niveau d'études",
+          "description": "cp à term, ou superieur. Vide : questions bonus coupées."
+        },
+        "mode": {
+          "name": "Mode",
+          "description": "immediat : temps en plus tout de suite ; avance : réouverture en avance, dans les minutes avant la fin d'une coupure."
+        },
+        "objectif": {
+          "name": "Bonnes réponses",
+          "description": "Bonnes réponses à donner pour gagner (10 par défaut)."
+        },
+        "minutes": {
+          "name": "Minutes gagnées",
+          "description": "Minutes données par une série gagnée (10 par défaut)."
+        },
+        "max": {
+          "name": "Maximum du jour",
+          "description": "Au plus tant de minutes par jour (30 par défaut)."
+        },
+        "tables": {
+          "name": "Tables de multiplication",
+          "description": "Ajouter les tables de multiplication du niveau."
+        }
+      }
+    },
     "taches_regler": {
       "name": "Écran de blocage – liste de tâches",
       "description": "Liste de tâches dont les tâches à faire s'affichent, en lecture seule, sur l'écran des appareils fermés (administrateurs et automatisations seulement). Vide : aucune.",

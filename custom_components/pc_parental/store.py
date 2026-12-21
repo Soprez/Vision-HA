@@ -623,6 +623,9 @@ class PcStore:
         # 1.89.0 : temps gagné (réglage par personne, et le compte du jour).
         self.temps_gagne = {str(k): dict(v) for k, v in dict(data.get("temps_gagne") or {}).items() if isinstance(v, dict)}
         self.temps_gagne_suivi = {str(k): dict(v) for k, v in dict(data.get("temps_gagne_suivi") or {}).items() if isinstance(v, dict)}
+        # 2.5.12.43 : questions bonus (banque, réglage par personne, compte du jour).
+        from . import questions as _questions
+        self.questions = _questions.charger(data.get("questions"))
         # 1.88.0 : le dernier choix d'applis du mode concentration, par personne (ou par appareil sans personne).
         self.concentration_choix = {str(k): [str(a) for a in (v or [])]
                                     for k, v in dict(data.get("concentration_choix") or {}).items()}
@@ -858,6 +861,7 @@ class PcStore:
                 "regles_lieu": getattr(self, "regles_lieu", []),
                 "apparence": getattr(self, "apparence", {}),
                 "temps_gagne_suivi": getattr(self, "temps_gagne_suivi", {}),
+                "questions": getattr(self, "questions", {}),
                 "entites_personnes": self.entites_personnes,
                 "entites_appareils": self.entites_appareils,
                 "entites_actions": self.entites_actions,

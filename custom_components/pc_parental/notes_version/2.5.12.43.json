@@ -4,15 +4,44 @@
   "points": [
     {
       "cibles": [
-        "pc"
+        "ha"
       ],
+      "public": "decideurs",
       "texte": {
-        "fr": "Écran de blocage du PC redessiné : grande heure de réouverture, barre d'avancement et bouton « Demander du temps ».",
-        "en": "Redesigned PC lock screen: large reopening time, progress bar and an \"Ask for time\" button.",
-        "de": "Neuer Sperrbildschirm des PCs: große Uhrzeit der Wiederöffnung, Fortschrittsbalken und Knopf „Zeit anfragen“.",
-        "es": "Pantalla de bloqueo del PC rediseñada: hora de reapertura grande, barra de progreso y botón «Pedir tiempo».",
-        "it": "Schermata di blocco del PC ridisegnata: ora di riapertura grande, barra di avanzamento e pulsante «Chiedi tempo».",
-        "nl": "Vernieuwd vergrendelscherm van de pc: grote heropeningstijd, voortgangsbalk en knop „Tijd vragen”."
+        "fr": "Questions bonus : 10 bonnes réponses donnent 10 min en plus (réglable par personne).",
+        "en": "Bonus questions: 10 correct answers give 10 extra min (set per person).",
+        "de": "Bonusfragen: 10 richtige Antworten geben 10 Min. mehr (pro Person einstellbar).",
+        "es": "Preguntas extra: 10 respuestas correctas dan 10 min más (ajustable por persona).",
+        "it": "Domande bonus: 10 risposte giuste danno 10 min in più (regolabile per persona).",
+        "nl": "Bonusvragen: 10 goede antwoorden geven 10 min extra (per persoon in te stellen)."
+      }
+    },
+    {
+      "cibles": [
+        "ha"
+      ],
+      "public": "decideurs",
+      "texte": {
+        "fr": "Deux modes : temps en plus tout de suite, ou réouverture en avance juste avant la fin d'une coupure.",
+        "en": "Two modes: extra time right away, or reopening early just before a block ends.",
+        "de": "Zwei Modi: sofort mehr Zeit oder früher öffnen kurz vor dem Ende einer Sperre.",
+        "es": "Dos modos: tiempo extra al instante, o reabrir antes justo antes de que acabe un corte.",
+        "it": "Due modalità: tempo in più subito, o riapertura anticipata poco prima della fine di un blocco.",
+        "nl": "Twee modi: meteen extra tijd, of eerder openen vlak voor het einde van een blokkering."
+      }
+    },
+    {
+      "cibles": [
+        "ha"
+      ],
+      "public": "decideurs",
+      "texte": {
+        "fr": "Tables de multiplication par niveau, et vos questions par niveau ou par personne (import CSV).",
+        "en": "Multiplication tables per level, plus your own questions per level or per person (CSV import).",
+        "de": "Einmaleins pro Stufe, dazu eigene Fragen pro Stufe oder pro Person (CSV-Import).",
+        "es": "Tablas de multiplicar por nivel, y sus preguntas por nivel o por persona (importar CSV).",
+        "it": "Tabelline per livello, e le vostre domande per livello o per persona (import CSV).",
+        "nl": "Tafels per niveau, plus uw eigen vragen per niveau of per persoon (CSV-import)."
       }
     },
     {
@@ -20,25 +49,12 @@
         "pc"
       ],
       "texte": {
-        "fr": "Douze thèmes animés inspirés des jeux, des sports et des sciences, de Jungle à Silicium, chacun avec sa scène.",
-        "en": "Twelve animated themes inspired by games, sports and science, from Jungle to Silicon, each with its own scene.",
-        "de": "Zwölf animierte Themen nach Spielen, Sport und Wissenschaft, von Dschungel bis Silizium, jedes mit eigener Szene.",
-        "es": "Doce temas animados inspirados en juegos, deportes y ciencias, de Jungla a Silicio, cada uno con su escena.",
-        "it": "Dodici temi animati ispirati a giochi, sport e scienze, da Giungla a Silicio, ognuno con la sua scena.",
-        "nl": "Twaalf geanimeerde thema's naar games, sport en wetenschap, van Jungle tot Silicium, elk met een eigen scène."
-      }
-    },
-    {
-      "cibles": [
-        "pc"
-      ],
-      "texte": {
-        "fr": "L'écran de blocage du PC affiche des widgets : l'heure et les entités que l'appareil a le droit de voir (4 au plus).",
-        "en": "The PC lock screen shows widgets: the time and the entities the device may see (4 at most).",
-        "de": "Der Sperrbildschirm des PCs zeigt Widgets: die Uhrzeit und die Entitäten, die das Gerät sehen darf (höchstens 4).",
-        "es": "La pantalla de bloqueo del PC muestra widgets: la hora y las entidades que el dispositivo puede ver (4 como máximo).",
-        "it": "La schermata di blocco del PC mostra widget: l'ora e le entità che il dispositivo può vedere (al massimo 4).",
-        "nl": "Het vergrendelscherm van de pc toont widgets: de tijd en de entiteiten die het apparaat mag zien (maximaal 4)."
+        "fr": "Sur l'écran de blocage du PC, « Gagner du temps avec des questions » quand c'est réglé pour la personne.",
+        "en": "On the PC lock screen, “Earn time with questions” when it's set up for the person.",
+        "de": "Auf dem Sperrbildschirm des PCs: „Zeit mit Fragen gewinnen“, wenn es für die Person eingerichtet ist.",
+        "es": "En la pantalla de bloqueo del PC, «Ganar tiempo con preguntas» si está configurado para la persona.",
+        "it": "Sulla schermata di blocco del PC, «Guadagna tempo con le domande» se è impostato per la persona.",
+        "nl": "Op het blokkeerscherm van de pc: „Tijd verdienen met vragen” als het voor de persoon is ingesteld."
       }
     }
   ]

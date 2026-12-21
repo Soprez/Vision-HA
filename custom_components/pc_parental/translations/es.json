@@ -2026,6 +2026,40 @@
         }
       }
     },
+    "questions_regler": {
+      "name": "Preguntas extra – ajuste de una persona",
+      "description": "Tiempo ganado respondiendo preguntas: nivel, modo, respuestas correctas, minutos, máximo diario (solo administradores y automatizaciones). Nivel vacío: desactivado.",
+      "fields": {
+        "personne": {
+          "name": "Persona",
+          "description": "La persona."
+        },
+        "niveau": {
+          "name": "Nivel de estudios",
+          "description": "cp a term, o superieur. Vacío: preguntas extra desactivadas."
+        },
+        "mode": {
+          "name": "Modo",
+          "description": "immediat: tiempo extra al instante; avance: reabrir antes, en los minutos previos al fin de un corte."
+        },
+        "objectif": {
+          "name": "Respuestas correctas",
+          "description": "Respuestas correctas necesarias (10 por defecto)."
+        },
+        "minutes": {
+          "name": "Minutos ganados",
+          "description": "Minutos por serie ganada (10 por defecto)."
+        },
+        "max": {
+          "name": "Máximo diario",
+          "description": "Como máximo tantos minutos al día (30 por defecto)."
+        },
+        "tables": {
+          "name": "Tablas de multiplicar",
+          "description": "Añadir las tablas de multiplicar del nivel."
+        }
+      }
+    },
     "taches_regler": {
       "name": "Pantalla de bloqueo – lista de tareas",
       "description": "Lista de tareas cuyas tareas pendientes se muestran, solo lectura, en la pantalla de los dispositivos bloqueados (solo administradores y automatizaciones). Vacía: ninguna.",

@@ -494,5 +494,16 @@
   "compteur.titre": "Schließt in",
   "reglages.preavis": "Vor einer Sperre warnen",
   "reglages.preavis_min": "{n} Min.",
-  "reglages.preavis_aide": "Der Countdown „Sperre in“ erscheint unten rechts so lange vor einem Zeitfenster oder dem Ende gewährter Zeit."
+  "reglages.preavis_aide": "Der Countdown „Sperre in“ erscheint unten rechts so lange vor einem Zeitfenster oder dem Ende gewährter Zeit.",
+  "verrou_ecran.questions_bouton": "Zeit mit Fragen gewinnen",
+  "verrou_ecran.questions_aide_immediat": "{n} richtige Antworten = {min} Min. mehr.",
+  "verrou_ecran.questions_aide_avance": "{n} richtige Antworten = {min} Min. früher offen.",
+  "verrou_ecran.questions_titre": "Bonusfragen",
+  "verrou_ecran.questions_progres": "Richtig: {n} von {total} · Fehler: {e} von {emax}",
+  "verrou_ecran.questions_valider": "Prüfen",
+  "verrou_ecran.questions_juste": "Richtig!",
+  "verrou_ecran.questions_faux": "Falsch: Die Antwort war {reponse}.",
+  "verrou_ecran.questions_attente": "Einen Moment…",
+  "verrou_ecran.questions_injoignable": "Home Assistant antwortet nicht: versuche es gleich noch einmal.",
+  "verrou_ecran.questions_indice": "Deine Antwort"
 }

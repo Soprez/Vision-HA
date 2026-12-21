@@ -494,5 +494,16 @@
   "compteur.titre": "Cierre en",
   "reglages.preavis": "Avisar antes de un bloqueo",
   "reglages.preavis_min": "{n} min",
-  "reglages.preavis_aide": "La cuenta atrás «Cierre en» aparece abajo a la derecha este tiempo antes de una franja horaria o del fin del tiempo concedido."
+  "reglages.preavis_aide": "La cuenta atrás «Cierre en» aparece abajo a la derecha este tiempo antes de una franja horaria o del fin del tiempo concedido.",
+  "verrou_ecran.questions_bouton": "Ganar tiempo con preguntas",
+  "verrou_ecran.questions_aide_immediat": "{n} respuestas correctas = {min} min más.",
+  "verrou_ecran.questions_aide_avance": "{n} respuestas correctas = reabre {min} min antes.",
+  "verrou_ecran.questions_titre": "Preguntas extra",
+  "verrou_ecran.questions_progres": "Correctas: {n} de {total} · errores: {e} de {emax}",
+  "verrou_ecran.questions_valider": "Comprobar",
+  "verrou_ecran.questions_juste": "¡Correcto!",
+  "verrou_ecran.questions_faux": "Incorrecto: la respuesta era {reponse}.",
+  "verrou_ecran.questions_attente": "Un momento…",
+  "verrou_ecran.questions_injoignable": "Home Assistant no responde: inténtalo en un momento.",
+  "verrou_ecran.questions_indice": "Tu respuesta"
 }

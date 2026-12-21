@@ -2887,6 +2887,8 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
         }
         c.addView(col, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         if (Modules.actif(this, Modules.DEMANDES)) c.addView(bouton(getString(R.string.lanceur_du_temps), true) { demanderTemps() }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { leftMargin = px(8f) })
+        // 1.99.0 : questions bonus en mode « immediat » (Home Assistant 2.5.12.43) : gagner du temps sans attendre la fermeture.
+        if (QuestionsBonus.proposerOuvert(Etat.questions)) c.addView(bouton(getString(R.string.qz_bouton_court), false) { QuestionsActivity.ouvrir(this) }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { leftMargin = px(8f) })
         return c
     }
 

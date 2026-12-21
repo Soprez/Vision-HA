@@ -1558,6 +1558,11 @@ def build(hass: HomeAssistant, coord: PcParentalCoordinator) -> dict[str, Any]:
         vue_appareils,
         # Module Réveil (2.5) : la liste des réveils et l'aide pour les automatisations, en sous-page (refonte lot 5).
         *([] if coupe("reveil") else [_vue_reveils(hass, coord)]),
+        # 2.5.12.43 : questions bonus (module Temps gagné) : réglages par personne, banque de questions, CSV.
+        *([] if coupe("temps_gagne") else [{"type": "sections", "title": _t(hass, "onglet_questions"), "path": "questions",
+                                                    "icon": "mdi:head-question-outline", "max_columns": 2,
+                                                    "sections": [{"type": "grid", "column_span": 2,
+                                                                  "cards": [{"type": "custom:vision-questions-card"}]}]}]),
         *([] if coupe("entites") else [{"type": "sections", "title": _t(hass, "onglet_widgets"), "path": "widgets", "icon": "mdi:home-import-outline",
                                           "max_columns": 2, "sections": [{"type": "grid", "column_span": 2,
                                                                           "cards": [{"type": "custom:vision-widgets-card"}]}]}]),

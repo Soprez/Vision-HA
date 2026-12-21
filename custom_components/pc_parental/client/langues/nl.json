@@ -494,5 +494,16 @@
   "compteur.titre": "Sluit over",
   "reglages.preavis": "Waarschuwen voor vergrendeling",
   "reglages.preavis_min": "{n} min",
-  "reglages.preavis_aide": "De aftelling „Sluit over” verschijnt rechtsonder zo lang voor een tijdvak of het einde van toegekende tijd."
+  "reglages.preavis_aide": "De aftelling „Sluit over” verschijnt rechtsonder zo lang voor een tijdvak of het einde van toegekende tijd.",
+  "verrou_ecran.questions_bouton": "Tijd verdienen met vragen",
+  "verrou_ecran.questions_aide_immediat": "{n} goede antwoorden = {min} min extra.",
+  "verrou_ecran.questions_aide_avance": "{n} goede antwoorden = {min} min eerder open.",
+  "verrou_ecran.questions_titre": "Bonusvragen",
+  "verrou_ecran.questions_progres": "Goed: {n} van {total} · fouten: {e} van {emax}",
+  "verrou_ecran.questions_valider": "Controleren",
+  "verrou_ecran.questions_juste": "Goed!",
+  "verrou_ecran.questions_faux": "Fout: het antwoord was {reponse}.",
+  "verrou_ecran.questions_attente": "Even geduld…",
+  "verrou_ecran.questions_injoignable": "Home Assistant reageert niet: probeer het zo opnieuw.",
+  "verrou_ecran.questions_indice": "Jouw antwoord"
 }

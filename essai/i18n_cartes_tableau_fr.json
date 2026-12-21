@@ -695,6 +695,16 @@
        "type": "button"
       },
       {
+       "icon": "mdi:head-question-outline",
+       "name": "Questions bonus",
+       "show_state": false,
+       "tap_action": {
+        "action": "navigate",
+        "navigation_path": "/vision-maison/questions"
+       },
+       "type": "button"
+      },
+      {
        "icon": "mdi:home-import-outline",
        "name": "Widgets HA",
        "show_state": false,
@@ -1097,6 +1107,25 @@
    ],
    "subview": true,
    "title": "Réveils",
+   "type": "sections"
+  },
+  {
+   "icon": "mdi:head-question-outline",
+   "max_columns": 2,
+   "path": "questions",
+   "sections": [
+    {
+     "cards": [
+      {
+       "type": "custom:vision-questions-card"
+      }
+     ],
+     "column_span": 2,
+     "type": "grid"
+    }
+   ],
+   "subview": true,
+   "title": "Questions bonus",
    "type": "sections"
   },
   {

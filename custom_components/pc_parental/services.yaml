@@ -1050,6 +1050,33 @@ ecran_regler:
     animations:
       selector:
         boolean: null
+questions_regler:
+  fields:
+    personne:
+      required: true
+      selector:
+        entity:
+          domain: person
+    niveau:
+      selector:
+        select:
+          options: [cp, ce1, ce2, cm1, cm2, 6e, 5e, 4e, 3e, 2nde, 1re, term, superieur]
+    mode:
+      selector:
+        select:
+          options: [immediat, avance]
+    objectif:
+      selector:
+        number: {min: 1, max: 50, mode: box}
+    minutes:
+      selector:
+        number: {min: 1, max: 240, mode: box}
+    max:
+      selector:
+        number: {min: 1, max: 720, mode: box}
+    tables:
+      selector:
+        boolean: null
 taches_regler:
   fields:
     liste:

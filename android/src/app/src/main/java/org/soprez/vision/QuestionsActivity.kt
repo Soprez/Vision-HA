@@ -1,0 +1,203 @@
+// SPDX-License-Identifier: MIT
+package org.soprez.vision
+
+import android.app.Activity
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.text.InputType
+import android.view.Gravity
+import android.view.KeyEvent
+import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.TextView
+import org.json.JSONObject
+
+/**
+ * « Gagner du temps avec des questions » (1.99.0, docs/questions.md) : une série de questions posées par Home
+ * Assistant (tables de multiplication pour commencer). La réponse attendue n'arrive jamais ici avant la correction ;
+ * l'écran montre la question, prend la réponse, dit juste ou faux, puis le résultat de la série. Une série gagnée
+ * relance le relevé tout de suite : l'appareil rouvre sans attendre.
+ */
+class QuestionsActivity : Activity() {
+    companion object {
+        fun ouvrir(ctx: Context) {
+            ctx.startActivity(Intent(ctx, QuestionsActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP))
+        }
+    }
+
+    private val principal = Handler(Looper.getMainLooper())
+    private lateinit var racine: LinearLayout
+    private var fini = false
+    private var envoi = false
+    private var question: QuestionsBonus.Question? = null
+    private var champ: EditText? = null
+    private var retour: TextView? = null
+
+    override fun onCreate(b: Bundle?) {
+        super.onCreate(b)
+        Ui.charger(this)
+        if (Build.VERSION.SDK_INT >= 21) { window.statusBarColor = Ui.FOND; window.navigationBarColor = Ui.FOND }
+        racine = Ui.colonne(this, Ui.dp(this, 24f)).apply { gravity = Gravity.CENTER_HORIZONTAL; setBackgroundColor(Ui.FOND) }
+        setContentView(android.widget.ScrollView(this).apply { setBackgroundColor(Ui.FOND); isFillViewport = true; addView(racine) })
+        charger()
+    }
+
+    override fun onDestroy() { fini = true; principal.removeCallbacksAndMessages(null); super.onDestroy() }
+
+    // ------------------------------------------------------------------ Écrans
+
+    private fun entete(sous: String) {
+        racine.removeAllViews()
+        racine.gravity = Gravity.CENTER_HORIZONTAL
+        val d = Ui.dp(this, if (ReglagesTvActivity.estTele(this)) 48f else 72f)
+        racine.addView(android.widget.ImageView(this).apply { setImageResource(R.drawable.ic_vision); contentDescription = "Vision" },
+            LinearLayout.LayoutParams(d, d).apply { gravity = Gravity.CENTER; bottomMargin = Ui.dp(this@QuestionsActivity, 14f) })
+        racine.addView(Ui.texte(this, getString(R.string.qz_titre), 24f, Ui.TEXTE, gras = true, centre = true))
+        if (sous.isNotEmpty()) racine.addView(Ui.marge(this, Ui.texte(this, sous, 15f, Ui.TEXTE_2, centre = true), haut = 8f))
+    }
+
+    private fun pleine(v: android.view.View, haut: Float) {
+        racine.addView(Ui.marge(this, v, haut = haut), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            .apply { topMargin = Ui.dp(this@QuestionsActivity, haut) })
+    }
+
+    /** Un message (refus, panne, fin de série) et de quoi repartir : Fermer, et Réessayer si [reessayer]. */
+    private fun message(texte: String, couleur: Int = Ui.TEXTE, reessayer: (() -> Unit)? = null) {
+        entete("")
+        pleine(Ui.texte(this, texte, 17f, couleur, gras = true, centre = true), 20f)
+        if (reessayer != null) pleine(Ui.boutonPrimaire(this, getString(R.string.qz_reessayer)) { reessayer() }.also { it.requestFocus() }, 22f)
+        pleine(Ui.boutonSecondaire(this, getString(R.string.qz_fermer)) { finish() }.also { if (reessayer == null) it.requestFocus() }, 12f)
+    }
+
+    /** En arrière-plan : [op] chez Home Assistant, puis [suite] sur le fil principal (une panne : message + Réessayer). */
+    private fun appel(op: String, extra: JSONObject.() -> Unit = {}, encore: () -> Unit, suite: (JSONObject) -> Unit) {
+        Thread {
+            val r = try { Result.success(QuestionsBonus.appeler(this, op, extra)) } catch (e: Exception) { Result.failure(e) }
+            runOnUiThread {
+                if (fini) return@runOnUiThread
+                envoi = false
+                r.onSuccess(suite).onFailure { message(getString(R.string.qz_injoignable), Ui.TEXTE, encore) }
+            }
+        }.start()
+    }
+
+    private fun charger() {
+        entete(getString(R.string.qz_chargement))
+        appel("etat", encore = { charger() }) { r ->
+            val texte = r.optString("retour")
+            when {
+                !r.optBoolean("ok", false) || !r.optBoolean("actif", false) ->
+                    message(texte.ifEmpty { getString(R.string.qz_injoignable) }, reessayer = if (texte.isEmpty()) ({ charger() }) else null)
+                // Une série commencée (sur cet appareil ou un autre) : on la reprend directement.
+                r.optJSONObject("serie")?.let { QuestionsBonus.serie(it)?.question } != null -> commencer()
+                !r.optBoolean("possible", false) -> message(texte)
+                else -> accueil(texte)
+            }
+        }
+    }
+
+    /** La règle (« 10 bonnes réponses = 10 minutes », phrase de Home Assistant) et Commencer. */
+    private fun accueil(invite: String) {
+        entete("")
+        pleine(Ui.texte(this, invite, 17f, Ui.TEXTE, centre = true), 18f)
+        pleine(Ui.boutonPrimaire(this, getString(R.string.qz_commencer)) { commencer() }.also { it.requestFocus() }, 22f)
+        pleine(Ui.boutonSecondaire(this, getString(R.string.qz_fermer)) { finish() }, 12f)
+    }
+
+    private fun commencer() {
+        if (envoi) return
+        envoi = true
+        entete(getString(R.string.qz_chargement))
+        appel("commencer", encore = { commencer() }) { r ->
+            val s = QuestionsBonus.serie(r.optJSONObject("serie"))
+            if (!r.optBoolean("ok", false) || s?.question == null) message(r.optString("retour").ifEmpty { getString(R.string.qz_injoignable) })
+            else poser(s, "", Ui.TEXTE)
+        }
+    }
+
+    /** La question, la progression, le champ de réponse ; [note] : le corrigé de la question d'avant. */
+    private fun poser(s: QuestionsBonus.Serie, note: String, couleurNote: Int) {
+        val q = s.question ?: return
+        question = q
+        entete(getString(R.string.qz_progression, s.bonnes, s.objectif, s.erreurs, s.erreursMax))
+        pleine(Ui.texte(this, q.texte, 34f, Ui.TEXTE, gras = true, centre = true).apply { contentDescription = q.texte }, 26f)
+        val chiffres = QuestionsBonus.clavierChiffres(q.texte)
+        val c = EditText(this).also { ClavierTele.brancher(it) }.apply {
+            hint = getString(R.string.qz_reponse)
+            setTextColor(Ui.TEXTE); setHintTextColor(Ui.TEXTE_3); textSize = 24f; gravity = Gravity.CENTER
+            background = Ui.fondChamp(this@QuestionsActivity, Ui.FOND, Ui.TEXTE, Ui.LIGNE)
+            val p = Ui.dp(this@QuestionsActivity, 14f); setPadding(p, p, p, p)
+            inputType = if (chiffres) InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_SIGNED or InputType.TYPE_NUMBER_FLAG_DECIMAL
+                else InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+            imeOptions = EditorInfo.IME_ACTION_DONE
+            setOnEditorActionListener { _, action, e ->
+                if (action == EditorInfo.IME_ACTION_DONE || (e?.keyCode == KeyEvent.KEYCODE_ENTER && e.action == KeyEvent.ACTION_DOWN)) { valider(); true } else false
+            }
+        }
+        champ = c
+        pleine(c, 22f)
+        pleine(Ui.boutonPrimaire(this, getString(R.string.qz_valider)) { valider() }, 12f)
+        val r = Ui.texte(this, note, 16f, couleurNote, gras = true, centre = true)
+        retour = r
+        pleine(r, 16f)
+        pleine(Ui.boutonSecondaire(this, getString(R.string.qz_fermer)) { finish() }, 26f)
+        c.requestFocus()
+        if (!ReglagesTvActivity.estTele(this)) principal.postDelayed({
+            if (!fini) (getSystemService(Context.INPUT_METHOD_SERVICE) as? android.view.inputmethod.InputMethodManager)?.showSoftInput(c, 0)
+        }, 200)
+    }
+
+    private fun valider() {
+        val q = question ?: return
+        val texte = champ?.text?.toString()?.trim() ?: ""
+        if (texte.isEmpty() || envoi) return
+        envoi = true
+        retour?.apply { text = getString(R.string.qz_verification); setTextColor(Ui.TEXTE_2) }
+        appel("repondre", extra = { put("jeton", q.jeton); put("reponse", texte) }, encore = { valider() }) { r -> corrige(r) }
+    }
+
+    private fun corrige(r: JSONObject) {
+        val texte = r.optString("retour")
+        if (!r.optBoolean("ok", false)) {
+            val erreur = r.optString("error")
+            when {
+                // Trop rapide : la question reste posée, on la redonne telle quelle.
+                QuestionsBonus.garderQuestion(erreur) -> retour?.apply { text = texte.ifEmpty { getString(R.string.qz_trop_vite) }; setTextColor(Ui.OR) }
+                // Question périmée (autre appareil, Home Assistant redémarré) : on reprend la série.
+                erreur == "jeton" -> commencer()
+                else -> message(texte.ifEmpty { getString(R.string.qz_injoignable) })
+            }
+            return
+        }
+        val juste = r.optBoolean("juste", false)
+        val attendu = r.optString("attendu")
+        val note = when {
+            juste -> getString(R.string.qz_juste)
+            r.optBoolean("expiree", false) && attendu.isNotEmpty() -> getString(R.string.qz_expiree, attendu)
+            attendu.isNotEmpty() -> getString(R.string.qz_faux, attendu)
+            else -> getString(R.string.qz_faux_simple)
+        }
+        val couleur = if (juste) Ui.VERT else Ui.ROUGE
+        when (r.optString("fin")) {
+            "gagne" -> {
+                // Le temps est donné : le relevé part tout de suite, l'écran de blocage se retire de lui-même.
+                AgentService.demarrer(this)
+                val minutes = r.optInt("minutes", 0)
+                message(texte.ifEmpty { getString(R.string.qz_gagne, minutes) }, Ui.VERT)
+            }
+            "perdu" -> message(listOf(note, texte).filter { it.isNotEmpty() }.joinToString("\n\n"), Ui.TEXTE)
+            else -> {
+                val s = QuestionsBonus.serie(r.optJSONObject("serie"))
+                if (s?.question == null) { commencer(); return }
+                poser(s, note, couleur)
+            }
+        }
+    }
+}
