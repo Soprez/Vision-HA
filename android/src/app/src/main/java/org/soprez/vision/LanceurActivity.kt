@@ -3186,11 +3186,15 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
         // les 4 ») : sur la télé, une caméra seule, ou toutes en mosaïque (deux par ligne). Une seule joue la vidéo en direct
         // (la télé n'a qu'un décodeur : l'écran de veille fait de même), marquée d'or et de la pastille « En direct » ; les
         // autres montrent leur image, renouvelée chaque seconde et demie. OK passe la vidéo à la caméra suivante.
+        // 1.106.0 (l'auteur, photo : « les arrondis sont trop gros ») : sur la télé, une carte fine (arrondi et marge réduits,
+        // l'image va presque au bord) ; le nom passe sur l'image.
+        c.background = fondCarte(8f); c.setPadding(px(3f), px(3f), px(3f), px(3f))
+        img.outlineProvider = object : android.view.ViewOutlineProvider() { override fun getOutline(v: View, o: android.graphics.Outline) { o.setRoundRect(0, 0, v.width, v.height, px(5f).toFloat()) } }
         val n = cams.length()
         val mosaique = n > 1 && DispositionAccueil.camerasMosaique(this)
         val ids = (0 until n).map { cams.getJSONObject(it).optString("id") }
         val noms = (0 until n).map { cams.getJSONObject(it).optString("nom") }
-        val direct = CameraDirecte(this, px(12f).toFloat()).apply { tag = "cam_direct" }
+        val direct = CameraDirecte(this, px(5f).toFloat()).apply { tag = "cam_direct" }
         val images = ArrayList<ImageView>()
         val cases = ArrayList<FrameLayout>()
         fun caseCamera(k: Int): FrameLayout {
@@ -3207,7 +3211,7 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
                 }
             }
             ecran.addView(im, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-            if (mosaique) ecran.addView(texte(noms[k], 9.5f, 0xFFFFFFFF.toInt(), Polices.demiGras(this)).apply {
+            ecran.addView(texte(if (mosaique) noms[k] else "", 9.5f, 0xFFFFFFFF.toInt(), Polices.demiGras(this)).apply {
                 setPadding(px(6f), px(2f), px(6f), px(2f)); tag = "cam_nom"
                 background = GradientDrawable().apply { cornerRadius = px(8f).toFloat(); setColor(0x99000000.toInt()) }
             }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.START).apply { setMargins(px(5f), 0, 0, px(5f)) })
@@ -3232,7 +3236,6 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
             Vivant.pulser(point, 1.35f, 900L)
         }
         val nom = texte("", 11.5f, theme.encre2).apply { setPadding(px(4f), px(4f), 0, 0) }
-        if (!mosaique) c.addView(nom)
         val cadreOr = GradientDrawable().apply { cornerRadius = px(14f).toFloat(); setStroke(px(2.5f), theme.or) }
         fun montrer() {
             val k = Math.floorMod(cameraTele, n)
@@ -3243,6 +3246,7 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
             ecran.addView(pastille, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.START).apply { setMargins(px(6f), px(6f), 0, 0) })
             cases.forEachIndexed { i, e -> e.foreground = if (mosaique && i == k) cadreOr else null }
             nom.text = if (n > 1) noms[k] + "  ·  " + (k + 1) + "/" + n else noms[k]
+            if (!mosaique) cases[0].findViewWithTag<TextView>("cam_nom")?.text = nom.text
             if (!mosaique) { img.setImageDrawable(null); chargerImageCamera(ids[k], img) }
             direct.camera = ids[k]
         }
@@ -3816,7 +3820,7 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
                     if (entreeAccueil) Vivant.entree(carte, rangEntree++)
                 }
                 zones[z] = grille
-                val za = ZoneAjustee(this).apply { tag = "zone_ajustee_$z"; addView(grille, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)) }
+                val za = ZoneAjustee(this, defiler = true).apply { tag = "zone_ajustee_$z"; addView(grille, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)) }
                 if (bandeau != null) return za
                 // Les demandes en attente : un bandeau d'or en tête de la première zone de côté (avant : une pastille en haut
                 // de la colonne des applis, trop discrète).
@@ -4176,7 +4180,9 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
         val g = ed.grille; val l = g.lp(ed.tuile) ?: return true
         val za = g.parent as? View
         // Le bord de la zone, en rangées : on peut aller jusqu'à lui, pas au-delà.
-        val maxBas = if (za != null && za.height > 0) (za.height - g.paddingTop - g.paddingBottom + g.ecart) / g.pas else 1000
+        // 1.106.0 : la zone défile : une tuile peut aller plus bas que l'écran, mais n'est jamais plus haute que la zone.
+        val rangeesZone = if (za != null && za.height > 0) (za.height - g.paddingTop - g.paddingBottom + g.ecart) / g.pas else 1000
+        val maxBas = if (ed.deplacer) 1000 else l.case.y + rangeesZone
         val dx = when (e.keyCode) { KeyEvent.KEYCODE_DPAD_LEFT -> -1; KeyEvent.KEYCODE_DPAD_RIGHT -> 1; else -> 0 }
         val dy = when (e.keyCode) { KeyEvent.KEYCODE_DPAD_UP -> -1; KeyEvent.KEYCODE_DPAD_DOWN -> 1; else -> 0 }
         when {
@@ -4190,6 +4196,7 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
                     if (l.x + w > g.pistes) l.x = maxOf(0, g.pistes - w)
                 }
                 g.requestLayout(); g.invalidate()
+                (za as? ZoneAjustee)?.let { z -> g.post { z.montrer(ed.tuile) } }
             }
             e.keyCode == KeyEvent.KEYCODE_DPAD_CENTER || e.keyCode == KeyEvent.KEYCODE_ENTER || e.keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER || e.keyCode == KeyEvent.KEYCODE_BUTTON_A -> {
                 finirEdition(true); avalerHaut = e.keyCode

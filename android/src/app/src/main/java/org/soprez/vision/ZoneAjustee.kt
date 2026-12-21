@@ -2,6 +2,7 @@
 package org.soprez.vision
 
 import android.content.Context
+import android.view.View
 import android.widget.FrameLayout
 
 /**
@@ -12,12 +13,20 @@ import android.widget.FrameLayout
  * d'un seul tenant (même échelle pour toutes les cartes, centré en largeur) : rien n'est coupé, rien ne défile. S'il
  * tient, il reste à sa taille, centré en hauteur, comme avant.
  */
-class ZoneAjustee(ctx: Context) : FrameLayout(ctx) {
+class ZoneAjustee(ctx: Context,
+                  /**
+                   * 1.106.0 (l'auteur, photo de la télé : « on a de la marge, on peut vraiment élargir » ; « les tuiles doivent être
+                   * dans une zone slidable ») : le contenu garde sa taille et DÉFILE en hauteur, en suivant le focus, au lieu
+                   * d'être réduit d'un bloc (les tuiles devenaient minuscules dès qu'une caméra était posée).
+                   */
+                  private val defiler: Boolean = false) : FrameLayout(ctx) {
     /** L'échelle appliquée au contenu (1 : à sa taille). */
     var echelle = 1f
         private set
+    /** En défilement : de combien le contenu est remonté (px). */
+    private var decalage = 0f
 
-    init { clipChildren = false; clipToPadding = false }
+    init { clipChildren = defiler; clipToPadding = defiler }
 
     override fun onMeasure(largeurSpec: Int, hauteurSpec: Int) {
         val largeur = MeasureSpec.getSize(largeurSpec)
@@ -25,7 +34,7 @@ class ZoneAjustee(ctx: Context) : FrameLayout(ctx) {
         if (enfant == null) { super.onMeasure(largeurSpec, hauteurSpec); return }
         enfant.measure(MeasureSpec.makeMeasureSpec(largeur, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
         val hauteur = if (MeasureSpec.getMode(hauteurSpec) == MeasureSpec.UNSPECIFIED) enfant.measuredHeight else MeasureSpec.getSize(hauteurSpec)
-        echelle = facteur(enfant.measuredHeight, hauteur)
+        echelle = if (defiler) 1f else facteur(enfant.measuredHeight, hauteur)
         setMeasuredDimension(largeur, hauteur)
     }
 
@@ -35,7 +44,36 @@ class ZoneAjustee(ctx: Context) : FrameLayout(ctx) {
         enfant.layout(0, 0, l, enfant.measuredHeight)
         enfant.pivotX = l / 2f; enfant.pivotY = 0f
         enfant.scaleX = echelle; enfant.scaleY = echelle
+        if (defiler) {
+            decalage = decalage.coerceIn(0f, maxOf(0f, (enfant.measuredHeight - h).toFloat()))
+            enfant.translationY = if (enfant.measuredHeight <= h) position(enfant.measuredHeight, h, 1f) else -decalage
+            return
+        }
         enfant.translationY = position(enfant.measuredHeight, h, echelle)
+    }
+
+    /** En défilement : le focus qui entre dans une tuile la fait venir à l'écran. */
+    override fun requestChildFocus(child: View?, focused: View?) {
+        super.requestChildFocus(child, focused)
+        if (defiler && focused != null) montrer(focused)
+    }
+
+    /** En défilement : fait défiler doucement pour que [v] (dans le contenu) soit entièrement visible, avec une marge. */
+    fun montrer(v: View) {
+        val enfant = if (childCount > 0) getChildAt(0) else return
+        if (!defiler || height <= 0 || enfant.measuredHeight <= height) return
+        var haut = 0; var x: View? = v
+        while (x != null && x !== enfant) { haut += x.top; x = x.parent as? View }
+        if (x == null) return
+        val marge = height * 0.06f
+        val bas = haut + v.height
+        var d = decalage
+        if (haut - d < marge) d = haut - marge
+        if (bas - d > height - marge) d = bas - (height - marge)
+        d = d.coerceIn(0f, (enfant.measuredHeight - height).toFloat())
+        if (d == decalage) return
+        decalage = d
+        enfant.animate().translationY(-d).setDuration(Anim.duree(260, Anim.actif(context))).setInterpolator(Anim.interpolateurEntree).start()
     }
 
     companion object {
