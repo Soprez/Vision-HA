@@ -24,7 +24,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-$script:Version           = '1.112.0'
+$script:Version           = '1.113.0'
 $script:Racine            = Split-Path -Parent $ConfigPath
 $script:JournalPath       = Join-Path $script:Racine 'agent.log'
 $script:EtatPath          = Join-Path $script:Racine 'etat.json'
@@ -9558,8 +9558,15 @@ function Get-Inventaire {
         $exe = ([string]$gr.Name).ToLowerInvariant()
         $sig = Get-SignatureFichier $chemin
         if (Test-Protege $chemin $sig.signataire $exe 'processus') { continue }
-        $ram = ($gr.Group | Measure-Object WorkingSet64 -Sum).Sum / 1MB
-        $cpu = ($gr.Group | Where-Object { $_.CPU } | Measure-Object CPU -Sum).Sum
+        # 1.113.0 : somme faite a la main. Measure-Object ne rend rien quand aucun processus du groupe n'a de
+        # temps CPU lisible (processus protege lu par SYSTEM) : « .Sum » cassait alors tout l'inventaire
+        # (StrictMode), relance a chaque tour.
+        $ram = 0.0; $cpu = 0.0
+        foreach ($p in @($gr.Group)) {
+            $ram += [double]$p.WorkingSet64
+            if ($p.CPU) { $cpu += [double]$p.CPU }
+        }
+        $ram = $ram / 1MB
         $proc += @{
             g = 'processus'; id = $exe; nom = $(if ($sig.description) { $sig.description } else { $exe })
             exe = $exe; chemin = $chemin; signataire = $sig.signataire; statut = $sig.statut
