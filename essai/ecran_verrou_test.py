@@ -365,3 +365,10 @@ def test_agent_widgets_choisis_sur_le_pc():
         for cle in ("reglages.widgets", "reglages.widgets_aide", "reglages.widget_taches", "reglages.widget_heure",
                     "reglages.widget_monter"):
             assert textes.get(cle), (langue, cle)
+
+
+def test_agent_retire_l_ecran_laisse_par_l_agent_precedent():
+    """1.110.0 : un agent mis à jour pendant un blocage retire l'écran resté ouvert quand le PC rouvre."""
+    corps = AGENT.split("function Stop-EcranVerrou {", 1)[1].split("\nfunction ", 1)[0]
+    assert "VerrouOrphelinsVus" in corps and "Get-VerrouProcessus" in corps
+    assert "if (-not $script:VerrouActif) { return }" not in corps

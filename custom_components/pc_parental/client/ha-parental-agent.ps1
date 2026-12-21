@@ -151,6 +151,7 @@ $script:VerrouLance       = [datetime]::MinValue
 $script:VerrouLancements  = @()
 $script:VerrouRepli       = $false
 $script:VerrouActif       = $false
+$script:VerrouOrphelinsVus = $false   # 1.110.0 : écran laissé par un agent précédent, cherché une fois
 $script:VerrouJson        = ''
 $script:VerrouCodeRetour  = $null
 $script:VerrouRelever     = $false
@@ -1248,7 +1249,15 @@ function Set-EcranVerrou {
 
 function Stop-EcranVerrou {
     <# Le PC rouvre : l'écran se ferme de lui-même (et rend le son) ; de force s'il traîne plus de 5 s. #>
-    if (-not $script:VerrouActif) { return }
+    if (-not $script:VerrouActif) {
+        # 1.110.0 : un agent qui redémarre (mise à jour) pendant un blocage ne sait pas qu'un écran est ouvert. Si le
+        # PC rouvre avant qu'il l'ait repris, l'écran restait affiché pour rien. Au premier tour ouvert, on regarde une
+        # fois s'il en traîne un.
+        if ($script:VerrouOrphelinsVus) { return }
+        $script:VerrouOrphelinsVus = $true
+        if (@(Get-VerrouProcessus).Count -eq 0) { return }
+        Write-Journal "Écran de blocage laissé par l'agent précédent alors que le PC est ouvert : retiré."
+    }
     $script:VerrouActif = $false; $script:VerrouRepli = $false; $script:VerrouLancements = @(); $script:VerrouCodeRetour = $null
     try { Write-FichierSysteme -Chemin $script:VerrouEtatPath -Texte '{"actif":false}' } catch { }
     $script:VerrouJson = ''
