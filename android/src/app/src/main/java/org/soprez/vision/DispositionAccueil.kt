@@ -133,8 +133,28 @@ object DispositionAccueil {
      * 1.105.0 (l'auteur : « on pourrait imaginer avoir 2 ou 3 colonnes de widgets ») : le nombre de colonnes de widgets d'une
      * zone de côté de la télé. Chaque colonne se coupe en deux pistes ([GrilleWidgets]) : un widget fait ½, 1, 1½… colonne.
      */
-    fun colonnesWidgets(ctx: Context): Int = p(ctx).getInt("tele_colonnes_widgets", 3).takeIf { it == 2 || it == 3 } ?: 3
-    fun poserColonnesWidgets(ctx: Context, n: Int) { p(ctx).edit().putInt("tele_colonnes_widgets", if (n == 2) 2 else 3).apply(); Local.toucher() }
+    /** 1.106.0 (l'auteur : « c'est la taille de la grille qu'il faut pouvoir gérer », tuiles plus petites) : 2, 3, 4 ou 6 colonnes. */
+    val CHOIX_COLONNES = listOf(2, 3, 4, 6)
+    fun colonnesWidgets(ctx: Context): Int = p(ctx).getInt("tele_colonnes_widgets", 3).takeIf { it in CHOIX_COLONNES } ?: 3
+    fun colonnesSuivantes(n: Int): Int = CHOIX_COLONNES[(CHOIX_COLONNES.indexOf(n) + 1) % CHOIX_COLONNES.size]
+
+    /**
+     * Change la finesse de la grille ; les tuiles déjà réglées gardent à peu près leur largeur à l'écran (leurs pistes et
+     * leur place sont remises à l'échelle de la nouvelle grille).
+     */
+    fun poserColonnesWidgets(ctx: Context, n: Int) {
+        val avant = colonnesWidgets(ctx)
+        val apres = n.takeIf { it in CHOIX_COLONNES } ?: 3
+        val e = p(ctx).edit().putInt("tele_colonnes_widgets", apres)
+        if (avant != apres) for ((k, v) in p(ctx).all) {
+            if (!k.startsWith("tele_taille_") || v !is String) continue
+            val t = lireTaille(v) ?: continue
+            val pistes = ((t.pistes * apres + avant / 2) / avant).coerceIn(1, apres * 2)
+            val x = if (t.x < 0) -1 else (t.x * apres / avant).coerceAtMost(apres * 2 - pistes)
+            e.putString(k, ecrireTaille(t.copy(pistes = pistes, x = x)))
+        }
+        e.apply(); Local.toucher()
+    }
 
     /** La taille et la place choisies d'un widget de zone (1.105.0). x et y à -1 : il se range seul. */
     data class TailleWidget(val pistes: Int, val rangees: Int, val x: Int = -1, val y: Int = -1)

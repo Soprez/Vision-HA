@@ -28,6 +28,9 @@ class CameraDirecte(ctx: Context, rayon: Float) : FrameLayout(ctx) {
     init { addView(couche, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)) }
 
     /** Vrai une fois la vidéo affichée (l'image du dessous n'est plus utile). */
+    /** Le format (largeur / hauteur) de la vidéo, une fois connu. */
+    fun format(): Float? = if (camera.isEmpty()) null else couche.format(camera)
+
     fun enDirect(): Boolean = camera.isNotEmpty() && couche.enDirect(camera)
 
     // Le lecteur ne rend la vidéo visible qu'une fois la première image reçue : on la repose toutes les demi-secondes.
