@@ -149,6 +149,28 @@ async def avancer(hass: HomeAssistant, coord, personne: str) -> dict[str, Any]:
     return sortie
 
 
+def rattraper(hass: HomeAssistant, store) -> bool:
+    """2.5.12.52 : rouvre, à l'heure dite, les appareils dont l'avance gagnée (« par_bonne ») a rattrapé la réouverture.
+
+    Appelé à chaque tour du coordinateur (15 s). Rend True si un appareil a été rouvert (à sauver)."""
+    maintenant = qz.maintenant()
+    moment = dt_util.now().replace(tzinfo=None)
+    change = False
+    for personne, fin_credit in qz.a_rattraper(store, maintenant):
+        avance = qz.credit(store, personne, fin_credit)
+        rouvert = 0.0
+        for pc in _appareils(store, personne):
+            f = qz.fin_coupure(store, pc, moment, maintenant)
+            if f and abs(f - fin_credit) <= 60:
+                rouvert = max(rouvert, store.ajouter_temps(pc, max(1, math.ceil((f - maintenant) / 60))))
+        qz.solder(store, personne)
+        change = True
+        if rouvert:
+            hass.bus.async_fire(EVENEMENT, {"personne": personne, "minutes": avance, "fin": rouvert, "mode": "par_bonne"})
+            _LOGGER.info("Vision (questions) : %s rouvre à l'heure gagnée (%s min).", personne, avance)
+    return change
+
+
 def pour_releve(store, pc: dict[str, Any]) -> dict[str, Any] | None:
     """Le bloc « questions » du relevé : None si rien à proposer à cet appareil."""
     personne = str(pc.get("person") or "")

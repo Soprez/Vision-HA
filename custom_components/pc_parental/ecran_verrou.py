@@ -103,6 +103,14 @@ def pour_releve(store, pc: dict[str, Any], etat: dict[str, Any], langue: str | N
         reouverture = int(float(override.get("until") or 0))
     elif etat.get("next_change"):
         reouverture = int(_ts(etat["next_change"]))
+    if reouverture and pc.get("person"):
+        # 2.5.12.52 : les minutes gagnées aux questions (« par_bonne ») avancent l'heure affichée.
+        try:
+            from . import questions as _qz
+
+            reouverture -= _qz.credit(store, str(pc["person"]), float(reouverture)) * 60
+        except Exception:  # noqa: BLE001 - l'heure d'avant vaut mieux que pas d'écran
+            pass
     demande = None
     d = pc.get("demande")
     if isinstance(d, dict) and d.get("minutes"):

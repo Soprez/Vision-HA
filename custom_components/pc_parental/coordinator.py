@@ -71,6 +71,14 @@ class PcParentalCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     async def _async_update_data(self) -> dict[str, Any]:
         etats: dict[str, Any] = {}
+        # 2.5.12.52 : une avance gagnée aux questions qui rattrape la réouverture rouvre l'appareil à l'heure dite.
+        try:
+            from . import questions_http as _qzh
+
+            if _qzh.rattraper(self.hass, self.store):
+                self._a_sauver = True
+        except Exception:  # noqa: BLE001 - un tour du coordinateur ne tombe jamais pour les questions
+            _LOGGER.exception("Vision (questions) : rattrapage impossible")
         for pc_id, pc in self.store.pcs.items():
             avant = pc.get("override")
             etat = self.store.evaluate(pc)

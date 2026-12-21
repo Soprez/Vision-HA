@@ -400,6 +400,27 @@ async def test_parcours_par_bonne_et_image(hass, hass_storage, hass_client, monk
     assert r.status == 200 and d["nom"].startswith("a-") and d["nom"].endswith(".png") and qz.image(d["nom"])
     r = await client.post(admin, json={"op": "image", "donnees": base64.b64encode(b"<svg/>").decode()})
     assert r.status == 400 and (await r.json())["error"] == "image"
+    # 2.5.12.52 : l'avance gagnée rouvre à l'heure dite, sans attendre une autre bonne réponse.
+    from custom_components.pc_parental import ecran_verrou, questions_http as qzh
+
+    pc["override"] = {"mode": "locked", "until": horloge[0] + 12 * 60}
+    fin_verrou = pc["override"]["until"]
+    d = await (await client.post(url, json={**auth, "op": "commencer"})).json()
+    for _ in range(2):
+        horloge[0] += 3
+        q = qz.donnees(coord.store)["suivi"]["person.lou"]["serie"]["question"]
+        d = await (await client.post(url, json={**auth, "op": "repondre", "jeton": q["jeton"], "reponse": q["attendu"][0]})).json()
+        assert d["juste"] and d["fin"] == "", d
+    assert pc["override"]["mode"] == "locked"
+    # L'écran annonce l'heure gagnée (10 min d'avance), pas celle du verrou.
+    etat = coord.store.evaluate(pc)
+    assert ecran_verrou.pour_releve(coord.store, pc, etat)["reouverture"] == int(fin_verrou) - 10 * 60
+    assert not qzh.rattraper(hass, coord.store)  # pas encore l'heure
+    assert pc["override"]["mode"] == "locked"
+    horloge[0] = fin_verrou - 10 * 60 + 5
+    assert qzh.rattraper(hass, coord.store)
+    assert pc["override"]["mode"] == "unlocked"
+    assert qz.credit(coord.store, "person.lou", fin_verrou) == 0
 
 
 def test_statistiques_par_personne():

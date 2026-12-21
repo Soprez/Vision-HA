@@ -546,6 +546,21 @@ def credit(store, personne: str, fin_coupure: float) -> int:
     return int(c.get("min") or 0) if abs(float(c.get("fin") or 0) - fin_coupure) <= 60 else 0
 
 
+def a_rattraper(store, maintenant: float) -> list[tuple[str, float]]:
+    """Les personnes dont l'avance gagnée a rattrapé l'heure de réouverture : [(personne, fin de la coupure)].
+
+    2.5.12.52 : sans cela, l'appareil ne rouvrait qu'à la bonne réponse suivante (une avance qui tombait à 14 h 33
+    attendait encore à 14 h 37).
+    """
+    sortie = []
+    for personne, s in (donnees(store)["suivi"] or {}).items():
+        c = s.get("credit") or {}
+        fin, minutes = float(c.get("fin") or 0), int(c.get("min") or 0)
+        if fin and minutes and fin - minutes * 60 <= maintenant:
+            sortie.append((personne, fin))
+    return sortie
+
+
 def solder(store, personne: str) -> None:
     """La coupure est rattrapée (appareil rouvert) : l'avance est consommée."""
     (donnees(store)["suivi"].get(personne) or {}).pop("credit", None)
