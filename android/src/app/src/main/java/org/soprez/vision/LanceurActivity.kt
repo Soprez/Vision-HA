@@ -2483,7 +2483,7 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
             // 1.106.0 (l'auteur : « je clique sur OK, et après avec droite-gauche je dois pouvoir choisir quelle caméra j'affiche ») :
             // OK sur le widget Caméra passe au choix de la caméra ; le menu de la tuile s'ouvre de là par la flèche du bas.
             val pilote = piloteCamera
-            if (code == "camera" && pilote != null && pilote.vue.isAttachedToWindow && pilote.choixPossible) pilote.entrer(menu)
+            if (code == "camera" && pilote != null && pilote.vue.isAttachedToWindow && pilote.choixPossible) pilote.entrer { menu() }
             else if (grilleDe(cadre) == null && c != null && c.hasOnClickListeners()) c.performClick() else menu()
         }
         // 1.106.0 : sans touche Menu sur la télécommande, OK appuyé longtemps ouvre le menu (déplacer, redimensionner, retirer).
