@@ -93,6 +93,14 @@ object Garde {
     private const val PREF_REQUIS = "code_requis"
 
     /** Pur : un appareil Décideur (il gère ou approuve) sans code doit le choisir avant tout autre geste. */
+    /**
+     * 1.105.1 (l'auteur : « ma télé n'a pas le droit de gestion, je ne dois pas y afficher les demandes ») : cet appareil
+     * peut-il trancher les demandes ? Son rôle doit avoir « gérer » ou « approuver » ; sans fonctions reçues (ancienne
+     * intégration), on garde l'ancienne règle : un appareil de Décideur ([parent]).
+     */
+    fun peutTrancherDemandes(fonctions: Set<String>, parent: Boolean): Boolean =
+        if (fonctions.isEmpty()) parent else "gerer" in fonctions || "approuver" in fonctions
+
     fun codeRequis(fonctions: Set<String>, aUnCode: Boolean): Boolean =
         !aUnCode && ("gerer" in fonctions || "approuver" in fonctions)
 

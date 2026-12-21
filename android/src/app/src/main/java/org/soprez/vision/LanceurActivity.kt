@@ -3275,7 +3275,9 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
         }
         val dem = d.optJSONArray("demandes")
         racine.findViewWithTag<View>("demandes")?.let { v ->
-            val n = if (Modules.actif(this, Modules.DEMANDES)) Demandes.total(d) else 0
+            // 1.105.1 : sur la télé, les demandes ne se montrent qu'à un appareil qui peut les trancher (rôle « gérer » ou
+            // « approuver ») ; une télé de Demandeur ne les affiche plus.
+            val n = if (Modules.actif(this, Modules.DEMANDES) && (!tele || cfg.modeParent || Garde.peutTrancherDemandes(Profil.fonctions(this), profil() == "parent"))) Demandes.total(d) else 0
             v.visibility = if (n > 0) View.VISIBLE else View.GONE
             // 16-10 : un seul appareil à valider et aucune demande une à une (liste vide) : le compte, pas la première
             // demande (avant : dem!!.getJSONObject(0) sur une liste vide arrêtait l'accueil).

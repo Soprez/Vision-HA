@@ -66,4 +66,12 @@ class GrilleCalculTest {
         assertNull(DispositionAccueil.lireTaille("0,3"))
         assertEquals("4,11,0,7", DispositionAccueil.ecrireTaille(DispositionAccueil.TailleWidget(4, 11, 0, 7)))
     }
+
+    @Test fun demandes_seulement_pour_qui_peut_trancher() {
+        assertFalse(Garde.peutTrancherDemandes(setOf("accueil", "messages"), parent = true))
+        org.junit.Assert.assertTrue(Garde.peutTrancherDemandes(setOf("approuver"), parent = false))
+        org.junit.Assert.assertTrue(Garde.peutTrancherDemandes(setOf("gerer"), parent = false))
+        org.junit.Assert.assertTrue(Garde.peutTrancherDemandes(emptySet(), parent = true))
+        assertFalse(Garde.peutTrancherDemandes(emptySet(), parent = false))
+    }
 }
