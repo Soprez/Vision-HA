@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widgets_verrou_titre">Lock screen widgets</string>
+    <string name="widgets_verrou_resume">%1$d shown</string>
+    <string name="widgets_verrou_taches">To do (task list)</string>
+    <string name="widgets_verrou_heure">Time and date</string>
+    <string name="widgets_verrou_ordre">Order</string>
+    <string name="widgets_verrou_ordre_aide">Tap a widget to move it up</string>
+</resources>

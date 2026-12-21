@@ -36,6 +36,11 @@ class BlockActivity : Activity(), ZoneSure.Geree {
     private lateinit var ligneQuand: View
     private lateinit var taches: TextView
     private lateinit var ligneTaches: View
+    /** 1.103.0 : les tuiles choisies sur cet appareil (heure, widgets de Home Assistant), sous la carte. */
+    private lateinit var tuiles: GrilleCases
+    private var signatureTuiles = ""
+    @Volatile private var etatsWidgets: Map<String, WidgetsHa.EtatEntite> = emptyMap()
+    @Volatile private var etatsWidgetsA = 0L
     private lateinit var zoneDemande: LinearLayout
     private var demandeEnvoyee = 0L
     /** 1.82.2 (bug de Alex) : la fenêtre « motif » ouverte ; tant qu'elle l'est, l'écran ne se retire pas. */
@@ -150,6 +155,11 @@ class BlockActivity : Activity(), ZoneSure.Geree {
         ligneTaches = ligne(etiquette(getString(R.string.verrou_taches)), taches)
         infos.addView(Ui.marge(this, ligneTaches, haut = 12f))
         fond.addView(Ui.marge(this, infos, haut = 18f).apply {
+            (layoutParams as LinearLayout.LayoutParams).width = ViewGroup.LayoutParams.MATCH_PARENT
+        })
+        tuiles = GrilleCases(this, caseMinDp = 120f, caseMaxDp = 200f)
+        signatureTuiles = ""
+        fond.addView(Ui.marge(this, tuiles, haut = 6f).apply {
             (layoutParams as LinearLayout.LayoutParams).width = ViewGroup.LayoutParams.MATCH_PARENT
         })
 
@@ -379,7 +389,11 @@ class BlockActivity : Activity(), ZoneSure.Geree {
         infos.contentDescription = listOf(t.resume(), t.detail, if (t.quand.isNotEmpty() && !t.resume().contains(t.quand)) t.quand else "")
             .filter { it.isNotEmpty() }.joinToString(" ")
         ligneQuand.visibility = if (t.quand.isEmpty()) View.GONE else View.VISIBLE
-        val aFaire = if (pkg.isEmpty() && Etat.verrouilleEffectif()) Etat.tachesVerrou else emptyList()
+        val ecranEntier = pkg.isEmpty() && Etat.verrouilleEffectif()
+        // 1.103.0 : la carte « À faire » et les tuiles suivent le choix fait sur cet appareil (Réglages).
+        val choixCaches = WidgetsVerrou.caches(this)
+        val aFaire = if (ecranEntier && WidgetsVerrou.TACHES !in choixCaches) Etat.tachesVerrou else emptyList()
+        peindreTuiles(if (ecranEntier) WidgetsVerrou.trier(WidgetsVerrou.possibles(this), choixCaches, WidgetsVerrou.ordre(this)) else emptyList())
         taches.text = aFaire.joinToString("\n") { "• $it" }
         ligneTaches.visibility = if (aFaire.isEmpty()) View.GONE else View.VISIBLE
         // 1.99.0 : le relevé ouvre ou ferme la possibilité de questions bonus : la zone des demandes suit.
@@ -389,6 +403,48 @@ class BlockActivity : Activity(), ZoneSure.Geree {
         // Une demande restée sans réponse : au bout de dix minutes, on laisse redemander.
         if (demandeEnvoyee > 0 && System.currentTimeMillis() - demandeEnvoyee > 10 * 60_000L) {
             demandeEnvoyee = 0; construireDemande()
+        }
+    }
+
+    /** 1.103.0 : (re)pose les tuiles [ids] ; les valeurs de Home Assistant sont relues toutes les minutes, hors du fil principal. */
+    private fun peindreTuiles(ids: List<String>) {
+        val ha = ids.filter { it != WidgetsVerrou.HORLOGE }
+        val maintenant = System.currentTimeMillis()
+        if (ha.isNotEmpty() && maintenant - etatsWidgetsA > 60_000L) {
+            etatsWidgetsA = maintenant
+            val ctx = applicationContext
+            Thread {
+                try { etatsWidgets = WidgetsHaServeur.etats(ctx, ha) } catch (_: Exception) { /* hors ligne : valeurs du catalogue */ }
+            }.start()
+        }
+        val catalogue = WidgetsHaServeur.catalogue(this)
+        val cartes = ids.mapNotNull { id ->
+            if (id == WidgetsVerrou.HORLOGE) {
+                val d = java.util.Date()
+                Triple(id, java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(d),
+                    java.text.SimpleDateFormat(android.text.format.DateFormat.getBestDateTimePattern(java.util.Locale.getDefault(), "EEEEdMMMM"), java.util.Locale.getDefault()).format(d))
+            } else {
+                val e = catalogue[id] ?: return@mapNotNull null
+                val etat = etatsWidgets[id]?.etat ?: e.etat
+                Triple(id, WidgetsHa.valeurAffichee(etat, e.unite, e.domaine, e.deviceClass), e.nom)
+            }
+        }
+        val sig = cartes.joinToString("|") { "${it.first}=${it.second}=${it.third}" } + "|" + signatureTheme
+        if (sig == signatureTuiles) return
+        signatureTuiles = sig
+        tuiles.removeAllViews()
+        tuiles.visibility = if (cartes.isEmpty()) View.GONE else View.VISIBLE
+        for ((_, valeur, nom) in cartes) {
+            val c = Ui.carte(this, Ui.CARTE).apply {
+                gravity = Gravity.CENTER_HORIZONTAL
+                val p = Ui.dp(this@BlockActivity, 12f); setPadding(p, p, p, p)
+                contentDescription = nom + ", " + valeur
+            }
+            c.addView(Ui.texte(this, valeur, 20f, Ui.TEXTE, gras = true, centre = true), LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            c.addView(Ui.texte(this, nom, 13f, Ui.TEXTE_2, centre = true), LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = Ui.dp(this@BlockActivity, 2f) })
+            tuiles.addView(c)
         }
     }
 

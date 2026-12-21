@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widgets_verrou_titre">Widgets de l\'écran de blocage</string>
+    <string name="widgets_verrou_resume">%1$d affichés</string>
+    <string name="widgets_verrou_taches">À faire (liste des tâches)</string>
+    <string name="widgets_verrou_heure">Heure et date</string>
+    <string name="widgets_verrou_ordre">Ordre</string>
+    <string name="widgets_verrou_ordre_aide">Toucher un widget le fait monter</string>
+</resources>

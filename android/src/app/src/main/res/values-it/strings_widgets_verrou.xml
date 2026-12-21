@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widgets_verrou_titre">Widget della schermata di blocco</string>
+    <string name="widgets_verrou_resume">%1$d mostrati</string>
+    <string name="widgets_verrou_taches">Da fare (elenco attività)</string>
+    <string name="widgets_verrou_heure">Ora e data</string>
+    <string name="widgets_verrou_ordre">Ordine</string>
+    <string name="widgets_verrou_ordre_aide">Tocca un widget per spostarlo in alto</string>
+</resources>

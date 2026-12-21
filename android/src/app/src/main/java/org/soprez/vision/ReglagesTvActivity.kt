@@ -469,6 +469,8 @@ class ReglagesTvActivity : Activity(), ZoneSure.Geree {
             getString(R.string.reglagestv_mode_nuit) to { ligne(getString(R.string.reglagestv_mode_nuit), if (nuit.isEmpty()) getString(R.string.reglagestv_jamais) else libelleNuit(nuit), "nuit") { choisirNuit() } },
             // 1.94 (point 4) : le cache des images (messages riches, GIF) : ce qu'il tient, et le vider.
             getString(R.string.cache_images_titre) to { ligne(getString(R.string.cache_images_titre), CacheImages.libelle(this), "cache_images") { CacheImages.proposerVider(this) { repeindre() } } },
+            // 1.103.0 : les widgets de l'écran de blocage, choisis sur cette télé comme le thème.
+            getString(R.string.widgets_verrou_titre) to { ligne(getString(R.string.widgets_verrou_titre), ReglagesPartages.nomWidgetsVerrou(this), "widgets_verrou") { ReglagesPartages.choisirWidgetsVerrou(this) { repeindre() } } },
         ) + (if (!Modules.actif(this, Modules.PREAVIS)) emptyList() else listOf<Pair<String, () -> View>>(
             // 1.95.0 : le compte à rebours « Fermeture dans », au délai choisi sur cette télé.
             getString(R.string.compteur_reglage) to { ligne(getString(R.string.compteur_reglage), ReglagesPartages.nomPreavisCompteur(this), "preavis_compteur") { ReglagesPartages.choisirPreavisCompteur(this) { repeindre() } } },

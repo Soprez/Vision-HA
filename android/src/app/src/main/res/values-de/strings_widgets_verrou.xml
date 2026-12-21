@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widgets_verrou_titre">Widgets des Sperrbildschirms</string>
+    <string name="widgets_verrou_resume">%1$d angezeigt</string>
+    <string name="widgets_verrou_taches">Zu erledigen (Aufgabenliste)</string>
+    <string name="widgets_verrou_heure">Uhrzeit und Datum</string>
+    <string name="widgets_verrou_ordre">Reihenfolge</string>
+    <string name="widgets_verrou_ordre_aide">Ein Widget antippen, um es nach oben zu schieben</string>
+</resources>

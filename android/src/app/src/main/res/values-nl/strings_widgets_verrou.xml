@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widgets_verrou_titre">Widgets van het blokkeerscherm</string>
+    <string name="widgets_verrou_resume">%1$d getoond</string>
+    <string name="widgets_verrou_taches">Te doen (takenlijst)</string>
+    <string name="widgets_verrou_heure">Tijd en datum</string>
+    <string name="widgets_verrou_ordre">Volgorde</string>
+    <string name="widgets_verrou_ordre_aide">Tik op een widget om hem omhoog te zetten</string>
+</resources>

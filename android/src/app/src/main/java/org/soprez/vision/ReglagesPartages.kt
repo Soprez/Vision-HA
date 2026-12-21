@@ -171,6 +171,51 @@ object ReglagesPartages {
             l.indexOf(Local.preavisCompteur(a))) { k -> Local.poserPreavisCompteur(a, l[k]); apres() }
     }
 
+    /**
+     * 1.103.0 : les widgets de l'écran de blocage, choisis sur cet appareil comme le thème (la carte « À faire »,
+     * l'heure, les widgets de Home Assistant permis ici). Cocher montre, décocher cache ; « Ordre » range les tuiles.
+     */
+    fun nomWidgetsVerrou(ctx: Context): String {
+        val ids = WidgetsVerrou.trier(WidgetsVerrou.possibles(ctx), WidgetsVerrou.caches(ctx), WidgetsVerrou.ordre(ctx))
+        return ctx.getString(R.string.widgets_verrou_resume, ids.size)
+    }
+
+    private fun nomWidgetVerrou(ctx: Context, id: String): String = when (id) {
+        WidgetsVerrou.TACHES -> ctx.getString(R.string.widgets_verrou_taches)
+        WidgetsVerrou.HORLOGE -> ctx.getString(R.string.widgets_verrou_heure)
+        else -> WidgetsHaServeur.entite(ctx, id)?.nom ?: id
+    }
+
+    fun choisirWidgetsVerrou(a: Activity, apres: () -> Unit) {
+        val ids = listOf(WidgetsVerrou.TACHES) + WidgetsVerrou.ranger(WidgetsVerrou.possibles(a), WidgetsVerrou.ordre(a))
+        val caches = WidgetsVerrou.caches(a)
+        val coches = ids.map { it !in caches }.toBooleanArray()
+        Ui.dialogue(a).setTitle(a.getString(R.string.widgets_verrou_titre))
+            .setMultiChoiceItems(ids.map { nomWidgetVerrou(a, it) }.toTypedArray(), coches) { _, k, oui ->
+                WidgetsVerrou.poserCache(a, ids[k], !oui); apres()
+            }
+            .setNeutralButton(a.getString(R.string.widgets_verrou_ordre)) { _, _ -> ordonnerWidgetsVerrou(a, apres) }
+            .setPositiveButton(a.getString(R.string.commun_ok), null).show()
+    }
+
+    /** Toucher une tuile la fait monter d'un cran ; la liste se rouvre, rangée de nouveau. */
+    private fun ordonnerWidgetsVerrou(a: Activity, apres: () -> Unit) {
+        val caches = WidgetsVerrou.caches(a)
+        val liste = WidgetsVerrou.ranger(WidgetsVerrou.possibles(a), WidgetsVerrou.ordre(a)).filter { it !in caches }
+        Ui.dialogue(a).setTitle(a.getString(R.string.widgets_verrou_ordre_aide))
+            .setItems(liste.mapIndexed { i, id -> "${i + 1}. ${nomWidgetVerrou(a, id)}" }.toTypedArray()) { d, k ->
+                d.dismiss()
+                // L'ordre garde aussi la place des tuiles cachées : on range la liste complète.
+                val complete = WidgetsVerrou.ranger(WidgetsVerrou.possibles(a), WidgetsVerrou.ordre(a))
+                val dessus = liste.getOrNull(k - 1)
+                var nouvel = complete
+                if (dessus != null) while (nouvel.indexOf(liste[k]) > nouvel.indexOf(dessus)) nouvel = WidgetsVerrou.monter(nouvel, liste[k])
+                WidgetsVerrou.poserOrdre(a, nouvel); apres()
+                ordonnerWidgetsVerrou(a, apres)
+            }
+            .setPositiveButton(a.getString(R.string.commun_ok), null).show()
+    }
+
     /** Le mode de cet appareil (affiché seulement) : « Gestion · Décideurs », « Demandeurs », ou à venir. */
     fun nomModeAppareil(ctx: Context): String = when ((ctx.getSharedPreferences("lanceur", Context.MODE_PRIVATE).getString("profil", "") ?: "").ifEmpty { if (Etat.parent) "parent" else "" }) {
         "parent" -> ctx.getString(R.string.lanceur_gestion) + " · " + Vocabulaire.decideurs(ctx)

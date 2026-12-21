@@ -1039,6 +1039,10 @@ class SetupActivity : Activity(), ZoneSure.Geree {
         if (Modules.actif(this, Modules.PREAVIS)) racine.addView(ligneReglage(getString(R.string.compteur_reglage), ReglagesPartages.nomPreavisCompteur(this)) {
             ReglagesPartages.choisirPreavisCompteur(this, apres)
         }.apply { tag = "preavis_compteur" })
+        // 1.103.0 : les widgets de l'écran de blocage, choisis sur cet appareil comme le thème.
+        racine.addView(ligneReglage(getString(R.string.widgets_verrou_titre), ReglagesPartages.nomWidgetsVerrou(this)) {
+            ReglagesPartages.choisirWidgetsVerrou(this, apres)
+        }.apply { tag = "widgets_verrou" })
         // 1.93.06.1 (l'auteur, tablette tableau de bord) : « Afficher la liste des applications » ; désactivée, l'accueil ne
         // montre que les widgets. La note dit comment revenir ici (appui long sur l'heure).
         if (Modules.actif(this, Modules.ACCUEIL)) {
