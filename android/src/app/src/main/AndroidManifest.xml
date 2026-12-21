@@ -160,6 +160,11 @@
             android:label="@string/manifeste_tableau_compose"
             android:theme="@android:style/Theme.Material.NoActionBar" />
         <activity
+            android:name=".QuestionsActivity"
+            android:exported="false"
+            android:label="@string/qz_titre"
+            android:theme="@android:style/Theme.Material.NoActionBar" />
+        <activity
             android:name=".DeverrouillageActivity"
             android:exported="false"
             android:label="@string/manifeste_demander_deverrouillage"

@@ -25,6 +25,8 @@ object Etat {
     @Volatile var reouvertureVerrou: Long = 0
     /** 1.98.0 (Home Assistant 2.5.12.42) : les tâches de la maison encore à faire, affichées en lecture seule. */
     @Volatile var tachesVerrou: List<String> = emptyList()
+    /** 1.99.0 (Home Assistant 2.5.12.43) : le bloc `questions` du relevé (questions bonus), null s'il n'y en a pas. */
+    @Volatile var questions: QuestionsBonus.Bloc? = null
     /** 1.95.0 : la prochaine fermeture annoncée dans l'heure (`fermeture_prevue`, sinon `preavis`), en ms ; 0 : aucune. */
     @Volatile var fermeturePrevue: Long = 0
     @Volatile var poll = 20
@@ -155,6 +157,7 @@ object Etat {
             reouvertureVerrou = (e?.optLong("reouverture", 0L) ?: 0L) * 1000
             tachesVerrou = liste(e?.optJSONArray("taches")).map { it.trim() }.filter { it.isNotEmpty() }.take(8)
         }
+        questions = QuestionsBonus.lire(r.optJSONObject("questions"))
         fermeturePrevue = ((r.optJSONObject("fermeture_prevue") ?: r.optJSONObject("preavis"))?.optLong("fin", 0L) ?: 0L) * 1000
         derniereReponse = System.currentTimeMillis()
         sauver?.etat = r.toString()
