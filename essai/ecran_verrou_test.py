@@ -314,7 +314,7 @@ def test_agent_ecran_de_blocage_sur_chaque_ecran():
         assert racine_xaml.get("Background") == "{DynamicResource Fond}", nom
     autre = ET.fromstring(_xaml(verrou, "xamlAutre"))
     noms = {e.get("{http://schemas.microsoft.com/winfx/2006/xaml}Name") for e in autre.iter()}
-    assert {"Decor", "Titre", "Motif", "ReouvertureTexte", "ReouvertureHeure", "ReouvertureDans", "Appareil",
+    assert {"Decor", "Titre", "Motif", "ReouvertureTexte", "ReouvertureHeure", "ReouvertureDans",
             "Horloge", "Anneau"} <= noms
     # Le thème est posé (fond compris) avant d'afficher quoi que ce soit.
     colorer = verrou[verrou.index("function Colorer"):verrou.index("function Placer")]

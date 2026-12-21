@@ -24,7 +24,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-$script:Version           = '1.105.0'
+$script:Version           = '1.106.0'
 $script:Racine            = Split-Path -Parent $ConfigPath
 $script:JournalPath       = Join-Path $script:Racine 'agent.log'
 $script:EtatPath          = Join-Path $script:Racine 'etat.json'
@@ -1063,11 +1063,11 @@ function Get-TextesVerrou {
                      'questions_bouton', 'questions_aide_immediat', 'questions_aide_avance', 'questions_titre', 'questions_progres',
                      # 1.104.0 : QCM, images, mode « par_bonne » (Home Assistant 2.5.12.46).
                      'questions_aide_par_bonne',
-                     # 1.105.0 : Chrome pendant une fermeture sans heure de réouverture.
+                     # 1.106.0 : Chrome pendant une fermeture sans heure de réouverture.
                      'chrome',
                      'questions_valider', 'questions_juste', 'questions_faux', 'questions_attente', 'questions_injoignable',
                      'questions_indice',
-                     'code_indice', 'ouvrir_bouton', 'son_coupe', 'theme', 'fermer', 'ctrl', 'maintenant', 'protege', 'taches')) {
+                     'code_indice', 'ouvrir_bouton', 'son_coupe', 'theme', 'fermer', 'maintenant', 'protege', 'taches')) {
         $t['verrou_ecran.' + $c] = T ('verrou_ecran.' + $c)
     }
     $t['code.verification'] = T 'code.verification'
@@ -3030,7 +3030,7 @@ $xamlPrincipale = @"
               <Border x:Name="PastilleSon" Style="{StaticResource Pastille}" Background="{DynamicResource VerreFond}"><TextBlock x:Name="TexteSon" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource Texte}"/></Border>
               <Button x:Name="BoutonChrome" Style="{StaticResource Bouton2}" Height="40" FontSize="17" Margin="12,0,0,0" Padding="0" Visibility="Collapsed"><TextBlock x:Name="TexteChrome" Margin="20,0"/></Button>
               <Button x:Name="BoutonTheme" Style="{StaticResource Bouton2}" Height="40" FontSize="17" Margin="12,0,0,0" Padding="0"><TextBlock x:Name="TexteTheme" Margin="20,0"/></Button>
-              <Border Style="{StaticResource Pastille}" Background="{DynamicResource VerreFond}"><TextBlock FontSize="17" Foreground="{DynamicResource Texte2}"><Run x:Name="Appareil"/><Run Text=" · "/><Run x:Name="Heure" FontWeight="SemiBold" Foreground="{DynamicResource Texte}"/></TextBlock></Border>
+              <TextBlock x:Name="Heure" Margin="22,0,0,0" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" VerticalAlignment="Center" TextWrapping="NoWrap"/>
             </StackPanel>
           </DockPanel>
           <Grid Grid.Row="1">
@@ -3081,7 +3081,6 @@ $xamlPrincipale = @"
           </Grid>
           <DockPanel Grid.Row="2">
             <TextBlock x:Name="Protege" DockPanel.Dock="Right" FontSize="16" Foreground="{DynamicResource Texte3}"/>
-            <TextBlock x:Name="Ctrl" FontSize="16" Foreground="{DynamicResource Texte3}"/>
           </DockPanel>
         </Grid>
       </Grid>
@@ -3172,9 +3171,7 @@ $xamlAutre = @"
           <Canvas x:Name="Oeil" Width="52" Height="44"/>
           <TextBlock Text="Vision" Margin="14,0,0,0" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" VerticalAlignment="Center"/>
         </StackPanel>
-        <Border HorizontalAlignment="Right" Background="{DynamicResource Carte}" BorderBrush="{DynamicResource Ligne}" BorderThickness="1" CornerRadius="999" Padding="18,8">
-          <TextBlock FontSize="17" Foreground="{DynamicResource Texte2}"><Run x:Name="Appareil"/><Run Text=" · "/><Run x:Name="Horloge" FontWeight="SemiBold" Foreground="{DynamicResource Texte}"/></TextBlock>
-        </Border>
+        <TextBlock x:Name="Horloge" HorizontalAlignment="Right" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" VerticalAlignment="Center" TextWrapping="NoWrap"/>
       </DockPanel>
       <Viewbox Grid.Row="1" StretchDirection="DownOnly" Margin="0,10">
         <StackPanel Width="1000" HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -3255,7 +3252,6 @@ function Textes {
     $f.FindName('OuvrirAide').Text = Txt 'verrou_ecran.ouvrir_aide'
     $f.FindName('CodeIndice').Text = Txt 'verrou_ecran.code_indice'
     $f.FindName('OuvrirTexte').Text = Txt 'verrou_ecran.ouvrir_bouton'
-    $f.FindName('Ctrl').Text = Txt 'verrou_ecran.ctrl'
     $f.FindName('Protege').Text = (Txt 'verrou_ecran.protege') + ' · Vision ' + [string](Prop $script:Etat 'version' '')
     $f.FindName('ThemesTitre').Text = Txt 'verrou_ecran.theme'
     $f.FindName('FermerThemesTexte').Text = Txt 'verrou_ecran.fermer'
@@ -3275,7 +3271,6 @@ function Textes {
     }
     $voir = $(if ($null -ne $q -and [bool](Prop $q 'possible' $false)) { 'Visible' } else { 'Collapsed' })
     $f.FindName('BoutonQuestions').Visibility = $voir; $f.FindName('QuestionsAide').Visibility = $voir
-    $f.FindName('Appareil').Text = [string](Prop $script:Etat 'appareil' $env:COMPUTERNAME)
     $f.FindName('CarteDemande').Visibility = $(if ([bool](Prop $script:Etat 'demandes' $true)) { 'Visible' } else { 'Collapsed' })
     $f.FindName('PastilleSon').Visibility = $(if ([bool](Prop $script:Etat 'couper_son' $true)) { 'Visible' } else { 'Collapsed' })
     $p = $f.FindName('ChoixTemps'); $p.Children.Clear()
@@ -3333,7 +3328,6 @@ function Widgets {
 function RemplirAutre($a) {
     $p = $script:Principale
     $a.FindName('Titre').Text = $p.FindName('Titre').Text
-    $a.FindName('Appareil').Text = $p.FindName('Appareil').Text
     $a.FindName('Horloge').Text = $p.FindName('Heure').Text
     foreach ($n in 'Motif', 'ReouvertureTexte', 'ReouvertureHeure', 'ReouvertureDans', 'TachesTitre', 'TachesListe') {
         $de = $p.FindName($n); $vers = $a.FindName($n)
@@ -3372,7 +3366,7 @@ function Rafraichir {
         $f.FindName('ReouvertureDans').Text = Txt 'verrou_ecran.dans' @{ duree = (Duree ($r - $maintenant)) }
         $f.FindName('ReouvertureHeure').Visibility = 'Visible'; $f.FindName('ReouvertureDans').Visibility = 'Visible'
     } else {
-        # 1.105.0 (décision de l'auteur) : sans heure de réouverture, Chrome reste ouvrable, avec le filtrage habituel.
+        # 1.106.0 (décision de l'auteur) : sans heure de réouverture, Chrome reste ouvrable, avec le filtrage habituel.
         $f.FindName('ReouvertureTexte').Text = Txt 'verrou_ecran.sans_reouverture'
         $f.FindName('ReouvertureTexte').Margin = '0'
         $f.FindName('ReouvertureHeure').Visibility = 'Collapsed'; $f.FindName('ReouvertureDans').Visibility = 'Collapsed'
@@ -3621,7 +3615,7 @@ function AuDessus {
     try { [void]$script:Principale.Activate() } catch { }
 }
 
-# 1.105.0 (décision de l'auteur, 21/12) : pendant une fermeture sans heure de réouverture, un bouton ouvre Chrome
+# 1.106.0 (décision de l'auteur, 21/12) : pendant une fermeture sans heure de réouverture, un bouton ouvre Chrome
 # par-dessus l'écran de blocage, avec le filtrage habituel (sites et catégories bloqués le restent). L'écran s'efface
 # tant que Chrome est au premier plan, et revient dès qu'une autre fenêtre passe devant ou que Chrome est fermé.
 $script:ChromeDepuis = $null
@@ -3900,7 +3894,7 @@ $minuterie = New-Object System.Windows.Threading.DispatcherTimer
 $minuterie.Interval = [TimeSpan]::FromSeconds(1)
 $minuterie.Add_Tick({ try { Tour } catch { } })
 $minuterie.Start()
-# 1.105.0 : une réponse aux questions attendue est relue toutes les 150 ms (avant : au tour suivant, chaque seconde).
+# 1.106.0 : une réponse aux questions attendue est relue toutes les 150 ms (avant : au tour suivant, chaque seconde).
 $script:QTic = New-Object System.Windows.Threading.DispatcherTimer
 $script:QTic.Interval = [TimeSpan]::FromMilliseconds(150)
 $script:QTic.Add_Tick({ if ($script:QAttendu) { try { QTour } catch { } } })
@@ -10626,7 +10620,7 @@ function Start-Agent {
                 $fin = (Get-Date).AddSeconds($attente)
                 $script:VerrouRelever = $false
                 while ((Get-Date) -lt $fin -and -not $script:VerrouRelever) {
-                    # 1.105.0 : une réponse aux questions passe avant tout le reste du tour (elle attendait derrière
+                    # 1.106.0 : une réponse aux questions passe avant tout le reste du tour (elle attendait derrière
                     # les widgets, le dépannage et les messages : plusieurs secondes entre le clic et la correction).
                     try { Send-Questions -Config $config } catch { }
                     try { Update-WidgetsVerrou -Config $config } catch { }
@@ -10638,7 +10632,7 @@ function Start-Agent {
                     # 1.100.3 : un message (ou un déverrouillage annoncé par un message) n'attend pas la fin du tour.
                     if (Test-AttenteMessages) { $script:VerrouRelever = $true }
                     Start-AttenteMessages -Config $config
-                    # 1.102.0 : une série de questions en cours, on repasse chaque demi-seconde. 1.105.0 : une réponse
+                    # 1.102.0 : une série de questions en cours, on repasse chaque demi-seconde. 1.106.0 : une réponse
                     # déposée part tout de suite (toutes les 100 ms), sans attendre la fin de l'attente ni le tour suivant.
                     for ($i = 0; $i -lt 20; $i++) {
                         if (Get-ChildItem -Path $script:SondeDir -Filter 'question-*.json' -ErrorAction SilentlyContinue | Select-Object -First 1) {
