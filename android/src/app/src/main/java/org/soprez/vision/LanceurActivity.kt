@@ -551,7 +551,7 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
         if (!modeTele.modification) (currentFocus ?: racine.findFocus())?.let { f ->
             val g = grilleDe(f)?.first ?: return@let
             var x: View? = f
-            while (x != null && x !== g) { if (x.hasOnLongClickListeners()) { x.performLongClick(); return }; x = x.parent as? View }
+            while (x != null && x !== g) { if (x.isLongClickable) { x.performLongClick(); return }; x = x.parent as? View }
         }
         if (!modeTele.modification) { entrerModification(c?.cle); return }
         // En Modification, l'appui long ouvre les options du cadre (retirer, détail…) : la télécommande du Chromecast
