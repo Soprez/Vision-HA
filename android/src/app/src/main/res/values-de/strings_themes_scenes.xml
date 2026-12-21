@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 1.101.0 : thèmes jeux, sports et sciences (mêmes noms que sur le PC). -->
+<resources>
+    <string name="theme_jungle">Dschungel</string>
+    <string name="theme_cavale">Flucht</string>
+    <string name="theme_parcours">Hindernislauf</string>
+    <string name="theme_protocole">Protokoll</string>
+    <string name="theme_tribune">Tribüne</string>
+    <string name="theme_fairway">Fairway</string>
+    <string name="theme_parquet">Parkett</string>
+    <string name="theme_tapis">Matte</string>
+    <string name="theme_ardoise">Tafel</string>
+    <string name="theme_quadrille">Karopapier</string>
+    <string name="theme_eprouvette">Reagenzglas</string>
+    <string name="theme_silicium">Silizium</string>
+</resources>
