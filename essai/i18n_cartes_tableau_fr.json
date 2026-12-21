@@ -615,6 +615,34 @@
   },
   {
    "max_columns": 2,
+   "path": "resultats",
+   "sections": [
+    {
+     "cards": [
+      {
+       "type": "custom:vision-questions-card",
+       "vue": "resultats"
+      },
+      {
+       "icon": "mdi:head-question-outline",
+       "name": "Questions bonus",
+       "show_state": false,
+       "tap_action": {
+        "action": "navigate",
+        "navigation_path": "/vision-maison/questions"
+       },
+       "type": "button"
+      }
+     ],
+     "column_span": 2,
+     "type": "grid"
+    }
+   ],
+   "title": "Questions",
+   "type": "sections"
+  },
+  {
+   "max_columns": 2,
    "path": "reglages",
    "sections": [
     {

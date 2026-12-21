@@ -269,7 +269,7 @@ async def test_simplification(hass, hass_storage):
     assert '"navigation_path": "/vision-maison/appareils"' in reglages
     assert not any("back_path" in v for v in vues)
     assert [v["path"] for v in vues if not v.get("subview")] == [
-        "maison", "listes", "protection", "statistiques", "reglages"]
+        "maison", "listes", "protection", "statistiques", "resultats", "reglages"]
     tout = json.dumps(vues, ensure_ascii=False)
     assert '"heading": "Comment ça marche"' not in tout and "<summary>Comment ça marche</summary>" not in tout
 

@@ -1,4 +1,4 @@
-# Questions bonus : contrat des appareils (2.5.12.43, QCM et mode « par_bonne » en 2.5.12.47)
+# Questions bonus : contrat des appareils (2.5.12.43, QCM et mode « par_bonne » en 2.5.12.47, CM1/CM2 et résultats en 2.5.12.48)
 
 Une personne gagne du temps en répondant juste à une série de questions. Home Assistant tire les questions, garde
 les réponses attendues et corrige : l'appareil n'affiche que ce qu'on lui envoie.
@@ -20,7 +20,7 @@ intégrées du niveau (oui), révision des niveaux d'avant du même cycle (oui p
 ## Banque
 
 - Tables de multiplication du niveau (générées), un quart des tirages au plus quand il y a d'autres questions.
-- Banque intégrée (`custom_components/pc_parental/questions_banque/<niveau>.json`) : QCM de la 6e à la 3e
+- Banque intégrée (`custom_components/pc_parental/questions_banque/<niveau>.json`) : QCM du CM1 à la 3e
   (maths, français, histoire-géographie, sciences, anglais), certaines avec une figure (`images/`, dessinées par
   `outils/questions_images.py`, noms neutres). La révision ajoute les niveaux d'avant du même cycle.
 - Questions de l'administrateur : réponses acceptées, mauvais choix (`faux` : la question devient un QCM), image
@@ -79,3 +79,12 @@ question, thème, « = ? » seulement pour un calcul, ligne `progres` du mode `p
 
 Même contrat : un bouton par choix (parcouru à la télécommande sur une télé), l'image sous la question (au plus 40 %
 de la hauteur de l'écran), la ligne `progres`. Sur l'écran de blocage, la règle affichée suit le mode.
+
+## Résultats (2.5.12.48)
+
+Chaque réponse corrigée est comptée par Home Assistant, par personne, jour, niveau et thème (`justes`, `fausses`),
+jamais le texte de la question ni la réponse donnée. Les tables de multiplication ont le thème `tables`, une question
+sans thème `autre`. 400 jours sont gardés. `GET /api/pc_parental/questions/admin` donne pour chaque personne
+`stats` : `tout`, `periode` (30 derniers jours), `aujourdhui` (`justes`, `fausses`, `total`, `taux`, `themes`,
+`niveaux`), `courbe` (un point par jour) et `depuis`. La carte `custom:vision-questions-card` avec `vue: resultats`
+les montre pour tout le monde (onglet Statistiques) ; sans `vue`, la carte montre ceux de la personne choisie.

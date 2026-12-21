@@ -1,0 +1,472 @@
+{
+ "niveau": "cm2",
+ "source": "Banque intégrée de Vision, programmes de l'école élémentaire (France)",
+ "questions": [
+  {
+   "id": "01",
+   "theme": "Maths",
+   "q": "Quelle est l'abscisse du point B ?",
+   "r": "1,3",
+   "faux": [
+    "1,03",
+    "1,5",
+    "3"
+   ],
+   "img": "cm2-a.png"
+  },
+  {
+   "id": "02",
+   "theme": "Maths",
+   "q": "Combien de carreaux mesure l'aire de la figure coloriée ?",
+   "r": "8 carreaux",
+   "faux": [
+    "7 carreaux",
+    "9 carreaux",
+    "10 carreaux"
+   ],
+   "img": "cm2-b.png"
+  },
+  {
+   "id": "03",
+   "theme": "Maths",
+   "q": "Quel est le périmètre de ce rectangle ?",
+   "r": "22 cm",
+   "faux": [
+    "24 cm",
+    "11 cm",
+    "26 cm"
+   ],
+   "img": "cm2-c.png"
+  },
+  {
+   "id": "04",
+   "theme": "Maths",
+   "q": "Comment s'appelle ce solide ?",
+   "r": "Un pavé droit",
+   "faux": [
+    "Un cube",
+    "Une pyramide",
+    "Un cylindre"
+   ],
+   "img": "cm2-d.png"
+  },
+  {
+   "id": "05",
+   "theme": "Maths",
+   "q": "Combien font 2,5 + 1,75 ?",
+   "r": "4,25",
+   "faux": [
+    "3,25",
+    "4,30",
+    "3,75"
+   ]
+  },
+  {
+   "id": "06",
+   "theme": "Maths",
+   "q": "Combien font 4,6 × 10 ?",
+   "r": "46",
+   "faux": [
+    "4,60",
+    "460",
+    "0,46"
+   ]
+  },
+  {
+   "id": "07",
+   "theme": "Maths",
+   "q": "Combien font 125 × 8 ?",
+   "r": "1 000",
+   "faux": [
+    "800",
+    "1 200",
+    "960"
+   ]
+  },
+  {
+   "id": "08",
+   "theme": "Maths",
+   "q": "Combien font 144 ÷ 12 ?",
+   "r": "12",
+   "faux": [
+    "14",
+    "11",
+    "13"
+   ]
+  },
+  {
+   "id": "09",
+   "theme": "Maths",
+   "q": "Quel nombre est le plus grand ?",
+   "r": "0,7",
+   "faux": [
+    "0,65",
+    "0,07",
+    "0,699"
+   ]
+  },
+  {
+   "id": "10",
+   "theme": "Maths",
+   "q": "Comment s'écrit 3/10 en nombre décimal ?",
+   "r": "0,3",
+   "faux": [
+    "3,10",
+    "0,03",
+    "3,0"
+   ]
+  },
+  {
+   "id": "11",
+   "theme": "Maths",
+   "q": "Combien font 25 % de 80 ?",
+   "r": "20",
+   "faux": [
+    "25",
+    "40",
+    "16"
+   ]
+  },
+  {
+   "id": "12",
+   "theme": "Maths",
+   "q": "Quelle est l'aire d'un rectangle de 6 m sur 4 m ?",
+   "r": "24 m²",
+   "faux": [
+    "20 m²",
+    "10 m²",
+    "48 m²"
+   ]
+  },
+  {
+   "id": "13",
+   "theme": "Maths",
+   "q": "Combien de millilitres dans 1 litre ?",
+   "r": "1 000 mL",
+   "faux": [
+    "100 mL",
+    "10 mL",
+    "10 000 mL"
+   ]
+  },
+  {
+   "id": "14",
+   "theme": "Maths",
+   "q": "Un film commence à 14 h 50 et dure 1 h 25. À quelle heure finit-il ?",
+   "r": "16 h 15",
+   "faux": [
+    "15 h 75",
+    "16 h 05",
+    "15 h 15"
+   ]
+  },
+  {
+   "id": "15",
+   "theme": "Maths",
+   "q": "Comment s'écrit en chiffres « trois millions deux cent mille » ?",
+   "r": "3 200 000",
+   "faux": [
+    "3 000 200",
+    "320 000",
+    "32 000 000"
+   ]
+  },
+  {
+   "id": "16",
+   "theme": "Maths",
+   "q": "Quel est le reste de la division de 47 par 5 ?",
+   "r": "2",
+   "faux": [
+    "7",
+    "3",
+    "4"
+   ]
+  },
+  {
+   "id": "17",
+   "theme": "Maths",
+   "q": "Combien de faces a un cube ?",
+   "r": "6",
+   "faux": [
+    "8",
+    "4",
+    "12"
+   ]
+  },
+  {
+   "id": "18",
+   "theme": "Maths",
+   "q": "Combien de mètres dans 3,5 km ?",
+   "r": "3 500 m",
+   "faux": [
+    "350 m",
+    "35 m",
+    "35 000 m"
+   ]
+  },
+  {
+   "id": "19",
+   "theme": "Maths",
+   "q": "Quel nombre est un multiple de 9 ?",
+   "r": "81",
+   "faux": [
+    "91",
+    "74",
+    "56"
+   ]
+  },
+  {
+   "id": "20",
+   "theme": "Maths",
+   "q": "Arrondi à l'unité, combien vaut 7,6 ?",
+   "r": "8",
+   "faux": [
+    "7",
+    "7,5",
+    "6"
+   ]
+  },
+  {
+   "id": "21",
+   "theme": "Français",
+   "q": "Quel est le passé simple de « il chante » ?",
+   "r": "il chanta",
+   "faux": [
+    "il chantait",
+    "il a chanté",
+    "il chantera"
+   ]
+  },
+  {
+   "id": "22",
+   "theme": "Français",
+   "q": "Comment conjugue-t-on « être » avec « vous » à l'imparfait ?",
+   "r": "vous étiez",
+   "faux": [
+    "vous êtes",
+    "vous seriez",
+    "vous fûtes"
+   ]
+  },
+  {
+   "id": "23",
+   "theme": "Français",
+   "q": "Dans « Je mange une pomme », quelle est la nature de « une pomme » ?",
+   "r": "Un complément d'objet",
+   "faux": [
+    "Le sujet",
+    "Le verbe",
+    "Un adverbe"
+   ]
+  },
+  {
+   "id": "24",
+   "theme": "Français",
+   "q": "Quel mot est un adverbe ?",
+   "r": "lentement",
+   "faux": [
+    "lent",
+    "lenteur",
+    "ralentir"
+   ]
+  },
+  {
+   "id": "25",
+   "theme": "Français",
+   "q": "Quel est le synonyme de « rapide » ?",
+   "r": "vite",
+   "faux": [
+    "lent",
+    "calme",
+    "lourd"
+   ]
+  },
+  {
+   "id": "26",
+   "theme": "Français",
+   "q": "« Les fleurs que j'ai … » : quelle orthographe ?",
+   "r": "cueillies",
+   "faux": [
+    "cueilli",
+    "cueillis",
+    "cueillie"
+   ]
+  },
+  {
+   "id": "27",
+   "theme": "Français",
+   "q": "Quel mot contient un préfixe qui veut dire « le contraire » ?",
+   "r": "impossible",
+   "faux": [
+    "possible",
+    "position",
+    "pomme"
+   ]
+  },
+  {
+   "id": "28",
+   "theme": "Français",
+   "q": "Quel est le féminin de « acteur » ?",
+   "r": "actrice",
+   "faux": [
+    "acteuse",
+    "actrise",
+    "acteure"
+   ]
+  },
+  {
+   "id": "29",
+   "theme": "Français",
+   "q": "Quelle phrase est à la forme négative ?",
+   "r": "Il ne pleut pas.",
+   "faux": [
+    "Il pleut beaucoup.",
+    "Pleut-il ?",
+    "Quelle pluie !"
+   ]
+  },
+  {
+   "id": "30",
+   "theme": "Sciences",
+   "q": "Comment s'appelle le passage de l'eau liquide à la vapeur ?",
+   "r": "L'évaporation",
+   "faux": [
+    "La fusion",
+    "La solidification",
+    "La condensation"
+   ]
+  },
+  {
+   "id": "31",
+   "theme": "Sciences",
+   "q": "Combien de temps met la Terre pour faire le tour du Soleil ?",
+   "r": "Environ un an",
+   "faux": [
+    "Un jour",
+    "Un mois",
+    "Dix ans"
+   ]
+  },
+  {
+   "id": "32",
+   "theme": "Sciences",
+   "q": "Quel gaz respirons-nous pour vivre ?",
+   "r": "L'oxygène",
+   "faux": [
+    "Le gaz carbonique",
+    "L'hélium",
+    "L'azote seul"
+   ]
+  },
+  {
+   "id": "33",
+   "theme": "Sciences",
+   "q": "Quelle source d'énergie est renouvelable ?",
+   "r": "Le vent",
+   "faux": [
+    "Le pétrole",
+    "Le charbon",
+    "Le gaz naturel"
+   ]
+  },
+  {
+   "id": "34",
+   "theme": "Histoire",
+   "q": "En quelle année a commencé la Révolution française ?",
+   "r": "1789",
+   "faux": [
+    "1492",
+    "1914",
+    "1815"
+   ]
+  },
+  {
+   "id": "35",
+   "theme": "Histoire",
+   "q": "Qui est devenu empereur des Français en 1804 ?",
+   "r": "Napoléon Ier",
+   "faux": [
+    "Louis XVI",
+    "Charlemagne",
+    "Jules Ferry"
+   ]
+  },
+  {
+   "id": "36",
+   "theme": "Histoire",
+   "q": "Quand s'est terminée la Seconde Guerre mondiale en Europe ?",
+   "r": "En 1945",
+   "faux": [
+    "En 1918",
+    "En 1939",
+    "En 1968"
+   ]
+  },
+  {
+   "id": "37",
+   "theme": "Géographie",
+   "q": "Quel est le plus long fleuve de France ?",
+   "r": "La Loire",
+   "faux": [
+    "La Seine",
+    "Le Rhône",
+    "La Garonne"
+   ]
+  },
+  {
+   "id": "38",
+   "theme": "Géographie",
+   "q": "Quelle est la plus haute montagne de France ?",
+   "r": "Le mont Blanc",
+   "faux": [
+    "Le Vignemale",
+    "Le mont Ventoux",
+    "Le puy de Dôme"
+   ]
+  },
+  {
+   "id": "39",
+   "theme": "Géographie",
+   "q": "Sur quel continent se trouve la France ?",
+   "r": "L'Europe",
+   "faux": [
+    "L'Asie",
+    "L'Afrique",
+    "L'Amérique"
+   ]
+  },
+  {
+   "id": "40",
+   "theme": "Anglais",
+   "q": "Comment dit-on « mercredi » en anglais ?",
+   "r": "Wednesday",
+   "faux": [
+    "Tuesday",
+    "Thursday",
+    "Monday"
+   ]
+  },
+  {
+   "id": "41",
+   "theme": "Anglais",
+   "q": "Que veut dire « I am eleven years old » ?",
+   "r": "J'ai onze ans",
+   "faux": [
+    "J'ai sept ans",
+    "Il est onze heures",
+    "J'habite au numéro onze"
+   ]
+  },
+  {
+   "id": "42",
+   "theme": "Anglais",
+   "q": "Comment dit-on « la cuisine » en anglais ?",
+   "r": "the kitchen",
+   "faux": [
+    "the bedroom",
+    "the garden",
+    "the bathroom"
+   ]
+  }
+ ]
+}

@@ -59,7 +59,7 @@ URL_ANCIEN = "controle-parental-pc"
 # **devant** — c'est la page d'accueil de la maison, elle passe d'abord.
 # « personnes » (onglet retiré le 15/10) y reste : l'onglet déjà enregistré ne doit pas passer pour fait à la main.
 CHEMINS = ("maison", "veille", "pc", "listes", "processus", "plages", "statistiques", "message", "ajouter", "reglages", "protection", "appareils",
-           "widgets", "reveils", "personnes")
+           "widgets", "reveils", "personnes", "questions", "resultats")
 # Les sous-vues d'une personne portent son nom : on les reconnaît au préfixe.
 PREFIXE_PERSONNE = "personne-"
 
@@ -1073,6 +1073,21 @@ def _vue_statistiques(
     }
 
 
+def _vue_resultats_questions(hass: HomeAssistant) -> dict[str, Any]:
+    """2.5.12.48 : résultats des questions bonus (réussite, échecs, nombre de réponses, par type, par niveau, par jour)."""
+    return {
+        "type": "sections",
+        "title": _t(hass, "onglet_resultats"),
+        "path": "resultats",
+        "icon": "mdi:school-outline",
+        "max_columns": 2,
+        "sections": [{"type": "grid", "column_span": 2, "cards": [
+            {"type": "custom:vision-questions-card", "vue": "resultats"},
+            _naviguer(_t(hass, "onglet_questions"), "mdi:head-question-outline", f"/{URL_PATH}/questions"),
+        ]}],
+    }
+
+
 def _vue_message(hass: HomeAssistant, coord: PcParentalCoordinator) -> dict[str, Any]:
     """Envoyer un message sur l'écran d'un enfant.
 
@@ -1578,6 +1593,8 @@ def build(hass: HomeAssistant, coord: PcParentalCoordinator) -> dict[str, Any]:
         *([vue_listes] if vue_listes is not None else []),
         *([vue_protection] if vue_protection["sections"] else []),
         _vue_statistiques(hass, coord),
+        # 2.5.12.48 (retour de l'auteur) : un onglet à part pour les résultats des questions bonus de chacun.
+        *([] if coupe("temps_gagne") else [_vue_resultats_questions(hass)]),
         _vue_reglages(hass, coord, vue_pour_tous, sous_pages_avancees),
         *vues_personnes,
         *([vue_message] if vue_message is not None else []),

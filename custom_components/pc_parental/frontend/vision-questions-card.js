@@ -8,6 +8,23 @@
 // ---- i18n:debut — les textes de cette carte, dans les six langues de Vision (fr source, en repli) ----
 const TEXTES = /*i18n-json*/{
   "fr": {
+    "res_titre": "Résultats des questions",
+    "res_aide": "Réponses corrigées par Home Assistant, sur les {jours} derniers jours.",
+    "res_aucune": "Pas encore de réponse.",
+    "res_resume": "questions · {justes} justes · {fausses} fausses",
+    "res_reussite": "réussite",
+    "res_echec": "échec",
+    "res_aujourdhui": "Aujourd'hui : {total} questions, {taux} de réussite.",
+    "res_tout": "Depuis le {date} : {total} questions, {taux} de réussite.",
+    "res_par_theme": "Par type de question",
+    "res_par_niveau": "Par niveau",
+    "res_par_jour": "Par jour",
+    "res_jour": "{date} : {justes} justes, {fausses} fausses",
+    "theme_tables": "Tables de multiplication",
+    "theme_autre": "Sans thème",
+    "niv_inconnu": "Niveau inconnu",
+    "res_nom": "Vision — Résultats des questions",
+    "res_description": "Taux de réussite et d'échec des questions bonus, par personne, type et niveau.",
     "carte_nom": "Vision — Questions bonus",
     "carte_description": "Gagner du temps en répondant juste : réglages par personne et banque de questions.",
     "titre": "Questions bonus",
@@ -83,6 +100,23 @@ const TEXTES = /*i18n-json*/{
     "niv_superieur": "Études supérieures"
   },
   "en": {
+    "res_titre": "Question results",
+    "res_aide": "Answers marked by Home Assistant over the last {jours} days.",
+    "res_aucune": "No answers yet.",
+    "res_resume": "questions · {justes} right · {fausses} wrong",
+    "res_reussite": "success",
+    "res_echec": "failure",
+    "res_aujourdhui": "Today: {total} questions, {taux} success.",
+    "res_tout": "Since {date}: {total} questions, {taux} success.",
+    "res_par_theme": "By question type",
+    "res_par_niveau": "By level",
+    "res_par_jour": "By day",
+    "res_jour": "{date}: {justes} right, {fausses} wrong",
+    "theme_tables": "Multiplication tables",
+    "theme_autre": "No topic",
+    "niv_inconnu": "Unknown level",
+    "res_nom": "Vision — Question results",
+    "res_description": "Success and failure rates of bonus questions, by person, type and level.",
     "carte_nom": "Vision — Bonus questions",
     "carte_description": "Earn time by answering correctly: settings per person and question bank.",
     "titre": "Bonus questions",
@@ -158,6 +192,23 @@ const TEXTES = /*i18n-json*/{
     "niv_superieur": "Higher education"
   },
   "de": {
+    "res_titre": "Ergebnisse der Fragen",
+    "res_aide": "Von Home Assistant korrigierte Antworten der letzten {jours} Tage.",
+    "res_aucune": "Noch keine Antwort.",
+    "res_resume": "Fragen · {justes} richtig · {fausses} falsch",
+    "res_reussite": "Erfolg",
+    "res_echec": "Fehler",
+    "res_aujourdhui": "Heute: {total} Fragen, {taux} Erfolg.",
+    "res_tout": "Seit {date}: {total} Fragen, {taux} Erfolg.",
+    "res_par_theme": "Nach Fragetyp",
+    "res_par_niveau": "Nach Stufe",
+    "res_par_jour": "Pro Tag",
+    "res_jour": "{date}: {justes} richtig, {fausses} falsch",
+    "theme_tables": "Einmaleins",
+    "theme_autre": "Ohne Thema",
+    "niv_inconnu": "Unbekannte Stufe",
+    "res_nom": "Vision — Ergebnisse der Fragen",
+    "res_description": "Erfolgs- und Fehlerquote der Bonusfragen nach Person, Typ und Stufe.",
     "carte_nom": "Vision — Bonusfragen",
     "carte_description": "Zeit gewinnen durch richtige Antworten: Einstellungen pro Person und Fragensammlung.",
     "titre": "Bonusfragen",
@@ -233,6 +284,23 @@ const TEXTES = /*i18n-json*/{
     "niv_superieur": "Studium"
   },
   "es": {
+    "res_titre": "Resultados de las preguntas",
+    "res_aide": "Respuestas corregidas por Home Assistant en los últimos {jours} días.",
+    "res_aucune": "Todavía no hay respuestas.",
+    "res_resume": "preguntas · {justes} correctas · {fausses} incorrectas",
+    "res_reussite": "aciertos",
+    "res_echec": "errores",
+    "res_aujourdhui": "Hoy: {total} preguntas, {taux} de aciertos.",
+    "res_tout": "Desde el {date}: {total} preguntas, {taux} de aciertos.",
+    "res_par_theme": "Por tipo de pregunta",
+    "res_par_niveau": "Por nivel",
+    "res_par_jour": "Por día",
+    "res_jour": "{date}: {justes} correctas, {fausses} incorrectas",
+    "theme_tables": "Tablas de multiplicar",
+    "theme_autre": "Sin tema",
+    "niv_inconnu": "Nivel desconocido",
+    "res_nom": "Vision — Resultados de las preguntas",
+    "res_description": "Tasa de aciertos y errores de las preguntas extra, por persona, tipo y nivel.",
     "carte_nom": "Vision — Preguntas extra",
     "carte_description": "Ganar tiempo respondiendo bien: ajustes por persona y banco de preguntas.",
     "titre": "Preguntas extra",
@@ -308,6 +376,23 @@ const TEXTES = /*i18n-json*/{
     "niv_superieur": "Estudios superiores"
   },
   "it": {
+    "res_titre": "Risultati delle domande",
+    "res_aide": "Risposte corrette da Home Assistant negli ultimi {jours} giorni.",
+    "res_aucune": "Ancora nessuna risposta.",
+    "res_resume": "domande · {justes} giuste · {fausses} sbagliate",
+    "res_reussite": "successo",
+    "res_echec": "errori",
+    "res_aujourdhui": "Oggi: {total} domande, {taux} di successo.",
+    "res_tout": "Dal {date}: {total} domande, {taux} di successo.",
+    "res_par_theme": "Per tipo di domanda",
+    "res_par_niveau": "Per livello",
+    "res_par_jour": "Per giorno",
+    "res_jour": "{date}: {justes} giuste, {fausses} sbagliate",
+    "theme_tables": "Tabelline",
+    "theme_autre": "Senza tema",
+    "niv_inconnu": "Livello sconosciuto",
+    "res_nom": "Vision — Risultati delle domande",
+    "res_description": "Tasso di successo e di errore delle domande bonus, per persona, tipo e livello.",
     "carte_nom": "Vision — Domande bonus",
     "carte_description": "Guadagnare tempo rispondendo giusto: impostazioni per persona e banca delle domande.",
     "titre": "Domande bonus",
@@ -383,6 +468,23 @@ const TEXTES = /*i18n-json*/{
     "niv_superieur": "Università"
   },
   "nl": {
+    "res_titre": "Resultaten van de vragen",
+    "res_aide": "Antwoorden nagekeken door Home Assistant, de laatste {jours} dagen.",
+    "res_aucune": "Nog geen antwoorden.",
+    "res_resume": "vragen · {justes} goed · {fausses} fout",
+    "res_reussite": "geslaagd",
+    "res_echec": "fout",
+    "res_aujourdhui": "Vandaag: {total} vragen, {taux} goed.",
+    "res_tout": "Sinds {date}: {total} vragen, {taux} goed.",
+    "res_par_theme": "Per soort vraag",
+    "res_par_niveau": "Per niveau",
+    "res_par_jour": "Per dag",
+    "res_jour": "{date}: {justes} goed, {fausses} fout",
+    "theme_tables": "Tafels van vermenigvuldiging",
+    "theme_autre": "Zonder thema",
+    "niv_inconnu": "Onbekend niveau",
+    "res_nom": "Vision — Resultaten van de vragen",
+    "res_description": "Slagings- en foutpercentage van de bonusvragen, per persoon, soort en niveau.",
     "carte_nom": "Vision — Bonusvragen",
     "carte_description": "Tijd verdienen door goed te antwoorden: instellingen per persoon en vragenbank.",
     "titre": "Bonusvragen",
@@ -594,13 +696,16 @@ class VisionQuestionsCard extends HTMLElement {
     if (!this.shadowRoot) return;
     const d = this._d;
     let corps;
+    // 2.5.12.48 : « vue: resultats » ne montre que les résultats de chacun (onglet Statistiques de Vision).
+    const resultats = this._config && this._config.vue === "resultats";
     if (this._erreur) corps = `<div class="vide" role="alert">${esc(this._erreur)}</div>`;
     else if (!d) corps = `<div class="vide">${esc(tr("chargement"))}</div>`;
+    else if (resultats) corps = this._resultatsHtml(d, (d.personnes || []).filter((p) => p.reglage || (p.stats && p.stats.tout.total)));
     else corps = `${d.actif ? "" : `<div class="note">${esc(tr("module_coupe"))}</div>`}
       <div class="aide">${esc(tr("aide"))}</div>
-      ${this._personneHtml(d)}${this._banqueHtml(d)}${this._csvHtml()}
+      ${this._personneHtml(d)}${this._resultatsHtml(d, (d.personnes || []).filter((p) => p.entite === this._personne))}${this._banqueHtml(d)}${this._csvHtml()}
       <div class="statut ${this._ko ? "ko" : ""}" role="status">${esc(this._statut || "")}</div>`;
-    this.shadowRoot.innerHTML = `<style>${this._style()}</style><ha-card><div class="titre">${esc(tr("titre"))}</div>${corps}</ha-card>`;
+    this.shadowRoot.innerHTML = `<style>${this._style()}</style><ha-card><div class="titre">${esc(tr(resultats ? "res_titre" : "titre"))}</div>${corps}</ha-card>`;
     this._brancher();
   }
 
@@ -632,6 +737,45 @@ class VisionQuestionsCard extends HTMLElement {
       <div class="boutons"><button class="principal" data-action="regler" ${off}>${esc(tr("enregistrer"))}</button>
         ${p.reglage ? `<button class="secondaire" data-action="couper" ${off}>${esc(tr("retirer_reglage"))}</button>` : ""}</div>
     </fieldset>`;
+  }
+
+  // 2.5.12.48 : taux de réussite et d'échec, nombre de réponses, par type (thème) et par niveau, et par jour.
+  _resultatsHtml(d, personnes) {
+    if (!personnes.length) return "";
+    const pc = (j, f) => (j + f ? `${trNombre(j / (j + f), { style: "percent" })}` : "—");
+    const nomTheme = (t) => (t === "tables" ? tr("theme_tables") : t === "autre" ? tr("theme_autre") : t);
+    const nomNiveau = (n) => ((d.niveaux || []).includes(n) ? tr("niv_" + n) : tr("niv_inconnu"));
+    const barres = (tab, nom) => Object.entries(tab || {}).sort((a, b) => (b[1].justes + b[1].fausses) - (a[1].justes + a[1].fausses))
+      .map(([k, v]) => {
+        const n = v.justes + v.fausses;
+        return `<div class="barre"><span class="lib">${esc(nom(k))}</span>
+          <span class="jauge" role="img" aria-label="${esc(tr("res_jour", { date: nom(k), justes: v.justes, fausses: v.fausses }))}"><i class="ok" style="width:${n ? (100 * v.justes) / n : 0}%"></i><i class="ko" style="width:${n ? (100 * v.fausses) / n : 0}%"></i></span>
+          <span class="val">${esc(pc(v.justes, v.fausses))} · ${esc(trNombre(n))}</span></div>`;
+      }).join("");
+    const blocs = personnes.map((p) => {
+      const s = p.stats;
+      if (!s || !s.tout.total) return `<div class="res"><div class="nom">${esc(p.nom)}</div><div class="vide">${esc(tr("res_aucune"))}</div></div>`;
+      const per = s.periode, auj = s.aujourdhui;
+      const haut = Math.max(1, ...s.courbe.map((c) => c.justes + c.fausses));
+      const courbe = s.courbe.map((c) => {
+        const lib = tr("res_jour", { date: trDate(new Date(c.jour + "T12:00:00"), { day: "numeric", month: "short" }), justes: c.justes, fausses: c.fausses });
+        return `<span class="col" title="${esc(lib)}"><i class="ko" style="height:${(100 * c.fausses) / haut}%"></i><i class="ok" style="height:${(100 * c.justes) / haut}%"></i></span>`;
+      }).join("");
+      return `<div class="res">
+        <div class="nom">${esc(p.nom)}${p.reglage ? ` <span class="sous">· ${esc(tr("niv_" + p.reglage.niveau))}</span>` : ""}</div>
+        <div class="chiffres"><div><b class="grand ok">${esc(pc(per.justes, per.fausses))}</b><span class="sous">${esc(tr("res_reussite"))}</span></div>
+          <div><b class="grand ko">${esc(pc(per.fausses, per.justes))}</b><span class="sous">${esc(tr("res_echec"))}</span></div>
+          <div><b class="grand">${esc(trNombre(per.total))}</b><span class="sous">${esc(tr("res_resume", { justes: trNombre(per.justes), fausses: trNombre(per.fausses) }))}</span></div></div>
+        <div class="sous">${esc(tr("res_aide", { jours: s.jours }))}</div>
+        <div class="sous">${esc(tr("res_aujourdhui", { total: trNombre(auj.total), taux: pc(auj.justes, auj.fausses) }))}
+          ${esc(tr("res_tout", { date: s.depuis ? trDate(new Date(s.depuis + "T12:00:00"), { day: "numeric", month: "long" }) : "", total: trNombre(s.tout.total), taux: pc(s.tout.justes, s.tout.fausses) }))}</div>
+        <div class="soustitre">${esc(tr("res_par_jour"))}</div><div class="courbe">${courbe}</div>
+        <div class="soustitre">${esc(tr("res_par_theme"))}</div>${barres(per.themes, nomTheme)}
+        <div class="soustitre">${esc(tr("res_par_niveau"))}</div>${barres(per.niveaux, nomNiveau)}
+      </div>`;
+    }).join("");
+    if (this._config && this._config.vue === "resultats") return `<div class="resultats">${blocs}</div>`;
+    return `<fieldset><legend>${esc(tr("res_titre"))}</legend><div class="resultats">${blocs}</div></fieldset>`;
   }
 
   _cible(q) {
@@ -785,10 +929,27 @@ class VisionQuestionsCard extends HTMLElement {
       .q { min-width: 0; overflow-wrap: anywhere; flex: 1 1 240px; }
       .formulaire { border-top: 1px dashed var(--divider-color); margin-top: 10px; padding-top: 4px; }
       .statut { min-height: 1.3em; margin-top: 8px; } .statut.ko { color: var(--error-color); }
-      .vide { color: var(--secondary-text-color); padding: 8px 0; }`;
+      .vide { color: var(--secondary-text-color); padding: 8px 0; }
+      .resultats { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+      .res { min-width: 0; }
+      .nom { font-weight: 600; font-size: 16px; margin: 4px 0 8px; }
+      .chiffres { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 6px; }
+      .chiffres div { display: grid; }
+      .grand { font-size: 26px; line-height: 1.1; }
+      b.ok { color: var(--success-color, #2e7d32); } b.ko { color: var(--error-color, #c62828); }
+      .soustitre { font-size: 13px; font-weight: 600; margin: 12px 0 4px; }
+      .barre { display: grid; grid-template-columns: minmax(80px, 34%) 1fr 84px; gap: 8px; align-items: center; font-size: 13px; margin: 3px 0; }
+      .lib { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .val { color: var(--secondary-text-color); white-space: nowrap; text-align: right; }
+      .jauge { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: var(--divider-color); }
+      .jauge i.ok, .col i.ok { background: var(--success-color, #2e7d32); } .jauge i.ko, .col i.ko { background: var(--error-color, #c62828); }
+      .courbe { display: flex; align-items: flex-end; gap: 2px; height: 56px; border-bottom: 1px solid var(--divider-color); }
+      .col { flex: 1; height: 100%; display: flex; flex-direction: column-reverse; min-width: 2px; }
+      .col i { display: block; }`;
   }
 }
 
 if (!customElements.get("vision-questions-card")) customElements.define("vision-questions-card", VisionQuestionsCard);
 window.customCards = window.customCards || [];
 window.customCards.push({ type: "vision-questions-card", name: tr("carte_nom"), description: tr("carte_description") });
+window.customCards.push({ type: "vision-questions-card", name: tr("res_nom"), description: tr("res_description"), preview: false });

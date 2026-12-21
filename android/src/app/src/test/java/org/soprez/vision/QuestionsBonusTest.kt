@@ -91,6 +91,9 @@ class QuestionsBonusTest {
         assertEquals("2 bonnes réponses · réouverture à 13h40", s.progres)
         assertNull(QuestionsBonus.image(""))
         assertNull(QuestionsBonus.image("pas-une-image"))
+        assertTrue(QuestionsBonus.estImage(byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0)))
+        assertTrue(QuestionsBonus.estImage(byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte())))
+        assertTrue(!QuestionsBonus.estImage("<svg".toByteArray()))
         // Sans choix : réponse à taper (tables).
         val t = QuestionsBonus.serie(JSONObject().put("question", JSONObject().put("jeton", "j").put("texte", "6 × 7")))!!
         assertTrue(t.question!!.choix.isEmpty())

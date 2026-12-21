@@ -72,8 +72,18 @@ object QuestionsBonus {
         if (base64.isEmpty()) return null
         return try {
             val octets = android.util.Base64.decode(base64, android.util.Base64.DEFAULT)
+            // Seulement un PNG ou un JPEG (comme Home Assistant le vérifie) : d'autres octets ne sont jamais décodés.
+            if (!estImage(octets)) return null
             android.graphics.BitmapFactory.decodeByteArray(octets, 0, octets.size)
         } catch (e: Exception) { null }
+    }
+
+    /** Les premiers octets d'un PNG ou d'un JPEG. */
+    fun estImage(o: ByteArray?): Boolean {
+        if (o == null) return false
+        val png = byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A)
+        if (o.size >= 8 && (0 until 8).all { o[it] == png[it] }) return true
+        return o.size >= 3 && o[0] == 0xFF.toByte() && o[1] == 0xD8.toByte() && o[2] == 0xFF.toByte()
     }
 
     /** Taille du texte de la question : grand pour un calcul, plus petit pour une phrase longue. */

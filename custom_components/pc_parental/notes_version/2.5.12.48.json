@@ -1,0 +1,48 @@
+{
+  "version": "2.5.12.48",
+  "date": "2026-12-21",
+  "points": [
+    {
+      "cibles": [
+        "ha"
+      ],
+      "public": "decideurs",
+      "texte": {
+        "fr": "Questions intégrées du CM1 et du CM2, avec figures : la banque couvre maintenant du CM1 à la 3e.",
+        "en": "Built-in CM1 and CM2 questions with figures: the bank now covers CM1 to 3e.",
+        "de": "Eingebaute Fragen für CM1 und CM2 mit Abbildungen: Die Fragen reichen jetzt von CM1 bis 3e.",
+        "es": "Preguntas integradas de CM1 y CM2 con figuras: el banco cubre ahora de CM1 a 3e.",
+        "it": "Domande integrate di CM1 e CM2 con figure: la banca ora va dal CM1 alla 3e.",
+        "nl": "Ingebouwde vragen voor CM1 en CM2 met figuren: de vragen gaan nu van CM1 tot 3e."
+      }
+    },
+    {
+      "cibles": [
+        "ha"
+      ],
+      "public": "decideurs",
+      "texte": {
+        "fr": "Nouvel onglet Questions : réussite, échecs et nombre de réponses de chacun, par type et par niveau.",
+        "en": "New Questions tab: success, failures and number of answers for each person, by type and level.",
+        "de": "Neuer Tab Fragen: Erfolg, Fehler und Anzahl der Antworten pro Person, nach Typ und Stufe.",
+        "es": "Nueva pestaña Preguntas: aciertos, errores y número de respuestas de cada uno, por tipo y nivel.",
+        "it": "Nuova scheda Domande: successi, errori e numero di risposte di ciascuno, per tipo e livello.",
+        "nl": "Nieuw tabblad Vragen: goed, fout en aantal antwoorden per persoon, per soort en niveau."
+      }
+    },
+    {
+      "cibles": [
+        "ha"
+      ],
+      "public": "decideurs",
+      "texte": {
+        "fr": "Réglages › Questions bonus montre aussi les résultats de la personne choisie, jour par jour.",
+        "en": "Settings › Bonus questions also shows the chosen person's results, day by day.",
+        "de": "Einstellungen › Bonusfragen zeigt auch die Ergebnisse der gewählten Person, Tag für Tag.",
+        "es": "Ajustes › Preguntas extra muestra también los resultados de la persona elegida, día a día.",
+        "it": "Impostazioni › Domande bonus mostra anche i risultati della persona scelta, giorno per giorno.",
+        "nl": "Instellingen › Bonusvragen toont ook de resultaten van de gekozen persoon, dag per dag."
+      }
+    }
+  ]
+}

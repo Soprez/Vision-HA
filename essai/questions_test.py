@@ -4,6 +4,7 @@
 """
 from __future__ import annotations
 
+import json
 import time
 from datetime import datetime, timedelta
 from types import SimpleNamespace
@@ -105,10 +106,10 @@ def test_plafond_et_lendemain():
 
 def test_banque_saisie_csv():
     qz, store = _store()
-    qz.regler(store, "person.demandeur_1", "cm2", tables=False)
+    qz.regler(store, "person.demandeur_1", "cm2", tables=False, integree=False)
     qid = qz.ajouter(store, "Capitale de l'Italie ?", ["Rome"], ["cm2"])
     qz.ajouter(store, "Pluriel de cheval ?", "chevaux", personnes=["person.demandeur_2"])
-    assert [q["id"] for q in qz.reserve(store, "person.demandeur_1")] == [qid]  # cm2 : pas de banque intégrée
+    assert [q["id"] for q in qz.reserve(store, "person.demandeur_1")] == [qid]  # sans la banque intégrée
     assert qz.normaliser(" RÔME ") == qz.normaliser("rome") and qz.normaliser("2,5") == "2.5"
     texte = qz.exporter(store)
     assert texte.splitlines()[0] == "niveaux;personnes;question;reponses;faux;image;theme"
@@ -395,3 +396,40 @@ async def test_parcours_par_bonne_et_image(hass, hass_storage, hass_client, monk
     assert r.status == 200 and d["nom"].startswith("a-") and d["nom"].endswith(".png") and qz.image(d["nom"])
     r = await client.post(admin, json={"op": "image", "donnees": base64.b64encode(b"<svg/>").decode()})
     assert r.status == 400 and (await r.json())["error"] == "image"
+
+
+def test_statistiques_par_personne():
+    """2.5.12.48 : chaque réponse corrigée est comptée par jour, niveau et thème (jamais le texte ni la réponse)."""
+    from custom_components.pc_parental import questions as qz
+
+    store = SimpleNamespace()
+    qz.regler(store, "person.demandeur_1", "6e", "par_bonne", minutes=1, plafond=240, revision=False)
+    t = 1000.0
+    qz.commencer(store, "person.demandeur_1", t, JOUR, None)
+    justes = fausses = 0
+    for i in range(10):
+        t += 3
+        q = qz.donnees(store)["suivi"]["person.demandeur_1"]["serie"]["question"]
+        bonne = i % 5 != 0  # 2 fausses sur 10 : la série continue (3 erreurs la perdraient)
+        res = qz.repondre(store, "person.demandeur_1", q["jeton"], q["attendu"][0] if bonne else "zzz", t, JOUR)
+        justes, fausses = justes + bonne, fausses + (not bonne)
+        assert res["juste"] is bonne
+    s = qz.statistiques(store, "person.demandeur_1", JOUR)
+    assert s["aujourdhui"]["justes"] == justes == 8 and s["aujourdhui"]["fausses"] == fausses == 2
+    assert s["periode"]["taux"] == 80 and s["tout"]["total"] == 10 and s["depuis"] == JOUR
+    assert set(s["periode"]["niveaux"]) == {"6e"}
+    assert sum(v["justes"] + v["fausses"] for v in s["periode"]["themes"].values()) == 10
+    assert len(s["courbe"]) == 30 and s["courbe"][-1] == {"jour": JOUR, "justes": 8, "fausses": 2}
+    brut = json.dumps(qz.donnees(store)["stats"])
+    assert "×" not in brut and "zzz" not in brut  # ni énoncé ni réponse dans les statistiques
+    # Relu depuis le magasin ; les jours trop vieux tombent.
+    relu = qz.charger({"stats": qz.donnees(store)["stats"]})
+    assert relu["stats"]["person.demandeur_1"][JOUR]
+    p = qz.donnees(store)["stats"]["person.demandeur_1"]
+    for i in range(qz.STATS_JOURS + 5):
+        p[f"2020-01-{i:04d}"] = {"6e|Maths": [1, 0]}
+    qz.noter(store, "person.demandeur_1", {"niveau": "6e", "theme": "Maths"}, True, JOUR)
+    assert len(p) == qz.STATS_JOURS and JOUR in p
+    # Une personne sans réponse : tout à zéro, taux inconnu.
+    vide = qz.statistiques(store, "person.inconnue", JOUR)
+    assert vide["tout"]["total"] == 0 and vide["tout"]["taux"] is None and vide["depuis"] == ""

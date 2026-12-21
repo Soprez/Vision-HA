@@ -7,7 +7,7 @@ Appareil (secret de l'appareil, comme les autres vues d'agent) :
     Chaque réponse porte "retour" : la phrase à afficher, dans la langue de l'appareil.
 
 Administrateur (compte Home Assistant administrateur) :
-    GET  /api/pc_parental/questions/admin                    → banque, réglages, compte du jour, niveaux
+    GET  /api/pc_parental/questions/admin                    → banque, réglages, compte du jour, niveaux, statistiques
     POST /api/pc_parental/questions/admin  {"op": "regler", "personne", "niveau", "mode", "objectif", "minutes", "max", "tables",
                                             "integree", "revision"}
                                            {"op": "ajouter", "question", "reponses", "niveaux", "personnes", "id"?,
@@ -305,7 +305,8 @@ class PcParentalQuestionsAdminView(HomeAssistantView):
                 "integree": {n: len(qz.integree(n)) for n in qz.NIVEAUX if qz.integree(n)},
                 "revision_defaut": list(qz.REVISION_DEFAUT),
                 "defauts": {"objectif": qz.OBJECTIF_DEFAUT, "minutes": qz.MINUTES_DEFAUT, "max": qz.MAX_DEFAUT},
-                "personnes": [{"entite": p, "nom": nom(p), "reglage": d["reglages"].get(p), "jour": qz.journal(store, p)}
+                "personnes": [{"entite": p, "nom": nom(p), "reglage": d["reglages"].get(p), "jour": qz.journal(store, p),
+                               "stats": qz.statistiques(store, p, _jour())}
                               for p in personnes],
                 "banque": d["banque"], "actif": not _coupe(store)}
 

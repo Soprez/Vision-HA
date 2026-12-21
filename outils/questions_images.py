@@ -247,8 +247,121 @@ def affine():
     _sauver(img, "3e-b.png")
 
 
+# ------------------------------------------------------------------ CM1, CM2 (2.5.12.48)
+
+
+def horloge():
+    """Une horloge à aiguilles : 3 h 45 (petite aiguille presque sur le 4)."""
+    img, d = _toile()
+    c, r = (320, 180), 150
+    d.ellipse([c[0] - r, c[1] - r, c[0] + r, c[1] + r], outline=TRAIT, width=5)
+    for i in range(60):
+        a = math.radians(i * 6 - 90)
+        r0 = r - (18 if i % 5 == 0 else 8)
+        d.line([(c[0] + r0 * math.cos(a), c[1] + r0 * math.sin(a)), (c[0] + (r - 3) * math.cos(a), c[1] + (r - 3) * math.sin(a))],
+               fill=TRAIT, width=4 if i % 5 == 0 else 1)
+    for h in range(1, 13):
+        a = math.radians(h * 30 - 90)
+        _texte(d, (c[0] + (r - 40) * math.cos(a), c[1] + (r - 40) * math.sin(a)), str(h), 24)
+    # Les aiguilles passent au-dessus des chiffres, la grande s'arrête avant eux.
+    a = math.radians((3 + 45 / 60) * 30 - 90)
+    d.line([c, (c[0] + 70 * math.cos(a), c[1] + 70 * math.sin(a))], fill=TRAIT, width=9)
+    a = math.radians(45 * 6 - 90)
+    d.line([c, (c[0] + 92 * math.cos(a), c[1] + 92 * math.sin(a))], fill=ACCENT, width=5)
+    d.ellipse([c[0] - 8, c[1] - 8, c[0] + 8, c[1] + 8], fill=TRAIT)
+    _sauver(img, "cm1-a.png")
+
+
+def fraction_bande():
+    """Une bande partagée en 5, dont 2 parts coloriées."""
+    img, d = _toile()
+    x0, y0, w, h = 95, 130, 450, 100
+    for i in range(5):
+        d.rectangle([x0 + i * w / 5, y0, x0 + (i + 1) * w / 5, y0 + h], fill=ACCENT if i < 2 else FOND, outline=TRAIT, width=4)
+    _sauver(img, "cm1-b.png")
+
+
+def angle_droit():
+    img, d = _toile()
+    o = (200, 290)
+    d.line([o, (500, 290)], fill=TRAIT, width=4)
+    d.line([o, (200, 50)], fill=TRAIT, width=4)
+    d.line([(200, 250), (240, 250), (240, 290)], fill=ACCENT, width=4)
+    _sauver(img, "cm1-c.png")
+
+
+def symetrie():
+    """Un axe en pointillés, un triangle de chaque côté : celui de droite est le symétrique de celui de gauche."""
+    img, d = _toile()
+    d.line([(320, 20), (320, 340)], fill=DOUX, width=3)
+    for y in range(20, 340, 22):
+        d.line([(320, y), (320, y + 11)], fill=FOND, width=4)
+    gauche = [(300, 80), (300, 200), (200, 200)]
+    d.polygon(gauche, outline=TRAIT, width=4, fill=(236, 214, 200))
+    d.polygon([(340, 80), (340, 200), (440, 200)], outline=TRAIT, width=4)
+    _sauver(img, "cm1-d.png")
+
+
+def droite_decimale():
+    img, d = _toile()
+    y, x0, x1 = 200, 70, 570
+    d.line([(40, y), (600, y)], fill=TRAIT, width=3)
+    d.polygon([(600, y), (588, y - 7), (588, y + 7)], fill=TRAIT)
+    for i in range(11):
+        x = x0 + i * (x1 - x0) / 10
+        haut = 18 if i in (0, 10) else 10
+        d.line([(x, y - haut), (x, y + haut)], fill=TRAIT, width=3 if i in (0, 10) else 2)
+    _texte(d, (x0, y + 40), "1", 28)
+    _texte(d, (x1, y + 40), "2", 28)
+    xa = x0 + 3 * (x1 - x0) / 10
+    d.ellipse([xa - 7, y - 7, xa + 7, y + 7], fill=ACCENT)
+    _texte(d, (xa, y - 45), "B", 30, ACCENT, gras=True)
+    _sauver(img, "cm2-a.png")
+
+
+def aire_carreaux():
+    """Une figure en L sur quadrillage : 8 carreaux."""
+    img, d = _toile()
+    u, x0, y0 = 40, 160, 60
+    for i in range(9):
+        d.line([(x0 + i * u, y0), (x0 + i * u, y0 + 6 * u)], fill=(214, 218, 226), width=1)
+    for j in range(7):
+        d.line([(x0, y0 + j * u), (x0 + 8 * u, y0 + j * u)], fill=(214, 218, 226), width=1)
+    cases = [(1, 1), (1, 2), (1, 3), (1, 4), (2, 4), (3, 4), (4, 4), (2, 3)]
+    for cx, cy in cases:
+        d.rectangle([x0 + cx * u, y0 + cy * u, x0 + (cx + 1) * u, y0 + (cy + 1) * u], fill=ACCENT, outline=TRAIT, width=2)
+    _sauver(img, "cm2-b.png")
+
+
+def rectangle_cotes():
+    img, d = _toile()
+    d.rectangle([130, 110, 510, 250], outline=TRAIT, width=4)
+    _texte(d, (320, 85), "8 cm", 26)
+    _texte(d, (560, 180), "3 cm", 26)
+    _sauver(img, "cm2-c.png")
+
+
+def pave():
+    img, d = _toile()
+    a, b, c, e = (170, 140), (420, 140), (420, 300), (170, 300)
+    dx, dy = 90, -70
+    d.polygon([a, b, c, e], outline=TRAIT, width=4)
+    d.line([a, (a[0] + dx, a[1] + dy), (b[0] + dx, b[1] + dy), b], fill=TRAIT, width=4)
+    d.line([(b[0] + dx, b[1] + dy), (c[0] + dx, c[1] + dy), c], fill=TRAIT, width=4)
+    for t in range(0, 100, 14):
+        p0 = (e[0] + dx * t / 100, e[1] + dy * t / 100)
+        p1 = (e[0] + dx * (t + 7) / 100, e[1] + dy * (t + 7) / 100)
+        d.line([p0, p1], fill=DOUX, width=3)
+    for t in range(0, 100, 7):
+        p0 = (e[0] + dx + (c[0] - e[0]) * t / 100, e[1] + dy)
+        p1 = (e[0] + dx + (c[0] - e[0]) * min(100, t + 3.5) / 100, e[1] + dy)
+        d.line([p0, p1], fill=DOUX, width=3)
+    _sauver(img, "cm2-d.png")
+
+
 if __name__ == "__main__":
     for f in (fraction_disque, angle_aigu, triangle_equilateral, droite_graduee, rectangle, triangle_angles,
-              parallelogramme, diagramme_barres, circuit_serie, triangle_rectangle, proportionnalite, thales, affine):
+              parallelogramme, diagramme_barres, circuit_serie, triangle_rectangle, proportionnalite, thales, affine,
+              horloge, fraction_bande, angle_droit, symetrie, droite_decimale, aire_carreaux, rectangle_cotes, pave):
         f()
     print(sorted(p.name for p in DOSSIER.glob("*.png")))

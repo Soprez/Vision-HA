@@ -1,0 +1,472 @@
+{
+ "niveau": "cm1",
+ "source": "Banque intégrée de Vision, programmes de l'école élémentaire (France)",
+ "questions": [
+  {
+   "id": "01",
+   "theme": "Maths",
+   "q": "Quelle heure indique cette horloge ?",
+   "r": "4 h moins le quart",
+   "faux": [
+    "3 h 15",
+    "9 h 20",
+    "4 h 45"
+   ],
+   "img": "cm1-a.png"
+  },
+  {
+   "id": "02",
+   "theme": "Maths",
+   "q": "Quelle fraction de la bande est coloriée ?",
+   "r": "2/5",
+   "faux": [
+    "2/3",
+    "3/5",
+    "5/2"
+   ],
+   "img": "cm1-b.png"
+  },
+  {
+   "id": "03",
+   "theme": "Maths",
+   "q": "Comment s'appelle cet angle ?",
+   "r": "Un angle droit",
+   "faux": [
+    "Un angle aigu",
+    "Un angle obtus",
+    "Un angle plat"
+   ],
+   "img": "cm1-c.png"
+  },
+  {
+   "id": "04",
+   "theme": "Maths",
+   "q": "Le triangle de droite est-il le symétrique de celui de gauche par rapport à l'axe ?",
+   "r": "Oui",
+   "faux": [
+    "Non, il est plus grand",
+    "Non, il est retourné à l'envers",
+    "On ne peut pas savoir"
+   ],
+   "img": "cm1-d.png"
+  },
+  {
+   "id": "05",
+   "theme": "Maths",
+   "q": "Combien font 345 + 278 ?",
+   "r": "623",
+   "faux": [
+    "613",
+    "523",
+    "633"
+   ]
+  },
+  {
+   "id": "06",
+   "theme": "Maths",
+   "q": "Combien font 702 − 158 ?",
+   "r": "544",
+   "faux": [
+    "554",
+    "644",
+    "556"
+   ]
+  },
+  {
+   "id": "07",
+   "theme": "Maths",
+   "q": "Combien font 36 × 5 ?",
+   "r": "180",
+   "faux": [
+    "150",
+    "175",
+    "185"
+   ]
+  },
+  {
+   "id": "08",
+   "theme": "Maths",
+   "q": "Combien font 84 ÷ 4 ?",
+   "r": "21",
+   "faux": [
+    "24",
+    "22",
+    "20"
+   ]
+  },
+  {
+   "id": "09",
+   "theme": "Maths",
+   "q": "Comment s'écrit en chiffres « deux mille quarante » ?",
+   "r": "2 040",
+   "faux": [
+    "2 400",
+    "240",
+    "20 040"
+   ]
+  },
+  {
+   "id": "10",
+   "theme": "Maths",
+   "q": "Quel est le chiffre des centaines dans 4 728 ?",
+   "r": "7",
+   "faux": [
+    "4",
+    "2",
+    "8"
+   ]
+  },
+  {
+   "id": "11",
+   "theme": "Maths",
+   "q": "Quel nombre est le plus grand ?",
+   "r": "10 001",
+   "faux": [
+    "9 999",
+    "1 001",
+    "10 000"
+   ]
+  },
+  {
+   "id": "12",
+   "theme": "Maths",
+   "q": "Combien y a-t-il de minutes dans 2 heures ?",
+   "r": "120 minutes",
+   "faux": [
+    "100 minutes",
+    "200 minutes",
+    "60 minutes"
+   ]
+  },
+  {
+   "id": "13",
+   "theme": "Maths",
+   "q": "Combien de centimètres dans 1 mètre ?",
+   "r": "100 cm",
+   "faux": [
+    "10 cm",
+    "1 000 cm",
+    "50 cm"
+   ]
+  },
+  {
+   "id": "14",
+   "theme": "Maths",
+   "q": "Combien de grammes dans 1 kilogramme ?",
+   "r": "1 000 g",
+   "faux": [
+    "100 g",
+    "10 g",
+    "10 000 g"
+   ]
+  },
+  {
+   "id": "15",
+   "theme": "Maths",
+   "q": "Quel est le double de 45 ?",
+   "r": "90",
+   "faux": [
+    "80",
+    "95",
+    "85"
+   ]
+  },
+  {
+   "id": "16",
+   "theme": "Maths",
+   "q": "Quelle est la moitié de 64 ?",
+   "r": "32",
+   "faux": [
+    "34",
+    "30",
+    "28"
+   ]
+  },
+  {
+   "id": "17",
+   "theme": "Maths",
+   "q": "Combien de côtés a un hexagone ?",
+   "r": "6",
+   "faux": [
+    "5",
+    "8",
+    "7"
+   ]
+  },
+  {
+   "id": "18",
+   "theme": "Maths",
+   "q": "Un carré a 4 côtés de 5 cm. Quel est son périmètre ?",
+   "r": "20 cm",
+   "faux": [
+    "25 cm",
+    "10 cm",
+    "15 cm"
+   ]
+  },
+  {
+   "id": "19",
+   "theme": "Maths",
+   "q": "Lequel de ces nombres est pair ?",
+   "r": "348",
+   "faux": [
+    "347",
+    "351",
+    "359"
+   ]
+  },
+  {
+   "id": "20",
+   "theme": "Maths",
+   "q": "Quelle fraction est égale à un demi ?",
+   "r": "2/4",
+   "faux": [
+    "1/4",
+    "2/3",
+    "3/4"
+   ]
+  },
+  {
+   "id": "21",
+   "theme": "Français",
+   "q": "Quel est le pluriel de « cheval » ?",
+   "r": "des chevaux",
+   "faux": [
+    "des chevals",
+    "des chevaus",
+    "des chevales"
+   ]
+  },
+  {
+   "id": "22",
+   "theme": "Français",
+   "q": "Dans « Le chat dort sur le canapé », quel est le verbe ?",
+   "r": "dort",
+   "faux": [
+    "chat",
+    "canapé",
+    "sur"
+   ]
+  },
+  {
+   "id": "23",
+   "theme": "Français",
+   "q": "Quel est le sujet dans « Les enfants jouent dans la cour » ?",
+   "r": "Les enfants",
+   "faux": [
+    "jouent",
+    "la cour",
+    "dans"
+   ]
+  },
+  {
+   "id": "24",
+   "theme": "Français",
+   "q": "Comment conjugue-t-on « finir » avec « nous » au présent ?",
+   "r": "nous finissons",
+   "faux": [
+    "nous finons",
+    "nous finirons",
+    "nous finissions"
+   ]
+  },
+  {
+   "id": "25",
+   "theme": "Français",
+   "q": "Quel mot est un adjectif ?",
+   "r": "joli",
+   "faux": [
+    "courir",
+    "table",
+    "vite"
+   ]
+  },
+  {
+   "id": "26",
+   "theme": "Français",
+   "q": "Quel est le contraire de « grand » ?",
+   "r": "petit",
+   "faux": [
+    "gros",
+    "haut",
+    "long"
+   ]
+  },
+  {
+   "id": "27",
+   "theme": "Français",
+   "q": "Quel mot est bien écrit ?",
+   "r": "toujours",
+   "faux": [
+    "toujour",
+    "toujourd",
+    "toujoure"
+   ]
+  },
+  {
+   "id": "28",
+   "theme": "Français",
+   "q": "« Hier, je … au parc. » Quel verbe convient ?",
+   "r": "suis allé",
+   "faux": [
+    "vais",
+    "irai",
+    "allons"
+   ]
+  },
+  {
+   "id": "29",
+   "theme": "Français",
+   "q": "Quel mot est un nom commun ?",
+   "r": "maison",
+   "faux": [
+    "Paris",
+    "manger",
+    "bleu"
+   ]
+  },
+  {
+   "id": "30",
+   "theme": "Sciences",
+   "q": "Quel est l'état de l'eau quand elle gèle ?",
+   "r": "Solide",
+   "faux": [
+    "Liquide",
+    "Gazeux",
+    "Vapeur"
+   ]
+  },
+  {
+   "id": "31",
+   "theme": "Sciences",
+   "q": "Quel organe pompe le sang dans le corps ?",
+   "r": "Le cœur",
+   "faux": [
+    "Les poumons",
+    "Le foie",
+    "L'estomac"
+   ]
+  },
+  {
+   "id": "32",
+   "theme": "Sciences",
+   "q": "Quelle planète habitons-nous ?",
+   "r": "La Terre",
+   "faux": [
+    "Mars",
+    "Vénus",
+    "Jupiter"
+   ]
+  },
+  {
+   "id": "33",
+   "theme": "Sciences",
+   "q": "De quoi une plante verte a-t-elle besoin pour fabriquer sa nourriture ?",
+   "r": "De lumière",
+   "faux": [
+    "De sable",
+    "De nuit",
+    "De sel"
+   ]
+  },
+  {
+   "id": "34",
+   "theme": "Sciences",
+   "q": "Quel animal est un mammifère ?",
+   "r": "La baleine",
+   "faux": [
+    "Le requin",
+    "La truite",
+    "Le crocodile"
+   ]
+  },
+  {
+   "id": "35",
+   "theme": "Histoire",
+   "q": "Qui étaient les Gaulois ?",
+   "r": "Les habitants de la Gaule",
+   "faux": [
+    "Des Romains",
+    "Des Vikings",
+    "Des Égyptiens"
+   ]
+  },
+  {
+   "id": "36",
+   "theme": "Histoire",
+   "q": "Quel roi franc a été baptisé à Reims vers l'an 500 ?",
+   "r": "Clovis",
+   "faux": [
+    "Charlemagne",
+    "Louis XIV",
+    "Vercingétorix"
+   ]
+  },
+  {
+   "id": "37",
+   "theme": "Histoire",
+   "q": "Comment appelle-t-on la période des chevaliers et des châteaux forts ?",
+   "r": "Le Moyen Âge",
+   "faux": [
+    "La Préhistoire",
+    "L'Antiquité",
+    "L'époque contemporaine"
+   ]
+  },
+  {
+   "id": "38",
+   "theme": "Géographie",
+   "q": "Quelle est la capitale de la France ?",
+   "r": "Paris",
+   "faux": [
+    "Lyon",
+    "Marseille",
+    "Bordeaux"
+   ]
+  },
+  {
+   "id": "39",
+   "theme": "Géographie",
+   "q": "Quel océan borde l'ouest de la France ?",
+   "r": "L'océan Atlantique",
+   "faux": [
+    "L'océan Pacifique",
+    "L'océan Indien",
+    "L'océan Arctique"
+   ]
+  },
+  {
+   "id": "40",
+   "theme": "Anglais",
+   "q": "Comment dit-on « chat » en anglais ?",
+   "r": "cat",
+   "faux": [
+    "dog",
+    "bird",
+    "fish"
+   ]
+  },
+  {
+   "id": "41",
+   "theme": "Anglais",
+   "q": "Comment dit-on « rouge » en anglais ?",
+   "r": "red",
+   "faux": [
+    "blue",
+    "green",
+    "yellow"
+   ]
+  },
+  {
+   "id": "42",
+   "theme": "Anglais",
+   "q": "Que veut dire « Good morning » ?",
+   "r": "Bonjour",
+   "faux": [
+    "Bonne nuit",
+    "Au revoir",
+    "Merci"
+   ]
+  }
+ ]
+}

@@ -33,7 +33,7 @@ import re
 import secrets
 import time
 import unicodedata
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -90,6 +90,7 @@ def donnees(store) -> dict[str, Any]:
     d.setdefault("banque", [])
     d.setdefault("reglages", {})
     d.setdefault("suivi", {})
+    d.setdefault("stats", {})
     return d
 
 
@@ -100,6 +101,7 @@ def charger(brut: Any) -> dict[str, Any]:
         "banque": [dict(q) for q in (brut.get("banque") or []) if isinstance(q, dict) and q.get("id")],
         "reglages": {str(k): dict(v) for k, v in dict(brut.get("reglages") or {}).items() if isinstance(v, dict)},
         "suivi": {str(k): dict(v) for k, v in dict(brut.get("suivi") or {}).items() if isinstance(v, dict)},
+        "stats": {str(k): dict(v) for k, v in dict(brut.get("stats") or {}).items() if isinstance(v, dict)},
     }
 
 
@@ -347,9 +349,9 @@ def niveaux_vus(niveau: str, revision: bool) -> list[str]:
 
 
 def _fiche(qid: str, texte: str, reps: list[str], faux=(), image_nom: str = "", theme: str = "",
-           groupe: str = "banque") -> dict[str, Any]:
+           groupe: str = "banque", niveau: str = "") -> dict[str, Any]:
     return {"id": qid, "texte": texte, "reponses": list(reps), "faux": list(faux or []), "image": image_nom or "",
-            "theme": theme or "", "groupe": groupe}
+            "theme": theme or "", "groupe": groupe, "niveau": niveau}
 
 
 def reserve(store, personne: str) -> list[dict[str, Any]]:
@@ -358,14 +360,16 @@ def reserve(store, personne: str) -> list[dict[str, Any]]:
     if not r:
         return []
     niveaux = niveaux_vus(r["niveau"], bool(r.get("revision")))
-    sortie = [_fiche(q["id"], q["question"], q["reponses"], q.get("faux"), q.get("image", ""), q.get("theme", ""))
+    sortie = [_fiche(q["id"], q["question"], q["reponses"], q.get("faux"), q.get("image", ""), q.get("theme", ""),
+                     niveau=next((n for n in niveaux if n in (q.get("niveaux") or [])), r["niveau"]))
               for q in donnees(store)["banque"]
               if q.get("actif", True) and (set(niveaux) & set(q.get("niveaux") or []) or personne in (q.get("personnes") or []))]
     if r.get("integree", True):
         for n in niveaux:
-            sortie += [_fiche(q["id"], q["texte"], q["reponses"], q["faux"], q["image"], q["theme"]) for q in integree(n)]
+            sortie += [_fiche(q["id"], q["texte"], q["reponses"], q["faux"], q["image"], q["theme"], niveau=n)
+                       for q in integree(n)]
     if r.get("tables", True):
-        sortie += [_fiche(i, t, reps, groupe="tables") for i, t, reps in _generees(r["niveau"])]
+        sortie += [_fiche(i, t, reps, groupe="tables", niveau=r["niveau"]) for i, t, reps in _generees(r["niveau"])]
     return sortie
 
 
@@ -403,7 +407,8 @@ def _tirer(store, personne: str, serie: dict[str, Any], maintenant: float) -> di
         choix = [q["reponses"][0], *q["faux"]]
         _ALEA.shuffle(choix)
     serie["question"] = {"jeton": secrets.token_urlsafe(12), "id": q["id"], "texte": q["texte"], "attendu": q["reponses"],
-                         "pose": maintenant, "choix": choix, "image": q["image"], "theme": q["theme"]}
+                         "pose": maintenant, "choix": choix, "image": q["image"], "theme": q["theme"],
+                          "niveau": q.get("niveau") or "", "groupe": q["groupe"]}
     return serie["question"]
 
 
@@ -467,6 +472,7 @@ def repondre(store, personne: str, jeton: str, reponse: Any, maintenant: float, 
     else:
         juste = normaliser(reponse) in {normaliser(a) for a in attendu}
     serie["question"] = None
+    noter(store, personne, q, juste, jour)
     if juste:
         serie["bonnes"] = int(serie.get("bonnes") or 0) + 1
     else:
@@ -594,6 +600,59 @@ def possible(store, appareils: list[dict[str, Any]], mode: str, minutes: int,
         if suivant is not None and (suivant - moment).total_seconds() <= minutes * 60:
             cibles.append(pc)
     return (None, cibles) if cibles else ("hors_creneau", [])
+
+
+# ------------------------------------------------------------------ statistiques
+
+STATS_JOURS = 400  # jours gardés par personne (un peu plus d'une année scolaire)
+THEME_TABLES = "tables"  # clé de thème des tables de multiplication (le libellé est traduit par la carte)
+
+
+def noter(store, personne: str, q: dict[str, Any], juste: bool, jour: str) -> None:
+    """Compte une réponse corrigée : par jour, niveau et thème, [justes, fausses]. Jamais le texte ni la réponse."""
+    theme = THEME_TABLES if q.get("groupe") == "tables" else (str(q.get("theme") or "").strip()[:40] or "autre")
+    cle = f"{q.get('niveau') or '?'}|{theme}"
+    p = donnees(store)["stats"].setdefault(personne, {})
+    case = p.setdefault(jour, {}).setdefault(cle, [0, 0])
+    case[0 if juste else 1] += 1
+    if len(p) > STATS_JOURS:
+        for vieux in sorted(p)[: len(p) - STATS_JOURS]:
+            p.pop(vieux, None)
+
+
+def statistiques(store, personne: str, aujourdhui: str, jours: int = 30) -> dict[str, Any]:
+    """Résumé d'une personne : total, aujourd'hui, `jours` derniers jours, par thème et par niveau, courbe par jour."""
+    p = donnees(store)["stats"].get(personne) or {}
+    debut = (date.fromisoformat(aujourdhui) - timedelta(days=jours - 1)).isoformat() if aujourdhui else ""
+
+    def somme(filtre) -> dict[str, Any]:
+        j = f = 0
+        par_theme: dict[str, list[int]] = {}
+        par_niveau: dict[str, list[int]] = {}
+        for d, cases in p.items():
+            if not filtre(d):
+                continue
+            for cle, (bj, bf) in cases.items():
+                niveau, _, theme = cle.partition("|")
+                j, f = j + bj, f + bf
+                for tab, k in ((par_theme, theme), (par_niveau, niveau)):
+                    t = tab.setdefault(k, [0, 0])
+                    t[0] += bj
+                    t[1] += bf
+        total = j + f
+        return {"justes": j, "fausses": f, "total": total, "taux": round(100 * j / total) if total else None,
+                "themes": {k: {"justes": a, "fausses": b} for k, (a, b) in sorted(par_theme.items())},
+                "niveaux": {k: {"justes": a, "fausses": b} for k, (a, b) in sorted(par_niveau.items())}}
+
+    courbe = []
+    if aujourdhui:
+        for i in range(jours):
+            d = (date.fromisoformat(debut) + timedelta(days=i)).isoformat()
+            cases = p.get(d) or {}
+            courbe.append({"jour": d, "justes": sum(c[0] for c in cases.values()),
+                           "fausses": sum(c[1] for c in cases.values())})
+    return {"tout": somme(lambda d: True), "periode": somme(lambda d: d >= debut), "jours": jours,
+            "aujourdhui": somme(lambda d: d == aujourdhui), "courbe": courbe, "depuis": min(p) if p else ""}
 
 
 def journal(store, personne: str) -> dict[str, Any]:

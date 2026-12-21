@@ -135,5 +135,6 @@
   "activite_resume": "Hoy, por dispositivo",
   "activite_entete": "| Dispositivo | Tiempo de pantalla | Sitios bloqueados | Últimos 30 días |",
   "activite_tentatives": "Sitios intentados",
-  "onglet_questions": "Preguntas extra"
+  "onglet_questions": "Preguntas extra",
+  "onglet_resultats": "Preguntas"
 }

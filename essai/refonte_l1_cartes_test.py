@@ -77,7 +77,8 @@ async def test_ha04_onglets_ecrits_et_aujourdhui(hass, hass_storage):
     # Retours de l'auteur (15/10) : Autorisations et Protection rejoignent le menu du haut ; les fiches des personnes
     # reviennent à la page d'où l'on vient (pas de back_path imposé).
     # Décision de l'auteur (15/10) : plus d'onglets Personnes ni Appareils (Aujourd'hui les montre déjà).
-    assert [v["title"] for v in barre] == ["Utilisateur", "Autorisations", "Protection", "Activité", "Réglages"]
+    # 2.5.12.48 (retour de l'auteur) : onglet « Questions » (résultats des questions bonus) après Activité.
+    assert [v["title"] for v in barre] == ["Utilisateur", "Autorisations", "Protection", "Activité", "Questions", "Réglages"]
     personnes = [v for v in config["views"] if v.get("subview") and v["path"].startswith("personne-")]
     assert personnes and not any("back_path" in v for v in personnes)
 
