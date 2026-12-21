@@ -3454,11 +3454,20 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
             background = GradientDrawable().apply { cornerRadius = px(10f).toFloat(); setColor(0x99000000.toInt()) }
         }
         ecran.addView(nom, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.START).apply { setMargins(px(24f), 0, 0, px(20f)) })
+        // 1.106.0 (l'auteur : « une caméra verticale s'est retrouvée étirée sur tout l'écran ») : la vidéo garde le format de
+        // la caméra (appris de son image), centrée, avec des bandes noires ; jamais déformée.
+        fun cadrer(f: Float) {
+            val lw = racine.width.takeIf { it > 0 } ?: dm.widthPixels; val lh = racine.height.takeIf { it > 0 } ?: dm.heightPixels
+            val (w, h) = if (lw.toFloat() / lh > f) (lh * f).toInt() to lh else lw to (lw / f).toInt()
+            direct.layoutParams = FrameLayout.LayoutParams(w, h, Gravity.CENTER)
+        }
         fun poser() {
             nom.text = if (ids.size > 1) noms[i] + "   ◀ " + (i + 1) + "/" + ids.size + " ▶" else noms[i]
             img.setImageDrawable(null)
-            chargerImageCamera(ids[i], img)
-            direct.camera = ids[i]
+            val id = ids[i]
+            cadrer(formatsCameras[id] ?: (16f / 9f))
+            chargerImageCamera(id, img) { bm -> if (bm.height > 0) { val f = bm.width.toFloat() / bm.height; formatsCameras[id] = f; if (ids[i] == id) cadrer(f) } }
+            direct.camera = id
         }
         fun fermer() {
             direct.camera = ""
