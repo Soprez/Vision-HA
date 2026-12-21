@@ -344,4 +344,24 @@ def test_agent_themes_a_scene_et_widgets():
     noms = {e.get("{http://schemas.microsoft.com/winfx/2006/xaml}Name") for e in ET.fromstring(_xaml(verrou, "xamlPrincipale")).iter()}
     assert {"Widgets", "BoutonDemander", "Progres", "Demande", "CarteDemande", "CarteTaches"} <= noms
     # Widgets : l'heure d'abord, puis 4 entités au plus, lues par l'agent auprès de Home Assistant.
-    assert "widgets/entites" in AGENT and "Select-Object -First 4" in verrou
+    assert "widgets/entites" in AGENT and "Select-Object -First 5" in verrou  # 1.107.0 : 5 tuiles au plus, heure comprise
+
+
+def test_agent_widgets_choisis_sur_le_pc():
+    """1.107.0 : chaque utilisateur choisit ses widgets de l'écran de blocage, comme son thème (veille.json)."""
+    agent = AGENT
+    # L'écran de blocage lit le choix (masqués, ordre), cache « À faire » si demandé et note les widgets vus.
+    for morceau in ("function ChoixWidgets", "function TrierWidgets", "'wCaches'", "'wOrdre'", "widgets_vus.json",
+                    "$script:ChoixW.caches -notcontains 'taches'"):
+        assert morceau in agent, morceau
+    # Les réglages de la fenêtre Vision gardent le choix et l'affichent.
+    assert "wCaches = @($r.wCaches); wOrdre = @($r.wOrdre)" in agent
+    assert "function RemplirWidgetsReglages" in agent and "(T 'reglages.widgets')" in agent
+    # Chaque widget de Home Assistant porte son id ; l'agent en prend jusqu'à 8, l'écran en garde 5 tuiles.
+    assert "id = [string](Get-PropOrDefault $Entite 'entity_id' '')" in agent
+    assert "if ($liste.Count -ge 8) { break }" in agent
+    for langue in ("fr", "en", "de", "es", "it", "nl"):
+        textes = json.loads((CLIENT / "langues" / f"{langue}.json").read_text(encoding="utf-8-sig"))
+        for cle in ("reglages.widgets", "reglages.widgets_aide", "reglages.widget_taches", "reglages.widget_heure",
+                    "reglages.widget_monter"):
+            assert textes.get(cle), (langue, cle)

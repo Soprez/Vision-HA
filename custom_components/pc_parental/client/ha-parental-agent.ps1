@@ -1116,7 +1116,8 @@ function ConvertTo-WidgetVerrou {
         }
     }
     if ($valeur.Length -gt 40) { $valeur = $valeur.Substring(0, 40) }
-    return [ordered]@{ titre = $titre; valeur = $valeur; lignes = $lignes }
+    # 1.107.0 : l'id (entity_id) sert au choix des widgets fait sur ce PC (veille.json, wCaches / wOrdre).
+    return [ordered]@{ id = [string](Get-PropOrDefault $Entite 'entity_id' ''); titre = $titre; valeur = $valeur; lignes = $lignes }
 }
 function Update-WidgetsVerrou {
     param($Config)
@@ -1128,7 +1129,8 @@ function Update-WidgetsVerrou {
         foreach ($e in @(Get-PropOrDefault $r 'entites' @())) {
             $w = ConvertTo-WidgetVerrou $e
             if ($null -ne $w) { $liste += $w }
-            if ($liste.Count -ge 4) { break }
+            # 1.107.0 : jusqu'à 8 ; l'écran en garde 4 au plus, choisis et rangés par l'utilisateur de ce PC.
+            if ($liste.Count -ge 8) { break }
         }
     } catch {
         # Module coupé, appareil sans le droit de voir, Home Assistant injoignable : pas de widget, rien d'autre.
@@ -3296,10 +3298,47 @@ function TexteW([string]$t, [double]$taille, [string]$couleur, [bool]$gras = $fa
     if ($gras) { $b.FontWeight = 'SemiBold' }
     return $b
 }
+# 1.107.0 : les widgets que l'utilisateur de ce PC a choisis, comme son thème (réglages de la fenêtre Vision,
+# veille.json : « wCaches » les masqués, « wOrdre » l'ordre). Sans choix : tout, l'heure d'abord, puis l'ordre de HA.
+function ChoixWidgets {
+    $c = @{ caches = @(); ordre = @() }
+    try {
+        $v = Get-Content $script:ThemeChemin -Raw -Encoding UTF8 | ConvertFrom-Json
+        $c.caches = @(@(Prop $v 'wCaches' @()) | ForEach-Object { [string]$_ })
+        $c.ordre = @(@(Prop $v 'wOrdre' @()) | ForEach-Object { [string]$_ })
+    } catch { }
+    return $c
+}
+function TrierWidgets($liste, $choix) {
+    $i = 0
+    $rangs = foreach ($w in @($liste)) {
+        $id = [string](Prop $w 'id' '')
+        if ($choix.caches -contains $id) { continue }
+        $k = [array]::IndexOf([string[]]@($choix.ordre), $id)
+        if ($k -lt 0) { $k = 1000 + $i }
+        $i++
+        [pscustomobject]@{ k = $k; w = $w }
+    }
+    return @(@($rangs | Sort-Object k | ForEach-Object { $_.w }) | Select-Object -First 5)
+}
+# Les widgets que Home Assistant donne à ce PC (id et titre), pour la liste des réglages de la fenêtre Vision.
+function WidgetsVus {
+    try {
+        $vus = @(@(Prop $script:Etat 'widgets' @()) | Where-Object { [string](Prop $_ 'id' '') } | ForEach-Object { [ordered]@{ id = [string](Prop $_ 'id' ''); titre = [string](Prop $_ 'titre' '') } })
+        $json = ConvertTo-Json -InputObject @($vus) -Compress
+        $chemin = Join-Path (Split-Path $script:ThemeChemin -Parent) 'widgets_vus.json'
+        $avant = ''
+        if (Test-Path $chemin) { $avant = [IO.File]::ReadAllText($chemin) }
+        if ($avant -ne $json) { [IO.File]::WriteAllText($chemin, $json, (New-Object Text.UTF8Encoding($false))) }
+    } catch { }
+}
 function Widgets {
     $f = $script:Principale
     $p = $f.FindName('Widgets'); $p.Children.Clear()
-    $liste = @([pscustomobject]@{ id = 'horloge' }) + @(@(Prop $script:Etat 'widgets' @()) | Select-Object -First 4)
+    $script:ChoixW = ChoixWidgets
+    WidgetsVus
+    $liste = TrierWidgets (@([pscustomobject]@{ id = 'horloge' }) + @(Prop $script:Etat 'widgets' @())) $script:ChoixW
+    $script:WHeure = $null; $script:WDate = $null
     $n = $liste.Count
     for ($i = 0; $i -lt $n; $i++) {
         $w = $liste[$i]
@@ -3349,7 +3388,8 @@ function Rafraichir {
     $taches = @(@(Prop $script:Etat 'taches' @()) | ForEach-Object { [string]$_ } | Where-Object { $_ })
     $f.FindName('TachesTitre').Text = Txt 'verrou_ecran.taches'
     $f.FindName('TachesListe').Text = (($taches | ForEach-Object { [char]0x2022 + '  ' + $_ }) -join "`n")
-    $f.FindName('CarteTaches').Visibility = $(if ($taches.Count -gt 0) { 'Visible' } else { 'Collapsed' })
+    if ($null -eq $script:ChoixW) { $script:ChoixW = ChoixWidgets }
+    $f.FindName('CarteTaches').Visibility = $(if ($taches.Count -gt 0 -and $script:ChoixW.caches -notcontains 'taches') { 'Visible' } else { 'Collapsed' })
     $f.FindName('TachesNombre').Text = [string]$taches.Count
     if ($null -ne $script:WHeure) { $script:WHeure.Text = $heure; $script:WDate.Text = (Get-Date).ToString('dddd d MMMM') }
     $r = [double](Prop $script:Etat 'reouverture' 0)
@@ -4524,7 +4564,7 @@ function NomTheme([string]$nom) {
 $script:SvFichier = Join-Path $env:APPDATA 'Vision\veille.json'
 $script:SvPurger = $false
 function SvReglages() {
-    $r = @{ actif = $true; delai = 10; theme = 'Vision'; sombre = 'jamais'; style = 'doux'; fondCartes = $true; contourCartes = $false; animer = $true; masques = @(); cartes = @(); figees = @(); verrou = $false; windows = $null; cameras = 'auto'; preavis = 10 }
+    $r = @{ actif = $true; delai = 10; theme = 'Vision'; sombre = 'jamais'; style = 'doux'; fondCartes = $true; contourCartes = $false; animer = $true; masques = @(); cartes = @(); figees = @(); verrou = $false; windows = $null; cameras = 'auto'; preavis = 10; wCaches = @(); wOrdre = @() }
     try {
         if (Test-Path $script:SvFichier) {
             $lu = Get-Content $script:SvFichier -Raw -Encoding UTF8 | ConvertFrom-Json
@@ -4547,6 +4587,9 @@ function SvReglages() {
             $r.masques = @(@(Prop $lu 'masques' @()) | ForEach-Object { [string]$_ })
             $r.cartes = @(@(Prop $lu 'cartes' @()) | ForEach-Object { [string]$_ })
             $r.figees = @(@(Prop $lu 'figees' @()) | ForEach-Object { [string]$_ })
+            # 1.107.0 : les widgets de l'écran de blocage, choisis sur ce PC (masqués, ordre).
+            $r.wCaches = @(@(Prop $lu 'wCaches' @()) | ForEach-Object { [string]$_ })
+            $r.wOrdre = @(@(Prop $lu 'wOrdre' @()) | ForEach-Object { [string]$_ })
         }
     } catch { }
     if ($script:SvPurger) { $script:SvPurger = $false; SvEcrire $r }
@@ -4556,7 +4599,7 @@ function SvEcrire($r) {
     try {
         $d = Split-Path $script:SvFichier -Parent
         if (-not (Test-Path $d)) { New-Item -ItemType Directory -Path $d -Force | Out-Null }
-        (@{ actif = [bool]$r.actif; delai = [int]$r.delai; theme = [string]$r.theme; sombre = [string]$r.sombre; style = [string]$r.style; fondCartes = [bool]$r.fondCartes; contourCartes = [bool]$r.contourCartes; animer = [bool]$r.animer; masques = @($r.masques); cartes = @($r.cartes); figees = @($r.figees); verrou = [bool]$r.verrou; windows = $r.windows; preavis = [int]$r.preavis } | ConvertTo-Json -Compress) | Set-Content -Path $script:SvFichier -Encoding UTF8
+        (@{ actif = [bool]$r.actif; delai = [int]$r.delai; theme = [string]$r.theme; sombre = [string]$r.sombre; style = [string]$r.style; fondCartes = [bool]$r.fondCartes; contourCartes = [bool]$r.contourCartes; animer = [bool]$r.animer; masques = @($r.masques); cartes = @($r.cartes); figees = @($r.figees); verrou = [bool]$r.verrou; windows = $r.windows; preavis = [int]$r.preavis; wCaches = @($r.wCaches); wOrdre = @($r.wOrdre) } | ConvertTo-Json -Compress) | Set-Content -Path $script:SvFichier -Encoding UTF8
     } catch { }
 }
 # 1.86.0 (point 14.4) : la variante sombre de chaque thème clair, calculée comme dans l'appli Android :
@@ -6843,6 +6886,59 @@ function ChangerTheme([string]$nom) {
     try { $ancienne.Close() } catch { }
 }
 
+# 1.107.0 : la liste des widgets de l'écran de blocage dans les réglages. « À faire » (la carte du haut), l'heure,
+# puis ceux que Home Assistant a déjà donnés à ce PC (widgets_vus.json, écrit par l'écran de blocage).
+function WidgetsReglages($r) {
+    $tuiles = @([pscustomobject]@{ id = 'horloge'; titre = (T 'reglages.widget_heure') })
+    try {
+        $chemin = Join-Path (Split-Path $script:SvFichier -Parent) 'widgets_vus.json'
+        if (Test-Path $chemin) {
+            foreach ($w in @([IO.File]::ReadAllText($chemin) | ConvertFrom-Json)) {
+                if ([string](Prop $w 'id' '')) { $tuiles += [pscustomobject]@{ id = [string]$w.id; titre = [string](Prop $w 'titre' $w.id) } }
+            }
+        }
+    } catch { }
+    $i = 0
+    $rangs = foreach ($w in $tuiles) { $k = [array]::IndexOf([string[]]@($r.wOrdre), $w.id); if ($k -lt 0) { $k = 1000 + $i }; $i++; [pscustomobject]@{ k = $k; w = $w } }
+    return @($rangs | Sort-Object k | ForEach-Object { $_.w })
+}
+function RemplirWidgetsReglages {
+    $r = SvReglages
+    $script:ListeW.Children.Clear()
+    $voir = {
+        param($s, $e)
+        $rr = SvReglages
+        $id = [string]$s.Tag
+        $rr.wCaches = @(@($rr.wCaches) | Where-Object { $_ -ne $id })
+        if (-not $s.IsChecked) { $rr.wCaches += $id }
+        SvEcrire $rr
+    }
+    $script:ListeW.Children.Add((Coche (T 'reglages.widget_taches') ($r.wCaches -notcontains 'taches') $voir 'taches')) | Out-Null
+    $tuiles = @(WidgetsReglages $r)
+    for ($i = 0; $i -lt $tuiles.Count; $i++) {
+        $ligne = New-Object System.Windows.Controls.DockPanel
+        if ($i -gt 0) {
+            $monter = New-Object System.Windows.Controls.Button
+            $monter.Content = [string][char]0x2191; $monter.Style = $script:W.Resources['Secondaire']; $monter.Tag = $i
+            $monter.ToolTip = (T 'reglages.widget_monter'); $monter.Padding = [System.Windows.Thickness]::new(10, 2, 10, 2)
+            $monter.Margin = [System.Windows.Thickness]::new(8, 0, 0, 0); $monter.VerticalAlignment = 'Center'
+            [System.Windows.Controls.DockPanel]::SetDock($monter, 'Right')
+            $monter.Add_Click({
+                param($s, $e)
+                $rr = SvReglages
+                $ids = @(WidgetsReglages $rr | ForEach-Object { $_.id })
+                $k = [int]$s.Tag
+                $x = $ids[$k - 1]; $ids[$k - 1] = $ids[$k]; $ids[$k] = $x
+                $rr.wOrdre = @($ids); SvEcrire $rr
+                RemplirWidgetsReglages
+            })
+            $ligne.Children.Add($monter) | Out-Null
+        }
+        $ligne.Children.Add((Coche ([string]$tuiles[$i].titre) ($r.wCaches -notcontains [string]$tuiles[$i].id) $voir ([string]$tuiles[$i].id))) | Out-Null
+        $script:ListeW.Children.Add($ligne) | Out-Null
+    }
+}
+
 function PageReglages() {
     $r = SvReglages
     $Contenu.Children.Add((Section (T 'reglages.theme'))) | Out-Null
@@ -6917,6 +7013,15 @@ function PageReglages() {
     $carteP.Child.Children.Add($delais) | Out-Null
     $carteP.Child.Children.Add((Txt (T 'reglages.preavis_aide') 11 'Texte2')) | Out-Null
     $Contenu.Children.Add($carteP) | Out-Null
+
+    # 1.107.0 : les widgets de l'écran de blocage, choisis sur ce PC comme le thème (JA, 21/12).
+    $Contenu.Children.Add((Section (T 'reglages.widgets'))) | Out-Null
+    $carteW = Carte
+    $script:ListeW = New-Object System.Windows.Controls.StackPanel
+    $carteW.Child.Children.Add($script:ListeW) | Out-Null
+    $carteW.Child.Children.Add((Txt (T 'reglages.widgets_aide') 11 'Texte2')) | Out-Null
+    $Contenu.Children.Add($carteW) | Out-Null
+    RemplirWidgetsReglages
 
     $Contenu.Children.Add((Section (T 'reglages.acces'))) | Out-Null
     $carteA = Carte

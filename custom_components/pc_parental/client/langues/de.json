@@ -507,5 +507,10 @@
   "verrou_ecran.questions_faux": "Falsch: Die Antwort war {reponse}.",
   "verrou_ecran.questions_attente": "Einen Moment…",
   "verrou_ecran.questions_injoignable": "Home Assistant antwortet nicht: versuche es gleich noch einmal.",
-  "verrou_ecran.questions_indice": "Deine Antwort"
+  "verrou_ecran.questions_indice": "Deine Antwort",
+  "reglages.widgets": "Widgets des Sperrbildschirms",
+  "reglages.widgets_aide": "Wähle aus, was auf dem Sperrbildschirm dieses PCs erscheint, und ordne es mit dem Pfeil. Widgets aus Home Assistant erscheinen hier, sobald sie einmal angezeigt wurden.",
+  "reglages.widget_taches": "Zu erledigen (Aufgabenliste)",
+  "reglages.widget_heure": "Uhrzeit und Datum",
+  "reglages.widget_monter": "Nach oben"
 }

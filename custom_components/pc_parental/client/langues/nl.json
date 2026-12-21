@@ -507,5 +507,10 @@
   "verrou_ecran.questions_faux": "Fout: het antwoord was {reponse}.",
   "verrou_ecran.questions_attente": "Even geduld…",
   "verrou_ecran.questions_injoignable": "Home Assistant reageert niet: probeer het zo opnieuw.",
-  "verrou_ecran.questions_indice": "Jouw antwoord"
+  "verrou_ecran.questions_indice": "Jouw antwoord",
+  "reglages.widgets": "Widgets van het vergrendelscherm",
+  "reglages.widgets_aide": "Vink aan wat op het vergrendelscherm van deze pc staat en zet het in volgorde met de pijl. Home Assistant-widgets verschijnen hier zodra ze één keer getoond zijn.",
+  "reglages.widget_taches": "Te doen (takenlijst)",
+  "reglages.widget_heure": "Tijd en datum",
+  "reglages.widget_monter": "Omhoog"
 }
