@@ -2728,7 +2728,7 @@ function Scene($canvas, $p, [string]$nom, $fenetre, $sb) {
             # 1.102.0 : une pluie de chiffres qui tombent en colonnes, la tête claire, la traîne qui s'efface.
             $police = New-Object System.Windows.Media.FontFamily('Consolas')
             $colonnes = New-Object System.Collections.ArrayList
-            $plans = @(@{ taille = 14; pas = 22; alpha = 0x55; lent = 1.6 }, @{ taille = 22; pas = 32; alpha = 0xC0; lent = 1.0 })
+            $plans = @(@{ taille = 14; pas = 22; alpha = 0x55; lent = 1.6 }, @{ taille = 22; pas = 32; alpha = 0xA0; lent = 1.0 })
             if (-not $vif) { $plans = @(@{ taille = 22; pas = 48; alpha = 0xB0; lent = 1.0 }) }
             foreach ($pl in $plans) {
                 for ($x = 6; $x -lt 1280; $x += $pl.pas) {
@@ -2749,7 +2749,8 @@ function Scene($canvas, $p, [string]$nom, $fenetre, $sb) {
                     Transfo $t; Poser $s $t $x 0
                     $haut = $n * $pl.taille * 1.1
                     $du = (Entre 5 11) * $pl.lent
-                    $sb.Children.Add((Anim $t $script:PY (-$haut) 740 (Entre 0 $du) $du))
+                    # Départ négatif : dès l'ouverture, chaque colonne est déjà en route, à sa hauteur.
+                    $sb.Children.Add((Anim $t $script:PY (-$haut) 740 (Entre (-$du) 0) $du))
                     [void]$colonnes.Add(@($t, $lignes))
                 }
             }
