@@ -24,7 +24,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-$script:Version           = '1.109.0'
+$script:Version           = '1.111.0'
 $script:Racine            = Split-Path -Parent $ConfigPath
 $script:JournalPath       = Join-Path $script:Racine 'agent.log'
 $script:EtatPath          = Join-Path $script:Racine 'etat.json'
@@ -151,7 +151,7 @@ $script:VerrouLance       = [datetime]::MinValue
 $script:VerrouLancements  = @()
 $script:VerrouRepli       = $false
 $script:VerrouActif       = $false
-$script:VerrouOrphelinsVus = $false   # 1.110.0 : écran laissé par un agent précédent, cherché une fois
+$script:VerrouOrphelinsVus = $false   # 1.111.0 : écran laissé par un agent précédent, cherché une fois
 $script:VerrouJson        = ''
 $script:VerrouCodeRetour  = $null
 $script:VerrouRelever     = $false
@@ -1250,7 +1250,7 @@ function Set-EcranVerrou {
 function Stop-EcranVerrou {
     <# Le PC rouvre : l'écran se ferme de lui-même (et rend le son) ; de force s'il traîne plus de 5 s. #>
     if (-not $script:VerrouActif) {
-        # 1.110.0 : un agent qui redémarre (mise à jour) pendant un blocage ne sait pas qu'un écran est ouvert. Si le
+        # 1.111.0 : un agent qui redémarre (mise à jour) pendant un blocage ne sait pas qu'un écran est ouvert. Si le
         # PC rouvre avant qu'il l'ait repris, l'écran restait affiché pour rien. Au premier tour ouvert, on regarde une
         # fois s'il en traîne un.
         if ($script:VerrouOrphelinsVus) { return }
