@@ -16,4 +16,6 @@
     </plurals>
     <string name="accueil_camera_mosaique">Toutes les caméras (mosaïque)</string>
     <string name="accueil_camera_une">Une caméra à la fois</string>
+    <string name="accueil_tuile_ouvrir">Ouvrir</string>
+    <string name="accueil_camera_suivante">Caméra suivante</string>
 </resources>

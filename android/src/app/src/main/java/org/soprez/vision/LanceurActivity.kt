@@ -2320,6 +2320,8 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
         }
         val menu = {
             val choix = ArrayList<Pair<String, () -> Unit>>()
+            // 1.106.0 : dans une zone (grille), OK ouvre ce menu : l'action du widget (allumer, ouvrir…) vient d'abord.
+            if (grilleDe(cadre) != null) choix.add(getString(R.string.accueil_tuile_ouvrir) to { v.performClick() })
             choix.add(getString(R.string.lanceur_voir_detail) to { v.voirDetails() })
             choix.add(getString(R.string.lanceur_modifier_points) to { autoriserWidget { (modifier ?: { ouvrirEditeurHa(r.id) })() } })
             // 1.106.0 : la forme (indicateur, jauge, courbe, barres…) se choisit ici, à la télécommande.
@@ -2337,7 +2339,7 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
         // OK : comme un toucher sur le téléphone. 1.93.06 (parité) : il agit s'il le peut, sinon il suit « Au toucher »
         // (détail, vue de Home Assistant, ou rien) ; avant, toujours le menu. Le menu : touche Menu, ou appui long en
         // Modification.
-        cadre.setOnClickListener { v.performClick() }
+        cadre.setOnClickListener { if (grilleDe(cadre) != null) menu() else v.performClick() }
         // 1.106.0 (l'auteur : « je peux pas redimensionner les widgets ») : la télécommande n'a pas toujours de touche Menu ;
         // un appui long sur OK ouvre aussi le menu (forme, déplacer, redimensionner…).
         cadre.isLongClickable = true
@@ -2403,6 +2405,9 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
         }
         val menu = {
             val choix = ArrayList<Pair<String, () -> Unit>>()
+            // 1.106.0 : dans une zone (grille), OK ouvre ce menu ; l'action du widget en est le premier choix.
+            val action = base.getChildAt(0)?.takeIf { it.hasOnClickListeners() }
+            if (action != null && grilleDe(cadre) != null) choix.add(getString(if (code == "camera" && (donnees?.optJSONArray("cameras")?.length() ?: 0) > 1) R.string.accueil_camera_suivante else R.string.accueil_tuile_ouvrir) to { action.performClick() })
             // 1.106.0 : la forme du widget Caméra : une caméra à la fois, ou toutes en mosaïque.
             if (code == "camera" && (donnees?.optJSONArray("cameras")?.length() ?: 0) > 1) choix.add(getString(R.string.accueil_forme) to {
                 val formes = arrayOf(getString(R.string.accueil_camera_mosaique), getString(R.string.accueil_camera_une))
@@ -2417,7 +2422,9 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
             choix.add(getString(R.string.lanceur_retirer_accueil) to { autoriserWidget(retirer) })
             Ui.dialogue(this).setTitle(Accueil.widget(code)?.nom ?: code).setItems(choix.map { it.first }.toTypedArray()) { _, k -> choix[k].second() }.show()
         }
-        cadre.setOnClickListener { val c = base.getChildAt(0); if (c != null && c.hasOnClickListeners()) c.performClick() else menu() }
+        // 1.106.0 (l'auteur : l'appui long sur OK fait changer la télé de source) : dans une zone de côté, OK ouvre le menu de la
+        // tuile (son action d'abord, puis forme, déplacer, redimensionner) ; ailleurs, OK agit comme avant.
+        cadre.setOnClickListener { val c = base.getChildAt(0); if (grilleDe(cadre) == null && c != null && c.hasOnClickListeners()) c.performClick() else menu() }
         // 1.106.0 : sans touche Menu sur la télécommande, OK appuyé longtemps ouvre le menu (déplacer, redimensionner, retirer).
         cadre.isLongClickable = true
         cadre.setOnLongClickListener { menu(); true }
