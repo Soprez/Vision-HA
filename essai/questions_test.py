@@ -141,6 +141,15 @@ def test_mode_avance():
     assert qz.possible(Magasin(), pcs, "immediat", 10, moment, time.time()) == (None, pcs)
     verrou = [{**pcs[0], "override": {"mode": "locked", "until": time.time() + 600}}]
     assert qz.possible(Magasin(), verrou, "immediat", 10, moment, time.time())[0] == "verrou"
+    # Mode avance : une fermeture posée par une automatisation, qui finit dans 8 min, compte comme une coupure.
+    bientot = [{"id": "d", "ferme": False, "fin_dans": 0, "override": {"mode": "locked", "until": time.time() + 480}}]
+    assert qz.possible(Magasin(), bientot, "avance", 10, moment, time.time())[1] == bientot
+    loin = [{"id": "e", "ferme": False, "fin_dans": 0, "override": {"mode": "locked", "until": time.time() + 3600}}]
+    assert qz.possible(Magasin(), loin, "avance", 10, moment, time.time())[0] == "hors_creneau"
+    sans_fin = [{"id": "f", "ferme": False, "fin_dans": 0, "override": {"mode": "locked", "until": 0}}]
+    assert qz.possible(Magasin(), sans_fin, "avance", 10, moment, time.time())[0] == "hors_creneau"
+    ouvert = [{"id": "g", "ferme": True, "fin_dans": 5, "override": {"mode": "unlocked", "until": time.time() + 600}}]
+    assert qz.possible(Magasin(), ouvert, "avance", 10, moment, time.time())[0] == "hors_creneau"
 
 
 async def test_parcours_appareil(hass, hass_storage, hass_client, monkeypatch):
@@ -194,6 +203,13 @@ async def test_parcours_appareil(hass, hass_storage, hass_client, monkeypatch):
     # Export.
     d = await (await client.post(admin, json={"op": "exporter"})).json()
     assert d["csv"].startswith("niveaux;")
+
+    # Le service (automatisations, administrateurs).
+    r = await hass.services.async_call(DOMAIN, "questions_regler", {"personne": "person.lou", "niveau": "cm2", "mode": "avance"},
+                                       blocking=True, return_response=True)
+    assert r["reglage"]["mode"] == "avance" and r["reglage"]["niveau"] == "cm2"
+    await hass.services.async_call(DOMAIN, "questions_regler", {"personne": "person.lou", "niveau": ""}, blocking=True)
+    assert qz.reglage(coord.store, "person.lou") is None
 
 
 def test_bloc_du_releve():

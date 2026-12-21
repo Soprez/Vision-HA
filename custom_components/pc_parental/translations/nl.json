@@ -2026,6 +2026,40 @@
         }
       }
     },
+    "questions_regler": {
+      "name": "Bonusvragen – instelling van een persoon",
+      "description": "Tijd verdiend met vragen: niveau, modus, goede antwoorden, minuten, dagmaximum (alleen beheerders en automatiseringen). Leeg niveau: uit.",
+      "fields": {
+        "personne": {
+          "name": "Persoon",
+          "description": "De persoon."
+        },
+        "niveau": {
+          "name": "Onderwijsniveau",
+          "description": "cp tot term, of superieur. Leeg: bonusvragen uit."
+        },
+        "mode": {
+          "name": "Modus",
+          "description": "immediat: meteen extra tijd; avance: eerder openen, in de minuten voor het einde van een blokkering."
+        },
+        "objectif": {
+          "name": "Goede antwoorden",
+          "description": "Nodige goede antwoorden (standaard 10)."
+        },
+        "minutes": {
+          "name": "Verdiende minuten",
+          "description": "Minuten per gewonnen reeks (standaard 10)."
+        },
+        "max": {
+          "name": "Dagmaximum",
+          "description": "Hoogstens zoveel minuten per dag (standaard 30)."
+        },
+        "tables": {
+          "name": "Tafels",
+          "description": "De tafels van vermenigvuldiging van het niveau toevoegen."
+        }
+      }
+    },
     "taches_regler": {
       "name": "Vergrendelscherm – takenlijst",
       "description": "Takenlijst waarvan de open taken, alleen-lezen, op het scherm van vergrendelde apparaten verschijnen (alleen beheerders en automatiseringen). Leeg: geen.",

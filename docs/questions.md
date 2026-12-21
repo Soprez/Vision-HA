@@ -7,10 +7,12 @@ Réglage par personne (Réglages › Avancé › Questions bonus) : niveau d'ét
 (10 par défaut), minutes gagnées (10), plafond du jour (30), tables de multiplication du niveau (oui).
 
 - `immediat` : une série réussie ajoute ses minutes tout de suite sur tous les appareils de la personne.
-- `avance` : les questions ne sont possibles que pendant une coupure du planning qui finit dans les N minutes
+- `avance` : les questions ne sont possibles que pendant une coupure qui finit dans les N minutes (plage du
+  planning, ou fermeture posée avec une heure de fin par un Décideur ou une automatisation)
   (N = minutes gagnées) ; une série réussie rouvre l'appareil en avance.
 
-Un appareil fermé par un Décideur ou une automatisation (dérogation « fermé ») ne gagne rien. Les catégories fermées
+En mode `immediat`, un appareil fermé par un Décideur ou une automatisation (dérogation « fermé ») ne gagne rien ;
+en mode `avance`, seulement dans les N minutes avant l'heure de fin de cette fermeture. Les catégories fermées
 par une automatisation restent fermées : le temps gagné rouvre l'appareil, pas ces catégories.
 
 ## Point d'accès : `POST /api/pc_parental/questions`

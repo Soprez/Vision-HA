@@ -2026,6 +2026,40 @@
         }
       }
     },
+    "questions_regler": {
+      "name": "Bonusfragen – Einstellung einer Person",
+      "description": "Durch Antworten gewonnene Zeit: Stufe, Modus, richtige Antworten, Minuten, Tagesmaximum (nur Administratoren und Automationen). Leere Stufe: aus.",
+      "fields": {
+        "personne": {
+          "name": "Person",
+          "description": "Die Person."
+        },
+        "niveau": {
+          "name": "Schulstufe",
+          "description": "cp bis term oder superieur. Leer: Bonusfragen aus."
+        },
+        "mode": {
+          "name": "Modus",
+          "description": "immediat: sofort mehr Zeit; avance: früher öffnen, in den Minuten vor dem Ende einer Sperre."
+        },
+        "objectif": {
+          "name": "Richtige Antworten",
+          "description": "Nötige richtige Antworten (standardmäßig 10)."
+        },
+        "minutes": {
+          "name": "Gewonnene Minuten",
+          "description": "Minuten pro gewonnener Runde (standardmäßig 10)."
+        },
+        "max": {
+          "name": "Tagesmaximum",
+          "description": "Höchstens so viele Minuten pro Tag (standardmäßig 30)."
+        },
+        "tables": {
+          "name": "Einmaleins",
+          "description": "Das Einmaleins der Stufe hinzufügen."
+        }
+      }
+    },
     "taches_regler": {
       "name": "Sperrbildschirm – Aufgabenliste",
       "description": "Aufgabenliste, deren offene Aufgaben schreibgeschützt auf dem Bildschirm gesperrter Geräte erscheinen (nur Administratoren und Automationen). Leer: keine.",

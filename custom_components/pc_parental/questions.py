@@ -5,15 +5,17 @@ Une personne répond, sur son appareil, à une série de questions adaptées à 
 
 Deux modes, réglés par personne :
 - « immediat » : la série réussie ajoute ses minutes tout de suite sur tous les appareils de la personne ;
-- « avance » : possible seulement pendant une coupure du planning qui finit dans les N minutes (N = minutes
-  gagnées) ; la série réussie rouvre l'appareil en avance.
+- « avance » : possible seulement pendant une coupure qui finit dans les N minutes (N = minutes gagnées) : une plage
+  du planning, ou une fermeture posée avec une heure de fin (Décideur, automatisation) ; la série réussie rouvre
+  l'appareil en avance.
 
 Banque : questions générées (tables de multiplication, par niveau) et questions saisies par l'administrateur
 (une ou plusieurs réponses acceptées, par niveau et/ou par personne). Import et export en CSV.
 
 Anti-triche : tout se décide ici. L'appareil ne reçoit que le texte et un jeton à usage unique ; la réponse attendue
 reste dans Home Assistant. Réponse trop rapide refusée, question expirée, trois erreurs = série perdue et pause.
-Un appareil fermé à la main (Décideur, automatisation : dérogation « fermé ») ne gagne rien.
+Un appareil fermé à la main (Décideur, automatisation : dérogation « fermé ») ne gagne rien en mode « immediat » ;
+en mode « avance », seulement dans les N minutes avant l'heure de fin de cette fermeture (sans heure de fin : rien).
 
 Stockage : `store.questions = {"banque": [...], "reglages": {personne: {...}}, "suivi": {personne: {...}}}`.
 """
@@ -47,7 +49,7 @@ _TABLES: dict[str, tuple[tuple[int, ...], int]] = {
     "ce1": ((2, 3, 4, 5), 10),
     "ce2": ((2, 3, 4, 5, 6, 10), 10),
     "cm1": (tuple(range(2, 10)), 10),
-    "cm2": (tuple(range(2, 11)), 10),
+    "cm2": (tuple(range(1, 11)), 10),
 }
 _TABLES_GRANDS = (tuple(range(2, 13)), 12)
 
@@ -368,14 +370,30 @@ def possible(store, appareils: list[dict[str, Any]], mode: str, minutes: int,
 
     if not appareils:
         return "aucun_appareil", []
-    for pc in appareils:
+
+    def ferme_a_la_main(pc: dict[str, Any]) -> float | None:
+        """Fermé par une dérogation en cours : son heure de fin (0 : sans fin) ; None sinon."""
         o = pc.get("override") or {}
-        if o.get("mode") == MODE_LOCKED and (not o.get("until") or float(o["until"]) > maintenant):
-            return "verrou", []
+        fin = float(o.get("until") or 0)
+        if o.get("mode") == MODE_LOCKED and (not fin or fin > maintenant):
+            return fin
+        return None
+
     if mode != "avance":
+        if any(ferme_a_la_main(pc) is not None for pc in appareils):
+            return "verrou", []
         return None, appareils
     cibles = []
     for pc in appareils:
+        fin = ferme_a_la_main(pc)
+        if fin is not None:
+            # Fermé par un Décideur ou une automatisation : seulement si la fin est connue et proche.
+            if fin and fin - maintenant <= minutes * 60:
+                cibles.append(pc)
+            continue
+        o = pc.get("override") or {}
+        if o.get("mode") and (not o.get("until") or float(o["until"]) > maintenant):
+            continue  # déjà ouvert par une dérogation
         if not store.planning_locked(pc, moment):
             continue
         suivant = store.next_change(pc, moment)

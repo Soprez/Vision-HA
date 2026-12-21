@@ -2026,6 +2026,40 @@
         }
       }
     },
+    "questions_regler": {
+      "name": "Domande bonus – impostazione di una persona",
+      "description": "Tempo guadagnato rispondendo alle domande: livello, modalità, risposte giuste, minuti, massimo giornaliero (solo amministratori e automazioni). Livello vuoto: disattivato.",
+      "fields": {
+        "personne": {
+          "name": "Persona",
+          "description": "La persona."
+        },
+        "niveau": {
+          "name": "Livello di studi",
+          "description": "da cp a term, o superieur. Vuoto: domande bonus disattivate."
+        },
+        "mode": {
+          "name": "Modalità",
+          "description": "immediat: tempo in più subito; avance: riapertura anticipata, nei minuti prima della fine di un blocco."
+        },
+        "objectif": {
+          "name": "Risposte giuste",
+          "description": "Risposte giuste necessarie (10 di default)."
+        },
+        "minutes": {
+          "name": "Minuti guadagnati",
+          "description": "Minuti per serie vinta (10 di default)."
+        },
+        "max": {
+          "name": "Massimo giornaliero",
+          "description": "Al massimo tanti minuti al giorno (30 di default)."
+        },
+        "tables": {
+          "name": "Tabelline",
+          "description": "Aggiungere le tabelline del livello."
+        }
+      }
+    },
     "taches_regler": {
       "name": "Schermata di blocco – elenco attività",
       "description": "Elenco di attività le cui attività da fare compaiono, in sola lettura, sullo schermo dei dispositivi bloccati (solo amministratori e automazioni). Vuoto: nessuno.",

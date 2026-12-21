@@ -2026,6 +2026,40 @@
         }
       }
     },
+    "questions_regler": {
+      "name": "Bonus questions – settings for a person",
+      "description": "Time earned by answering questions: level, mode, correct answers, minutes, daily maximum (administrators and automations only). Empty level: turned off.",
+      "fields": {
+        "personne": {
+          "name": "Person",
+          "description": "The person."
+        },
+        "niveau": {
+          "name": "Level of study",
+          "description": "cp to term, or superieur. Empty: bonus questions off."
+        },
+        "mode": {
+          "name": "Mode",
+          "description": "immediat: extra time right away; avance: reopen early, in the minutes before a block ends."
+        },
+        "objectif": {
+          "name": "Correct answers",
+          "description": "Correct answers needed to win (10 by default)."
+        },
+        "minutes": {
+          "name": "Minutes earned",
+          "description": "Minutes given by a won round (10 by default)."
+        },
+        "max": {
+          "name": "Daily maximum",
+          "description": "At most so many minutes per day (30 by default)."
+        },
+        "tables": {
+          "name": "Multiplication tables",
+          "description": "Add the multiplication tables of the level."
+        }
+      }
+    },
     "taches_regler": {
       "name": "Lock screen – task list",
       "description": "To-do list whose open tasks are shown, read-only, on the screen of locked devices (administrators and automations only). Empty: none.",
