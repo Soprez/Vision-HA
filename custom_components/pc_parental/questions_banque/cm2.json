@@ -12,7 +12,8 @@
     "1,5",
     "3"
    ],
-   "img": "cm2-a.png"
+   "img": "cm2-a.png",
+   "x": "Entre 1 et 2, il y a 10 petits intervalles d'un dixième : B est au 3e trait après 1, donc 1,3."
   },
   {
    "id": "02",
@@ -24,7 +25,8 @@
     "9 carreaux",
     "10 carreaux"
    ],
-   "img": "cm2-b.png"
+   "img": "cm2-b.png",
+   "x": "On compte les carreaux coloriés un par un : il y en a 8, donc l'aire vaut 8 carreaux."
   },
   {
    "id": "03",
@@ -36,7 +38,8 @@
     "11 cm",
     "26 cm"
    ],
-   "img": "cm2-c.png"
+   "img": "cm2-c.png",
+   "x": "Périmètre du rectangle = 2 × (8 + 3) = 2 × 11 = 22 cm."
   },
   {
    "id": "04",
@@ -48,7 +51,8 @@
     "Une pyramide",
     "Un cylindre"
    ],
-   "img": "cm2-d.png"
+   "img": "cm2-d.png",
+   "x": "6 faces rectangulaires, 12 arêtes, 8 sommets : c'est un pavé droit (une boîte)."
   },
   {
    "id": "05",
@@ -59,7 +63,8 @@
     "3,25",
     "4,30",
     "3,75"
-   ]
+   ],
+   "x": "On aligne les virgules : 2,50 + 1,75 = 4,25."
   },
   {
    "id": "06",
@@ -70,7 +75,8 @@
     "4,60",
     "460",
     "0,46"
-   ]
+   ],
+   "x": "Multiplier par 10 décale la virgule d'un rang vers la droite : 4,6 → 46."
   },
   {
    "id": "07",
@@ -81,7 +87,8 @@
     "800",
     "1 200",
     "960"
-   ]
+   ],
+   "x": "125 × 8 = 125 × 2 × 2 × 2 = 250 × 4 = 1 000."
   },
   {
    "id": "08",
@@ -92,7 +99,8 @@
     "14",
     "11",
     "13"
-   ]
+   ],
+   "x": "12 × 12 = 144, donc 144 ÷ 12 = 12."
   },
   {
    "id": "09",
@@ -103,7 +111,8 @@
     "0,65",
     "0,07",
     "0,699"
-   ]
+   ],
+   "x": "On compare les dixièmes : 0,7 a 7 dixièmes, plus que les autres (0,65 n'en a que 6)."
   },
   {
    "id": "10",
@@ -114,7 +123,8 @@
     "3,10",
     "0,03",
     "3,0"
-   ]
+   ],
+   "x": "3/10 = 3 dixièmes : le 3 se place juste après la virgule, 0,3."
   },
   {
    "id": "11",
@@ -125,7 +135,8 @@
     "25",
     "40",
     "16"
-   ]
+   ],
+   "x": "25 %, c'est un quart : 80 ÷ 4 = 20."
   },
   {
    "id": "12",
@@ -136,7 +147,8 @@
     "20 m²",
     "10 m²",
     "48 m²"
-   ]
+   ],
+   "x": "Aire du rectangle = longueur × largeur = 6 × 4 = 24 m²."
   },
   {
    "id": "13",
@@ -147,7 +159,8 @@
     "100 mL",
     "10 mL",
     "10 000 mL"
-   ]
+   ],
+   "x": "« Milli » veut dire millième : 1 L = 1 000 mL."
   },
   {
    "id": "14",
@@ -158,7 +171,8 @@
     "15 h 75",
     "16 h 05",
     "15 h 15"
-   ]
+   ],
+   "x": "14 h 50 + 1 h = 15 h 50 ; + 25 min = 15 h 75 min = 16 h 15 (une heure fait 60 minutes)."
   },
   {
    "id": "15",
@@ -169,7 +183,8 @@
     "3 000 200",
     "320 000",
     "32 000 000"
-   ]
+   ],
+   "x": "3 millions = 3 000 000 ; deux cent mille = 200 000 ; ensemble : 3 200 000."
   },
   {
    "id": "16",
@@ -180,7 +195,8 @@
     "7",
     "3",
     "4"
-   ]
+   ],
+   "x": "5 × 9 = 45 et 47 − 45 = 2 : le reste est 2 (plus petit que 5)."
   },
   {
    "id": "17",
@@ -191,7 +207,8 @@
     "8",
     "4",
     "12"
-   ]
+   ],
+   "x": "Un cube est comme un dé : 6 faces carrées."
   },
   {
    "id": "18",
@@ -202,7 +219,8 @@
     "350 m",
     "35 m",
     "35 000 m"
-   ]
+   ],
+   "x": "1 km = 1 000 m, donc 3,5 km = 3,5 × 1 000 = 3 500 m."
   },
   {
    "id": "19",
@@ -213,7 +231,8 @@
     "91",
     "74",
     "56"
-   ]
+   ],
+   "x": "81 = 9 × 9 ; et 8 + 1 = 9 : la somme des chiffres est divisible par 9."
   },
   {
    "id": "20",
@@ -224,7 +243,8 @@
     "7",
     "7,5",
     "6"
-   ]
+   ],
+   "x": "Le chiffre des dixièmes est 6 (5 ou plus) : on arrondit au-dessus, 8."
   },
   {
    "id": "21",
@@ -235,7 +255,8 @@
     "il chantait",
     "il a chanté",
     "il chantera"
-   ]
+   ],
+   "x": "Au passé simple, les verbes en -er font -a avec il : il chanta."
   },
   {
    "id": "22",
@@ -246,7 +267,8 @@
     "vous êtes",
     "vous seriez",
     "vous fûtes"
-   ]
+   ],
+   "x": "Imparfait d'être : j'étais, tu étais, il était, nous étions, vous étiez, ils étaient."
   },
   {
    "id": "23",
@@ -257,7 +279,8 @@
     "Le sujet",
     "Le verbe",
     "Un adverbe"
-   ]
+   ],
+   "x": "« Je mange quoi ? » : une pomme. Elle complète directement le verbe : c'est un complément d'objet (direct)."
   },
   {
    "id": "24",
@@ -268,7 +291,8 @@
     "lent",
     "lenteur",
     "ralentir"
-   ]
+   ],
+   "x": "« lentement » vient de « lent » + -ment ; il précise le verbe et ne s'accorde pas : c'est un adverbe."
   },
   {
    "id": "25",
@@ -279,7 +303,8 @@
     "lent",
     "calme",
     "lourd"
-   ]
+   ],
+   "x": "Synonyme = même sens : rapide ≈ vite."
   },
   {
    "id": "26",
@@ -290,7 +315,8 @@
     "cueilli",
     "cueillis",
     "cueillie"
-   ]
+   ],
+   "x": "Avec avoir, le participe s'accorde avec le COD placé avant : « que » remplace « les fleurs » (féminin pluriel), donc cueillies."
   },
   {
    "id": "27",
@@ -301,7 +327,8 @@
     "possible",
     "position",
     "pomme"
-   ]
+   ],
+   "x": "Le préfixe « im- » (in-) donne le sens contraire : impossible = pas possible."
   },
   {
    "id": "28",
@@ -312,7 +339,8 @@
     "acteuse",
     "actrise",
     "acteure"
-   ]
+   ],
+   "x": "Beaucoup de noms en -teur font -trice : acteur, actrice."
   },
   {
    "id": "29",
@@ -323,7 +351,8 @@
     "Il pleut beaucoup.",
     "Pleut-il ?",
     "Quelle pluie !"
-   ]
+   ],
+   "x": "La forme négative entoure le verbe avec « ne… pas » : il ne pleut pas."
   },
   {
    "id": "30",
@@ -334,7 +363,8 @@
     "La fusion",
     "La solidification",
     "La condensation"
-   ]
+   ],
+   "x": "Liquide → gaz : l'évaporation (vaporisation)."
   },
   {
    "id": "31",
@@ -345,7 +375,8 @@
     "Un jour",
     "Un mois",
     "Dix ans"
-   ]
+   ],
+   "x": "Un tour complet autour du Soleil dure environ 365 jours : une année."
   },
   {
    "id": "32",
@@ -356,7 +387,8 @@
     "Le gaz carbonique",
     "L'hélium",
     "L'azote seul"
-   ]
+   ],
+   "x": "Nous inspirons l'oxygène de l'air (le dioxygène) et rejetons du dioxyde de carbone."
   },
   {
    "id": "33",
@@ -367,7 +399,8 @@
     "Le pétrole",
     "Le charbon",
     "Le gaz naturel"
-   ]
+   ],
+   "x": "Le vent souffle sans cesse : c'est une énergie renouvelable, contrairement au pétrole ou au charbon."
   },
   {
    "id": "34",
@@ -378,7 +411,8 @@
     "1492",
     "1914",
     "1815"
-   ]
+   ],
+   "x": "La Révolution commence en 1789 : réunion des États généraux, puis prise de la Bastille le 14 juillet."
   },
   {
    "id": "35",
@@ -389,7 +423,8 @@
     "Louis XVI",
     "Charlemagne",
     "Clovis"
-   ]
+   ],
+   "x": "Napoléon Bonaparte se fait sacrer empereur en 1804 sous le nom de Napoléon Ier."
   },
   {
    "id": "36",
@@ -400,7 +435,8 @@
     "En 1918",
     "En 1939",
     "En 1968"
-   ]
+   ],
+   "x": "L'Allemagne nazie capitule le 8 mai 1945."
   },
   {
    "id": "37",
@@ -411,7 +447,8 @@
     "La Seine",
     "Le Rhône",
     "La Garonne"
-   ]
+   ],
+   "x": "La Loire mesure environ 1 000 km : c'est le plus long fleuve entièrement français."
   },
   {
    "id": "38",
@@ -422,7 +459,8 @@
     "Le Vignemale",
     "Le mont Ventoux",
     "Le puy de Dôme"
-   ]
+   ],
+   "x": "Le mont Blanc, dans les Alpes, culmine à environ 4 800 m."
   },
   {
    "id": "39",
@@ -433,7 +471,8 @@
     "L'Asie",
     "L'Afrique",
     "L'Amérique"
-   ]
+   ],
+   "x": "La France métropolitaine est en Europe de l'Ouest."
   },
   {
    "id": "40",
@@ -444,7 +483,8 @@
     "Tuesday",
     "Thursday",
     "Monday"
-   ]
+   ],
+   "x": "Les jours en anglais : Monday, Tuesday, Wednesday (mercredi), Thursday, Friday, Saturday, Sunday."
   },
   {
    "id": "41",
@@ -455,7 +495,8 @@
     "J'ai sept ans",
     "Il est onze heures",
     "J'habite au numéro onze"
-   ]
+   ],
+   "x": "« I am … years old » sert à dire son âge : « I am eleven » = « j'ai onze ans » (en anglais, on « est » un âge)."
   },
   {
    "id": "42",
@@ -466,7 +507,8 @@
     "the bedroom",
     "the garden",
     "the bathroom"
-   ]
+   ],
+   "x": "« la cuisine » (la pièce) = « the kitchen » ; « cook » veut dire cuisiner."
   }
  ]
 }

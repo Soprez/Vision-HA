@@ -11,7 +11,8 @@
     "12",
     "16",
     "5"
-   ]
+   ],
+   "x": "Un quart de 20 = 20 ÷ 4 = 5 ; trois quarts = 3 × 5 = 15."
   },
   {
    "id": "02",
@@ -23,7 +24,8 @@
     "5/8",
     "8/3"
    ],
-   "img": "6e-a.png"
+   "img": "6e-a.png",
+   "x": "Le disque est partagé en 8 parts égales et 3 sont coloriées : 3/8."
   },
   {
    "id": "03",
@@ -34,7 +36,8 @@
     "49 cm",
     "14 cm",
     "21 cm"
-   ]
+   ],
+   "x": "Un carré a 4 côtés égaux : 4 × 7 = 28 cm (49 cm², c'est son aire)."
   },
   {
    "id": "04",
@@ -45,7 +48,8 @@
     "20 cm²",
     "10 cm²",
     "48 cm²"
-   ]
+   ],
+   "x": "Aire du rectangle = longueur × largeur = 6 × 4 = 24 cm² (20 cm, c'est le périmètre)."
   },
   {
    "id": "05",
@@ -57,7 +61,8 @@
     "Un angle droit",
     "Un angle plat"
    ],
-   "img": "6e-b.png"
+   "img": "6e-b.png",
+   "x": "L'angle est plus fermé qu'un angle droit : moins de 90°, c'est un angle aigu."
   },
   {
    "id": "06",
@@ -68,7 +73,8 @@
     "2,45",
     "2,405",
     "2,09"
-   ]
+   ],
+   "x": "On compare les dixièmes : 2,5 a 5 dixièmes, les autres 4 ou 0 : 2,5 est le plus grand, même avec moins de chiffres."
   },
   {
    "id": "07",
@@ -79,7 +85,8 @@
     "1 250",
     "12,50",
     "1,25"
-   ]
+   ],
+   "x": "Multiplier par 10 décale la virgule d'un rang vers la droite : 12,5 → 125."
   },
   {
    "id": "08",
@@ -90,7 +97,8 @@
     "4",
     "8",
     "12"
-   ]
+   ],
+   "x": "Un cube a 6 faces carrées, 12 arêtes et 8 sommets."
   },
   {
    "id": "09",
@@ -102,7 +110,8 @@
     "Rectangle",
     "Quelconque"
    ],
-   "img": "6e-c.png"
+   "img": "6e-c.png",
+   "x": "Les trois côtés ont la même longueur (marques identiques) : le triangle est équilatéral."
   },
   {
    "id": "10",
@@ -113,7 +122,8 @@
     "4 528",
     "3 562",
     "1 234"
-   ]
+   ],
+   "x": "4 + 5 + 2 + 7 = 18, divisible par 9 : donc 4 527 l'est aussi (4 527 = 9 × 503)."
   },
   {
    "id": "11",
@@ -125,7 +135,8 @@
     "3,5",
     "25"
    ],
-   "img": "6e-d.png"
+   "img": "6e-d.png",
+   "x": "Entre 2 et 3, A est au milieu : 2,5."
   },
   {
    "id": "12",
@@ -136,7 +147,8 @@
     "215",
     "120",
     "150"
-   ]
+   ],
+   "x": "2 h = 2 × 60 = 120 min ; 120 + 15 = 135 min."
   },
   {
    "id": "13",
@@ -147,7 +159,8 @@
     "2,5 cm",
     "25 cm",
     "15 cm"
-   ]
+   ],
+   "x": "Le diamètre vaut 2 fois le rayon : 5 × 2 = 10 cm."
   },
   {
    "id": "14",
@@ -159,7 +172,8 @@
     "1",
     "0"
    ],
-   "img": "6e-e.png"
+   "img": "6e-e.png",
+   "x": "Un rectangle a 2 axes de symétrie (les médiatrices de ses côtés) ; ses diagonales n'en sont pas."
   },
   {
    "id": "15",
@@ -170,7 +184,8 @@
     "1/5",
     "5/100",
     "5"
-   ]
+   ],
+   "x": "0,5 = 5 dixièmes = 5/10 = 1/2."
   },
   {
    "id": "16",
@@ -181,7 +196,8 @@
     "ma voisine",
     "dort",
     "au soleil"
-   ]
+   ],
+   "x": "« Qui est-ce qui dort ? » : le chat de ma voisine. Le groupe sujet entier comprend le complément du nom « de ma voisine »."
   },
   {
    "id": "17",
@@ -192,7 +208,8 @@
     "finons",
     "finissions",
     "finirons"
-   ]
+   ],
+   "x": "« finir » est du 2e groupe : nous finissons, avec -iss-."
   },
   {
    "id": "18",
@@ -203,7 +220,8 @@
     "des chevals",
     "des chevaus",
     "des chevauxs"
-   ]
+   ],
+   "x": "Les noms en -al font leur pluriel en -aux : des chevaux."
   },
   {
    "id": "19",
@@ -214,7 +232,8 @@
     "Un adjectif",
     "Un verbe",
     "Un nom"
-   ]
+   ],
+   "x": "« rapidement » = rapide + -ment ; invariable, il précise un verbe : c'est un adverbe."
   },
   {
    "id": "20",
@@ -225,7 +244,8 @@
     "COI",
     "Sujet",
     "Attribut du sujet"
-   ]
+   ],
+   "x": "« Il mange quoi ? » : une pomme, sans préposition : c'est un COD."
   },
   {
    "id": "21",
@@ -236,7 +256,8 @@
     "triste",
     "fâché",
     "inquiet"
-   ]
+   ],
+   "x": "Content et joyeux ont presque le même sens : ce sont des synonymes."
   },
   {
    "id": "22",
@@ -247,7 +268,8 @@
     "était",
     "sont",
     "seraient"
-   ]
+   ],
+   "x": "Imparfait d'être : j'étais, tu étais, il était, nous étions, vous étiez, ils étaient."
   },
   {
    "id": "23",
@@ -258,7 +280,8 @@
     "faible",
     "cassant",
     "léger"
-   ]
+   ],
+   "x": "Fragile = qui se casse facilement ; son contraire est solide."
   },
   {
    "id": "24",
@@ -269,7 +292,8 @@
     "prit",
     "prendu",
     "prie"
-   ]
+   ],
+   "x": "Participe passé de prendre : pris (j'ai pris) ; « prit » est le passé simple."
   },
   {
    "id": "25",
@@ -280,7 +304,8 @@
     "Rome",
     "La Grèce antique",
     "La Gaule"
-   ]
+   ],
+   "x": "Les pyramides de Gizeh ont été bâties vers 2500 av. J.-C. comme tombeaux des pharaons égyptiens."
   },
   {
    "id": "26",
@@ -291,7 +316,8 @@
     "1000 av. J.-C.",
     "476 ap. J.-C.",
     "52 av. J.-C."
-   ]
+   ],
+   "x": "Selon la tradition, Romulus fonde Rome en 753 av. J.-C."
   },
   {
    "id": "27",
@@ -302,7 +328,8 @@
     "Apollon",
     "Poséidon",
     "Hermès"
-   ]
+   ],
+   "x": "Zeus règne sur l'Olympe et les autres dieux grecs."
   },
   {
    "id": "28",
@@ -313,7 +340,8 @@
     "Les hiéroglyphes",
     "L'alphabet latin",
     "Les runes"
-   ]
+   ],
+   "x": "L'écriture cunéiforme (signes en forme de clous) apparaît en Mésopotamie vers 3300 av. J.-C."
   },
   {
    "id": "29",
@@ -324,7 +352,8 @@
     "La Seine",
     "Le Rhône",
     "La Garonne"
-   ]
+   ],
+   "x": "La Loire mesure environ 1 000 km : le plus long fleuve de France."
   },
   {
    "id": "30",
@@ -335,7 +364,8 @@
     "L'océan Atlantique",
     "L'océan Indien",
     "L'océan Arctique"
-   ]
+   ],
+   "x": "Le Pacifique couvre environ un tiers de la surface de la Terre."
   },
   {
    "id": "31",
@@ -346,7 +376,8 @@
     "Barcelone",
     "Séville",
     "Lisbonne"
-   ]
+   ],
+   "x": "Madrid est la capitale de l'Espagne ; Lisbonne est celle du Portugal."
   },
   {
    "id": "32",
@@ -357,7 +388,8 @@
     "glacé",
     "mou",
     "fondu"
-   ]
+   ],
+   "x": "Les trois états de la matière sont solide, liquide et gazeux (pour l'eau : glace, eau, vapeur)."
   },
   {
    "id": "33",
@@ -368,7 +400,8 @@
     "0 °C",
     "50 °C",
     "212 °C"
-   ]
+   ],
+   "x": "Au niveau de la mer, l'eau pure bout à 100 °C (212, c'est en degrés Fahrenheit)."
   },
   {
    "id": "34",
@@ -379,7 +412,8 @@
     "Les poumons",
     "Le foie",
     "L'estomac"
-   ]
+   ],
+   "x": "Le cœur est une pompe musculaire qui fait circuler le sang."
   },
   {
    "id": "35",
@@ -390,7 +424,8 @@
     "carnivore",
     "omnivore",
     "insectivore"
-   ]
+   ],
+   "x": "Herbi- = herbe, -vore = qui mange : un herbivore mange des végétaux."
   },
   {
    "id": "36",
@@ -401,7 +436,8 @@
     "La mue",
     "La germination",
     "La photosynthèse"
-   ]
+   ],
+   "x": "La métamorphose est le changement complet de forme : chenille, chrysalide, papillon."
   },
   {
    "id": "37",
@@ -412,7 +448,8 @@
     "pear",
     "peach",
     "plum"
-   ]
+   ],
+   "x": "« pomme » = « apple » ; « pear » = poire, « peach » = pêche, « plum » = prune."
   },
   {
    "id": "38",
@@ -423,7 +460,8 @@
     "are",
     "am",
     "be"
-   ]
+   ],
+   "x": "Be au présent : she is ; et en anglais, on « est » un âge (she is twelve)."
   },
   {
    "id": "39",
@@ -434,7 +472,8 @@
     "Thursday",
     "Sunday",
     "Wednesday"
-   ]
+   ],
+   "x": "Monday (lundi), Tuesday (mardi), Wednesday (mercredi), Thursday (jeudi)…"
   },
   {
    "id": "40",
@@ -445,7 +484,8 @@
     "Je suis un chien",
     "J'aime les chiens",
     "Il a un chien"
-   ]
+   ],
+   "x": "« I have got » = « j'ai » : I have got a dog = j'ai un chien."
   }
  ]
 }

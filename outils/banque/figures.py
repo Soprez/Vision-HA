@@ -74,7 +74,10 @@ def horloges(r, niveau, compteur) -> list[Q]:
         faux = {_heure(inv_h, inv_m), _heure(h % 12 + 1, m), _heure(h, (m + 15) % 60), _heure(h, (m // 5) if m else 12)}
         faux.discard(_heure(h, m))
         faux = sorted(faux)[:3]
-        sortie.append(Q("Quelle heure indique cette horloge (le matin) ?", _heure(h, m), faux, img=nom))
+        sortie.append(Q("Quelle heure indique cette horloge (le matin) ?", _heure(h, m), faux, img=nom,
+                        x=f"La petite aiguille donne l'heure ({h}) ; la grande donne les minutes : chaque chiffre vaut 5 min, "
+                        f"elle montre le {m // 5 or 12}, donc {m} min." if m else
+                        f"La petite aiguille donne l'heure ({h}) ; la grande est sur le 12, donc pile : {h} h 00."))
     return sortie
 
 
@@ -103,7 +106,8 @@ def fractions(r, niveau, compteur) -> list[Q]:
         nom = bande(num, den, _nom(niveau, compteur))
         faux = {f"{den - num}/{den}", f"{num}/{den + 1}", f"{den}/{num}", f"{num}/{den - num}" if den - num != num else f"{num + 1}/{den}"}
         faux.discard(f"{num}/{den}")
-        sortie.append(Q("Quelle fraction de la bande est coloriée ?", f"{num}/{den}", sorted(faux)[:3], img=nom))
+        sortie.append(Q("Quelle fraction de la bande est coloriée ?", f"{num}/{den}", sorted(faux)[:3], img=nom,
+                        x=f"La bande est partagée en {den} parts égales (le dénominateur) et {num} sont coloriées (le numérateur) : {num}/{den}."))
     return sortie
 
 
@@ -127,6 +131,21 @@ DRAPEAUX = [
     ("L'Estonie", "h", ((0, 114, 206), NOIR, BLANC)),
 ]
 
+X_DRAPEAU = {
+    "La France": "Trois bandes verticales bleu, blanc, rouge : le drapeau tricolore de la France.",
+    "L'Italie": "Trois bandes verticales vert, blanc, rouge : l'Italie (la France a du bleu à la place du vert).",
+    "La Belgique": "Trois bandes verticales noir, jaune, rouge : la Belgique (l'Allemagne a les mêmes couleurs, mais à l'horizontale).",
+    "L'Irlande": "Trois bandes verticales vert, blanc, orange : l'Irlande (l'Italie a du rouge à la place de l'orange).",
+    "La Roumanie": "Trois bandes verticales bleu, jaune, rouge : la Roumanie.",
+    "L'Allemagne": "Trois bandes horizontales noir, rouge, or : l'Allemagne (la Belgique a des couleurs proches, mais à la verticale).",
+    "Les Pays-Bas": "Trois bandes horizontales rouge, blanc, bleu : les Pays-Bas.",
+    "L'Autriche": "Rouge, blanc, rouge à l'horizontale : l'Autriche.",
+    "La Hongrie": "Trois bandes horizontales rouge, blanc, vert : la Hongrie.",
+    "La Bulgarie": "Trois bandes horizontales blanc, vert, rouge : la Bulgarie (la Hongrie a l'ordre rouge, blanc, vert).",
+    "La Lituanie": "Trois bandes horizontales jaune, vert, rouge : la Lituanie.",
+    "L'Estonie": "Trois bandes horizontales bleu, noir, blanc : l'Estonie.",
+}
+
 
 def drapeau(sens, bandes, nom: str) -> str:
     img, d = _toile()
@@ -147,7 +166,8 @@ def drapeaux(r, niveau, compteur) -> list[Q]:
         nom = drapeau(sens, bandes, _nom(niveau, compteur))
         autres = [x for x in pays if x != p]
         r.shuffle(autres)
-        sortie.append(Q("De quel pays de l'Union européenne est ce drapeau ?", p, autres[:3], img=nom, theme="Géographie"))
+        sortie.append(Q("De quel pays de l'Union européenne est ce drapeau ?", p, autres[:3], img=nom, theme="Géographie",
+                        x=f"{X_DRAPEAU[p]}"))
     return sortie
 
 
@@ -187,7 +207,8 @@ def reperes(r, niveau, compteur) -> list[Q]:
         nom = repere([("A", (x, y))], _nom(niveau, compteur))
         bon = f"({x} ; {y})".replace("-", "−")
         faux = [f"({y} ; {x})", f"({-x} ; {y})", f"({x} ; {-y})"]
-        sortie.append(Q("Quelles sont les coordonnées du point A ?", bon, [f.replace("-", "−") for f in faux], img=nom))
+        sortie.append(Q("Quelles sont les coordonnées du point A ?", bon, [f.replace("-", "−") for f in faux], img=nom,
+                        x=f"On lit d'abord l'abscisse sur l'axe horizontal ({x}), puis l'ordonnée sur l'axe vertical ({y}) : A{bon}.".replace("-", "−")))
     return sortie
 
 

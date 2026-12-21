@@ -1,162 +1,162 @@
-# Questions de cours du CM1 : « question | bonne réponse | mauvais choix | mauvais choix | mauvais choix ».
+# Questions de cours du CM1 : « question | bonne réponse | mauvais choix | mauvais choix | mauvais choix || explication ».
 # Rubriques « ### <Thème> ». Programme 2026-2027 : histoire-géographie nouvelle version (Moyen Âge, monarchie,
 # explorations, 1789 ; modes de vie dans le monde), sciences et technologie du cycle 3.
 
 ### Histoire
-Comment appelait-on les habitants de la Gaule ? | Les Gaulois | Les Francs | Les Romains | Les Vikings
-Quel chef gaulois a affronté César ? | Vercingétorix | Clovis | Charlemagne | Attila
-En quelle année a eu lieu la bataille d'Alésia ? | 52 av. J.-C. | 800 | 1492 | 476
-Quel roi des Francs s'est fait baptiser vers 496 ? | Clovis | Charlemagne | Louis XIV | Hugues Capet
-Quel roi a été couronné empereur en l'an 800 ? | Charlemagne | Clovis | Napoléon | Saint Louis
-Le Moyen Âge commence en 476 et se termine vers… | 1492 | 1789 | 1000 | 1914
-Qui vivait dans un château fort au Moyen Âge ? | Le seigneur | Le paysan | Le moine | Le marchand
-Comment appelle-t-on le paysan qui travaille la terre du seigneur ? | Un serf (ou vilain) | Un chevalier | Un abbé | Un bourgeois
-Où vivaient les moines ? | Dans un monastère | Dans un château fort | Dans une ferme | Dans un palais
-Comment s'appelle le fossé rempli d'eau autour d'un château fort ? | Les douves | Le donjon | Le rempart | La herse
-Quelle est la tour principale d'un château fort ? | Le donjon | Le pont-levis | La douve | La meurtrière
-Quel pont permettait de fermer l'entrée d'un château fort ? | Le pont-levis | Le pont suspendu | Le pont de bois | Le viaduc
-Comment appelle-t-on un jeune noble qui devient chevalier ? | Il est adoubé | Il est sacré | Il est baptisé | Il est élu
-Qu'est-ce qu'une cathédrale ? | La grande église d'un évêque | Un château fort | Une maison de paysan | Un marché couvert
-Comment s'appelle le style des églises aux grandes fenêtres et vitraux (XIIe-XIIIe s.) ? | Le style gothique | Le style roman | Le style moderne | Le style antique
-Comment s'appelle le style des églises aux murs épais et petites fenêtres ? | Le style roman | Le style gothique | Le style baroque | Le style grec
-Qui est le roi Louis IX, mort en 1270 ? | Saint Louis | Le Roi-Soleil | Louis le Gros | Charlemagne
-Quel impôt les paysans versaient-ils à l'Église ? | La dîme | La taille royale | La TVA | Le péage
-Où les habitants d'une ville médiévale achetaient-ils leurs produits ? | Au marché et dans les échoppes | Au supermarché | En ligne | Au château
-Qui était roi de France de 1515 à 1547 ? | François Ier | Louis XIV | Henri IV | Napoléon
-Quel peintre italien François Ier a-t-il accueilli en France ? | Léonard de Vinci | Picasso | Monet | Van Gogh
-Quel château de la Loire a été construit sous François Ier ? | Chambord | Versailles | Le Louvre | Le château d'If
-Quel roi a signé l'édit de Nantes en 1598 ? | Henri IV | Louis XIV | François Ier | Louis XVI
-L'édit de Nantes accorde la liberté de culte aux… | protestants | musulmans | catholiques seulement | Romains
-Quel roi était surnommé le Roi-Soleil ? | Louis XIV | Louis XVI | Henri IV | François Ier
-Quel château Louis XIV a-t-il fait agrandir pour y installer la cour ? | Versailles | Chambord | Fontainebleau | Le Louvre
-Combien de temps a régné Louis XIV (1643-1715) ? | 72 ans | 12 ans | 30 ans | 100 ans
-Quel navigateur est arrivé en Amérique en 1492 ? | Christophe Colomb | Magellan | Marco Polo | Cartier
-Quel navigateur a lancé le premier tour du monde (1519-1522) ? | Magellan | Christophe Colomb | Vasco de Gama | Cook
-Les navires de Christophe Colomb s'appelaient des… | caravelles | paquebots | galères | sous-marins
-Quel instrument aide à garder le cap en mer ? | La boussole | Le thermomètre | La balance | Le baromètre
-En quelle année a eu lieu la prise de la Bastille ? | 1789 | 1492 | 1515 | 1914
-À quelle date est la fête nationale française ? | Le 14 juillet | Le 11 novembre | Le 1er mai | Le 8 mai
-Quelle déclaration est adoptée le 26 août 1789 ? | La Déclaration des droits de l'homme et du citoyen | L'édit de Nantes | La Constitution de 1958 | Le traité de Rome
-Dans la nuit du 4 août 1789, les députés abolissent… | les privilèges | la monarchie | l'esclavage | l'école
-Avant 1789, la société était divisée en trois ordres : clergé, noblesse et… | tiers état | bourgeoisie royale | armée | chevalerie
-Qui était roi de France en 1789 ? | Louis XVI | Louis XIV | Henri IV | Napoléon
-Quelle reine était l'épouse de Louis XVI ? | Marie-Antoinette | Catherine de Médicis | Aliénor d'Aquitaine | Anne de Bretagne
-Que représente le drapeau bleu-blanc-rouge ? | La France | La Belgique | L'Italie | Les Pays-Bas
-Quelle frise est dans l'ordre chronologique ? | Gaulois, Moyen Âge, Louis XIV, Révolution | Moyen Âge, Gaulois, Révolution, Louis XIV | Révolution, Louis XIV, Gaulois, Moyen Âge | Louis XIV, Gaulois, Moyen Âge, Révolution
-Qui a combattu les Anglais pendant la guerre de Cent Ans ? | Jeanne d'Arc | Marie Curie | Marie-Antoinette | Lucie Aubrac
-Combien d'années compte un siècle ? | 100 | 10 | 1 000 | 50
-En quel siècle est l'année 1515 ? | XVIe siècle | XVe siècle | XIVe siècle | XVIIe siècle
-En quel siècle est l'année 1789 ? | XVIIIe siècle | XVIIe siècle | XIXe siècle | XVIe siècle
+Comment appelait-on les habitants de la Gaule ? | Les Gaulois | Les Francs | Les Romains | Les Vikings || Avant l'arrivée des Romains, la Gaule (à peu près la France actuelle) était peuplée par les Gaulois, des peuples celtes.
+Quel chef gaulois a affronté César ? | Vercingétorix | Clovis | Charlemagne | Attila || Vercingétorix a uni les Gaulois contre l'armée de César ; il a été vaincu à Alésia en 52 av. J.-C.
+En quelle année a eu lieu la bataille d'Alésia ? | 52 av. J.-C. | 800 | 1492 | 476 || En 52 av. J.-C., César assiège Alésia et Vercingétorix se rend : la Gaule devient romaine.
+Quel roi des Francs s'est fait baptiser vers 496 ? | Clovis | Charlemagne | Louis XIV | Hugues Capet || Clovis, roi des Francs, se fait baptiser à Reims vers 496 : il s'allie ainsi avec l'Église.
+Quel roi a été couronné empereur en l'an 800 ? | Charlemagne | Clovis | Napoléon | Saint Louis || Charlemagne est couronné empereur à Rome par le pape le jour de Noël de l'an 800.
+Le Moyen Âge commence en 476 et se termine vers… | 1492 | 1789 | 1000 | 1914 || On fait finir le Moyen Âge vers 1492, quand Christophe Colomb arrive en Amérique ; 1789 est la Révolution.
+Qui vivait dans un château fort au Moyen Âge ? | Le seigneur | Le paysan | Le moine | Le marchand || Le château fort était la demeure du seigneur, qui protégeait et dominait les paysans de son domaine.
+Comment appelle-t-on le paysan qui travaille la terre du seigneur ? | Un serf (ou vilain) | Un chevalier | Un abbé | Un bourgeois || Le serf (ou le vilain) cultive la terre du seigneur et lui doit des taxes et des corvées.
+Où vivaient les moines ? | Dans un monastère | Dans un château fort | Dans une ferme | Dans un palais || Les moines vivaient à l'écart du monde, dans un monastère (ou une abbaye), pour prier et travailler.
+Comment s'appelle le fossé rempli d'eau autour d'un château fort ? | Les douves | Le donjon | Le rempart | La herse || Les douves entouraient le château pour empêcher les ennemis d'approcher des murailles.
+Quelle est la tour principale d'un château fort ? | Le donjon | Le pont-levis | La douve | La meurtrière || Le donjon est la tour la plus haute et la plus solide : le dernier refuge du seigneur.
+Quel pont permettait de fermer l'entrée d'un château fort ? | Le pont-levis | Le pont suspendu | Le pont de bois | Le viaduc || Le pont-levis se relevait avec des chaînes pour couper le passage au-dessus des douves.
+Comment appelle-t-on un jeune noble qui devient chevalier ? | Il est adoubé | Il est sacré | Il est baptisé | Il est élu || L'adoubement est la cérémonie où le jeune noble reçoit ses armes et devient chevalier.
+Qu'est-ce qu'une cathédrale ? | La grande église d'un évêque | Un château fort | Une maison de paysan | Un marché couvert || La cathédrale est l'église principale d'une ville, celle où siège l'évêque.
+Comment s'appelle le style des églises aux grandes fenêtres et vitraux (XIIe-XIIIe s.) ? | Le style gothique | Le style roman | Le style moderne | Le style antique || Le gothique utilise des voûtes plus légères et des arcs-boutants : on peut percer de grandes fenêtres à vitraux.
+Comment s'appelle le style des églises aux murs épais et petites fenêtres ? | Le style roman | Le style gothique | Le style baroque | Le style grec || Dans le style roman (avant le gothique), les murs épais portent la voûte, d'où de petites fenêtres.
+Qui est le roi Louis IX, mort en 1270 ? | Saint Louis | Le Roi-Soleil | Louis le Gros | Charlemagne || Louis IX, très pieux, a été déclaré saint par l'Église : on l'appelle Saint Louis.
+Quel impôt les paysans versaient-ils à l'Église ? | La dîme | La taille royale | La TVA | Le péage || La dîme était une part de la récolte (environ un dixième) donnée à l'Église.
+Où les habitants d'une ville médiévale achetaient-ils leurs produits ? | Au marché et dans les échoppes | Au supermarché | En ligne | Au château || Au Moyen Âge, on achetait au marché et chez les artisans, dans leurs échoppes ouvertes sur la rue.
+Qui était roi de France de 1515 à 1547 ? | François Ier | Louis XIV | Henri IV | Napoléon || François Ier monte sur le trône en 1515, année de la victoire de Marignan.
+Quel peintre italien François Ier a-t-il accueilli en France ? | Léonard de Vinci | Picasso | Monet | Van Gogh || François Ier admirait la Renaissance italienne : il accueille Léonard de Vinci à Amboise, où il meurt en 1519.
+Quel château de la Loire a été construit sous François Ier ? | Chambord | Versailles | Le Louvre | Le château d'If || Chambord est commencé en 1519 pour François Ier ; Versailles sera l'œuvre de Louis XIV, plus tard.
+Quel roi a signé l'édit de Nantes en 1598 ? | Henri IV | Louis XIV | François Ier | Louis XVI || Henri IV, ancien protestant devenu catholique, signe l'édit de Nantes pour mettre fin aux guerres de Religion.
+L'édit de Nantes accorde la liberté de culte aux… | protestants | musulmans | catholiques seulement | Romains || L'édit de Nantes (1598) permet aux protestants de pratiquer leur religion, après les guerres de Religion.
+Quel roi était surnommé le Roi-Soleil ? | Louis XIV | Louis XVI | Henri IV | François Ier || Louis XIV avait choisi le soleil comme emblème : tout tourne autour du roi, comme autour du soleil.
+Quel château Louis XIV a-t-il fait agrandir pour y installer la cour ? | Versailles | Chambord | Fontainebleau | Le Louvre || Louis XIV transforme le pavillon de chasse de son père en château de Versailles et y installe la cour en 1682.
+Combien de temps a régné Louis XIV (1643-1715) ? | 72 ans | 12 ans | 30 ans | 100 ans || 1715 − 1643 = 72 ans : c'est le plus long règne de l'histoire de France.
+Quel navigateur est arrivé en Amérique en 1492 ? | Christophe Colomb | Magellan | Marco Polo | Cartier || En cherchant une route vers l'Asie par l'ouest, Christophe Colomb atteint l'Amérique en 1492.
+Quel navigateur a lancé le premier tour du monde (1519-1522) ? | Magellan | Christophe Colomb | Vasco de Gama | Cook || L'expédition de Magellan fait le premier tour du monde ; lui-même meurt en route, aux Philippines.
+Les navires de Christophe Colomb s'appelaient des… | caravelles | paquebots | galères | sous-marins || La caravelle, légère et rapide, pouvait naviguer contre le vent : idéale pour les grandes explorations.
+Quel instrument aide à garder le cap en mer ? | La boussole | Le thermomètre | La balance | Le baromètre || L'aiguille aimantée de la boussole indique toujours le nord : on garde ainsi sa direction.
+En quelle année a eu lieu la prise de la Bastille ? | 1789 | 1492 | 1515 | 1914 || Le 14 juillet 1789, le peuple de Paris prend la Bastille, une prison royale : c'est le début de la Révolution.
+À quelle date est la fête nationale française ? | Le 14 juillet | Le 11 novembre | Le 1er mai | Le 8 mai || Le 14 juillet rappelle la prise de la Bastille (1789) et la fête de la Fédération (1790).
+Quelle déclaration est adoptée le 26 août 1789 ? | La Déclaration des droits de l'homme et du citoyen | L'édit de Nantes | La Constitution de 1958 | Le traité de Rome || La Déclaration des droits de l'homme et du citoyen affirme : « Les hommes naissent et demeurent libres et égaux en droits. »
+Dans la nuit du 4 août 1789, les députés abolissent… | les privilèges | la monarchie | l'esclavage | l'école || Le 4 août 1789, les privilèges de la noblesse et du clergé sont supprimés : tous deviennent égaux devant la loi.
+Avant 1789, la société était divisée en trois ordres : clergé, noblesse et… | tiers état | bourgeoisie royale | armée | chevalerie || Le tiers état regroupait tous ceux qui n'étaient ni nobles ni religieux : paysans, artisans, bourgeois.
+Qui était roi de France en 1789 ? | Louis XVI | Louis XIV | Henri IV | Napoléon || Louis XVI règne de 1774 à 1792 ; il est guillotiné en 1793.
+Quelle reine était l'épouse de Louis XVI ? | Marie-Antoinette | Catherine de Médicis | Aliénor d'Aquitaine | Anne de Bretagne || Marie-Antoinette, princesse autrichienne, épouse Louis XVI ; elle est guillotinée en 1793.
+Que représente le drapeau bleu-blanc-rouge ? | La France | La Belgique | L'Italie | Les Pays-Bas || Bleu, blanc, rouge en bandes verticales : le drapeau tricolore, né de la Révolution.
+Quelle frise est dans l'ordre chronologique ? | Gaulois, Moyen Âge, Louis XIV, Révolution | Moyen Âge, Gaulois, Révolution, Louis XIV | Révolution, Louis XIV, Gaulois, Moyen Âge | Louis XIV, Gaulois, Moyen Âge, Révolution || Les Gaulois (avant J.-C.), le Moyen Âge (476-1492), Louis XIV (1643-1715), la Révolution (1789).
+Qui a combattu les Anglais pendant la guerre de Cent Ans ? | Jeanne d'Arc | Marie Curie | Marie-Antoinette | Lucie Aubrac || Jeanne d'Arc délivre Orléans en 1429 et fait sacrer Charles VII à Reims.
+Combien d'années compte un siècle ? | 100 | 10 | 1 000 | 50 || Un siècle = 100 ans (comme « cent ») ; un millénaire = 1 000 ans.
+En quel siècle est l'année 1515 ? | XVIe siècle | XVe siècle | XIVe siècle | XVIIe siècle || Les années 1501 à 1600 forment le XVIe siècle : on ajoute 1 au nombre de centaines (15 + 1 = 16).
+En quel siècle est l'année 1789 ? | XVIIIe siècle | XVIIe siècle | XIXe siècle | XVIe siècle || 17 centaines + 1 = 18 : 1789 est au XVIIIe siècle (années 1701 à 1800).
 
 ### Géographie
-Combien y a-t-il de continents (Afrique, Amérique, Asie, Europe, Océanie, Antarctique) ? | 6 | 4 | 8 | 10
-Sur quel continent se trouve la France ? | L'Europe | L'Asie | L'Afrique | L'Amérique
-Quel est le plus grand océan ? | Le Pacifique | L'Atlantique | L'Indien | L'Arctique
-Quel océan borde l'ouest de la France ? | L'Atlantique | Le Pacifique | L'Indien | L'Arctique
-Quelle mer borde le sud de la France ? | La Méditerranée | La mer du Nord | La Manche | La mer Rouge
-Sur quel continent se trouve le Brésil ? | L'Amérique | L'Afrique | L'Asie | L'Europe
-Sur quel continent se trouve la Chine ? | L'Asie | L'Europe | L'Océanie | L'Afrique
-Sur quel continent se trouve l'Australie ? | L'Océanie | L'Asie | L'Amérique | L'Afrique
-Sur quel continent se trouve l'Égypte ? | L'Afrique | L'Asie | L'Europe | L'Amérique
-Quel continent est couvert de glace autour du pôle Sud ? | L'Antarctique | L'Arctique | L'Océanie | Le Groenland
-Quelle céréale est la base de l'alimentation en Asie ? | Le riz | Le blé | Le maïs | L'orge
-Avec quelle céréale fait-on le pain en France ? | Le blé | Le riz | Le maïs | Le mil
-Comment appelle-t-on une agriculture qui produit beaucoup avec des machines et des engrais ? | Agriculture intensive | Agriculture vivrière | Cueillette | Agriculture biologique
-Comment appelle-t-on l'agriculture qui nourrit surtout la famille du paysan ? | Agriculture vivrière | Agriculture intensive | Agriculture industrielle | Agriculture d'exportation
-Que signifie « malnutrition » ? | Une alimentation insuffisante ou déséquilibrée | Manger trop de légumes | Un repas de fête | Un marché de nourriture
-Quel est le moyen de transport le plus rapide pour traverser un océan ? | L'avion | Le bateau | Le train | La voiture
-Comment s'appelle un train à grande vitesse en France ? | Le TGV | Le RER | Le TER | Le métro
-Quel tunnel relie la France et le Royaume-Uni sous la Manche ? | Le tunnel sous la Manche | Le tunnel du Mont-Blanc | Le tunnel du Fréjus | Le tunnel du Gothard
-Par où passent la plupart des données d'Internet entre les continents ? | Des câbles sous-marins | Des satellites seulement | Des fils électriques aériens | Des pigeons
-Comment s'appelle un appareil qui permet d'aller sur Internet depuis la maison ? | Une box (routeur) | Un frigo | Une radio | Un grille-pain
-Qu'est-ce qu'un pays « développé » ? | Un pays riche où la plupart des habitants ont accès à l'école et aux soins | Un pays très grand | Un pays sans ville | Un pays sans montagne
-Où la plupart des habitants de la planète vivent-ils aujourd'hui ? | En ville | À la montagne | Dans le désert | Sur des bateaux
-Quelle est la capitale de la France ? | Paris | Lyon | Marseille | Bordeaux
-Quel est le plus long fleuve de France ? | La Loire | La Seine | Le Rhône | La Garonne
-Quel fleuve traverse Paris ? | La Seine | La Loire | Le Rhône | La Garonne
-Quel est le plus haut sommet des Alpes ? | Le mont Blanc | Le Ventoux | Le Puy de Dôme | Le Vignemale
-Comment s'appelle une carte qui montre le monde entier ? | Un planisphère | Un plan de ville | Un croquis de classe | Une boussole
-Sur une carte, quel point cardinal est en haut ? | Le nord | Le sud | L'est | L'ouest
-Le soleil se lève à… | l'est | l'ouest | au nord | au sud
-Que signifie « commerce équitable » ? | Payer un prix juste aux producteurs | Acheter le moins cher possible | Échanger sans argent | Vendre seulement en ligne
+Combien y a-t-il de continents (Afrique, Amérique, Asie, Europe, Océanie, Antarctique) ? | 6 | 4 | 8 | 10 || La liste en compte 6 : Afrique, Amérique, Asie, Europe, Océanie et Antarctique.
+Sur quel continent se trouve la France ? | L'Europe | L'Asie | L'Afrique | L'Amérique || La France métropolitaine est en Europe de l'Ouest (ses territoires d'outre-mer sont sur d'autres continents).
+Quel est le plus grand océan ? | Le Pacifique | L'Atlantique | L'Indien | L'Arctique || Le Pacifique couvre environ un tiers de la Terre : plus que toutes les terres réunies.
+Quel océan borde l'ouest de la France ? | L'Atlantique | Le Pacifique | L'Indien | L'Arctique || La côte ouest de la France (Bretagne, Vendée, Landes) est baignée par l'océan Atlantique.
+Quelle mer borde le sud de la France ? | La Méditerranée | La mer du Nord | La Manche | La mer Rouge || La Méditerranée borde la Provence, le Languedoc et la Corse.
+Sur quel continent se trouve le Brésil ? | L'Amérique | L'Afrique | L'Asie | L'Europe || Le Brésil est le plus grand pays d'Amérique du Sud.
+Sur quel continent se trouve la Chine ? | L'Asie | L'Europe | L'Océanie | L'Afrique || La Chine est en Asie de l'Est ; c'est l'un des pays les plus peuplés du monde.
+Sur quel continent se trouve l'Australie ? | L'Océanie | L'Asie | L'Amérique | L'Afrique || L'Australie est le plus grand pays de l'Océanie.
+Sur quel continent se trouve l'Égypte ? | L'Afrique | L'Asie | L'Europe | L'Amérique || L'Égypte est au nord-est de l'Afrique, traversée par le Nil.
+Quel continent est couvert de glace autour du pôle Sud ? | L'Antarctique | L'Arctique | L'Océanie | Le Groenland || L'Antarctique est un continent (des terres sous la glace) ; l'Arctique, au nord, est surtout un océan gelé.
+Quelle céréale est la base de l'alimentation en Asie ? | Le riz | Le blé | Le maïs | L'orge || Le riz pousse bien dans les régions chaudes et humides d'Asie ; il nourrit des milliards de personnes.
+Avec quelle céréale fait-on le pain en France ? | Le blé | Le riz | Le maïs | Le mil || Le pain est fait avec de la farine de blé.
+Comment appelle-t-on une agriculture qui produit beaucoup avec des machines et des engrais ? | Agriculture intensive | Agriculture vivrière | Cueillette | Agriculture biologique || Intensive = qui cherche à produire le plus possible sur une surface, avec machines, engrais et pesticides.
+Comment appelle-t-on l'agriculture qui nourrit surtout la famille du paysan ? | Agriculture vivrière | Agriculture intensive | Agriculture industrielle | Agriculture d'exportation || Vivrière vient de « vivres » : on cultive pour se nourrir, pas pour vendre.
+Que signifie « malnutrition » ? | Une alimentation insuffisante ou déséquilibrée | Manger trop de légumes | Un repas de fête | Un marché de nourriture || « Mal » + « nutrition » : on mange mal, pas assez ou de façon déséquilibrée.
+Quel est le moyen de transport le plus rapide pour traverser un océan ? | L'avion | Le bateau | Le train | La voiture || Un avion traverse l'Atlantique en quelques heures ; un bateau met plusieurs jours.
+Comment s'appelle un train à grande vitesse en France ? | Le TGV | Le RER | Le TER | Le métro || TGV = Train à Grande Vitesse ; il roule jusqu'à 320 km/h.
+Quel tunnel relie la France et le Royaume-Uni sous la Manche ? | Le tunnel sous la Manche | Le tunnel du Mont-Blanc | Le tunnel du Fréjus | Le tunnel du Gothard || Le tunnel sous la Manche, ouvert en 1994, relie Coquelles (près de Calais) à Folkestone.
+Par où passent la plupart des données d'Internet entre les continents ? | Des câbles sous-marins | Des satellites seulement | Des fils électriques aériens | Des pigeons || Plus de 95 % des données entre continents passent par des câbles posés au fond des océans.
+Comment s'appelle un appareil qui permet d'aller sur Internet depuis la maison ? | Une box (routeur) | Un frigo | Une radio | Un grille-pain || La box (un routeur) relie les appareils de la maison au réseau Internet.
+Qu'est-ce qu'un pays « développé » ? | Un pays riche où la plupart des habitants ont accès à l'école et aux soins | Un pays très grand | Un pays sans ville | Un pays sans montagne || On dit développé un pays riche où la plupart des habitants vont à l'école, se soignent et vivent longtemps.
+Où la plupart des habitants de la planète vivent-ils aujourd'hui ? | En ville | À la montagne | Dans le désert | Sur des bateaux || Depuis 2007 environ, plus de la moitié des humains vivent en ville.
+Quelle est la capitale de la France ? | Paris | Lyon | Marseille | Bordeaux || Paris est la capitale : le président, le gouvernement et le Parlement y siègent.
+Quel est le plus long fleuve de France ? | La Loire | La Seine | Le Rhône | La Garonne || La Loire mesure environ 1 000 km, entièrement en France.
+Quel fleuve traverse Paris ? | La Seine | La Loire | Le Rhône | La Garonne || La Seine traverse Paris avant de se jeter dans la Manche au Havre.
+Quel est le plus haut sommet des Alpes ? | Le mont Blanc | Le Ventoux | Le Puy de Dôme | Le Vignemale || Le mont Blanc (environ 4 800 m) est le plus haut sommet des Alpes et d'Europe de l'Ouest.
+Comment s'appelle une carte qui montre le monde entier ? | Un planisphère | Un plan de ville | Un croquis de classe | Une boussole || Planisphère : la sphère terrestre mise à plat (« plani ») sur une carte.
+Sur une carte, quel point cardinal est en haut ? | Le nord | Le sud | L'est | L'ouest || Par convention, le nord est en haut des cartes.
+Le soleil se lève à… | l'est | l'ouest | au nord | au sud || La Terre tourne vers l'est : le Soleil semble se lever à l'est et se coucher à l'ouest.
+Que signifie « commerce équitable » ? | Payer un prix juste aux producteurs | Acheter le moins cher possible | Échanger sans argent | Vendre seulement en ligne || Équitable = juste : le producteur reçoit un prix qui lui permet de vivre de son travail.
 
 ### Sciences
-Quels sont les trois états de l'eau ? | Solide, liquide, gazeux | Chaud, froid, tiède | Sucré, salé, amer | Clair, sombre, gris
-À quelle température l'eau gèle-t-elle ? | 0 °C | 100 °C | 10 °C | −20 °C
-À quelle température l'eau bout-elle (au niveau de la mer) ? | 100 °C | 50 °C | 0 °C | 200 °C
-Comment appelle-t-on le passage de l'eau liquide à la vapeur ? | La vaporisation (évaporation) | La fusion | La solidification | La condensation
-Comment appelle-t-on le passage de la glace à l'eau liquide ? | La fusion | La solidification | L'évaporation | La condensation
-De quoi une plante verte a-t-elle besoin pour fabriquer sa matière ? | De lumière, d'eau, d'air et de sels minéraux | De sucre et de sel | De terre seulement | D'obscurité
-Comment appelle-t-on un animal qui mange de la viande ? | Un carnivore | Un herbivore | Un omnivore | Un insectivore
-Comment appelle-t-on un animal qui mange des plantes ? | Un herbivore | Un carnivore | Un omnivore | Un prédateur
-L'être humain mange de tout : il est… | omnivore | carnivore | herbivore | granivore
-Combien de pattes a un insecte ? | 6 | 8 | 4 | 10
-Combien de pattes a une araignée ? | 8 | 6 | 10 | 4
-La baleine est un… | mammifère | poisson | reptile | amphibien
-Comment respire un poisson ? | Avec des branchies | Avec des poumons | Par la peau seulement | Il ne respire pas
-La grenouille, qui vit dans l'eau puis sur terre, est un… | amphibien | reptile | mammifère | poisson
-Comment s'appelle la transformation d'une chenille en papillon ? | La métamorphose | La germination | La digestion | La pollinisation
-Quel organe pompe le sang dans le corps ? | Le cœur | Les poumons | L'estomac | Le cerveau
-Quels organes permettent de respirer ? | Les poumons | Les reins | Le foie | Les intestins
-Combien d'os environ compte le squelette d'un adulte ? | 206 | 50 | 1 000 | 12
-Où commence la digestion ? | Dans la bouche | Dans les poumons | Dans le cœur | Dans les pieds
-Pourquoi faut-il se brosser les dents ? | Pour éviter les caries | Pour grandir | Pour mieux voir | Pour courir vite
-Quelle planète habitons-nous ? | La Terre | Mars | Vénus | Jupiter
-Quelle étoile éclaire la Terre ? | Le Soleil | La Lune | L'étoile Polaire | Mars
-Combien de temps met la Terre pour faire le tour du Soleil ? | Environ un an (365 jours) | Un jour | Un mois | Dix ans
-Combien de temps met la Terre pour tourner sur elle-même ? | Environ 24 heures | Une semaine | Un an | Une heure
-Pourquoi a-t-on le jour et la nuit ? | Parce que la Terre tourne sur elle-même | Parce que le Soleil s'éteint | Parce que la Lune cache le Soleil | Parce que les nuages bougent
-Quel est le satellite naturel de la Terre ? | La Lune | Le Soleil | Mars | Vénus
-Quel objet laisse passer le courant électrique ? | Une cuillère en métal | Une gomme | Un bâton de bois | Un verre
-Dans un circuit électrique, que faut-il pour qu'une ampoule s'allume ? | Un circuit fermé avec une pile | Un circuit ouvert | Seulement un fil | De l'eau
-Quelle énergie vient du vent ? | L'énergie éolienne | L'énergie solaire | L'énergie nucléaire | L'énergie fossile
-Quelle énergie vient du Soleil ? | L'énergie solaire | L'énergie éolienne | L'énergie hydraulique | Le charbon
-Le pétrole et le charbon sont des énergies… | non renouvelables (fossiles) | renouvelables | solaires | éoliennes
-Quel déchet va dans la poubelle de tri (recyclage) ? | Une bouteille en plastique | Une épluchure de pomme | Un mouchoir sale | Une couche
-Quelle matière un aimant attire-t-il ? | Le fer | Le bois | Le plastique | Le verre
-Qu'est-ce qu'un mélange qu'on peut séparer avec un filtre ? | De l'eau et du sable | De l'eau et du sucre dissous | De l'eau pure | Du jus filtré
-Le sucre mis dans l'eau finit par… | se dissoudre | flotter | brûler | geler
-Qu'est-ce qu'un fossile ? | Une trace d'un être vivant très ancien conservée dans la roche | Un métal précieux | Une plante vivante | Un nuage
-Comment appelle-t-on un ensemble d'êtres vivants et leur milieu (une mare, une forêt) ? | Un écosystème | Un fossile | Un minéral | Un continent
-Dans la chaîne alimentaire « herbe → lapin → renard », qui mange le lapin ? | Le renard | L'herbe | Personne | Le lapin
-Un robot obéit à… | un programme | ses envies | la météo | la musique
-Quel outil sert à mesurer une température ? | Le thermomètre | La balance | La règle | Le chronomètre
+Quels sont les trois états de l'eau ? | Solide, liquide, gazeux | Chaud, froid, tiède | Sucré, salé, amer | Clair, sombre, gris || L'eau existe en glace (solide), en eau (liquide) et en vapeur (gaz).
+À quelle température l'eau gèle-t-elle ? | 0 °C | 100 °C | 10 °C | −20 °C || L'eau pure gèle à 0 °C : c'est le zéro de l'échelle Celsius.
+À quelle température l'eau bout-elle (au niveau de la mer) ? | 100 °C | 50 °C | 0 °C | 200 °C || L'eau bout à 100 °C au niveau de la mer (un peu moins en montagne).
+Comment appelle-t-on le passage de l'eau liquide à la vapeur ? | La vaporisation (évaporation) | La fusion | La solidification | La condensation || Liquide → gaz : vaporisation (évaporation à l'air libre, ébullition quand ça bout).
+Comment appelle-t-on le passage de la glace à l'eau liquide ? | La fusion | La solidification | L'évaporation | La condensation || Solide → liquide : la fusion (la glace fond).
+De quoi une plante verte a-t-elle besoin pour fabriquer sa matière ? | De lumière, d'eau, d'air et de sels minéraux | De sucre et de sel | De terre seulement | D'obscurité || Avec la lumière, la plante fabrique sa matière à partir d'eau, de sels minéraux et du gaz carbonique de l'air.
+Comment appelle-t-on un animal qui mange de la viande ? | Un carnivore | Un herbivore | Un omnivore | Un insectivore || Carni- = viande, -vore = qui mange : un carnivore mange de la viande.
+Comment appelle-t-on un animal qui mange des plantes ? | Un herbivore | Un carnivore | Un omnivore | Un prédateur || Herbi- = herbe : un herbivore mange des végétaux.
+L'être humain mange de tout : il est… | omnivore | carnivore | herbivore | granivore || Omni- = tout : omnivore, qui mange à la fois des végétaux et des animaux.
+Combien de pattes a un insecte ? | 6 | 8 | 4 | 10 || Un insecte a 6 pattes et un corps en 3 parties (tête, thorax, abdomen).
+Combien de pattes a une araignée ? | 8 | 6 | 10 | 4 || L'araignée a 8 pattes : ce n'est pas un insecte, c'est un arachnide.
+La baleine est un… | mammifère | poisson | reptile | amphibien || La baleine respire de l'air avec des poumons et allaite ses petits : c'est un mammifère.
+Comment respire un poisson ? | Avec des branchies | Avec des poumons | Par la peau seulement | Il ne respire pas || Les branchies prennent le dioxygène dissous dans l'eau.
+La grenouille, qui vit dans l'eau puis sur terre, est un… | amphibien | reptile | mammifère | poisson || Amphibien = « double vie » : têtard dans l'eau, puis grenouille qui vit aussi sur terre.
+Comment s'appelle la transformation d'une chenille en papillon ? | La métamorphose | La germination | La digestion | La pollinisation || La métamorphose est un changement complet de forme : chenille, chrysalide, papillon.
+Quel organe pompe le sang dans le corps ? | Le cœur | Les poumons | L'estomac | Le cerveau || Le cœur est un muscle qui se contracte pour envoyer le sang dans tout le corps.
+Quels organes permettent de respirer ? | Les poumons | Les reins | Le foie | Les intestins || Les poumons font entrer l'air et passer le dioxygène dans le sang.
+Combien d'os environ compte le squelette d'un adulte ? | 206 | 50 | 1 000 | 12 || Un adulte a environ 206 os ; un bébé en a davantage, certains se soudent en grandissant.
+Où commence la digestion ? | Dans la bouche | Dans les poumons | Dans le cœur | Dans les pieds || Dans la bouche, les dents broient les aliments et la salive commence à les transformer.
+Pourquoi faut-il se brosser les dents ? | Pour éviter les caries | Pour grandir | Pour mieux voir | Pour courir vite || Le brossage enlève la plaque dentaire, où les bactéries attaquent l'émail et font des caries.
+Quelle planète habitons-nous ? | La Terre | Mars | Vénus | Jupiter || Nous habitons la Terre, troisième planète à partir du Soleil.
+Quelle étoile éclaire la Terre ? | Le Soleil | La Lune | L'étoile Polaire | Mars || Le Soleil est une étoile ; la Lune, elle, ne fait que renvoyer sa lumière.
+Combien de temps met la Terre pour faire le tour du Soleil ? | Environ un an (365 jours) | Un jour | Un mois | Dix ans || Un tour complet autour du Soleil dure environ 365 jours : c'est une année.
+Combien de temps met la Terre pour tourner sur elle-même ? | Environ 24 heures | Une semaine | Un an | Une heure || Un tour sur elle-même dure environ 24 heures : c'est une journée.
+Pourquoi a-t-on le jour et la nuit ? | Parce que la Terre tourne sur elle-même | Parce que le Soleil s'éteint | Parce que la Lune cache le Soleil | Parce que les nuages bougent || La Terre tourne sur elle-même : la moitié face au Soleil est dans le jour, l'autre dans la nuit.
+Quel est le satellite naturel de la Terre ? | La Lune | Le Soleil | Mars | Vénus || La Lune tourne autour de la Terre en environ 27 jours : c'est son satellite naturel.
+Quel objet laisse passer le courant électrique ? | Une cuillère en métal | Une gomme | Un bâton de bois | Un verre || Les métaux sont conducteurs ; le bois, le plastique, la gomme et le verre sont isolants.
+Dans un circuit électrique, que faut-il pour qu'une ampoule s'allume ? | Un circuit fermé avec une pile | Un circuit ouvert | Seulement un fil | De l'eau || Le courant ne circule que dans une boucle fermée, sans coupure, qui part d'une borne de la pile et revient à l'autre.
+Quelle énergie vient du vent ? | L'énergie éolienne | L'énergie solaire | L'énergie nucléaire | L'énergie fossile || Éole était le dieu des vents : l'énergie éolienne fait tourner les pales des éoliennes.
+Quelle énergie vient du Soleil ? | L'énergie solaire | L'énergie éolienne | L'énergie hydraulique | Le charbon || Les panneaux solaires transforment la lumière du Soleil en électricité ou en chaleur.
+Le pétrole et le charbon sont des énergies… | non renouvelables (fossiles) | renouvelables | solaires | éoliennes || Ils se sont formés en millions d'années : une fois brûlés, ils ne se renouvellent pas à notre échelle.
+Quel déchet va dans la poubelle de tri (recyclage) ? | Une bouteille en plastique | Une épluchure de pomme | Un mouchoir sale | Une couche || Les bouteilles en plastique se recyclent ; les épluchures vont au compost, mouchoirs et couches aux ordures.
+Quelle matière un aimant attire-t-il ? | Le fer | Le bois | Le plastique | Le verre || Un aimant attire le fer (et l'acier, le nickel), pas le bois, le plastique ni le verre.
+Qu'est-ce qu'un mélange qu'on peut séparer avec un filtre ? | De l'eau et du sable | De l'eau et du sucre dissous | De l'eau pure | Du jus filtré || Le filtre retient les grains de sable ; le sucre dissous, lui, passe avec l'eau.
+Le sucre mis dans l'eau finit par… | se dissoudre | flotter | brûler | geler || Le sucre se dissout : il se mélange à l'eau au point de devenir invisible, mais l'eau reste sucrée.
+Qu'est-ce qu'un fossile ? | Une trace d'un être vivant très ancien conservée dans la roche | Un métal précieux | Une plante vivante | Un nuage || Un fossile est le reste ou l'empreinte d'un être vivant ancien, conservé dans la roche.
+Comment appelle-t-on un ensemble d'êtres vivants et leur milieu (une mare, une forêt) ? | Un écosystème | Un fossile | Un minéral | Un continent || Écosystème = un milieu (eau, sol, climat) et les êtres vivants qui y vivent ensemble.
+Dans la chaîne alimentaire « herbe → lapin → renard », qui mange le lapin ? | Le renard | L'herbe | Personne | Le lapin || La flèche veut dire « est mangé par » : le lapin est mangé par le renard.
+Un robot obéit à… | un programme | ses envies | la météo | la musique || Un robot exécute un programme : une suite d'instructions écrites par une personne.
+Quel outil sert à mesurer une température ? | Le thermomètre | La balance | La règle | Le chronomètre || Le thermomètre mesure la température en degrés Celsius (°C).
 
 ### EMC
-Quelle est la devise de la République française ? | Liberté, Égalité, Fraternité | Travail, Famille, Patrie | Paix et Amour | Un pour tous, tous pour un
-Quel est l'hymne national de la France ? | La Marseillaise | L'Ode à la joie | Le Chant des partisans | Au clair de la lune
-Quelle figure symbolise la République française ? | Marianne | Jeanne d'Arc | Astérix | La reine
-Quel animal est un symbole de la France ? | Le coq | L'aigle | Le lion | L'ours
-Qui dirige la commune ? | Le maire | Le président de la République | Le directeur d'école | Le préfet de police
-Où vote-t-on pour les élections ? | Au bureau de vote | À la boulangerie | Au stade | À la piscine
-À partir de quel âge peut-on voter en France ? | 18 ans | 12 ans | 16 ans | 21 ans
-Que faire si un camarade est harcelé à l'école ? | En parler à un adulte | Ne rien dire | Rire avec les autres | Le filmer
-Quel numéro appeler pour les pompiers ? | 18 | 15 | 17 | 119
-Quel numéro appeler pour le SAMU ? | 15 | 18 | 17 | 3615
-Quel numéro appeler pour la police ? | 17 | 15 | 18 | 12
-Le règlement de l'école sert à… | bien vivre ensemble | punir sans raison | décorer la classe | remplacer les maîtres
-L'école en France est obligatoire de 3 à… | 16 ans | 10 ans | 12 ans | 20 ans
-Qu'est-ce que la laïcité à l'école ? | L'école respecte toutes les croyances et n'en impose aucune | On ne parle jamais de religion en histoire | Une seule religion est enseignée | On n'a pas le droit de croire
-Sur Internet, que ne faut-il jamais donner à un inconnu ? | Son adresse et son mot de passe | Son avis sur un film | Le nom de son animal | La couleur préférée
+Quelle est la devise de la République française ? | Liberté, Égalité, Fraternité | Travail, Famille, Patrie | Paix et Amour | Un pour tous, tous pour un || « Liberté, Égalité, Fraternité » est la devise inscrite sur les mairies et les écoles.
+Quel est l'hymne national de la France ? | La Marseillaise | L'Ode à la joie | Le Chant des partisans | Au clair de la lune || La Marseillaise, écrite en 1792, est l'hymne national depuis 1879.
+Quelle figure symbolise la République française ? | Marianne | Jeanne d'Arc | Astérix | La reine || Marianne, femme coiffée d'un bonnet phrygien, représente la République.
+Quel animal est un symbole de la France ? | Le coq | L'aigle | Le lion | L'ours || En latin, « gallus » veut dire à la fois coq et Gaulois : le coq est devenu un symbole de la France.
+Qui dirige la commune ? | Le maire | Le président de la République | Le directeur d'école | Le préfet de police || Le maire, élu par le conseil municipal, dirige la commune.
+Où vote-t-on pour les élections ? | Au bureau de vote | À la boulangerie | Au stade | À la piscine || On vote au bureau de vote, souvent installé dans une école ou une mairie, dans l'isoloir.
+À partir de quel âge peut-on voter en France ? | 18 ans | 12 ans | 16 ans | 21 ans || Depuis 1974, on peut voter dès 18 ans, l'âge de la majorité.
+Que faire si un camarade est harcelé à l'école ? | En parler à un adulte | Ne rien dire | Rire avec les autres | Le filmer || Il faut en parler à un adulte de confiance : le harcèlement ne s'arrête pas tout seul. Numéro gratuit : 3018.
+Quel numéro appeler pour les pompiers ? | 18 | 15 | 17 | 119 || 18 : les pompiers ; 15 : le SAMU ; 17 : la police ; 112 : le numéro d'urgence européen.
+Quel numéro appeler pour le SAMU ? | 15 | 18 | 17 | 3615 || 15 : le SAMU (urgence médicale) ; 18 : les pompiers ; 17 : la police.
+Quel numéro appeler pour la police ? | 17 | 15 | 18 | 12 || 17 : la police ; 15 : le SAMU ; 18 : les pompiers.
+Le règlement de l'école sert à… | bien vivre ensemble | punir sans raison | décorer la classe | remplacer les maîtres || Le règlement fixe les droits et les devoirs de chacun pour vivre ensemble et apprendre dans de bonnes conditions.
+L'école en France est obligatoire de 3 à… | 16 ans | 10 ans | 12 ans | 20 ans || L'instruction est obligatoire de 3 à 16 ans en France.
+Qu'est-ce que la laïcité à l'école ? | L'école respecte toutes les croyances et n'en impose aucune | On ne parle jamais de religion en histoire | Une seule religion est enseignée | On n'a pas le droit de croire || À l'école publique, chacun peut croire ou ne pas croire : l'école respecte toutes les convictions et n'en impose aucune.
+Sur Internet, que ne faut-il jamais donner à un inconnu ? | Son adresse et son mot de passe | Son avis sur un film | Le nom de son animal | La couleur préférée || Adresse et mot de passe sont des informations personnelles : un inconnu pourrait s'en servir contre toi.
 
 ### Français
-Combien y a-t-il de lettres dans l'alphabet ? | 26 | 24 | 28 | 30
-Quelles sont les voyelles ? | a, e, i, o, u, y | b, c, d, f, g | a, b, c, d, e | l, m, n, r, s
-Dans quel ordre alphabétique sont ces mots ? | arbre, bateau, chat, dent | chat, arbre, dent, bateau | dent, chat, bateau, arbre | bateau, arbre, chat, dent
-Quel mot est un synonyme de « content » ? | heureux | triste | fâché | fatigué
-Quel mot est le contraire de « grand » ? | petit | haut | large | immense
-Quel mot est le contraire de « rapide » ? | lent | vite | pressé | léger
-Quel mot est de la même famille que « terre » ? | terrain | tirer | taire | tarte
-Quel est le préfixe dans « défaire » ? | dé- | -faire | -ire | fai-
-Comment appelle-t-on le mot qui fait l'action dans la phrase ? | Le sujet | Le complément | L'adjectif | Le déterminant
-Dans « Le chat dort », quel est le sujet ? | Le chat | dort | Le | chat dort
-Dans « Les enfants jouent dans la cour », quel est le verbe ? | jouent | enfants | cour | dans
-Quelle phrase est interrogative ? | Viens-tu avec nous ? | Viens avec nous. | Quelle belle journée ! | Il vient avec nous.
-Quelle phrase est exclamative ? | Quelle belle journée ! | Quelle heure est-il ? | Il fait beau. | Ferme la porte.
-Quelle phrase est à la forme négative ? | Il ne mange pas. | Il mange. | Mange-t-il ? | Qu'il mange !
-Quel signe termine une question ? | ? | . | ! | ,
-Qui a écrit les Fables « Le Corbeau et le Renard » ? | Jean de La Fontaine | Charles Perrault | Victor Hugo | Molière
-Qui a écrit « Le Petit Chaperon rouge » (1697) ? | Charles Perrault | La Fontaine | Verne | Hergé
-Dans « La Cigale et la Fourmi », qui a chanté tout l'été ? | La cigale | La fourmi | Le corbeau | Le renard
-Quel déterminant convient : « ___ maison » ? | la | le | les | un
-Le mot « fleur » est… | féminin | masculin | pluriel | un verbe
+Combien y a-t-il de lettres dans l'alphabet ? | 26 | 24 | 28 | 30 || L'alphabet français compte 26 lettres, de A à Z.
+Quelles sont les voyelles ? | a, e, i, o, u, y | b, c, d, f, g | a, b, c, d, e | l, m, n, r, s || Les voyelles sont a, e, i, o, u et y ; les autres lettres sont des consonnes.
+Dans quel ordre alphabétique sont ces mots ? | arbre, bateau, chat, dent | chat, arbre, dent, bateau | dent, chat, bateau, arbre | bateau, arbre, chat, dent || On classe d'après la première lettre : a (arbre), b (bateau), c (chat), d (dent).
+Quel mot est un synonyme de « content » ? | heureux | triste | fâché | fatigué || Un synonyme a presque le même sens : content = heureux.
+Quel mot est le contraire de « grand » ? | petit | haut | large | immense || Le contraire (antonyme) de « grand » est « petit ».
+Quel mot est le contraire de « rapide » ? | lent | vite | pressé | léger || Le contraire de « rapide » est « lent » ; « vite » est un synonyme.
+Quel mot est de la même famille que « terre » ? | terrain | tirer | taire | tarte || « Terrain » est construit sur le radical « terr- » et garde le sens de terre.
+Quel est le préfixe dans « défaire » ? | dé- | -faire | -ire | fai- || Le préfixe se place devant le radical : dé- + faire ; il donne le sens contraire.
+Comment appelle-t-on le mot qui fait l'action dans la phrase ? | Le sujet | Le complément | L'adjectif | Le déterminant || Le sujet indique qui fait l'action ; on le trouve en demandant « Qui est-ce qui… ? » devant le verbe.
+Dans « Le chat dort », quel est le sujet ? | Le chat | dort | Le | chat dort || « Qui est-ce qui dort ? » : le chat. Le sujet est « Le chat ».
+Dans « Les enfants jouent dans la cour », quel est le verbe ? | jouent | enfants | cour | dans || Le verbe se conjugue : « jouent » change si on dit « jouaient » ou « joueront ».
+Quelle phrase est interrogative ? | Viens-tu avec nous ? | Viens avec nous. | Quelle belle journée ! | Il vient avec nous. || Une phrase interrogative pose une question et se termine par un point d'interrogation.
+Quelle phrase est exclamative ? | Quelle belle journée ! | Quelle heure est-il ? | Il fait beau. | Ferme la porte. || Une phrase exclamative exprime une émotion et se termine par un point d'exclamation.
+Quelle phrase est à la forme négative ? | Il ne mange pas. | Il mange. | Mange-t-il ? | Qu'il mange ! || La forme négative entoure le verbe avec « ne… pas » : il ne mange pas.
+Quel signe termine une question ? | ? | . | ! | , || Une question se termine par un point d'interrogation (?).
+Qui a écrit les Fables « Le Corbeau et le Renard » ? | Jean de La Fontaine | Charles Perrault | Victor Hugo | Molière || Jean de La Fontaine a écrit ses Fables au XVIIe siècle, sous Louis XIV.
+Qui a écrit « Le Petit Chaperon rouge » (1697) ? | Charles Perrault | La Fontaine | Verne | Hergé || Charles Perrault a publié ses Contes en 1697 (Cendrillon, Le Chat botté…).
+Dans « La Cigale et la Fourmi », qui a chanté tout l'été ? | La cigale | La fourmi | Le corbeau | Le renard || « La Cigale, ayant chanté tout l'été, se trouva fort dépourvue quand la bise fut venue. »
+Quel déterminant convient : « ___ maison » ? | la | le | les | un || « Maison » est un nom féminin singulier : on dit « la maison » (ou « une maison »).
+Le mot « fleur » est… | féminin | masculin | pluriel | un verbe || On dit « une fleur », « la fleur » : c'est un nom féminin.

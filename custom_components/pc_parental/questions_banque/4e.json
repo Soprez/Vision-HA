@@ -11,7 +11,8 @@
     "6",
     "9",
     "5"
-   ]
+   ],
+   "x": "2³ = 2 × 2 × 2 = 8 (et non 2 × 3 = 6)."
   },
   {
    "id": "02",
@@ -22,7 +23,8 @@
     "0,1",
     "−100",
     "0,001"
-   ]
+   ],
+   "x": "10⁻² = 1 ÷ 10² = 1 ÷ 100 = 0,01."
   },
   {
    "id": "03",
@@ -34,7 +36,8 @@
     "6 cm",
     "25 cm"
    ],
-   "img": "4e-a.png"
+   "img": "4e-a.png",
+   "x": "Pythagore : ?² = 3² + 4² = 9 + 16 = 25, donc ? = √25 = 5 cm."
   },
   {
    "id": "04",
@@ -45,7 +48,8 @@
     "au produit des deux autres côtés",
     "à la différence des deux autres côtés",
     "au double du plus petit côté"
-   ]
+   ],
+   "x": "C'est le théorème de Pythagore : hypoténuse² = côté1² + côté2²."
   },
   {
    "id": "05",
@@ -56,7 +60,8 @@
     "−12",
     "−7",
     "7"
-   ]
+   ],
+   "x": "Deux nombres négatifs : le produit est positif. 4 × 3 = 12, donc +12."
   },
   {
    "id": "06",
@@ -67,7 +72,8 @@
     "3/9",
     "1/2",
     "3/6"
-   ]
+   ],
+   "x": "Même dénominateur : 2/3 = 4/6 ; 4/6 + 1/6 = 5/6. On n'ajoute pas les dénominateurs."
   },
   {
    "id": "07",
@@ -78,7 +84,8 @@
     "x = 7",
     "x = 5,5",
     "x = 8"
-   ]
+   ],
+   "x": "On enlève 3 : 2x = 8, puis on divise par 2 : x = 4. Vérification : 2 × 4 + 3 = 11."
   },
   {
    "id": "08",
@@ -89,7 +96,8 @@
     "500",
     "50 000",
     "15"
-   ]
+   ],
+   "x": "10³ = 1 000, donc 5 × 1 000 = 5 000."
   },
   {
    "id": "09",
@@ -100,7 +108,8 @@
     "45 × 10³",
     "4,5 × 10³",
     "0,45 × 10⁵"
-   ]
+   ],
+   "x": "On écrit un nombre entre 1 et 10 : 4,5 ; la virgule a bougé de 4 rangs, donc × 10⁴."
   },
   {
    "id": "10",
@@ -111,7 +120,8 @@
     "60 €",
     "51 €",
     "50,10 €"
-   ]
+   ],
+   "x": "10 % de 50 € = 5 € ; 50 + 5 = 55 €."
   },
   {
    "id": "11",
@@ -122,7 +132,8 @@
     "côté opposé ÷ hypoténuse",
     "côté opposé ÷ côté adjacent",
     "hypoténuse ÷ côté adjacent"
-   ]
+   ],
+   "x": "« CAH » : Cosinus = Adjacent ÷ Hypoténuse."
   },
   {
    "id": "12",
@@ -133,7 +144,8 @@
     "36",
     "10",
     "14"
-   ]
+   ],
+   "x": "(8 + 12 + 16) ÷ 3 = 36 ÷ 3 = 12."
   },
   {
    "id": "13",
@@ -145,7 +157,8 @@
     "6",
     "1/3"
    ],
-   "img": "4e-b.png"
+   "img": "4e-b.png",
+   "x": "La droite passe par le point (2 ; 6) : y = coefficient × x, donc coefficient = 6 ÷ 2 = 3."
   },
   {
    "id": "14",
@@ -156,7 +169,8 @@
     "futur simple",
     "imparfait",
     "passé simple"
-   ]
+   ],
+   "x": "Après « si » + imparfait, on met le conditionnel présent : je lirais."
   },
   {
    "id": "15",
@@ -167,7 +181,8 @@
     "Indicatif",
     "Impératif",
     "Conditionnel"
-   ]
+   ],
+   "x": "« Il faut que » est toujours suivi du subjonctif : que tu viennes."
   },
   {
    "id": "16",
@@ -178,7 +193,8 @@
     "Émile Zola",
     "Honoré de Balzac",
     "Molière"
-   ]
+   ],
+   "x": "Victor Hugo publie Les Misérables en 1862."
   },
   {
    "id": "17",
@@ -189,7 +205,8 @@
     "une conjonction de coordination",
     "une préposition",
     "un adverbe"
-   ]
+   ],
+   "x": "Qui, que, quoi, dont, où, lequel… sont des pronoms relatifs : ils introduisent la relative."
   },
   {
    "id": "18",
@@ -200,7 +217,8 @@
     "La souris mange le chat",
     "Le chat est mangé par la souris",
     "La souris a mangé le chat"
-   ]
+   ],
+   "x": "Au passif, le COD (la souris) devient sujet et le sujet devient complément d'agent avec « par »."
   },
   {
    "id": "19",
@@ -211,7 +229,8 @@
     "Le Cid",
     "Candide",
     "Germinal"
-   ]
+   ],
+   "x": "Le Bourgeois gentilhomme est de Molière ; Le Cid est de Corneille, Candide de Voltaire, Germinal de Zola."
   },
   {
    "id": "20",
@@ -222,7 +241,8 @@
     "Gagner une partie de cartes",
     "Coudre très vite",
     "Abandonner une partie"
-   ]
+   ],
+   "x": "L'expression vient d'un jeu où l'on récupérait son épingle : s'en sortir habilement, sans perte."
   },
   {
    "id": "21",
@@ -233,7 +253,8 @@
     "1792",
     "1815",
     "1848"
-   ]
+   ],
+   "x": "La Révolution commence en 1789 avec les États généraux et la prise de la Bastille."
   },
   {
    "id": "22",
@@ -244,7 +265,8 @@
     "Louis XVI",
     "Napoléon III",
     "Charles X"
-   ]
+   ],
+   "x": "Napoléon Bonaparte devient empereur en 1804 ; Napoléon III, son neveu, en 1852."
   },
   {
    "id": "23",
@@ -255,7 +277,8 @@
     "1793",
     "1804",
     "1848"
-   ]
+   ],
+   "x": "La Déclaration des droits de l'homme et du citoyen est adoptée le 26 août 1789."
   },
   {
    "id": "24",
@@ -266,7 +289,8 @@
     "1794",
     "1815",
     "1905"
-   ]
+   ],
+   "x": "Aboli en 1794 puis rétabli en 1802, l'esclavage est définitivement aboli en 1848."
   },
   {
    "id": "25",
@@ -277,7 +301,8 @@
     "La France",
     "L'Allemagne",
     "Les États-Unis"
-   ]
+   ],
+   "x": "La révolution industrielle commence au Royaume-Uni à la fin du XVIIIe siècle (charbon, machine à vapeur)."
   },
   {
    "id": "26",
@@ -288,7 +313,8 @@
     "Un petit village rural",
     "Une région agricole",
     "Un pays d'outre-mer"
-   ]
+   ],
+   "x": "Métropole = « ville mère » : une grande ville qui concentre population, emplois et pouvoirs."
   },
   {
    "id": "27",
@@ -299,7 +325,8 @@
     "CO₂",
     "O₂",
     "H₂O₂"
-   ]
+   ],
+   "x": "L'eau : 2 atomes d'hydrogène et 1 atome d'oxygène, H₂O (H₂O₂ est l'eau oxygénée)."
   },
   {
    "id": "28",
@@ -310,7 +337,8 @@
     "Le volt",
     "L'ampère",
     "Le watt"
-   ]
+   ],
+   "x": "La résistance se mesure en ohms (Ω)."
   },
   {
    "id": "29",
@@ -321,7 +349,8 @@
     "300 km/s",
     "3 000 km/s",
     "30 000 km/s"
-   ]
+   ],
+   "x": "La lumière parcourt environ 300 000 km chaque seconde dans le vide."
   },
   {
    "id": "30",
@@ -332,7 +361,8 @@
     "I = R × U",
     "R = U × I",
     "U = R ÷ I"
-   ]
+   ],
+   "x": "Loi d'Ohm : U = R × I (tension = résistance × intensité)."
   },
   {
    "id": "31",
@@ -343,7 +373,8 @@
     "À transporter le dioxygène",
     "À faire coaguler le sang",
     "À digérer les aliments"
-   ]
+   ],
+   "x": "Les globules blancs défendent l'organisme contre les microbes ; les globules rouges transportent le dioxygène."
   },
   {
    "id": "32",
@@ -354,7 +385,8 @@
     "has",
     "am",
     "did"
-   ]
+   ],
+   "x": "Present perfect : have (avec I) + participe passé : I have already eaten."
   },
   {
    "id": "33",
@@ -365,7 +397,8 @@
     "the goodest",
     "the better",
     "the most good"
-   ]
+   ],
+   "x": "« good » est irrégulier : good, better, the best."
   },
   {
    "id": "34",
@@ -376,7 +409,8 @@
     "le passé",
     "le futur",
     "la permission"
-   ]
+   ],
+   "x": "« must » exprime l'obligation : tu dois porter un casque."
   },
   {
    "id": "35",
@@ -387,7 +421,8 @@
     "I'm hungry",
     "I'm tired",
     "I'm happy"
-   ]
+   ],
+   "x": "scared = effrayé : I'm scared = j'ai peur ; hungry = faim, tired = fatigué."
   }
  ]
 }

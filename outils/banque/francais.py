@@ -152,9 +152,11 @@ def _deuxieme(rad: str) -> dict[str, tuple[str, ...]]:
     }
 
 
-for _v in ("chanter", "jouer", "parler", "regarder", "danser", "porter", "tomber", "dessiner"):
+_PREMIER = ("chanter", "jouer", "parler", "regarder", "danser", "porter", "tomber", "dessiner")
+_DEUXIEME = ("finir", "choisir", "grandir", "réussir", "remplir", "bondir")
+for _v in _PREMIER:
     CONJ[_v] = _premier(_v[:-2], _v)
-for _v in ("finir", "choisir", "grandir", "réussir", "remplir", "bondir"):
+for _v in _DEUXIEME:
     CONJ[_v] = _deuxieme(_v[:-2])
 # « tomber » se conjugue avec être aux temps composés.
 CONJ["tomber"]["passé composé"] = ("je suis tombé", "tu es tombé", "il est tombé", "nous sommes tombés", "vous êtes tombés", "ils sont tombés")
@@ -193,7 +195,7 @@ def conjugaisons(niveau: str) -> list[Q]:
             continue
         pers = PERS[i]
         au = "à l'" if t == "imparfait" else "au "
-        sortie.append(Q(f"Conjugue « {verbe} » {au}{t} avec « {pers} ».", bon, autres[:3]))
+        sortie.append(Q(f"Conjugue « {verbe} » {au}{t} avec « {pers} ».", bon, autres[:3], x=_x_conj(verbe, t)))
     # Reconnaître le temps d'une forme.
     for _ in range(COMBIEN[niveau] // 3):
         verbe = r.choice(sorted(CONJ))
@@ -208,7 +210,7 @@ def conjugaisons(niveau: str) -> list[Q]:
         faux = [x for x in ("présent", "imparfait", "futur", "passé composé", "passé simple", "conditionnel présent",
                             "subjonctif présent") if x != t]
         r.shuffle(faux)
-        sortie.append(Q(q, t, faux[:3]))
+        sortie.append(Q(q, t, faux[:3], x=f"{INDICE_TEMPS[t]} « {forme} » est donc {AU[t]}{t}."))
     return sortie
 
 
@@ -287,7 +289,7 @@ def homophones(niveau: str) -> list[Q]:
             if "…" in phrase and "___" not in phrase:  # é / er : la forme entière
                 base = phrase[phrase.index("(") + 1:phrase.index("…")]
                 choix = [base + x for x in ("er", "é", "ée", "ez", "ais") if base + x != bon][:3]
-                sortie.append(Q(f"Complète : « {phrase} »", bon, choix))
+                sortie.append(Q(f"Complète : « {phrase} »", bon, choix, x=_x_er(phrase, bon)))
                 continue
             choix = [g for g in groupe if g.lower() != bon.lower()]
             if bon[0].isupper():
@@ -297,7 +299,7 @@ def homophones(niveau: str) -> list[Q]:
                            "ont": "ons", "ou": "oû", "où": "oû", "ces": "c'est", "ses": "c'est", "ce": "ceux",
                            "se": "ceux", "leur": "leure", "leurs": "leures", "c'est": "sait", "s'est": "sait"}.get(bon.lower(), "…")]
                 choix = list(dict.fromkeys(c for c in choix if c.lower() != bon.lower()))
-            sortie.append(Q(f"Complète : « {phrase} »", bon, choix[:3]))
+            sortie.append(Q(f"Complète : « {phrase} »", bon, choix[:3], x=_x_homophone(bon, phrase)))
     return sortie
 
 
@@ -360,18 +362,134 @@ def mots(niveau: str) -> list[Q]:
     sortie = []
     tranche = {"cm1": slice(0, 12), "cm2": slice(8, 22), "6e": slice(12, 25), "5e": slice(0, 25), "4e": slice(5, 25), "3e": slice(0, 25)}[niveau]
     for sing, plur, faux in PLURIELS[tranche]:
-        sortie.append(Q(f"Quel est le pluriel de « {sing} » ?", plur, faux))
+        sortie.append(Q(f"Quel est le pluriel de « {sing} » ?", plur, faux, x=X_PLURIEL[sing]))
     if niveau in ("cm1", "cm2", "6e"):
         for m, f, faux in FEMININS:
-            sortie.append(Q(f"Quel est le féminin de « {m} » ?", f, faux))
+            sortie.append(Q(f"Quel est le féminin de « {m} » ?", f, faux, x=X_FEMININ[m]))
     debut = {"cm1": 15, "cm2": 21}.get(niveau, len(CLASSES))
     for mot, nature in CLASSES[:debut]:
         if niveau == "cm1" and nature in ("conjonction de coordination", "préposition", "pronom"):
             continue
         faux = [n for n in NATURES if n != nature]
         r.shuffle(faux)
-        sortie.append(Q(f"Quelle est la classe (nature) du mot « {mot} » ?", nature, faux[:3]))
+        sortie.append(Q(f"Quelle est la classe (nature) du mot « {mot} » ?", nature, faux[:3], x=f"« {mot.split(' (')[0]} » : {X_NATURE[nature]}"))
     return sortie
+
+
+# ------------------------------------------------------------------ explications (« pourquoi »)
+
+AU = {t: ("à l'" if t == "imparfait" else "au ") for t in ("présent", "imparfait", "futur", "passé composé", "passé simple",
+                                                        "conditionnel présent", "subjonctif présent")}
+INDICE_TEMPS = {
+    "présent": "Au présent, la terminaison ne porte ni -ait (imparfait) ni -r- devant la terminaison (futur).",
+    "imparfait": "Les terminaisons -ais, -ais, -ait, -ions, -iez, -aient sont celles de l'imparfait.",
+    "futur": "Au futur, on entend le -r- de l'infinitif avant la terminaison (-ai, -as, -a, -ons, -ez, -ont).",
+    "passé composé": "Le passé composé a deux mots : l'auxiliaire avoir ou être au présent et le participe passé.",
+    "passé simple": "Le passé simple, temps du récit, a des terminaisons en -a, -âmes, -èrent ou -it, -îmes, -irent, -ut…",
+    "conditionnel présent": "Le conditionnel présent = le -r- du futur + les terminaisons de l'imparfait (-ais, -ait, -aient…).",
+    "subjonctif présent": "Le subjonctif présent se reconnaît à « que » devant et aux terminaisons -e, -es, -e, -ions, -iez, -ent.",
+}
+
+
+def _x_conj(verbe: str, t: str) -> str:
+    formes = CONJ[verbe][t]
+    groupe = ("1er groupe" if verbe in _PREMIER else "2e groupe" if verbe in _DEUXIEME
+              else "verbe irrégulier, à apprendre")
+    au = "à l'" if t == "imparfait" else "au "
+    return f"« {verbe} » ({groupe}) {au}{t} : {', '.join(formes)}."
+
+
+def _x_er(phrase: str, bon: str) -> str:
+    if bon.endswith("er"):
+        return "Après une préposition (à, de…) ou un autre verbe conjugué (va, dois, faut), on met l'infinitif : on peut le remplacer par « mordre »."
+    if phrase.startswith("Elle est"):
+        return "Participe passé avec être : il s'accorde avec le sujet (« elle » est féminin), d'où « -ée ». On peut dire « elle est mordue »."
+    return "Après l'auxiliaire avoir (a, avons…), on met le participe passé en -é : on peut le remplacer par « mordu »."
+
+
+_X_HOMO = {
+    "a": "« a » est le verbe avoir : on peut dire « avait » à la place.",
+    "à": "« à » est une préposition : on ne peut pas dire « avait » à la place.",
+    "est": "« est » est le verbe être : on peut dire « était » à la place.",
+    "et": "« et » relie deux mots ou deux phrases : on peut dire « et puis » à la place.",
+    "sont": "« sont » est le verbe être au pluriel : on peut dire « étaient ».",
+    "son": "« son » est un déterminant possessif (le sien) : on peut dire « mon » à la place.",
+    "ont": "« ont » est le verbe avoir au pluriel : on peut dire « avaient ».",
+    "on": "« on » est un pronom sujet : on peut le remplacer par « il ».",
+    "ses": "« ses » veut dire « les siens » (possessif) : on peut dire « mes » ou « ses propres ».",
+    "ces": "« ces » montre quelque chose (démonstratif) : on peut dire « ces … -là ».",
+    "ou": "« ou » marque un choix : on peut dire « ou bien ».",
+    "où": "« où » (avec un accent) indique le lieu : on ne peut pas dire « ou bien ».",
+    "ce": "« ce » est un déterminant devant un nom (ce chien-là) : on peut dire « ce … -là ».",
+    "se": "« se » est un pronom devant un verbe (se laver) : on peut le remplacer par « me » (je me lave).",
+    "leur": "Devant un nom singulier, « leur » reste au singulier ; devant un verbe, « leur » (= à eux) ne prend jamais de s.",
+    "leurs": "Devant un nom pluriel (plusieurs objets), le possessif « leurs » prend un s.",
+    "c'est": "« c'est » = « cela est » : on peut dire « cela est ».",
+    "s'est": "« s'est » vient d'un verbe pronominal (se tromper, se cacher) : on peut dire « je me suis… ».",
+    "quand": "« quand » marque le temps : on peut dire « lorsque » ou « à quel moment ».",
+    "quant": "« quant à » veut dire « en ce qui concerne ».",
+    "qu'en": "« qu'en » = « que » + « en » : « il ne sort qu'en été » = seulement en été.",
+    "peut": "« peut » est le verbe pouvoir avec il/elle : on peut dire « pouvait ».",
+    "peux": "« peux » est le verbe pouvoir avec je ou tu : on peut dire « pouvais ».",
+    "peu": "« peu » veut dire « pas beaucoup » : on ne peut pas dire « pouvait ».",
+}
+
+
+def _x_homophone(bon: str, phrase: str) -> str:
+    return _X_HOMO[bon.lower()] + " « " + phrase.replace("___", bon) + " »"
+
+
+X_PLURIEL = {
+    "un cheval": "Les noms en -al font leur pluriel en -aux : un cheval, des chevaux.",
+    "un journal": "Les noms en -al font leur pluriel en -aux : un journal, des journaux.",
+    "un bijou": "Sept noms en -ou prennent un x : bijou, caillou, chou, genou, hibou, joujou, pou.",
+    "un chou": "Sept noms en -ou prennent un x : bijou, caillou, chou, genou, hibou, joujou, pou.",
+    "un caillou": "Sept noms en -ou prennent un x : bijou, caillou, chou, genou, hibou, joujou, pou.",
+    "un genou": "Sept noms en -ou prennent un x : bijou, caillou, chou, genou, hibou, joujou, pou.",
+    "un hibou": "Sept noms en -ou prennent un x : bijou, caillou, chou, genou, hibou, joujou, pou.",
+    "un clou": "Les noms en -ou prennent un s, sauf les sept en x (bijou, caillou, chou, genou, hibou, joujou, pou).",
+    "un trou": "Les noms en -ou prennent un s, sauf les sept en x (bijou, caillou, chou, genou, hibou, joujou, pou).",
+    "un bateau": "Les noms en -eau prennent un x au pluriel : des bateaux.",
+    "un jeu": "Les noms en -eu prennent un x au pluriel (sauf pneu, bleu, émeu) : des jeux.",
+    "un pneu": "« pneu » fait partie des exceptions en -eu qui prennent un s (pneu, bleu, émeu).",
+    "un bal": "Quelques noms en -al prennent un s : bal, carnaval, chacal, festival, récital, régal.",
+    "un festival": "Quelques noms en -al prennent un s : bal, carnaval, chacal, festival, récital, régal.",
+    "un travail": "Quelques noms en -ail font -aux : bail, corail, émail, soupirail, travail, vitrail, vantail.",
+    "un œil": "Pluriel irrégulier à retenir : un œil, des yeux.",
+    "un ciel": "Pluriel irrégulier : un ciel, des cieux (on dit « des ciels » seulement en peinture).",
+    "un nez": "Les noms terminés par s, x ou z ne changent pas au pluriel : des nez.",
+    "une souris": "Les noms terminés par s, x ou z ne changent pas au pluriel : des souris.",
+    "un gâteau": "Les noms en -eau prennent un x au pluriel : des gâteaux.",
+    "un feu": "Les noms en -eu prennent un x au pluriel (sauf pneu, bleu, émeu) : des feux.",
+    "un landau": "Exception : les noms en -au prennent un x, sauf landau et sarrau qui prennent un s.",
+    "un vitrail": "Quelques noms en -ail font -aux : bail, corail, émail, soupirail, travail, vitrail, vantail.",
+    "un détail": "La plupart des noms en -ail prennent simplement un s : des détails.",
+    "un prix": "Les noms terminés par s, x ou z ne changent pas au pluriel : des prix.",
+}
+X_FEMININ = {
+    "un acteur": "Beaucoup de noms en -teur font -trice au féminin : acteur, actrice.",
+    "un chanteur": "Les noms en -eur tirés d'un verbe (chanter) font souvent -euse : chanteuse.",
+    "un lion": "Les noms en -on doublent le n et prennent un e : lionne.",
+    "un boulanger": "Les noms en -er font -ère au féminin : boulangère.",
+    "un roi": "Féminin d'un autre mot, à apprendre : un roi, une reine.",
+    "un coq": "Pour certains animaux, le féminin est un autre mot : le coq et la poule.",
+    "un cheval": "Pour certains animaux, le féminin est un autre mot : le cheval et la jument.",
+    "un directeur": "Beaucoup de noms en -teur font -trice au féminin : directeur, directrice.",
+    "un sportif": "Les mots en -f font -ve au féminin : sportive (comme neuf, neuve).",
+    "un loup": "Féminin particulier, à apprendre : un loup, une louve.",
+    "un héros": "Féminin particulier, à apprendre : un héros, une héroïne.",
+    "un prince": "Certains noms prennent -esse au féminin : princesse (comme maître, maîtresse).",
+}
+X_NATURE = {
+    "nom": "c'est un nom, on peut mettre un déterminant devant (le, une, mon…).",
+    "verbe": "c'est un verbe : il se conjugue (je…, tu…, il…).",
+    "adjectif": "c'est un adjectif : il précise un nom et s'accorde avec lui (un … chat, une … fleur).",
+    "adverbe": "c'est un adverbe : invariable, il précise un verbe, un adjectif ou un autre adverbe.",
+    "préposition": "c'est une préposition : invariable, elle introduit un complément (à, dans, par, pour, en, vers, avec, de, sans, sous…).",
+    "conjonction de coordination": "c'est une conjonction de coordination : mais, ou, et, donc, or, ni, car.",
+    "déterminant": "c'est un déterminant : il se place devant le nom et indique son genre et son nombre.",
+    "pronom": "c'est un pronom : il remplace un nom (il, nous, leur, celui-ci…).",
+}
 
 
 def generer(niveau: str) -> list[Q]:

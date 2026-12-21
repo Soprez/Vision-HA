@@ -58,7 +58,8 @@ TEXTE_MAX = 300
 CHOIX_MAX = 5           # mauvais choix d'un QCM (plus la bonne réponse)
 IMAGE_MAX = 150_000     # octets d'une image (PNG ou JPEG)
 PART_TABLES = 0.25      # part des tables quand il y a aussi d'autres questions
-POIDS_THEME_MAX = 150   # poids d'un thème au tirage : son nombre de questions, plafonné
+POIDS_THEME_MAX = 150
+EXPLICATION_MAX = 300  # le « pourquoi » d'une réponse, montré après la correction   # poids d'un thème au tirage : son nombre de questions, plafonné
 NOM_IMAGE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,47}\.(png|jpg)$")
 DOSSIER_INTEGREE = Path(__file__).parent / "questions_banque"
 
@@ -176,11 +177,12 @@ def _liste(brut: Any, permis: tuple[str, ...] | None = None) -> list[str]:
 
 
 def ajouter(store, question: str, reponses: Any, niveaux: Any = (), personnes: Any = (), qid: str = "",
-            faux: Any = (), image: str = "", theme: str = "") -> str:
+            faux: Any = (), image: str = "", theme: str = "", explication: str = "") -> str:
     """Ajoute (ou remplace, `qid` donné) une question saisie. Rend son identifiant. ValueError(champ) si refusé.
 
     `faux` : les mauvais choix d'un QCM (la question se pose alors avec des boutons) ; `image` : le nom d'une image
-    de la banque intégrée ou envoyée par l'administrateur ; `theme` : une étiquette (« Maths »).
+    de la banque intégrée ou envoyée par l'administrateur ; `theme` : une étiquette (« Maths ») ; `explication` : le
+    « pourquoi » montré après la réponse.
     """
     question = " ".join(str(question or "").split())[:TEXTE_MAX]
     if not question:
@@ -207,6 +209,9 @@ def ajouter(store, question: str, reponses: Any, niveaux: Any = (), personnes: A
     theme = " ".join(str(theme or "").split())[:40]
     if theme:
         fiche["theme"] = theme
+    explication = " ".join(str(explication or "").split())[:EXPLICATION_MAX]
+    if explication:
+        fiche["explication"] = explication
     for i, q in enumerate(banque):
         if q["id"] == fiche["id"]:
             fiche["actif"] = q.get("actif", True)
@@ -235,7 +240,7 @@ def activer(store, qid: str, actif: bool) -> bool:
     return False
 
 
-CSV_COLONNES = ("niveaux", "personnes", "question", "reponses", "faux", "image", "theme")
+CSV_COLONNES = ("niveaux", "personnes", "question", "reponses", "faux", "image", "theme", "explication")
 
 
 def exporter(store) -> str:
@@ -246,7 +251,7 @@ def exporter(store) -> str:
     for q in donnees(store)["banque"]:
         w.writerow(["|".join(q.get("niveaux") or []), "|".join(q.get("personnes") or []), q["question"],
                     "|".join(q.get("reponses") or []), "|".join(q.get("faux") or []), q.get("image") or "",
-                    q.get("theme") or ""])
+                    q.get("theme") or "", q.get("explication") or ""])
     return sortie.getvalue()
 
 
@@ -264,9 +269,10 @@ def importer(store, texte: str, remplacer: bool = False) -> tuple[int, list[int]
     for n, ligne in enumerate(lignes, start=decalage):
         if not any(c.strip() for c in ligne):
             continue
-        ligne = (ligne + [""] * 7)[:7]
+        ligne = (ligne + [""] * 8)[:8]
         try:
-            ajouter(store, ligne[2], ligne[3], ligne[0], ligne[1], faux=ligne[4], image=ligne[5], theme=ligne[6])
+            ajouter(store, ligne[2], ligne[3], ligne[0], ligne[1], faux=ligne[4], image=ligne[5], theme=ligne[6],
+                    explication=ligne[7])
             ajoutees += 1
         except ValueError:
             refusees.append(n)
@@ -277,6 +283,26 @@ def _generees(niveau: str) -> list[tuple[str, str, list[str]]]:
     """Les tables de multiplication du niveau : [(id, texte, réponses)]."""
     tables, plus_grand = _TABLES.get(niveau, _TABLES_GRANDS)
     return [(f"x{a}x{b}", f"{a} × {b}", [str(a * b)]) for a in tables for b in range(1, plus_grand + 1)]
+
+
+def _x_table(a: int, b: int) -> str:
+    """Le « pourquoi » d'un produit des tables : une façon de le retrouver."""
+    p = a * b
+    if 1 in (a, b):
+        return f"Multiplier par 1 ne change rien : {a} × {b} = {p}."
+    if 10 in (a, b):
+        return f"Multiplier par 10, c'est ajouter un zéro : {a} × {b} = {p}."
+    if 9 in (a, b):
+        n = b if a == 9 else a
+        return f"9 fois, c'est 10 fois moins 1 fois : {n} × 10 − {n} = {n * 10} − {n} = {p}."
+    if 5 in (a, b):
+        n = b if a == 5 else a
+        return f"5 fois, c'est la moitié de 10 fois : {n} × 10 = {n * 10}, et la moitié fait {p}."
+    if 2 in (a, b):
+        n = b if a == 2 else a
+        return f"2 fois, c'est le double : {n} + {n} = {p}."
+    g, k = max(a, b), min(a, b)
+    return f"{k} × {g} = {g} × {k - 1} + {g} = {g * (k - 1)} + {g} = {p} (et {a} × {b} = {b} × {a})."
 
 
 _INTEGREE: dict[str, list[dict[str, Any]]] | None = None
@@ -307,7 +333,7 @@ def charger_integree(dossier_admin: str | Path | None = None) -> None:
             sortie.append({"id": f"i-{niveau}-{q['id']}", "texte": str(q["q"]), "reponses": [str(r) for r in reps],
                            "faux": [str(x) for x in q.get("faux") or []][:CHOIX_MAX], "image": str(q.get("img") or ""),
                            "theme": str(q.get("theme") or brut.get("theme") or ""), "groupe": "banque",
-                           "niveau": niveau})
+                           "niveau": niveau, "explication": str(q.get("x") or "")[:EXPLICATION_MAX]})
     for dossier in (DOSSIER_INTEGREE / "images", Path(dossier_admin) if dossier_admin else None):
         if dossier is None or not dossier.is_dir():
             continue
@@ -354,9 +380,9 @@ def niveaux_vus(niveau: str, revision: bool) -> list[str]:
 
 
 def _fiche(qid: str, texte: str, reps: list[str], faux=(), image_nom: str = "", theme: str = "",
-           groupe: str = "banque", niveau: str = "") -> dict[str, Any]:
+           groupe: str = "banque", niveau: str = "", explication: str = "") -> dict[str, Any]:
     return {"id": qid, "texte": texte, "reponses": list(reps), "faux": list(faux or []), "image": image_nom or "",
-            "theme": theme or "", "groupe": groupe, "niveau": niveau}
+            "theme": theme or "", "groupe": groupe, "niveau": niveau, "explication": explication or ""}
 
 
 def reserve(store, personne: str) -> list[dict[str, Any]]:
@@ -366,14 +392,16 @@ def reserve(store, personne: str) -> list[dict[str, Any]]:
         return []
     niveaux = niveaux_vus(r["niveau"], bool(r.get("revision")))
     sortie = [_fiche(q["id"], q["question"], q["reponses"], q.get("faux"), q.get("image", ""), q.get("theme", ""),
-                     niveau=next((n for n in niveaux if n in (q.get("niveaux") or [])), r["niveau"]))
+                     niveau=next((n for n in niveaux if n in (q.get("niveaux") or [])), r["niveau"]),
+                     explication=q.get("explication", ""))
               for q in donnees(store)["banque"]
               if q.get("actif", True) and (set(niveaux) & set(q.get("niveaux") or []) or personne in (q.get("personnes") or []))]
     if r.get("integree", True):
         for n in niveaux:
             sortie += integree(n)  # fiches déjà prêtes (niveau compris, lecture seule) : pas de copie par question
     if r.get("tables", True):
-        sortie += [_fiche(i, t, reps, groupe="tables", niveau=r["niveau"]) for i, t, reps in _generees(r["niveau"])]
+        sortie += [_fiche(i, t, reps, groupe="tables", niveau=r["niveau"], explication=_x_table(*map(int, i[1:].split("x"))))
+                   for i, t, reps in _generees(r["niveau"])]
     return sortie
 
 
@@ -421,7 +449,7 @@ def _tirer(store, personne: str, serie: dict[str, Any], maintenant: float) -> di
         _ALEA.shuffle(choix)
     serie["question"] = {"jeton": secrets.token_urlsafe(12), "id": q["id"], "texte": q["texte"], "attendu": q["reponses"],
                          "pose": maintenant, "choix": choix, "image": q["image"], "theme": q["theme"],
-                          "niveau": q.get("niveau") or "", "groupe": q["groupe"]}
+                          "niveau": q.get("niveau") or "", "groupe": q["groupe"], "explication": q.get("explication") or ""}
     return serie["question"]
 
 
@@ -466,7 +494,7 @@ def commencer(store, personne: str, maintenant: float, jour: str, possible: str 
 
 
 def repondre(store, personne: str, jeton: str, reponse: Any, maintenant: float, jour: str) -> dict[str, Any]:
-    """Corrige une réponse. Rend {"juste", "attendu", "fin": None|"gagne", "serie"}.
+    """Corrige une réponse. Rend {"juste", "attendu", "explication", "fin": None|"gagne", "serie"}.
 
     "gagne" : l'appelant donne le temps (`accorder`). Refus("jeton"/"trop_vite"/"expiree") si la réponse n'est pas lue.
     """
@@ -503,7 +531,8 @@ def repondre(store, personne: str, jeton: str, reponse: Any, maintenant: float, 
             s["gagnees"] = int(s.get("gagnees") or 0) + 1
     else:
         _tirer(store, personne, serie, maintenant)
-    return {"juste": juste, "attendu": attendu[0] if attendu else "", "expiree": ecoule > DELAI_MAX,
+    return {"juste": juste, "attendu": attendu[0] if attendu else "", "explication": q.get("explication") or "",
+            "expiree": ecoule > DELAI_MAX,
             "fin": fin, "serie": serie if not fin else {"bonnes": serie["bonnes"], "erreurs": serie["erreurs"]}}
 
 

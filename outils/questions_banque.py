@@ -20,6 +20,7 @@ from banque import cours, figures, francais, langues, maths  # noqa: E402
 DOSSIER = Path(__file__).resolve().parent.parent / "custom_components" / "pc_parental" / "questions_banque"
 NIVEAUX = ("cm1", "cm2", "6e", "5e", "4e", "3e")
 TEXTE_MAX = 300
+EXPLICATION_MAX = 300
 
 # (préfixe des identifiants, nom du fichier, thème par défaut, générateur(niveau) -> [Q])
 SOURCES = [
@@ -44,6 +45,8 @@ def verifier(niveau: str, nom: str, questions) -> list[str]:
         faux = [f for f in q.faux if f]
         if q.r in faux or len(set(faux)) != len(faux) or len(faux) < 2:
             erreurs.append(f"{niveau}/{nom} : choix incorrects pour « {q.q} » : {q.r!r} / {faux!r}")
+        if not q.x or len(q.x) > EXPLICATION_MAX:
+            erreurs.append(f"{niveau}/{nom} : explication absente ou trop longue pour « {q.q[:60]} »")
         if not q.q or not q.r or len(q.q) > TEXTE_MAX:
             erreurs.append(f"{niveau}/{nom} : texte vide ou trop long « {q.q[:60]} »")
     return erreurs
@@ -65,6 +68,7 @@ def main() -> int:
                     fiche["img"] = q.img
                 if q.theme and q.theme != theme:
                     fiche["theme"] = q.theme
+                fiche["x"] = q.x
                 lignes.append(json.dumps(fiche, ensure_ascii=False, separators=(",", ":")))
             sorties[f"{niveau}-{nom}.json"] = (
                 '{"niveau":"%s","theme":"%s","source":"Banque intégrée de Vision (outils/questions_banque.py)",'

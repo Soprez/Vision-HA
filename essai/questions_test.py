@@ -116,7 +116,7 @@ def test_banque_saisie_csv():
     assert [q["id"] for q in qz.reserve(store, "person.demandeur_1")] == [qid]  # sans la banque intégrée
     assert qz.normaliser(" RÔME ") == qz.normaliser("rome") and qz.normaliser("2,5") == "2.5"
     texte = qz.exporter(store)
-    assert texte.splitlines()[0] == "niveaux;personnes;question;reponses;faux;image;theme"
+    assert texte.splitlines()[0] == "niveaux;personnes;question;reponses;faux;image;theme;explication"
     autre = SimpleNamespace()
     assert qz.importer(autre, texte + "licence;;Faux niveau;x\n;;Sans cible;y\n") == (2, [4, 5])
     assert len(qz.donnees(autre)["banque"]) == 2
@@ -248,6 +248,7 @@ def test_banque_integree_et_revision():
             assert len(set(q["faux"])) == len(q["faux"]), q
             assert not q["image"] or qz.image(q["image"]), q["image"]
             assert q["theme"], q
+            assert 0 < len(q["explication"]) <= qz.EXPLICATION_MAX, q  # le « pourquoi » de chaque réponse
     # L'espagnol (LV2) commence en 5e ; l'anglais dès le CM1.
     assert not any(q["theme"] == "Espagnol" for n in ("cm1", "cm2", "6e") for q in qz.integree(n))
     assert any(q["theme"] == "Anglais" for q in qz.integree("cm1"))
@@ -296,7 +297,7 @@ def test_qcm_et_image_sans_reponse_envoyee():
     assert vu_choix and vu_image
     # CSV : colonnes faux, image, thème ; l'ancien format (4 colonnes) passe encore.
     texte = qz.exporter(store)
-    assert texte.splitlines()[0] == "niveaux;personnes;question;reponses;faux;image;theme"
+    assert texte.splitlines()[0] == "niveaux;personnes;question;reponses;faux;image;theme;explication"
     assert "Milan|Naples;6e-a.png;Géographie" in texte
     assert qz.importer(store, "cm2;;Combien de pattes a une araignée ?;8")[0] == 1
     assert qz.importer(store, "cm2;;Combien de pattes a un insecte ?;6;4|8;;Sciences")[0] == 1
@@ -506,3 +507,25 @@ def test_par_bonne_une_erreur_reprend_une_minute():
     assert qz.debiter(store, "person.demandeur_1", JOUR, fin) == 0
     assert qz.reste(store, "person.demandeur_1", JOUR) == 60
     assert qz.debiter(store, "person.demandeur_1", JOUR, fin + 3600) == 0  # autre coupure : rien à reprendre
+
+
+def test_explication_seulement_apres_la_reponse():
+    """2.5.12.56 : chaque question porte un « pourquoi », jamais envoyé avant la réponse, rendu avec la correction."""
+    qz, store = _store()
+    qz.regler(store, "person.demandeur_1", "cm2", tables=False, integree=False)
+    qz.ajouter(store, "Rayon 5 cm : diamètre ?", ["10 cm"], ["cm2"], faux=["2,5 cm", "25 cm"],
+               explication="Le diamètre vaut 2 fois le rayon : 5 × 2 = 10 cm.")
+    t = 1000.0
+    serie = qz.commencer(store, "person.demandeur_1", t, JOUR, None)
+    assert "explication" not in str(qz.public(serie, 10))
+    jeton = qz.donnees(store)["suivi"]["person.demandeur_1"]["serie"]["question"]["jeton"]
+    res = qz.repondre(store, "person.demandeur_1", jeton, "25 cm", t + 3, JOUR)
+    assert not res["juste"] and res["attendu"] == "10 cm"
+    assert res["explication"] == "Le diamètre vaut 2 fois le rayon : 5 × 2 = 10 cm."
+    # Tables : une façon de retrouver le produit.
+    assert qz._x_table(9, 7) == "9 fois, c'est 10 fois moins 1 fois : 7 × 10 − 7 = 70 − 7 = 63."
+    assert "56" in qz._x_table(7, 8)
+    # Export / import CSV : la colonne explication fait l'aller-retour.
+    autre = SimpleNamespace()
+    assert qz.importer(autre, qz.exporter(store)) == (1, [])
+    assert qz.donnees(autre)["banque"][0]["explication"].startswith("Le diamètre")

@@ -2,135 +2,135 @@
 # l'Empire romain ; habiter le monde ; sciences et technologie du cycle 3).
 
 ### Histoire
-Quelle période commence avec l'invention de l'écriture ? | L'Antiquité | La Préhistoire | Le Moyen Âge | Les Temps modernes
-Vers quand l'écriture est-elle inventée en Mésopotamie ? | Vers 3300 av. J.-C. | Vers 500 apr. J.-C. | Vers 10 000 av. J.-C. | En 1450
-Comment s'appelle l'écriture inventée en Mésopotamie ? | L'écriture cunéiforme | Les hiéroglyphes | L'alphabet latin | Le braille
-Comment s'appelle l'écriture des anciens Égyptiens ? | Les hiéroglyphes | Le cunéiforme | L'alphabet grec | Les runes
-Quel fleuve est essentiel à la vie en Égypte antique ? | Le Nil | Le Tigre | Le Rhin | Le Danube
-Comment s'appelle le roi de l'Égypte antique ? | Le pharaon | Le consul | L'empereur | Le tsar
-Où ont été retrouvées les plus célèbres pyramides d'Égypte ? | À Gizeh | À Rome | À Athènes | À Babylone
-Comment appelle-t-on la période où les humains deviennent agriculteurs et éleveurs ? | Le Néolithique | Le Paléolithique | L'Antiquité | Le Moyen Âge
-Au Paléolithique, les humains vivaient surtout de… | chasse, pêche et cueillette | l'agriculture | le commerce maritime | l'industrie
-Quelle grotte ornée de France a été découverte en 1994 ? | La grotte Chauvet | La grotte de Lascaux | La grotte de Niaux | La grotte des Demoiselles
-Sur quel continent apparaissent les premiers humains ? | L'Afrique | L'Europe | L'Amérique | L'Océanie
-Comment appelle-t-on la nouvelle espèce humaine apparue il y a environ 300 000 ans ? | Homo sapiens | Homo erectus | Néandertal | Australopithèque
-Qu'est-ce qu'un menhir ? | Une grande pierre dressée | Une tombe égyptienne | Un temple grec | Un outil en fer
-Comment s'appelle le poète grec auteur de l'« Iliade » et de l'« Odyssée » ? | Homère | Platon | Virgile | Ovide
-Qui est le héros de l'« Odyssée » ? | Ulysse | Achille | Hercule | Énée
-Quelle ville est assiégée dans l'« Iliade » ? | Troie | Athènes | Rome | Sparte
-Qui est le roi des dieux grecs ? | Zeus | Poséidon | Hadès | Apollon
-Quel dieu grec règne sur la mer ? | Poséidon | Zeus | Arès | Hermès
-Quelle déesse protège Athènes ? | Athéna | Aphrodite | Héra | Artémis
-Dans quelle ville se déroulaient les Jeux olympiques antiques ? | Olympie | Athènes | Sparte | Delphes
-Quel temple dédié à Athéna domine l'Acropole ? | Le Parthénon | Le Colisée | Le Panthéon de Rome | La pyramide de Khéops
-Comment s'appelle le régime d'Athènes où les citoyens votent les lois ? | La démocratie | La monarchie | L'empire | La dictature
-Qui n'était PAS citoyen à Athènes ? | Les femmes, les esclaves et les étrangers | Les hommes nés de père athénien | Les soldats athéniens | Les paysans athéniens libres
-Selon la légende, qui a fondé Rome en 753 av. J.-C. ? | Romulus | César | Auguste | Énée
-Qui devient le premier empereur romain en 27 av. J.-C. ? | Auguste | César | Néron | Romulus
-Quel grand amphithéâtre de Rome accueillait des combats de gladiateurs ? | Le Colisée | Le Parthénon | Le Forum | Le Circus Maximus
-Comment s'appelle la place publique au centre d'une ville romaine ? | Le forum | L'agora | L'acropole | Le palais
-Comment s'appelle la place publique d'une cité grecque ? | L'agora | Le forum | Le temple | L'aqueduc
-Quel ouvrage romain transporte l'eau, comme le pont du Gard ? | Un aqueduc | Un amphithéâtre | Un forum | Une voie romaine
-Quelle langue parlaient les Romains ? | Le latin | Le grec | L'italien | Le français
-Quel peuple de l'Antiquité croyait en un dieu unique ? | Les Hébreux | Les Grecs | Les Romains | Les Gaulois
-Comment s'appelle le livre sacré des Juifs ? | La Bible hébraïque | Le Coran | Les Évangiles seulement | L'Odyssée
-Qui est à l'origine du christianisme ? | Jésus de Nazareth | Moïse | Zeus | Auguste
-Quel empereur romain se convertit au christianisme au IVe siècle ? | Constantin | Néron | Auguste | Caligula
-En quelle année l'Empire romain d'Occident prend-il fin ? | 476 | 52 av. J.-C. | 800 | 1492
-Quel chef a conquis la Gaule pour Rome ? | César | Auguste | Vercingétorix | Hannibal
-Quel roi de Macédoine a conquis un immense empire (336-323 av. J.-C.) ? | Alexandre le Grand | Périclès | César | Darius
-Que signifie « av. J.-C. » ? | Avant la naissance de Jésus-Christ | Avant César | Après Jésus-Christ | Avant la Juste Constitution
-L'an 1 de notre calendrier correspond à… | la naissance supposée de Jésus | la fondation de Rome | la chute de Rome | la mort de César
+Quelle période commence avec l'invention de l'écriture ? | L'Antiquité | La Préhistoire | Le Moyen Âge | Les Temps modernes || Les historiens font commencer l'Antiquité avec l'écriture (vers 3300 av. J.-C.) ; avant, c'est la Préhistoire.
+Vers quand l'écriture est-elle inventée en Mésopotamie ? | Vers 3300 av. J.-C. | Vers 500 apr. J.-C. | Vers 10 000 av. J.-C. | En 1450 || Les premières tablettes écrites datent d'environ 3300 av. J.-C., à Uruk en Mésopotamie (l'Irak actuel).
+Comment s'appelle l'écriture inventée en Mésopotamie ? | L'écriture cunéiforme | Les hiéroglyphes | L'alphabet latin | Le braille || Cunéiforme vient du latin « cuneus », le clou : des signes en forme de clous gravés dans l'argile.
+Comment s'appelle l'écriture des anciens Égyptiens ? | Les hiéroglyphes | Le cunéiforme | L'alphabet grec | Les runes || Les hiéroglyphes (« écritures sacrées ») mêlent des signes-images et des signes-sons.
+Quel fleuve est essentiel à la vie en Égypte antique ? | Le Nil | Le Tigre | Le Rhin | Le Danube || La crue du Nil dépose chaque année un limon fertile : sans le Nil, l'Égypte serait un désert.
+Comment s'appelle le roi de l'Égypte antique ? | Le pharaon | Le consul | L'empereur | Le tsar || Le pharaon est à la fois roi et dieu vivant pour les Égyptiens.
+Où ont été retrouvées les plus célèbres pyramides d'Égypte ? | À Gizeh | À Rome | À Athènes | À Babylone || Les pyramides de Khéops, Khéphren et Mykérinos sont à Gizeh, près du Caire.
+Comment appelle-t-on la période où les humains deviennent agriculteurs et éleveurs ? | Le Néolithique | Le Paléolithique | L'Antiquité | Le Moyen Âge || Néolithique = « nouvelle pierre » : les humains se sédentarisent, cultivent et élèvent (vers 10 000 ans av. J.-C. au Proche-Orient).
+Au Paléolithique, les humains vivaient surtout de… | chasse, pêche et cueillette | l'agriculture | le commerce maritime | l'industrie || Au Paléolithique (« ancienne pierre »), les humains sont nomades et vivent de chasse, de pêche et de cueillette.
+Quelle grotte ornée de France a été découverte en 1994 ? | La grotte Chauvet | La grotte de Lascaux | La grotte de Niaux | La grotte des Demoiselles || La grotte Chauvet (Ardèche), découverte en 1994, a des peintures d'environ 36 000 ans ; Lascaux date de 1940.
+Sur quel continent apparaissent les premiers humains ? | L'Afrique | L'Europe | L'Amérique | L'Océanie || Les plus anciens fossiles humains ont été trouvés en Afrique.
+Comment appelle-t-on la nouvelle espèce humaine apparue il y a environ 300 000 ans ? | Homo sapiens | Homo erectus | Néandertal | Australopithèque || Homo sapiens (« homme sage ») apparaît en Afrique il y a environ 300 000 ans : c'est notre espèce.
+Qu'est-ce qu'un menhir ? | Une grande pierre dressée | Une tombe égyptienne | Un temple grec | Un outil en fer || Men-hir veut dire « pierre longue » en breton : une grande pierre dressée au Néolithique.
+Comment s'appelle le poète grec auteur de l'« Iliade » et de l'« Odyssée » ? | Homère | Platon | Virgile | Ovide || L'Iliade et l'Odyssée sont attribuées à Homère, poète grec du VIIIe siècle av. J.-C.
+Qui est le héros de l'« Odyssée » ? | Ulysse | Achille | Hercule | Énée || L'Odyssée raconte le long retour d'Ulysse (Odysseus en grec) vers son île d'Ithaque.
+Quelle ville est assiégée dans l'« Iliade » ? | Troie | Athènes | Rome | Sparte || L'Iliade raconte la guerre de Troie (Ilion en grec, d'où le titre).
+Qui est le roi des dieux grecs ? | Zeus | Poséidon | Hadès | Apollon || Zeus règne sur l'Olympe et lance la foudre ; ses frères règnent sur la mer (Poséidon) et les Enfers (Hadès).
+Quel dieu grec règne sur la mer ? | Poséidon | Zeus | Arès | Hermès || Poséidon, armé de son trident, est le dieu de la mer.
+Quelle déesse protège Athènes ? | Athéna | Aphrodite | Héra | Artémis || Athéna, déesse de la sagesse, a donné son nom à Athènes.
+Dans quelle ville se déroulaient les Jeux olympiques antiques ? | Olympie | Athènes | Sparte | Delphes || Les Jeux avaient lieu tous les quatre ans à Olympie, en l'honneur de Zeus.
+Quel temple dédié à Athéna domine l'Acropole ? | Le Parthénon | Le Colisée | Le Panthéon de Rome | La pyramide de Khéops || Le Parthénon, construit au Ve siècle av. J.-C., domine l'Acropole d'Athènes ; le Colisée est à Rome.
+Comment s'appelle le régime d'Athènes où les citoyens votent les lois ? | La démocratie | La monarchie | L'empire | La dictature || Démocratie = « pouvoir du peuple » (dêmos) : les citoyens votent les lois à l'assemblée.
+Qui n'était PAS citoyen à Athènes ? | Les femmes, les esclaves et les étrangers | Les hommes nés de père athénien | Les soldats athéniens | Les paysans athéniens libres || Seuls les hommes libres, nés de parents athéniens, étaient citoyens : ni les femmes, ni les esclaves, ni les étrangers (métèques).
+Selon la légende, qui a fondé Rome en 753 av. J.-C. ? | Romulus | César | Auguste | Énée || Selon la légende, Romulus fonde Rome en 753 av. J.-C. et lui donne son nom.
+Qui devient le premier empereur romain en 27 av. J.-C. ? | Auguste | César | Néron | Romulus || Octave, neveu de César, reçoit le titre d'Auguste en 27 av. J.-C. : premier empereur. César, lui, n'a jamais été empereur.
+Quel grand amphithéâtre de Rome accueillait des combats de gladiateurs ? | Le Colisée | Le Parthénon | Le Forum | Le Circus Maximus || Le Colisée, inauguré en 80 apr. J.-C., pouvait accueillir environ 50 000 spectateurs.
+Comment s'appelle la place publique au centre d'une ville romaine ? | Le forum | L'agora | L'acropole | Le palais || Le forum est le cœur de la ville romaine : commerce, politique, justice. L'agora est son équivalent grec.
+Comment s'appelle la place publique d'une cité grecque ? | L'agora | Le forum | Le temple | L'aqueduc || L'agora est la place publique grecque ; le forum est son équivalent romain.
+Quel ouvrage romain transporte l'eau, comme le pont du Gard ? | Un aqueduc | Un amphithéâtre | Un forum | Une voie romaine || Un aqueduc (« qui conduit l'eau ») amène l'eau des sources jusqu'aux villes ; le pont du Gard en est un.
+Quelle langue parlaient les Romains ? | Le latin | Le grec | L'italien | Le français || Les Romains parlaient le latin, dont viennent le français, l'italien, l'espagnol…
+Quel peuple de l'Antiquité croyait en un dieu unique ? | Les Hébreux | Les Grecs | Les Romains | Les Gaulois || Les Hébreux sont monothéistes (un seul dieu) ; Grecs, Romains et Gaulois étaient polythéistes.
+Comment s'appelle le livre sacré des Juifs ? | La Bible hébraïque | Le Coran | Les Évangiles seulement | L'Odyssée || La Bible hébraïque (dont la Torah) est le livre sacré des Juifs ; le Coran est celui des musulmans.
+Qui est à l'origine du christianisme ? | Jésus de Nazareth | Moïse | Zeus | Auguste || Le christianisme naît de l'enseignement de Jésus de Nazareth, en Palestine, au Ier siècle.
+Quel empereur romain se convertit au christianisme au IVe siècle ? | Constantin | Néron | Auguste | Caligula || Constantin autorise le christianisme en 313 (édit de Milan) et se fait baptiser avant sa mort.
+En quelle année l'Empire romain d'Occident prend-il fin ? | 476 | 52 av. J.-C. | 800 | 1492 || En 476, le dernier empereur d'Occident est déposé : c'est la fin de l'Antiquité et le début du Moyen Âge.
+Quel chef a conquis la Gaule pour Rome ? | César | Auguste | Vercingétorix | Hannibal || César conquiert la Gaule de 58 à 51 av. J.-C. et bat Vercingétorix à Alésia.
+Quel roi de Macédoine a conquis un immense empire (336-323 av. J.-C.) ? | Alexandre le Grand | Périclès | César | Darius || Alexandre le Grand conquiert un empire de la Grèce jusqu'à l'Inde en treize ans.
+Que signifie « av. J.-C. » ? | Avant la naissance de Jésus-Christ | Avant César | Après Jésus-Christ | Avant la Juste Constitution || « av. J.-C. » = avant Jésus-Christ : on compte les années à rebours à partir de sa naissance supposée.
+L'an 1 de notre calendrier correspond à… | la naissance supposée de Jésus | la fondation de Rome | la chute de Rome | la mort de César || Notre calendrier part de la naissance supposée de Jésus (calculée au VIe siècle, avec quelques années d'erreur).
 
 ### Géographie
-Qu'est-ce qu'une métropole ? | Une très grande ville qui concentre pouvoirs et activités | Un petit village | Une île | Une zone désertique
-Combien d'habitants environ compte la Terre en 2026 ? | Environ 8,2 milliards | Environ 1 milliard | Environ 20 milliards | Environ 500 millions
-Quels sont les deux pays les plus peuplés du monde ? | L'Inde et la Chine | Les États-Unis et la Russie | Le Brésil et le Nigeria | Le Japon et l'Indonésie
-Comment appelle-t-on les zones très peu peuplées ? | Des espaces de faible densité | Des métropoles | Des mégapoles | Des banlieues
-Qu'est-ce que la densité de population ? | Le nombre d'habitants par km² | Le nombre de villes d'un pays | La taille d'un pays | Le nombre de naissances
-Quel espace est un espace de faible densité ? | Le Sahara | Tokyo | La plaine du Gange | Le delta du Nil
-Comment s'appelle la ligne imaginaire qui sépare la Terre en deux hémisphères nord et sud ? | L'équateur | Le méridien de Greenwich | Le tropique du Cancer | Le cercle polaire
-Comment s'appelle le méridien de référence (0°) ? | Le méridien de Greenwich | L'équateur | Le tropique du Capricorne | La ligne de changement de date
-Comment s'appelle le tropique situé dans l'hémisphère nord ? | Le tropique du Cancer | Le tropique du Capricorne | L'équateur | Le cercle polaire antarctique
-Quel est le plus grand désert chaud du monde ? | Le Sahara | Le Gobi | L'Atacama | Le Kalahari
-Quelle forêt tropicale est la plus grande du monde ? | L'Amazonie | La forêt de Fontainebleau | La taïga | La forêt du Congo
-Qu'est-ce qu'un littoral ? | Une zone de contact entre la terre et la mer | Une montagne | Un désert | Un fleuve
-Pourquoi les littoraux attirent-ils les habitants ? | Tourisme, ports, commerce et climat | Il n'y a pas d'eau | Il fait toujours froid | Il n'y a pas de routes
-Qu'est-ce qu'un « étalement urbain » ? | L'extension de la ville sur la campagne autour | La construction de gratte-ciel | La disparition des villes | Le nettoyage des rues
-Comment appelle-t-on une personne qui va chaque jour de sa commune à la ville pour travailler ? | Un navetteur | Un touriste | Un migrant international | Un nomade
-Quel est le plus long fleuve d'Afrique ? | Le Nil | Le Congo | Le Niger | Le Zambèze
-Quel est le plus haut sommet du monde ? | L'Everest | Le mont Blanc | Le Kilimandjaro | L'Aconcagua
-Dans quelle chaîne de montagnes se trouve l'Everest ? | L'Himalaya | Les Andes | Les Alpes | Les Rocheuses
-Sur quel continent se trouve la cordillère des Andes ? | L'Amérique du Sud | L'Asie | L'Afrique | L'Europe
-Quelle est la capitale du Royaume-Uni ? | Londres | Dublin | Édimbourg | Manchester
-Quelle est la capitale des États-Unis ? | Washington | New York | Los Angeles | Chicago
-Quelle est la capitale du Japon ? | Tokyo | Pékin | Séoul | Osaka
-Quelle est la capitale de la Chine ? | Pékin | Shanghai | Tokyo | Hong Kong
-Quelle est la capitale du Brésil ? | Brasília | Rio de Janeiro | São Paulo | Buenos Aires
-Quelle est la capitale du Canada ? | Ottawa | Toronto | Montréal | Vancouver
-Quelle est la capitale de l'Australie ? | Canberra | Sydney | Melbourne | Perth
-Quelle est la capitale de l'Égypte ? | Le Caire | Alexandrie | Louxor | Tunis
-Quelle est la capitale du Maroc ? | Rabat | Casablanca | Marrakech | Tanger
-Quelle est la capitale de la Russie ? | Moscou | Saint-Pétersbourg | Kiev | Varsovie
-Quelle est la capitale de l'Inde ? | New Delhi | Bombay | Calcutta | Bangalore
+Qu'est-ce qu'une métropole ? | Une très grande ville qui concentre pouvoirs et activités | Un petit village | Une île | Une zone désertique || Métropole = « ville mère » : une très grande ville qui concentre population, pouvoirs et activités.
+Combien d'habitants environ compte la Terre en 2026 ? | Environ 8,2 milliards | Environ 1 milliard | Environ 20 milliards | Environ 500 millions || Selon l'ONU, la Terre compte un peu plus de 8,2 milliards d'habitants en 2026.
+Quels sont les deux pays les plus peuplés du monde ? | L'Inde et la Chine | Les États-Unis et la Russie | Le Brésil et le Nigeria | Le Japon et l'Indonésie || L'Inde et la Chine dépassent chacune 1,4 milliard d'habitants ; l'Inde est passée devant en 2023.
+Comment appelle-t-on les zones très peu peuplées ? | Des espaces de faible densité | Des métropoles | Des mégapoles | Des banlieues || La densité est faible quand il y a peu d'habitants par km² (déserts, hautes montagnes, forêts).
+Qu'est-ce que la densité de population ? | Le nombre d'habitants par km² | Le nombre de villes d'un pays | La taille d'un pays | Le nombre de naissances || Densité = nombre d'habitants ÷ superficie, en habitants par km².
+Quel espace est un espace de faible densité ? | Le Sahara | Tokyo | La plaine du Gange | Le delta du Nil || Le Sahara, désert chaud, compte très peu d'habitants par km² ; Tokyo et le Gange sont très peuplés.
+Comment s'appelle la ligne imaginaire qui sépare la Terre en deux hémisphères nord et sud ? | L'équateur | Le méridien de Greenwich | Le tropique du Cancer | Le cercle polaire || L'équateur (latitude 0°) partage la Terre en hémisphère Nord et hémisphère Sud.
+Comment s'appelle le méridien de référence (0°) ? | Le méridien de Greenwich | L'équateur | Le tropique du Capricorne | La ligne de changement de date || Le méridien 0° passe par l'observatoire de Greenwich, près de Londres.
+Comment s'appelle le tropique situé dans l'hémisphère nord ? | Le tropique du Cancer | Le tropique du Capricorne | L'équateur | Le cercle polaire antarctique || Tropique du Cancer au nord, tropique du Capricorne au sud.
+Quel est le plus grand désert chaud du monde ? | Le Sahara | Le Gobi | L'Atacama | Le Kalahari || Le Sahara, en Afrique du Nord, est le plus grand désert chaud (plus de 9 millions de km²).
+Quelle forêt tropicale est la plus grande du monde ? | L'Amazonie | La forêt de Fontainebleau | La taïga | La forêt du Congo || L'Amazonie, surtout au Brésil, est la plus grande forêt tropicale du monde.
+Qu'est-ce qu'un littoral ? | Une zone de contact entre la terre et la mer | Une montagne | Un désert | Un fleuve || Le littoral est la bande de contact entre la terre et la mer.
+Pourquoi les littoraux attirent-ils les habitants ? | Tourisme, ports, commerce et climat | Il n'y a pas d'eau | Il fait toujours froid | Il n'y a pas de routes || Les littoraux offrent ports et commerce, tourisme et un climat souvent doux : ils sont très peuplés.
+Qu'est-ce qu'un « étalement urbain » ? | L'extension de la ville sur la campagne autour | La construction de gratte-ciel | La disparition des villes | Le nettoyage des rues || La ville s'étale : lotissements et zones commerciales grignotent les champs autour.
+Comment appelle-t-on une personne qui va chaque jour de sa commune à la ville pour travailler ? | Un navetteur | Un touriste | Un migrant international | Un nomade || Le navetteur fait la navette (aller-retour) chaque jour entre son domicile et son travail.
+Quel est le plus long fleuve d'Afrique ? | Le Nil | Le Congo | Le Niger | Le Zambèze || Le Nil (environ 6 650 km) est le plus long fleuve d'Afrique.
+Quel est le plus haut sommet du monde ? | L'Everest | Le mont Blanc | Le Kilimandjaro | L'Aconcagua || L'Everest culmine à environ 8 849 m, à la frontière du Népal et de la Chine.
+Dans quelle chaîne de montagnes se trouve l'Everest ? | L'Himalaya | Les Andes | Les Alpes | Les Rocheuses || L'Everest est dans l'Himalaya, qui compte tous les sommets de plus de 8 000 m.
+Sur quel continent se trouve la cordillère des Andes ? | L'Amérique du Sud | L'Asie | L'Afrique | L'Europe || Les Andes longent l'ouest de l'Amérique du Sud sur environ 7 000 km.
+Quelle est la capitale du Royaume-Uni ? | Londres | Dublin | Édimbourg | Manchester || Londres, sur la Tamise, est la capitale du Royaume-Uni ; Dublin est celle de l'Irlande.
+Quelle est la capitale des États-Unis ? | Washington | New York | Los Angeles | Chicago || Washington est la capitale ; New York est la plus grande ville, mais pas la capitale.
+Quelle est la capitale du Japon ? | Tokyo | Pékin | Séoul | Osaka || Tokyo est la capitale du Japon ; Pékin est celle de la Chine et Séoul celle de la Corée du Sud.
+Quelle est la capitale de la Chine ? | Pékin | Shanghai | Tokyo | Hong Kong || Pékin (Beijing) est la capitale de la Chine ; Shanghai est sa plus grande ville.
+Quelle est la capitale du Brésil ? | Brasília | Rio de Janeiro | São Paulo | Buenos Aires || Brasília, construite dans les années 1950, a remplacé Rio de Janeiro comme capitale en 1960.
+Quelle est la capitale du Canada ? | Ottawa | Toronto | Montréal | Vancouver || Ottawa est la capitale du Canada, même si Toronto et Montréal sont plus grandes.
+Quelle est la capitale de l'Australie ? | Canberra | Sydney | Melbourne | Perth || Canberra a été construite pour être la capitale, à mi-chemin entre Sydney et Melbourne.
+Quelle est la capitale de l'Égypte ? | Le Caire | Alexandrie | Louxor | Tunis || Le Caire, sur le Nil, est la capitale de l'Égypte.
+Quelle est la capitale du Maroc ? | Rabat | Casablanca | Marrakech | Tanger || Rabat est la capitale du Maroc ; Casablanca est sa plus grande ville.
+Quelle est la capitale de la Russie ? | Moscou | Saint-Pétersbourg | Kiev | Varsovie || Moscou est la capitale de la Russie ; Kiev est celle de l'Ukraine.
+Quelle est la capitale de l'Inde ? | New Delhi | Bombay | Calcutta | Bangalore || New Delhi est la capitale de l'Inde ; Bombay (Mumbai) est la plus grande ville.
 
 ### Sciences
-Quelle est l'unité de base du vivant ? | La cellule | L'atome | Le muscle | Le sang
-Avec quel instrument observe-t-on les cellules ? | Le microscope | Le télescope | La loupe seulement | Le périscope
-Comment s'appelle la production de matière par les plantes à la lumière ? | La photosynthèse | La respiration | La digestion | La germination
-Quel pigment vert permet la photosynthèse ? | La chlorophylle | L'hémoglobine | La mélanine | Le carotène
-Comment s'appelle l'ensemble des êtres vivants qui peuvent se reproduire entre eux ? | Une espèce | Un écosystème | Un règne | Une population de plantes
-Un classement des êtres vivants se fait selon… | les caractères qu'ils partagent | leur taille | leur couleur | leur habitat seulement
-Quel est le point commun des vertébrés ? | Un squelette interne avec une colonne vertébrale | Six pattes | Des plumes | Des écailles
-Quel animal n'est pas un vertébré ? | L'escargot | Le chat | La truite | Le pigeon
-Comment s'appelle le cycle de l'eau : évaporation, condensation, précipitations… ? | Le cycle de l'eau | La photosynthèse | La chaîne alimentaire | La fermentation
-Les nuages sont formés de… | fines gouttelettes d'eau ou de cristaux de glace | fumée | vapeur invisible seulement | poussière de sable
-Quelle masse a un litre d'eau ? | 1 kg | 100 g | 10 kg | 500 g
-Quel objet flotte sur l'eau ? | Un bouchon de liège | Une bille en acier | Une pierre | Une clé en fer
-Quel état de la matière a une forme propre ? | Le solide | Le liquide | Le gaz | Aucun
-Un liquide prend la forme… | du récipient qui le contient | d'une boule | qu'il veut | d'un cube
-Qu'est-ce qu'un mélange homogène ? | Un mélange où on ne distingue pas les constituants | Un mélange où on voit plusieurs parties | Un corps pur | Un solide
-Comment sépare-t-on le sel de l'eau salée ? | Par évaporation de l'eau | Par filtration | Par décantation | Avec un aimant
-Qu'est-ce que la décantation ? | Laisser reposer pour que les particules tombent au fond | Faire bouillir | Mélanger fort | Congeler
-Quelle source d'énergie est renouvelable ? | Le vent | Le pétrole | Le gaz naturel | Le charbon
-Quel appareil transforme l'énergie du vent en électricité ? | Une éolienne | Un panneau solaire | Une pile | Un moteur à essence
-Un panneau solaire photovoltaïque transforme la lumière en… | électricité | chaleur seulement | vent | eau
-Comment appelle-t-on un trajet en ligne droite ? | Un mouvement rectiligne | Un mouvement circulaire | Un mouvement courbe | Un mouvement immobile
-La vitesse se calcule en divisant… | la distance par la durée | la durée par la distance | la masse par le volume | la distance par la masse
-Quelle couche de la Terre habitons-nous ? | La croûte terrestre | Le noyau | Le manteau | L'atmosphère
-Qu'est-ce qu'une roche sédimentaire ? | Une roche formée par dépôt de sédiments (ex. calcaire) | Une roche venue d'un volcan | Un métal | Un cristal de glace
-Comment appelle-t-on les déplacements d'un animal pour passer l'hiver ailleurs ? | La migration | L'hibernation | La métamorphose | La mue
-Que fait la marmotte en hiver ? | Elle hiberne | Elle migre en Afrique | Elle change de couleur | Elle pond
-Un objet technique répond à… | un besoin | un hasard | une couleur | une saison
-Comment s'appelle le dessin qui représente un objet avec ses dimensions ? | Un schéma technique | Un portrait | Une carte | Une frise
-Quel matériau est issu du pétrole ? | Le plastique | Le bois | Le verre | La laine
-Quel matériau est d'origine végétale ? | Le bois | L'acier | Le plastique | L'aluminium
-Que fait une instruction « répéter 4 fois » dans un programme ? | Elle exécute 4 fois les instructions qu'elle contient | Elle arrête le programme | Elle efface 4 lignes | Elle attend 4 secondes
+Quelle est l'unité de base du vivant ? | La cellule | L'atome | Le muscle | Le sang || Tout être vivant est fait d'une ou de plusieurs cellules : c'est l'unité du vivant.
+Avec quel instrument observe-t-on les cellules ? | Le microscope | Le télescope | La loupe seulement | Le périscope || Les cellules sont trop petites pour l'œil nu : on les observe au microscope.
+Comment s'appelle la production de matière par les plantes à la lumière ? | La photosynthèse | La respiration | La digestion | La germination || Photo = lumière, synthèse = fabrication : la plante fabrique sa matière grâce à la lumière.
+Quel pigment vert permet la photosynthèse ? | La chlorophylle | L'hémoglobine | La mélanine | Le carotène || La chlorophylle, pigment vert des feuilles, capte l'énergie de la lumière.
+Comment s'appelle l'ensemble des êtres vivants qui peuvent se reproduire entre eux ? | Une espèce | Un écosystème | Un règne | Une population de plantes || Une espèce regroupe des êtres qui se ressemblent et peuvent avoir ensemble des petits fertiles.
+Un classement des êtres vivants se fait selon… | les caractères qu'ils partagent | leur taille | leur couleur | leur habitat seulement || On classe les êtres vivants d'après les caractères (attributs) qu'ils possèdent en commun, pas d'après leur taille ou leur habitat.
+Quel est le point commun des vertébrés ? | Un squelette interne avec une colonne vertébrale | Six pattes | Des plumes | Des écailles || Les vertébrés ont un squelette interne avec une colonne vertébrale (des vertèbres).
+Quel animal n'est pas un vertébré ? | L'escargot | Le chat | La truite | Le pigeon || L'escargot n'a pas de squelette interne : c'est un mollusque, un invertébré.
+Comment s'appelle le cycle de l'eau : évaporation, condensation, précipitations… ? | Le cycle de l'eau | La photosynthèse | La chaîne alimentaire | La fermentation || L'eau s'évapore, se condense en nuages, retombe en pluie puis rejoint les rivières et la mer : c'est le cycle de l'eau.
+Les nuages sont formés de… | fines gouttelettes d'eau ou de cristaux de glace | fumée | vapeur invisible seulement | poussière de sable || La vapeur d'eau, invisible, se condense en fines gouttelettes ou en cristaux de glace : c'est ce qu'on voit.
+Quelle masse a un litre d'eau ? | 1 kg | 100 g | 10 kg | 500 g || 1 L d'eau pèse environ 1 kg (c'est ainsi qu'on a défini le kilogramme à l'origine).
+Quel objet flotte sur l'eau ? | Un bouchon de liège | Une bille en acier | Une pierre | Une clé en fer || Le liège est moins dense que l'eau : il flotte ; l'acier, la pierre et le fer sont plus denses et coulent.
+Quel état de la matière a une forme propre ? | Le solide | Le liquide | Le gaz | Aucun || Un solide garde sa forme ; un liquide prend celle du récipient ; un gaz occupe tout l'espace.
+Un liquide prend la forme… | du récipient qui le contient | d'une boule | qu'il veut | d'un cube || Un liquide n'a pas de forme propre : il épouse celle du récipient et sa surface reste horizontale.
+Qu'est-ce qu'un mélange homogène ? | Un mélange où on ne distingue pas les constituants | Un mélange où on voit plusieurs parties | Un corps pur | Un solide || Homogène = « de même nature » : on ne distingue plus les constituants (eau sucrée) ; hétérogène : on les voit.
+Comment sépare-t-on le sel de l'eau salée ? | Par évaporation de l'eau | Par filtration | Par décantation | Avec un aimant || Le sel est dissous : le filtre ne le retient pas. On évapore l'eau et le sel reste (comme dans les marais salants).
+Qu'est-ce que la décantation ? | Laisser reposer pour que les particules tombent au fond | Faire bouillir | Mélanger fort | Congeler || Décanter, c'est laisser reposer : les particules plus lourdes tombent au fond.
+Quelle source d'énergie est renouvelable ? | Le vent | Le pétrole | Le gaz naturel | Le charbon || Le vent se renouvelle sans cesse ; pétrole, gaz et charbon sont des stocks fossiles qui s'épuisent.
+Quel appareil transforme l'énergie du vent en électricité ? | Une éolienne | Un panneau solaire | Une pile | Un moteur à essence || Le vent fait tourner les pales de l'éolienne, qui entraînent un générateur électrique.
+Un panneau solaire photovoltaïque transforme la lumière en… | électricité | chaleur seulement | vent | eau || Photo = lumière, volt = électricité : le panneau photovoltaïque produit de l'électricité.
+Comment appelle-t-on un trajet en ligne droite ? | Un mouvement rectiligne | Un mouvement circulaire | Un mouvement courbe | Un mouvement immobile || Rectiligne = « en ligne droite » ; circulaire = en cercle.
+La vitesse se calcule en divisant… | la distance par la durée | la durée par la distance | la masse par le volume | la distance par la masse || Vitesse = distance ÷ durée (en km/h ou en m/s).
+Quelle couche de la Terre habitons-nous ? | La croûte terrestre | Le noyau | Le manteau | L'atmosphère || Nous vivons sur la croûte, la fine couche rocheuse externe ; dessous se trouvent le manteau puis le noyau.
+Qu'est-ce qu'une roche sédimentaire ? | Une roche formée par dépôt de sédiments (ex. calcaire) | Une roche venue d'un volcan | Un métal | Un cristal de glace || Les sédiments (sable, coquilles, boue) se déposent en couches et durcissent : calcaire, grès, argile.
+Comment appelle-t-on les déplacements d'un animal pour passer l'hiver ailleurs ? | La migration | L'hibernation | La métamorphose | La mue || La migration : des oiseaux comme les hirondelles partent passer l'hiver en Afrique.
+Que fait la marmotte en hiver ? | Elle hiberne | Elle migre en Afrique | Elle change de couleur | Elle pond || La marmotte hiberne : elle dort tout l'hiver, son cœur et sa température ralentissent.
+Un objet technique répond à… | un besoin | un hasard | une couleur | une saison || Un objet technique est conçu par l'être humain pour répondre à un besoin (se déplacer, s'éclairer…).
+Comment s'appelle le dessin qui représente un objet avec ses dimensions ? | Un schéma technique | Un portrait | Une carte | Une frise || Le schéma (ou dessin) technique montre l'objet et ses dimensions pour pouvoir le fabriquer.
+Quel matériau est issu du pétrole ? | Le plastique | Le bois | Le verre | La laine || La plupart des plastiques sont fabriqués à partir du pétrole.
+Quel matériau est d'origine végétale ? | Le bois | L'acier | Le plastique | L'aluminium || Le bois vient des arbres ; l'acier et l'aluminium sont des métaux, le plastique vient du pétrole.
+Que fait une instruction « répéter 4 fois » dans un programme ? | Elle exécute 4 fois les instructions qu'elle contient | Elle arrête le programme | Elle efface 4 lignes | Elle attend 4 secondes || Une boucle « répéter 4 fois » exécute 4 fois de suite les instructions qu'elle contient (par exemple pour tracer un carré).
 
 ### EMC
-Que signifie « égalité » dans la devise républicaine ? | Tous les citoyens ont les mêmes droits | Tout le monde a le même salaire | Tout le monde se ressemble | Tout le monde a le même âge
-Qu'est-ce que la laïcité ? | La séparation des religions et de l'État, qui garantit la liberté de croire ou non | L'interdiction de toutes les religions | Une religion officielle | Un impôt
-Qu'est-ce que le délégué de classe ? | Un élève élu qui représente sa classe | Le professeur principal | Le directeur | Un parent
-Que doit respecter chacun au collège ? | Le règlement intérieur | Le Code de la route seulement | Le menu de la cantine | La météo
-Que signifie le droit à l'éducation ? | Tout enfant a le droit d'aller à l'école | Seuls les garçons vont à l'école | L'école est payante | Les enfants doivent travailler
-Que faire face à une fausse information sur Internet ? | Vérifier la source avant de la partager | La partager tout de suite | Y croire si elle a beaucoup de vues | Insulter son auteur
-Qu'est-ce qu'un préjugé ? | Une opinion toute faite, sans connaître vraiment | Une preuve scientifique | Un jugement au tribunal | Une règle de grammaire
-Qu'est-ce que la solidarité ? | S'entraider | Se moquer | Rester seul | Se disputer
+Que signifie « égalité » dans la devise républicaine ? | Tous les citoyens ont les mêmes droits | Tout le monde a le même salaire | Tout le monde se ressemble | Tout le monde a le même âge || L'égalité est celle des droits : la loi est la même pour tous, quels que soient l'origine ou le sexe.
+Qu'est-ce que la laïcité ? | La séparation des religions et de l'État, qui garantit la liberté de croire ou non | L'interdiction de toutes les religions | Une religion officielle | Un impôt || La laïcité sépare l'État et les religions : l'État n'en favorise aucune et garantit la liberté de croire ou de ne pas croire.
+Qu'est-ce que le délégué de classe ? | Un élève élu qui représente sa classe | Le professeur principal | Le directeur | Un parent || Le délégué est un élève élu par sa classe pour la représenter, notamment au conseil de classe.
+Que doit respecter chacun au collège ? | Le règlement intérieur | Le Code de la route seulement | Le menu de la cantine | La météo || Le règlement intérieur fixe les droits et devoirs de tous au collège.
+Que signifie le droit à l'éducation ? | Tout enfant a le droit d'aller à l'école | Seuls les garçons vont à l'école | L'école est payante | Les enfants doivent travailler || Le droit à l'éducation, reconnu par la Convention des droits de l'enfant, garantit à tout enfant d'aller à l'école.
+Que faire face à une fausse information sur Internet ? | Vérifier la source avant de la partager | La partager tout de suite | Y croire si elle a beaucoup de vues | Insulter son auteur || Avant de partager, on vérifie : qui publie ? d'autres sources sérieuses disent-elles la même chose ? Le nombre de vues ne prouve rien.
+Qu'est-ce qu'un préjugé ? | Une opinion toute faite, sans connaître vraiment | Une preuve scientifique | Un jugement au tribunal | Une règle de grammaire || Pré-jugé = jugé avant de connaître : une opinion toute faite, souvent fausse, sur une personne ou un groupe.
+Qu'est-ce que la solidarité ? | S'entraider | Se moquer | Rester seul | Se disputer || Être solidaire, c'est s'entraider, se sentir responsable les uns des autres.
 
 ### Français
-Qu'est-ce qu'un conte ? | Un récit merveilleux, souvent avec « Il était une fois » | Un texte qui explique une recette | Un article de journal | Un poème sans histoire
-Quelle formule commence souvent un conte ? | Il était une fois | Mesdames et messieurs | Cher ami | En conclusion
-Qu'est-ce qu'un récit de création (mythe) ? | Un récit qui explique l'origine du monde | Un mode d'emploi | Une lettre | Une recette
-Qu'est-ce qu'une fable ? | Un court récit, souvent avec des animaux, qui donne une morale | Un roman policier | Un dictionnaire | Une pièce de théâtre tragique
-Qui a écrit « Les Métamorphoses » dans l'Antiquité ? | Ovide | Homère | La Fontaine | Molière
-Qui est le personnage qui raconte l'histoire ? | Le narrateur | L'auteur | Le lecteur | Le héros obligatoirement
-Dans une pièce de théâtre, comment s'appellent les indications pour jouer (gestes, ton) ? | Les didascalies | Les répliques | Les strophes | Les chapitres
-Qu'est-ce qu'une strophe ? | Un groupe de vers dans un poème | Un paragraphe de roman | Une réplique | Un chapitre
-Quel mot est un adverbe ? | lentement | lent | lenteur | ralentir
-Quel est l'attribut du sujet dans « Le ciel est bleu » ? | bleu | Le ciel | est | aucun
-Quel verbe est un verbe d'état ? | sembler | courir | manger | lancer
-Quel est le COI dans « Je parle à mon frère » ? | à mon frère | Je | parle | mon
-Quelle phrase est à l'impératif ? | Range ta chambre. | Tu ranges ta chambre. | Rangeras-tu ta chambre ? | Il range sa chambre.
-Combien de syllabes dans « éléphant » ? | 3 | 2 | 4 | 5
-Quel mot est un nom propre ? | Paris | ville | capitale | grand
-Quel signe de ponctuation introduit un dialogue ? | Le tiret ou les guillemets | Le point-virgule | Les parenthèses | Le point d'exclamation
+Qu'est-ce qu'un conte ? | Un récit merveilleux, souvent avec « Il était une fois » | Un texte qui explique une recette | Un article de journal | Un poème sans histoire || Le conte est un récit merveilleux (fées, magie), souvent ouvert par « Il était une fois ».
+Quelle formule commence souvent un conte ? | Il était une fois | Mesdames et messieurs | Cher ami | En conclusion || « Il était une fois » ouvre le conte et place l'histoire dans un temps lointain et indéterminé.
+Qu'est-ce qu'un récit de création (mythe) ? | Un récit qui explique l'origine du monde | Un mode d'emploi | Une lettre | Une recette || Un mythe de création explique l'origine du monde, des dieux ou des humains (ex. la Genèse, la Théogonie).
+Qu'est-ce qu'une fable ? | Un court récit, souvent avec des animaux, qui donne une morale | Un roman policier | Un dictionnaire | Une pièce de théâtre tragique || La fable est un court récit, souvent avec des animaux, qui se termine par une morale (ex. La Fontaine).
+Qui a écrit « Les Métamorphoses » dans l'Antiquité ? | Ovide | Homère | La Fontaine | Molière || Le poète latin Ovide a écrit Les Métamorphoses vers l'an 8 : des récits de transformations de la mythologie.
+Qui est le personnage qui raconte l'histoire ? | Le narrateur | L'auteur | Le lecteur | Le héros obligatoirement || Le narrateur raconte l'histoire ; il ne faut pas le confondre avec l'auteur, qui écrit le livre.
+Dans une pièce de théâtre, comment s'appellent les indications pour jouer (gestes, ton) ? | Les didascalies | Les répliques | Les strophes | Les chapitres || Les didascalies, souvent en italique, indiquent gestes, ton et décor ; elles ne sont pas prononcées.
+Qu'est-ce qu'une strophe ? | Un groupe de vers dans un poème | Un paragraphe de roman | Une réplique | Un chapitre || Une strophe est un groupe de vers séparé des autres par une ligne blanche.
+Quel mot est un adverbe ? | lentement | lent | lenteur | ralentir || Les adverbes en -ment sont formés sur un adjectif : lent → lentement. Ils sont invariables.
+Quel est l'attribut du sujet dans « Le ciel est bleu » ? | bleu | Le ciel | est | aucun || Après un verbe d'état (être, sembler, paraître…), « bleu » dit comment est le sujet : c'est l'attribut du sujet.
+Quel verbe est un verbe d'état ? | sembler | courir | manger | lancer || Verbes d'état : être, paraître, sembler, devenir, demeurer, rester, avoir l'air. Ils ne décrivent pas une action.
+Quel est le COI dans « Je parle à mon frère » ? | à mon frère | Je | parle | mon || « Je parle à qui ? » : à mon frère. Le COI est relié au verbe par une préposition (à, de).
+Quelle phrase est à l'impératif ? | Range ta chambre. | Tu ranges ta chambre. | Rangeras-tu ta chambre ? | Il range sa chambre. || L'impératif donne un ordre, sans sujet exprimé : « Range ta chambre. »
+Combien de syllabes dans « éléphant » ? | 3 | 2 | 4 | 5 || é-lé-phant : 3 syllabes (3 sons voyelles).
+Quel mot est un nom propre ? | Paris | ville | capitale | grand || Un nom propre désigne un être ou un lieu unique et prend une majuscule : Paris.
+Quel signe de ponctuation introduit un dialogue ? | Le tiret ou les guillemets | Le point-virgule | Les parenthèses | Le point d'exclamation || Le dialogue s'ouvre par des guillemets et chaque changement de personnage par un tiret.

@@ -49,11 +49,15 @@ def vocabulaire(nom: str, langue: str, niveau: str, graine: str) -> list[Q]:
             autres_fr = [f for f, e in liste if f != fr and e.lower() != et.lower()]
             if len(autres_et) < 3:
                 raise ValueError(f"{nom} {niveau} {nature} : rubrique trop petite")
-            sortie.append(Q(f"Comment dit-on « {fr} » en {langue} ?", et, r.sample(autres_et, 3)))
+            sortie.append(Q(f"Comment dit-on « {fr} » en {langue} ?", et, r.sample(autres_et, 3),
+                            x=f"« {fr} » se dit « {et} » en {langue}" + (f" ({X_NATURE[nature]})." if nature in X_NATURE else ".")))
             if compte[et.lower()] == 1:
-                sortie.append(Q(f"Que veut dire « {et} » ?", fr, r.sample(autres_fr, 3)))
+                sortie.append(Q(f"Que veut dire « {et} » ?", fr, r.sample(autres_fr, 3),
+                                x=f"En {langue}, « {et} » veut dire « {fr} »" + (f" ({X_NATURE[nature]})." if nature in X_NATURE else ".")))
     return sortie
 
+
+X_NATURE = {"n": "nom", "v": "verbe", "a": "adjectif", "x": "mot outil ou expression"}
 
 # ------------------------------------------------------------------ anglais : verbes irréguliers et temps
 
@@ -83,12 +87,15 @@ def irreguliers(niveau: str) -> list[Q]:
         autres_p = [x[1] for x in verbes if x[1] != p and x[0] != b]
         faux_p = ([] if b in _ED_ADMIS else [reg]) + ([pp] if pp != p else [])
         faux_p += r.sample([x for x in autres_p if x not in faux_p], 3 - len(faux_p)) if len(faux_p) < 3 else []
-        sortie.append(Q(f"Quel est le prétérit de « {b} » ({fr}) ?", p, faux_p[:3]))
+        x = f"« {b} » ({fr}) est irrégulier : {b}, {p}, {pp} (base, prétérit, participe passé)." + (
+            "" if b in _ED_ADMIS else f" On ne dit pas « {reg} ».")
+        sortie.append(Q(f"Quel est le prétérit de « {b} » ({fr}) ?", p, faux_p[:3], x=x))
         autres_pp = [x[2] for x in verbes if x[2] != pp and x[0] != b]
         faux_pp = ([] if b in _ED_ADMIS else [reg]) + ([p] if p != pp else [])
         faux_pp += r.sample([x for x in autres_pp if x not in faux_pp], 3 - len(faux_pp)) if len(faux_pp) < 3 else []
-        sortie.append(Q(f"Quel est le participe passé de « {b} » ({fr}) ?", pp, faux_pp[:3]))
-        sortie.append(Q(f"Que veut dire le verbe « {b} » ?", fr, r.sample([x[3] for x in verbes if x[0] != b], 3)))
+        sortie.append(Q(f"Quel est le participe passé de « {b} » ({fr}) ?", pp, faux_pp[:3], x=x))
+        sortie.append(Q(f"Que veut dire le verbe « {b} » ?", fr, r.sample([v[3] for v in verbes if v[0] != b], 3),
+                        x=f"« {b} » veut dire « {fr} » ; ses formes : {b}, {p}, {pp}."))
     return sortie
 
 
@@ -126,34 +133,43 @@ def temps_anglais(niveau: str) -> list[Q]:
             ("My sister", "is"), ("My parents", "are")]
     if niveau in ("cm1", "cm2", "6e"):
         for s, v in etre:
-            sortie.append(Q(f"Complète : « {s} ___ happy. »", v, [x for x in ("am", "is", "are", "be") if x != v][:3]))
+            sortie.append(Q(f"Complète : « {s} ___ happy. »", v, [x for x in ("am", "is", "are", "be") if x != v][:3],
+                            x=f"Be au présent : I am, you are, he/she/it is, we/they are. « {s} » → « {v} »."))
         for s, v in [("I", "have got"), ("She", "has got"), ("We", "have got"), ("He", "has got"), ("They", "have got")]:
-            sortie.append(Q(f"Complète : « {s} ___ a dog. »", v, [x for x in ("have got", "has got", "is got", "am got") if x != v]))
+            sortie.append(Q(f"Complète : « {s} ___ a dog. »", v, [x for x in ("have got", "has got", "is got", "am got") if x != v],
+                            x=f"Have got : « has got » avec he, she, it (3e personne du singulier), « have got » avec les autres. « {s} » → « {v} »."))
     if niveau in ("6e", "5e"):
         for b, s3, ing, p, fr in VERBES:
             s = r.choice(SUJETS_3)
-            sortie.append(Q(f"Présent simple : « {s} ___ ({b}) {COMPLEMENTS[b]} every day. »", s3, [b, ing, p if p not in (s3, b) else b + "ed"]))
+            sortie.append(Q(f"Présent simple : « {s} ___ ({b}) {COMPLEMENTS[b]} every day. »", s3, [b, ing, p if p not in (s3, b) else b + "ed"],
+                            x=f"Au présent simple, on ajoute -s (ou -es, -ies) à la 3e personne du singulier (he, she, {_milieu(s)}) : {b} → {s3}. « Every day » = habitude."))
             s = r.choice(["He", "She", "My cousin"])
             sortie.append(Q(f"Présent en be + -ing : « Look! {s} ___ ({b}) {COMPLEMENTS[b]}. »", f"is {ing}",
-                            [f"are {ing}", s3, f"is {b}"]))
+                            [f"are {ing}", s3, f"is {b}"],
+                            x=f"« Look! » : l'action se passe maintenant, donc be + verbe en -ing. Avec he/she : is {ing}."))
     if niveau in ("5e", "4e"):
         for b, s3, ing, p, fr in VERBES:
             s = r.choice(SUJETS_PL + SUJETS_3)
             faux = [x for x in (s3, ing, f"was {ing}", b) if x != p][:3]
-            sortie.append(Q(f"Prétérit : « Yesterday, {_milieu(s)} ___ ({b}) {COMPLEMENTS[b]}. »", p, faux))
+            sortie.append(Q(f"Prétérit : « Yesterday, {_milieu(s)} ___ ({b}) {COMPLEMENTS[b]}. »", p, faux,
+                            x=f"« Yesterday » : action passée et terminée, donc prétérit, le même à toutes les personnes : {b} → {p}"
+                            + (" (verbe régulier en -ed)." if p.endswith("ed") else " (verbe irrégulier).")))
             sortie.append(Q(f"Mets à la forme négative : « {s} {p} {COMPLEMENTS[b]} yesterday. »",
                             f"{s} didn't {b} {COMPLEMENTS[b]} yesterday.",
                             [f"{s} didn't {p if p != b else s3} {COMPLEMENTS[b]} yesterday.", f"{s} don't {b} {COMPLEMENTS[b]} yesterday.",
-                             f"{s} not {p} {COMPLEMENTS[b]} yesterday."]))
+                             f"{s} not {p} {COMPLEMENTS[b]} yesterday."],
+                            x=f"Au prétérit, la négation est « didn't » + verbe à la base (sans -ed) : didn't {b}, pas didn't {p}."))
     if niveau in ("4e", "3e"):
         for b, s3, ing, p, fr in VERBES:
             s = r.choice(SUJETS_PL)
             sortie.append(Q(f"Futur : « Tomorrow, {_milieu(s)} ___ ({b}) {COMPLEMENTS[b]}. »", f"will {b}",
-                            [f"will {p if p != b else s3}", f"wills {b}", f"will to {b}"]))
+                            [f"will {p if p != b else s3}", f"wills {b}", f"will to {b}"],
+                            x=f"Futur : will + verbe à la base, sans « to » ni -s, à toutes les personnes : will {b}."))
     if niveau == "3e":
         for b, s3, ing, p, fr in VERBES:
             sortie.append(Q(f"Conditionnel : « If I had time, I ___ ({b}) {COMPLEMENTS[b]}. »", f"would {b}",
-                            [f"will {b}", f"would {p if p != b else s3}", f"would to {b}"]))
+                            [f"will {b}", f"would {p if p != b else s3}", f"would to {b}"],
+                            x=f"« If I had… » (hypothèse) appelle le conditionnel : would + verbe à la base, sans « to » : would {b}."))
     return sortie
 
 
@@ -213,17 +229,22 @@ def temps_espagnol(niveau: str) -> list[Q]:
         for i, pers in enumerate(PERSONNES):
             if niveau == "5e":
                 autres = [x for x in pres if x != pres[i]]
-                sortie.append(Q(f"Conjugue « {v} » ({fr}) au présent avec « {pers} ».", pres[i], r.sample(autres, 3)))
+                sortie.append(Q(f"Conjugue « {v} » ({fr}) au présent avec « {pers} ».", pres[i], r.sample(autres, 3),
+                                x=f"« {v} » au présent : {', '.join(f'{p} {f}' for p, f in zip(PERSONNES, pres))}."))
             elif niveau == "4e" and i in (0, 2, 3, 5):
                 faux = [futur[i], pres[(i + 1) % 6], compose[(i + 2) % 6]]
                 sortie.append(Q(f"Conjugue « {v} » ({fr}) au passé composé avec « {pers} ».", compose[i],
-                                [f for f in faux if f != compose[i]][:3]))
+                                [f for f in faux if f != compose[i]][:3],
+                                x=f"Passé composé = haber au présent (he, has, ha, hemos, habéis, han) + participe « {part} » : {pers} {compose[i]}."))
                 autres = [x for x in futur if x != futur[i]]
                 sortie.append(Q(f"Conjugue « {v} » ({fr}) au futur avec « {pers} ».", futur[i],
-                                [pres[i] if pres[i] != futur[i] else autres[0]] + r.sample(autres, 2)))
+                                [pres[i] if pres[i] != futur[i] else autres[0]] + r.sample(autres, 2),
+                                x=f"Futur = « {rad}- » + é, ás, á, emos, éis, án : {pers} {futur[i]}." + (
+                                    "" if rad == v else f" Radical irrégulier : {rad}- (et non {v}-).")))
             elif niveau == "3e" and v in ES_PRETERIT:
                 pret = ES_PRETERIT[v]
                 autres = [x for x in pret if x != pret[i]]
                 faux = [compose[i], *r.sample(autres, 2)]
-                sortie.append(Q(f"Conjugue « {v} » ({fr}) au passé simple (pretérito indefinido) avec « {pers} ».", pret[i], faux))
+                sortie.append(Q(f"Conjugue « {v} » ({fr}) au passé simple (pretérito indefinido) avec « {pers} ».", pret[i], faux,
+                                x=f"« {v} » au pretérito indefinido : {', '.join(pret)}."))
     return sortie

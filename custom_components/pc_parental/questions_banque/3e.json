@@ -11,7 +11,8 @@
     "(x − 9)(x + 1)",
     "(x − 3)²",
     "x(x − 9)"
-   ]
+   ],
+   "x": "x² − 9 = x² − 3², de la forme a² − b² = (a − b)(a + b) : (x − 3)(x + 3)."
   },
   {
    "id": "02",
@@ -22,7 +23,8 @@
     "x² + 4",
     "x² + 2x + 4",
     "2x + 4"
-   ]
+   ],
+   "x": "(a + b)² = a² + 2ab + b² : x² + 2 × x × 2 + 2² = x² + 4x + 4."
   },
   {
    "id": "03",
@@ -34,7 +36,8 @@
     "4",
     "12"
    ],
-   "img": "3e-a.png"
+   "img": "3e-a.png",
+   "x": "Thalès : AM/AB = MN/BC, donc 2/6 = 3/BC et BC = 3 × 6 ÷ 2 = 9."
   },
   {
    "id": "04",
@@ -45,7 +48,8 @@
     "6",
     "7",
     "1"
-   ]
+   ],
+   "x": "f(3) = 2 × 3 − 1 = 6 − 1 = 5."
   },
   {
    "id": "05",
@@ -56,7 +60,8 @@
     "6",
     "72",
     "4"
-   ]
+   ],
+   "x": "24 = 12 × 2 et 36 = 12 × 3 ; 2 et 3 n'ont pas d'autre diviseur commun que 1 : PGCD = 12."
   },
   {
    "id": "06",
@@ -67,7 +72,8 @@
     "14",
     "24,5",
     "9"
-   ]
+   ],
+   "x": "7 × 7 = 49, donc √49 = 7."
   },
   {
    "id": "07",
@@ -78,7 +84,8 @@
     "1/2",
     "6",
     "1/3"
-   ]
+   ],
+   "x": "Un dé a 6 faces équiprobables et une seule est 6 : probabilité 1/6."
   },
   {
    "id": "08",
@@ -89,7 +96,8 @@
     "côté adjacent ÷ côté opposé",
     "côté opposé ÷ hypoténuse",
     "côté adjacent ÷ hypoténuse"
-   ]
+   ],
+   "x": "« TOA » : Tangente = Opposé ÷ Adjacent."
   },
   {
    "id": "09",
@@ -101,7 +109,8 @@
     "f(x) = 2x",
     "f(x) = −2x + 1"
    ],
-   "img": "3e-b.png"
+   "img": "3e-b.png",
+   "x": "La droite coupe l'axe vertical en 1 (b = 1) et monte de 2 quand x augmente de 1 (a = 2) : f(x) = 2x + 1."
   },
   {
    "id": "10",
@@ -112,7 +121,8 @@
     "x = −1",
     "x = 1",
     "x = −9"
-   ]
+   ],
+   "x": "On enlève 2x des deux côtés : x − 5 = 4, puis on ajoute 5 : x = 9."
   },
   {
    "id": "11",
@@ -123,7 +133,8 @@
     "15 €",
     "35 €",
     "10 €"
-   ]
+   ],
+   "x": "25 % de 40 € = 10 € ; 40 − 10 = 30 €."
   },
   {
    "id": "12",
@@ -134,7 +145,8 @@
     "π × r²",
     "4 × π × r²",
     "2 × π × r"
-   ]
+   ],
+   "x": "Volume de la boule : 4/3 × π × r³ (au cube, car c'est un volume)."
   },
   {
    "id": "13",
@@ -145,7 +157,8 @@
     "10",
     "12",
     "7"
-   ]
+   ],
+   "x": "La série est rangée et a 5 valeurs : la médiane est la 3e, soit 8."
   },
   {
    "id": "14",
@@ -156,7 +169,8 @@
     "Albert Camus",
     "Émile Zola",
     "Guy de Maupassant"
-   ]
+   ],
+   "x": "Victor Hugo publie ce roman en 1829 contre la peine de mort."
   },
   {
    "id": "15",
@@ -167,7 +181,8 @@
     "Une comparaison",
     "Une hyperbole",
     "Une anaphore"
-   ]
+   ],
+   "x": "« obscure » et « clarté » sont opposés et accolés : c'est un oxymore."
   },
   {
    "id": "16",
@@ -178,7 +193,8 @@
     "Il dit que je viendrai",
     "Il dit qu'il venait",
     "Il dit qu'il serait venu"
-   ]
+   ],
+   "x": "« je » devient « il » ; après « il dit » au présent, le futur reste : il dit qu'il viendra."
   },
   {
    "id": "17",
@@ -189,7 +205,8 @@
     "raconter une histoire",
     "décrire un paysage",
     "donner un horaire"
-   ]
+   ],
+   "x": "Argumenter, c'est défendre une opinion pour convaincre ou persuader le lecteur."
   },
   {
    "id": "18",
@@ -200,7 +217,8 @@
     "La vie d'une autre personne",
     "Un roman imaginaire",
     "Un recueil de poèmes"
-   ]
+   ],
+   "x": "Auto (soi-même) + bio (vie) + graphie (écriture) : l'auteur raconte sa propre vie."
   },
   {
    "id": "19",
@@ -211,7 +229,8 @@
     "qui pleuvait",
     "quand il pleuvait",
     "pour qu'il pleuve"
-   ]
+   ],
+   "x": "« parce que » exprime la cause ; « quand » le temps, « pour que » le but."
   },
   {
    "id": "20",
@@ -222,7 +241,8 @@
     "1918",
     "1939",
     "1905"
-   ]
+   ],
+   "x": "La Première Guerre mondiale commence en 1914 et se termine en 1918."
   },
   {
    "id": "21",
@@ -233,7 +253,8 @@
     "L'armistice de la Grande Guerre",
     "Le débarquement en Normandie",
     "La libération de Paris"
-   ]
+   ],
+   "x": "Le 8 mai 1945, l'Allemagne nazie capitule : fin de la guerre en Europe."
   },
   {
    "id": "22",
@@ -244,7 +265,8 @@
     "Philippe Pétain",
     "Jean Moulin",
     "Winston Churchill"
-   ]
+   ],
+   "x": "Le 18 juin 1940, depuis Londres, le général de Gaulle appelle à poursuivre le combat."
   },
   {
    "id": "23",
@@ -255,7 +277,8 @@
     "1946",
     "1945",
     "1968"
-   ]
+   ],
+   "x": "La Constitution de la Ve République est adoptée en 1958."
   },
   {
    "id": "24",
@@ -266,7 +289,8 @@
     "1918",
     "1936",
     "1968"
-   ]
+   ],
+   "x": "Le droit de vote est accordé aux femmes en 1944 ; elles votent pour la première fois en 1945."
   },
   {
    "id": "25",
@@ -277,7 +301,8 @@
     "Une guerre dans l'Arctique",
     "La guerre de 1914-1918",
     "Une guerre entre la France et l'Allemagne"
-   ]
+   ],
+   "x": "De 1947 à 1991, les États-Unis et l'URSS s'opposent sans s'affronter directement : course aux armements, crises, guerres ailleurs."
   },
   {
    "id": "26",
@@ -288,7 +313,8 @@
     "Travail, Famille, Patrie",
     "Unité, Paix, Justice",
     "Honneur et Patrie"
-   ]
+   ],
+   "x": "« Liberté, Égalité, Fraternité » ; « Travail, Famille, Patrie » était la devise du régime de Vichy."
   },
   {
    "id": "27",
@@ -299,7 +325,8 @@
     "23",
     "48",
     "92"
-   ]
+   ],
+   "x": "23 paires, soit 46 chromosomes ; les gamètes n'en ont que 23."
   },
   {
    "id": "28",
@@ -310,7 +337,8 @@
     "l'énergie de la cellule",
     "le dioxygène",
     "les anticorps"
-   ]
+   ],
+   "x": "L'ADN contient les gènes : l'information génétique transmise aux descendants."
   },
   {
    "id": "29",
@@ -321,7 +349,8 @@
     "v = d × t",
     "v = t ÷ d",
     "v = d + t"
-   ]
+   ],
+   "x": "Vitesse = distance ÷ durée."
   },
   {
    "id": "30",
@@ -332,7 +361,8 @@
     "Le watt",
     "Le newton",
     "Le volt"
-   ]
+   ],
+   "x": "L'énergie se mesure en joules (J) ; le watt mesure la puissance."
   },
   {
    "id": "31",
@@ -343,7 +373,8 @@
     "supérieur à 7",
     "égal à 7",
     "égal à 14"
-   ]
+   ],
+   "x": "pH < 7 : acide ; pH = 7 : neutre ; pH > 7 : basique."
   },
   {
    "id": "32",
@@ -354,7 +385,8 @@
     "Un anion",
     "Un électron",
     "Un neutron"
-   ]
+   ],
+   "x": "Un atome qui perd des électrons devient positif : c'est un cation ; un anion est négatif."
   },
   {
    "id": "33",
@@ -365,7 +397,8 @@
     "P = U ÷ I",
     "P = R × I",
     "P = U + I"
-   ]
+   ],
+   "x": "Puissance électrique = tension × intensité : P = U × I."
   },
   {
    "id": "34",
@@ -376,7 +409,8 @@
     "will",
     "am",
     "did"
-   ]
+   ],
+   "x": "« If » + prétérit (were) appelle le conditionnel : would + verbe."
   },
   {
    "id": "35",
@@ -387,7 +421,8 @@
     "parce que",
     "donc",
     "ensuite"
-   ]
+   ],
+   "x": "« although » introduit une concession : bien que."
   },
   {
    "id": "36",
@@ -398,7 +433,8 @@
     "thinked",
     "thank",
     "thinks"
-   ]
+   ],
+   "x": "« think » est irrégulier : think, thought, thought."
   }
  ]
 }

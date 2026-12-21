@@ -1,4 +1,4 @@
-# Questions bonus : contrat des appareils (2.5.12.43, QCM et mode « par_bonne » en 2.5.12.47, CM1/CM2 et résultats en 2.5.12.48, banque CM1-3e en 2.5.12.55)
+# Questions bonus : contrat des appareils (2.5.12.43, QCM et mode « par_bonne » en 2.5.12.47, CM1/CM2 et résultats en 2.5.12.48, banque CM1-3e en 2.5.12.55, explications en 2.5.12.58)
 
 Une personne gagne du temps en répondant juste à une série de questions. Home Assistant tire les questions, garde
 les réponses attendues et corrige : l'appareil n'affiche que ce qu'on lui envoie.
@@ -30,6 +30,10 @@ intégrées du niveau (oui), révision des niveaux d'avant du même cycle (oui p
   une question est mal formée. Les cycles de révision : CP-CE2, CM1-3e (la 3e revoit tout depuis le CM1), lycée.
 - Tirage : un quart de tables au plus, puis un thème au hasard pondéré par son nombre de questions, plafonné à 150
   (le vocabulaire ne noie pas l'histoire, un petit thème ne revient pas sans cesse), puis une question de ce thème.
+- Explications (2.5.12.58) : chaque question de la banque intégrée porte un « pourquoi » (clé `x` des JSON, 300
+  caractères au plus) : calcul détaillé, règle de grammaire, conjugaison complète, rappel de cours. Le générateur
+  refuse d'écrire une question sans explication ; les tables en ont une calculée (9 fois = 10 fois moins 1 fois…).
+  L'administrateur peut en donner une à ses questions (champ `explication`, colonne CSV `explication`).
 - Questions de l'administrateur : réponses acceptées, mauvais choix (`faux` : la question devient un QCM), image
   (PNG ou JPEG de 150 Ko au plus, envoyée depuis la carte, gardée dans `/config/pc_parental/questions_images`),
   thème, par niveau et/ou par personne.
@@ -47,7 +51,7 @@ celle à qui l'appareil est attribué. Chaque réponse porte `retour`, la phrase
 |---|---|---|
 | `etat` | | `actif`, `mode`, `objectif`, `minutes`, `max`, `reste` (minutes encore possibles aujourd'hui), `possible`, `raison`, `retour`, `serie` (série en cours ou `null`) |
 | `commencer` | | `serie` : `{bonnes, erreurs, objectif, erreurs_max, question: {jeton, texte, choix?, image?, image_type?, theme?}, progres?}` (reprend la série en cours) |
-| `repondre` | `jeton`, `reponse` | `juste`, `expiree`, `attendu` (la bonne réponse si faux), `fin` (`""`, `gagne`, `perdu`), `serie` (question suivante) ou `minutes` + `retour` à la fin |
+| `repondre` | `jeton`, `reponse` | `juste`, `expiree`, `attendu` (la bonne réponse si faux), `explication` (le « pourquoi », 2.5.12.58, absent si la question n'en a pas), `fin` (`""`, `gagne`, `perdu`), `serie` (question suivante) ou `minutes` + `retour` à la fin |
 
 `choix` : un QCM, l'appareil montre un bouton par choix et renvoie le texte choisi comme `reponse`. `image` : PNG
 ou JPEG en base64. `objectif` vaut 0 en mode `par_bonne` ; `progres` est alors la ligne à afficher (« 4 bonnes
@@ -59,7 +63,7 @@ Refus (`ok: false`, `error`, `retour`) : `inactif`, `plafond`, `pause`, `verrou`
 
 ## Anti-triche (côté Home Assistant)
 
-- Jeton à usage unique par question ; la réponse attendue n'est jamais envoyée avant la correction.
+- Jeton à usage unique par question ; la réponse attendue n'est jamais envoyée avant la correction, ni son explication.
 - Réponse en moins de 1,5 s : refusée (`trop_vite`, la question reste posée). Après 60 s : comptée fausse.
 - 3 erreurs : série perdue, nouvelle série possible après 5 minutes.
 - Plafond du jour tenu par Home Assistant ; une série gagnée au-delà ne donne rien.

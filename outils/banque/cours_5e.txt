@@ -2,125 +2,125 @@
 # question démographique, les ressources, les risques ; SVT, physique-chimie, technologie).
 
 ### Histoire
-En quelle année Mahomet (Muhammad) part-il de La Mecque pour Médine (l'Hégire) ? | 622 | 476 | 800 | 1095
-Comment s'appelle le livre sacré des musulmans ? | Le Coran | La Bible | La Torah | Les Évangiles
-Quelle ville est la plus sainte pour les musulmans ? | La Mecque | Médine | Jérusalem | Bagdad
-Comment s'appelle le chef de la communauté musulmane après Mahomet ? | Le calife | Le pape | Le pharaon | L'empereur
-Quelle ville devient la capitale des califes abbassides en 762 ? | Bagdad | Damas | Le Caire | Cordoue
-Comment s'appelle l'Empire romain d'Orient au Moyen Âge ? | L'Empire byzantin | L'Empire carolingien | Le Saint-Empire | L'Empire ottoman
-Quelle était la capitale de l'Empire byzantin ? | Constantinople | Rome | Athènes | Bagdad
-En quelle année les chrétiens d'Orient et d'Occident se séparent-ils (schisme) ? | 1054 | 1492 | 622 | 1789
-Qui appelle à la première croisade en 1095 ? | Le pape Urbain II | Charlemagne | Saint Louis | Le calife
-Qu'est-ce qu'une croisade ? | Une expédition militaire de chrétiens vers Jérusalem | Un pèlerinage à La Mecque | Une fête religieuse | Une bataille navale contre les Vikings
-Comment appelle-t-on le lien entre un seigneur et son vassal ? | Le lien féodo-vassalique (l'hommage) | Le contrat de travail | Le baptême | Le sacre
-Qu'est-ce qu'un fief ? | Une terre donnée par un seigneur à son vassal | Un impôt sur le sel | Une arme | Un monastère
-Comment appelle-t-on le territoire contrôlé par un seigneur ? | La seigneurie | La commune | La province romaine | Le diocèse
-Quelle était la principale activité des paysans au Moyen Âge ? | L'agriculture | Le commerce maritime | L'industrie | La banque
-Qu'est-ce que la corvée ? | Un travail gratuit dû au seigneur | Un impôt en argent au roi | Une fête au village | Un jeu
-Quel ordre religieux fondé à Cluny en 910 suit la règle de saint Benoît ? | Les bénédictins de Cluny | Les franciscains | Les jésuites | Les templiers
-Quelle bataille de 1214 renforce le pouvoir du roi Philippe Auguste ? | Bouvines | Hastings | Poitiers | Waterloo
-Quelle dynastie de rois fonde Hugues Capet en 987 ? | Les Capétiens | Les Carolingiens | Les Mérovingiens | Les Bourbons
-Quelle guerre oppose la France et l'Angleterre de 1337 à 1453 ? | La guerre de Cent Ans | La guerre de Trente Ans | La guerre de Sept Ans | Les guerres de Religion
-Quelle épidémie tue environ un tiers des Européens vers 1348 ? | La peste noire | La grippe espagnole | Le choléra | La variole
-Vers 1450, qui met au point l'imprimerie à caractères mobiles en Europe ? | Gutenberg | Léonard de Vinci | Galilée | Luther
-Comment appelle-t-on le renouveau des arts et des sciences aux XVe-XVIe siècles ? | La Renaissance | Les Lumières | La Révolution | Le Moyen Âge
-Qu'est-ce que l'humanisme ? | Un mouvement qui place l'être humain et le savoir au centre | Une religion | Une guerre | Un style de château fort
-Quel humaniste a écrit « Gargantua » ? | Rabelais | Érasme | Montaigne | Molière
-Qui a peint la « Joconde » ? | Léonard de Vinci | Michel-Ange | Raphaël | Botticelli
-Qui a peint le plafond de la chapelle Sixtine ? | Michel-Ange | Léonard de Vinci | Raphaël | Titien
-Quel moine allemand lance la Réforme protestante en 1517 ? | Martin Luther | Jean Calvin | Érasme | Gutenberg
-Quel massacre de protestants a lieu à Paris en 1572 ? | La Saint-Barthélemy | La Fronde | La Terreur | Le massacre des Innocents
-Quel navigateur portugais atteint l'Inde par la mer en 1498 ? | Vasco de Gama | Magellan | Christophe Colomb | Cortés
-Quel conquistador espagnol a conquis l'Empire aztèque ? | Hernán Cortés | Francisco Pizarro | Christophe Colomb | Magellan
-Quel conquistador a conquis l'Empire inca ? | Francisco Pizarro | Hernán Cortés | Vasco de Gama | Cartier
-Quelle était la capitale des Aztèques ? | Tenochtitlan | Cuzco | Lima | Machu Picchu
-Comment appelle-t-on un roi qui gouverne seul, sans partager son pouvoir ? | Un monarque absolu | Un président | Un consul | Un député
-Qui était le principal ministre de Louis XIII ? | Le cardinal de Richelieu | Colbert | Mazarin | Sully
-Quel ministre de Louis XIV a développé les manufactures ? | Colbert | Richelieu | Turenne | Vauban
-Quel ingénieur de Louis XIV a fortifié les frontières ? | Vauban | Colbert | Mansart | Le Nôtre
-En 1685, Louis XIV révoque… | l'édit de Nantes | la Déclaration des droits de l'homme | le Code civil | la Constitution
-Quel astronome affirme que la Terre tourne autour du Soleil (XVIe s.) ? | Copernic | Ptolémée | Aristote | Newton
-Quel savant est condamné en 1633 pour avoir défendu cette idée ? | Galilée | Copernic | Kepler | Pasteur
+En quelle année Mahomet (Muhammad) part-il de La Mecque pour Médine (l'Hégire) ? | 622 | 476 | 800 | 1095 || L'Hégire, en 622, est le départ de Mahomet pour Médine : c'est l'an 1 du calendrier musulman.
+Comment s'appelle le livre sacré des musulmans ? | Le Coran | La Bible | La Torah | Les Évangiles || Le Coran rassemble, pour les musulmans, la parole de Dieu révélée à Mahomet.
+Quelle ville est la plus sainte pour les musulmans ? | La Mecque | Médine | Jérusalem | Bagdad || La Mecque, ville natale de Mahomet, abrite la Kaaba ; les musulmans prient tournés vers elle.
+Comment s'appelle le chef de la communauté musulmane après Mahomet ? | Le calife | Le pape | Le pharaon | L'empereur || Calife veut dire « successeur » : le calife succède à Mahomet à la tête de la communauté.
+Quelle ville devient la capitale des califes abbassides en 762 ? | Bagdad | Damas | Le Caire | Cordoue || Les Abbassides fondent Bagdad en 762 ; elle devient l'une des plus grandes villes du monde.
+Comment s'appelle l'Empire romain d'Orient au Moyen Âge ? | L'Empire byzantin | L'Empire carolingien | Le Saint-Empire | L'Empire ottoman || L'Empire romain d'Orient, qui survit jusqu'en 1453, est appelé Empire byzantin (de Byzance, ancien nom de Constantinople).
+Quelle était la capitale de l'Empire byzantin ? | Constantinople | Rome | Athènes | Bagdad || Constantinople (aujourd'hui Istanbul), fondée par Constantin sur l'ancienne Byzance.
+En quelle année les chrétiens d'Orient et d'Occident se séparent-ils (schisme) ? | 1054 | 1492 | 622 | 1789 || En 1054, le schisme sépare les catholiques (Rome) et les orthodoxes (Constantinople).
+Qui appelle à la première croisade en 1095 ? | Le pape Urbain II | Charlemagne | Saint Louis | Le calife || À Clermont, en 1095, le pape Urbain II appelle les chrétiens à partir délivrer Jérusalem.
+Qu'est-ce qu'une croisade ? | Une expédition militaire de chrétiens vers Jérusalem | Un pèlerinage à La Mecque | Une fête religieuse | Une bataille navale contre les Vikings || Une croisade est une expédition armée de chrétiens, avec une croix cousue sur leurs vêtements, vers Jérusalem.
+Comment appelle-t-on le lien entre un seigneur et son vassal ? | Le lien féodo-vassalique (l'hommage) | Le contrat de travail | Le baptême | Le sacre || Par l'hommage, le vassal jure fidélité à son seigneur, qui lui doit protection : c'est le lien féodo-vassalique.
+Qu'est-ce qu'un fief ? | Une terre donnée par un seigneur à son vassal | Un impôt sur le sel | Une arme | Un monastère || Le fief est la terre que le seigneur confie à son vassal en échange de sa fidélité et de son aide.
+Comment appelle-t-on le territoire contrôlé par un seigneur ? | La seigneurie | La commune | La province romaine | Le diocèse || La seigneurie est le domaine du seigneur, où il commande, rend la justice et prélève des taxes.
+Quelle était la principale activité des paysans au Moyen Âge ? | L'agriculture | Le commerce maritime | L'industrie | La banque || Au Moyen Âge, environ neuf personnes sur dix sont des paysans qui cultivent la terre.
+Qu'est-ce que la corvée ? | Un travail gratuit dû au seigneur | Un impôt en argent au roi | Une fête au village | Un jeu || La corvée est un travail gratuit (labours, entretien des chemins) que les paysans doivent au seigneur.
+Quel ordre religieux fondé à Cluny en 910 suit la règle de saint Benoît ? | Les bénédictins de Cluny | Les franciscains | Les jésuites | Les templiers || L'abbaye de Cluny, fondée en 910, suit la règle de saint Benoît : ses moines sont des bénédictins.
+Quelle bataille de 1214 renforce le pouvoir du roi Philippe Auguste ? | Bouvines | Hastings | Poitiers | Waterloo || À Bouvines, en 1214, Philippe Auguste bat l'empereur germanique et ses alliés : le pouvoir royal en sort renforcé.
+Quelle dynastie de rois fonde Hugues Capet en 987 ? | Les Capétiens | Les Carolingiens | Les Mérovingiens | Les Bourbons || Hugues Capet, élu roi en 987, fonde la dynastie des Capétiens.
+Quelle guerre oppose la France et l'Angleterre de 1337 à 1453 ? | La guerre de Cent Ans | La guerre de Trente Ans | La guerre de Sept Ans | Les guerres de Religion || De 1337 à 1453 : 116 ans de conflits entre la France et l'Angleterre, appelés guerre de Cent Ans.
+Quelle épidémie tue environ un tiers des Européens vers 1348 ? | La peste noire | La grippe espagnole | Le choléra | La variole || La peste noire, venue d'Asie, frappe l'Europe à partir de 1347-1348 et tue environ un habitant sur trois.
+Vers 1450, qui met au point l'imprimerie à caractères mobiles en Europe ? | Gutenberg | Léonard de Vinci | Galilée | Luther || Gutenberg, à Mayence, invente vers 1450 les caractères mobiles en métal : les livres se multiplient.
+Comment appelle-t-on le renouveau des arts et des sciences aux XVe-XVIe siècles ? | La Renaissance | Les Lumières | La Révolution | Le Moyen Âge || La Renaissance « fait renaître » l'art et le savoir antiques, en Italie puis dans toute l'Europe.
+Qu'est-ce que l'humanisme ? | Un mouvement qui place l'être humain et le savoir au centre | Une religion | Une guerre | Un style de château fort || Les humanistes placent l'être humain et le savoir au centre, en relisant les textes antiques.
+Quel humaniste a écrit « Gargantua » ? | Rabelais | Érasme | Montaigne | Molière || Rabelais, médecin et humaniste, publie Gargantua en 1534.
+Qui a peint la « Joconde » ? | Léonard de Vinci | Michel-Ange | Raphaël | Botticelli || Léonard de Vinci peint la Joconde au début du XVIe siècle ; elle est au Louvre.
+Qui a peint le plafond de la chapelle Sixtine ? | Michel-Ange | Léonard de Vinci | Raphaël | Titien || Michel-Ange peint le plafond de la chapelle Sixtine, au Vatican, de 1508 à 1512.
+Quel moine allemand lance la Réforme protestante en 1517 ? | Martin Luther | Jean Calvin | Érasme | Gutenberg || En 1517, Martin Luther publie ses 95 thèses contre la vente des indulgences : c'est le début de la Réforme.
+Quel massacre de protestants a lieu à Paris en 1572 ? | La Saint-Barthélemy | La Fronde | La Terreur | Le massacre des Innocents || Le 24 août 1572, jour de la Saint-Barthélemy, des milliers de protestants sont massacrés à Paris.
+Quel navigateur portugais atteint l'Inde par la mer en 1498 ? | Vasco de Gama | Magellan | Christophe Colomb | Cortés || Vasco de Gama contourne l'Afrique et atteint l'Inde en 1498.
+Quel conquistador espagnol a conquis l'Empire aztèque ? | Hernán Cortés | Francisco Pizarro | Christophe Colomb | Magellan || Hernán Cortés conquiert l'Empire aztèque (Mexique) de 1519 à 1521 ; Pizarro, lui, conquiert les Incas.
+Quel conquistador a conquis l'Empire inca ? | Francisco Pizarro | Hernán Cortés | Vasco de Gama | Cartier || Francisco Pizarro conquiert l'Empire inca (Pérou) à partir de 1532.
+Quelle était la capitale des Aztèques ? | Tenochtitlan | Cuzco | Lima | Machu Picchu || Tenochtitlan, bâtie sur un lac, était la capitale aztèque ; Mexico a été construite à sa place. Cuzco était celle des Incas.
+Comment appelle-t-on un roi qui gouverne seul, sans partager son pouvoir ? | Un monarque absolu | Un président | Un consul | Un député || Absolu = sans limite : le monarque absolu détient tous les pouvoirs, comme Louis XIV.
+Qui était le principal ministre de Louis XIII ? | Le cardinal de Richelieu | Colbert | Mazarin | Sully || Le cardinal de Richelieu gouverne avec Louis XIII de 1624 à 1642 ; Mazarin lui succède.
+Quel ministre de Louis XIV a développé les manufactures ? | Colbert | Richelieu | Turenne | Vauban || Colbert crée des manufactures royales (Gobelins, Saint-Gobain) pour produire en France plutôt qu'importer.
+Quel ingénieur de Louis XIV a fortifié les frontières ? | Vauban | Colbert | Mansart | Le Nôtre || Vauban construit ou renforce plus de cent places fortes aux frontières du royaume.
+En 1685, Louis XIV révoque… | l'édit de Nantes | la Déclaration des droits de l'homme | le Code civil | la Constitution || Par l'édit de Fontainebleau (1685), Louis XIV révoque l'édit de Nantes : le protestantisme est interdit.
+Quel astronome affirme que la Terre tourne autour du Soleil (XVIe s.) ? | Copernic | Ptolémée | Aristote | Newton || Copernic propose en 1543 que la Terre tourne autour du Soleil (héliocentrisme).
+Quel savant est condamné en 1633 pour avoir défendu cette idée ? | Galilée | Copernic | Kepler | Pasteur || Galilée, qui défendait les idées de Copernic, est condamné par l'Église en 1633.
 
 ### Géographie
-Combien d'habitants compte la Terre environ ? | Plus de 8 milliards | 3 milliards | 1 milliard | 15 milliards
-Quel continent connaît la plus forte croissance de population aujourd'hui ? | L'Afrique | L'Europe | L'Amérique du Nord | L'Océanie
-Qu'est-ce que l'indice de fécondité ? | Le nombre moyen d'enfants par femme | Le nombre de naissances par jour | L'âge moyen | La taille des familles riches
-Qu'est-ce que l'espérance de vie ? | Le nombre moyen d'années que peut espérer vivre un nouveau-né | L'âge de la retraite | L'âge du plus vieil habitant | L'âge moyen des enfants
-Comment appelle-t-on la différence entre naissances et décès ? | L'accroissement naturel | Le solde migratoire | La densité | La natalité
-Qu'est-ce que l'IDH ? | Un indicateur de développement (santé, éducation, revenu) | Un impôt | Une maladie | Une monnaie
-Qu'est-ce que le développement durable ? | Un développement qui répond aux besoins actuels sans compromettre ceux des générations futures | Une croissance sans limite | L'arrêt de toute industrie | Un développement réservé aux pays riches
-Quelle ressource est indispensable et inégalement répartie dans le monde ? | L'eau douce | Le sable | L'air | La lumière
-Quel pourcentage environ de l'eau de la Terre est douce ? | Environ 3 % | Environ 50 % | Environ 97 % | Environ 30 %
-Qu'est-ce que le « stress hydrique » ? | Un manque d'eau par rapport aux besoins | Une inondation | Une tempête | Un orage
-Qu'est-ce que l'insécurité alimentaire ? | Ne pas avoir accès à une nourriture suffisante | Manger trop | Ne pas aimer les légumes | Avoir peur de la cantine
-Quelle énergie fossile est la plus utilisée dans le monde ? | Le pétrole | Le bois | Le vent | L'énergie solaire
-Quelle énergie fournit la majorité de l'électricité en France ? | Le nucléaire | Le charbon | Le pétrole | L'éolien
-Qu'est-ce qu'un risque majeur ? | Un aléa qui menace beaucoup de personnes et de biens | Une petite pluie | Un embouteillage | Une panne de télé
-Qu'est-ce qu'un aléa ? | Un phénomène naturel ou humain qui peut se produire | Une assurance | Un plan d'évacuation | Une victime
-Comment appelle-t-on une vague géante causée par un séisme sous-marin ? | Un tsunami | Un cyclone | Une avalanche | Une crue
-Comment appelle-t-on un cyclone dans l'océan Atlantique nord ? | Un ouragan | Un typhon | Une tornade de sable | Un mistral
-Quel gaz est le principal responsable humain du réchauffement climatique ? | Le dioxyde de carbone (CO₂) | Le dioxygène | L'azote | L'hélium
-Que provoque le réchauffement climatique ? | La montée du niveau des océans et plus d'événements extrêmes | Un refroidissement général | La disparition de tous les déserts | Plus de neige partout
-Quel accord international de 2015 vise à limiter le réchauffement climatique ? | L'accord de Paris | Le traité de Rome | Le traité de Versailles | Le protocole de Genève
-Qu'est-ce que la déforestation ? | La disparition des forêts | La plantation d'arbres | La protection des forêts | Un incendie de maison
+Combien d'habitants compte la Terre environ ? | Plus de 8 milliards | 3 milliards | 1 milliard | 15 milliards || La Terre a dépassé 8 milliards d'habitants en 2022.
+Quel continent connaît la plus forte croissance de population aujourd'hui ? | L'Afrique | L'Europe | L'Amérique du Nord | L'Océanie || L'Afrique a la fécondité la plus élevée : sa population pourrait doubler d'ici 2050.
+Qu'est-ce que l'indice de fécondité ? | Le nombre moyen d'enfants par femme | Le nombre de naissances par jour | L'âge moyen | La taille des familles riches || L'indice de fécondité est le nombre moyen d'enfants par femme (environ 1,6 en France).
+Qu'est-ce que l'espérance de vie ? | Le nombre moyen d'années que peut espérer vivre un nouveau-né | L'âge de la retraite | L'âge du plus vieil habitant | L'âge moyen des enfants || L'espérance de vie à la naissance est le nombre moyen d'années que vivrait un nouveau-né (plus de 80 ans en France).
+Comment appelle-t-on la différence entre naissances et décès ? | L'accroissement naturel | Le solde migratoire | La densité | La natalité || Accroissement naturel = naissances − décès ; le solde migratoire compte, lui, les arrivées et les départs.
+Qu'est-ce que l'IDH ? | Un indicateur de développement (santé, éducation, revenu) | Un impôt | Une maladie | Une monnaie || L'Indice de développement humain combine santé (espérance de vie), éducation et revenu ; il va de 0 à 1.
+Qu'est-ce que le développement durable ? | Un développement qui répond aux besoins actuels sans compromettre ceux des générations futures | Une croissance sans limite | L'arrêt de toute industrie | Un développement réservé aux pays riches || Défini en 1987 : répondre aux besoins d'aujourd'hui sans empêcher les générations futures de répondre aux leurs.
+Quelle ressource est indispensable et inégalement répartie dans le monde ? | L'eau douce | Le sable | L'air | La lumière || L'eau douce est vitale, mais certaines régions en ont beaucoup et d'autres très peu.
+Quel pourcentage environ de l'eau de la Terre est douce ? | Environ 3 % | Environ 50 % | Environ 97 % | Environ 30 % || Environ 97 % de l'eau est salée (océans) ; seulement 3 % environ est douce, en grande partie gelée.
+Qu'est-ce que le « stress hydrique » ? | Un manque d'eau par rapport aux besoins | Une inondation | Une tempête | Un orage || Il y a stress hydrique quand les besoins en eau dépassent ce qui est disponible.
+Qu'est-ce que l'insécurité alimentaire ? | Ne pas avoir accès à une nourriture suffisante | Manger trop | Ne pas aimer les légumes | Avoir peur de la cantine || C'est ne pas avoir accès, régulièrement, à une nourriture suffisante et saine.
+Quelle énergie fossile est la plus utilisée dans le monde ? | Le pétrole | Le bois | Le vent | L'énergie solaire || Le pétrole est la première source d'énergie dans le monde, surtout pour les transports.
+Quelle énergie fournit la majorité de l'électricité en France ? | Le nucléaire | Le charbon | Le pétrole | L'éolien || Les centrales nucléaires produisent environ deux tiers de l'électricité française.
+Qu'est-ce qu'un risque majeur ? | Un aléa qui menace beaucoup de personnes et de biens | Une petite pluie | Un embouteillage | Une panne de télé || Risque = aléa × enjeux : il est majeur quand un phénomène peut frapper beaucoup de personnes et de biens.
+Qu'est-ce qu'un aléa ? | Un phénomène naturel ou humain qui peut se produire | Une assurance | Un plan d'évacuation | Une victime || L'aléa est le phénomène lui-même (séisme, crue, accident industriel), qui peut se produire ou non.
+Comment appelle-t-on une vague géante causée par un séisme sous-marin ? | Un tsunami | Un cyclone | Une avalanche | Une crue || Un séisme sous la mer soulève l'eau : c'est un tsunami (mot japonais, « vague du port »).
+Comment appelle-t-on un cyclone dans l'océan Atlantique nord ? | Un ouragan | Un typhon | Une tornade de sable | Un mistral || Dans l'Atlantique nord, un cyclone tropical s'appelle un ouragan ; dans le Pacifique ouest, un typhon.
+Quel gaz est le principal responsable humain du réchauffement climatique ? | Le dioxyde de carbone (CO₂) | Le dioxygène | L'azote | L'hélium || Brûler pétrole, gaz et charbon rejette du CO₂, le principal gaz à effet de serre émis par les humains.
+Que provoque le réchauffement climatique ? | La montée du niveau des océans et plus d'événements extrêmes | Un refroidissement général | La disparition de tous les déserts | Plus de neige partout || La glace fond et l'eau se dilate en chauffant : la mer monte ; canicules, sécheresses et pluies extrêmes se multiplient.
+Quel accord international de 2015 vise à limiter le réchauffement climatique ? | L'accord de Paris | Le traité de Rome | Le traité de Versailles | Le protocole de Genève || L'accord de Paris (COP21, 2015) vise à limiter le réchauffement bien en dessous de 2 °C.
+Qu'est-ce que la déforestation ? | La disparition des forêts | La plantation d'arbres | La protection des forêts | Un incendie de maison || Déforester = enlever la forêt : on coupe ou brûle des arbres pour l'agriculture, l'élevage ou le bois.
 
 ### Sciences
-Quelle est la formule chimique de l'eau ? | H₂O | CO₂ | O₂ | NaCl
-L'air est composé d'environ 78 % de… | diazote | dioxygène | dioxyde de carbone | vapeur d'eau
-L'air contient environ 21 % de… | dioxygène | diazote | dioxyde de carbone | hélium
-Quel test met en évidence le dioxyde de carbone ? | L'eau de chaux qui se trouble | L'allumette qui se rallume | Le sulfate de cuivre qui bleuit | Le papier pH
-Pendant un changement d'état, la masse… | se conserve | augmente | diminue | disparaît
-Pendant un changement d'état, le volume… | peut changer | ne change jamais | double toujours | disparaît
-Lorsque l'eau gèle, son volume… | augmente | diminue | reste exactement le même | disparaît
-Quelle est la température de fusion de la glace ? | 0 °C | 100 °C | −10 °C | 37 °C
-Quel est le symbole du volt (tension électrique) ? | V | A | W | Ω
-Dans un circuit en série, si une lampe grille, les autres… | s'éteignent | brillent plus | restent allumées | changent de couleur
-Comment s'appelle un circuit où les dipôles sont sur des branches différentes ? | Un circuit en dérivation | Un circuit en série | Un court-circuit | Un circuit ouvert
-Qu'est-ce qu'un court-circuit ? | Un passage du courant sans traverser le dipôle, dangereux | Un circuit très petit | Une pile chargée | Une ampoule neuve
-La lumière se propage… | en ligne droite | en zigzag | en cercle | seulement dans l'eau
-Quelle est la vitesse de la lumière dans le vide (environ) ? | 300 000 km/s | 340 m/s | 1 000 km/h | 300 km/s
-Quelle est la vitesse du son dans l'air (environ) ? | 340 m/s | 300 000 km/s | 3 m/s | 10 km/s
-Comment appelle-t-on le gaz rejeté par les êtres vivants qui respirent ? | Le dioxyde de carbone | Le dioxygène | L'azote | L'ozone
-Quel organe absorbe les nutriments dans le sang ? | L'intestin grêle | L'estomac | Le foie | Le pancréas
-Comment appelle-t-on les petites molécules issues de la digestion ? | Les nutriments | Les enzymes | Les vitamines seulement | Les globules
-Quelles substances fabriquées par le corps découpent les aliments ? | Les enzymes digestives | Les hormones | Les anticorps | Les vaccins
-Comment s'appellent les petits vaisseaux où se font les échanges dans les organes ? | Les capillaires | Les artères | Les veines | Les nerfs
-Quel côté du cœur envoie le sang vers tout le corps ? | Le côté gauche | Le côté droit | Le haut | Le bas
-Comment s'appellent les petits sacs des poumons où se font les échanges gazeux ? | Les alvéoles pulmonaires | Les bronches | La trachée | Le diaphragme
-L'effort physique augmente… | le rythme cardiaque et respiratoire | la taille | la vue | la température de la pièce
-Quel organe des plantes absorbe l'eau et les sels minéraux ? | Les racines | Les feuilles | Les fleurs | Les fruits
-Comment s'appelle l'ensemble des fossiles et des roches qui racontent l'histoire de la Terre ? | Les archives géologiques | La biodiversité | L'atmosphère | Le climat
-Comment appelle-t-on la diversité des êtres vivants ? | La biodiversité | La photosynthèse | L'écosystème | L'évolution
-Comment appelle-t-on un sol qui s'enlève sous l'effet de l'eau et du vent ? | L'érosion | La sédimentation | La fusion | La germination
-Comment appelle-t-on une roche formée par refroidissement de lave ? | Une roche magmatique (comme le basalte) | Une roche sédimentaire | Un fossile | Un calcaire
-Qu'est-ce qu'un capteur dans un système automatique ? | Un composant qui prélève une information | Un moteur | Un écran | Une pile
-Qu'est-ce qu'un actionneur ? | Un composant qui agit (moteur, lampe…) | Un capteur | Un câble | Un programme
-Quel est le rôle d'un ordinateur dans un système automatisé ? | Traiter l'information | Fournir l'énergie | Mesurer la température | Remplacer les fils
-Quelle unité mesure une quantité d'informations numériques ? | L'octet | Le volt | Le watt | Le mètre
+Quelle est la formule chimique de l'eau ? | H₂O | CO₂ | O₂ | NaCl || Une molécule d'eau = 2 atomes d'hydrogène (H₂) + 1 atome d'oxygène (O) : H₂O.
+L'air est composé d'environ 78 % de… | diazote | dioxygène | dioxyde de carbone | vapeur d'eau || L'air contient environ 78 % de diazote, 21 % de dioxygène et 1 % d'autres gaz.
+L'air contient environ 21 % de… | dioxygène | diazote | dioxyde de carbone | hélium || L'air contient environ 21 % de dioxygène, le gaz que nous respirons, et 78 % de diazote.
+Quel test met en évidence le dioxyde de carbone ? | L'eau de chaux qui se trouble | L'allumette qui se rallume | Le sulfate de cuivre qui bleuit | Le papier pH || Le CO₂ trouble l'eau de chaux (elle devient blanche) ; l'allumette qui se rallume révèle le dioxygène.
+Pendant un changement d'état, la masse… | se conserve | augmente | diminue | disparaît || La matière ne disparaît pas : 100 g de glace donnent 100 g d'eau. La masse se conserve.
+Pendant un changement d'état, le volume… | peut changer | ne change jamais | double toujours | disparaît || Le volume peut changer (l'eau gonfle en gelant, la vapeur prend beaucoup de place), mais la masse reste la même.
+Lorsque l'eau gèle, son volume… | augmente | diminue | reste exactement le même | disparaît || L'eau est une exception : en gelant, son volume augmente d'environ 9 %, c'est pourquoi une bouteille pleine éclate au congélateur.
+Quelle est la température de fusion de la glace ? | 0 °C | 100 °C | −10 °C | 37 °C || La glace fond à 0 °C, la même température que celle où l'eau gèle.
+Quel est le symbole du volt (tension électrique) ? | V | A | W | Ω || Volt : V (tension) ; ampère : A (intensité) ; watt : W (puissance) ; ohm : Ω (résistance).
+Dans un circuit en série, si une lampe grille, les autres… | s'éteignent | brillent plus | restent allumées | changent de couleur || En série, il n'y a qu'une boucle : si une lampe grille, le circuit est ouvert et tout s'éteint.
+Comment s'appelle un circuit où les dipôles sont sur des branches différentes ? | Un circuit en dérivation | Un circuit en série | Un court-circuit | Un circuit ouvert || En dérivation, chaque dipôle a sa propre branche : si l'un grille, les autres continuent.
+Qu'est-ce qu'un court-circuit ? | Un passage du courant sans traverser le dipôle, dangereux | Un circuit très petit | Une pile chargée | Une ampoule neuve || Le courant passe par un fil sans résistance au lieu du dipôle : il devient très fort et peut chauffer, voire provoquer un incendie.
+La lumière se propage… | en ligne droite | en zigzag | en cercle | seulement dans l'eau || Dans un milieu homogène, la lumière se propage en ligne droite : c'est pourquoi les ombres ont des bords nets.
+Quelle est la vitesse de la lumière dans le vide (environ) ? | 300 000 km/s | 340 m/s | 1 000 km/h | 300 km/s || La lumière va à environ 300 000 km/s : elle fait le trajet Soleil-Terre en environ 8 minutes.
+Quelle est la vitesse du son dans l'air (environ) ? | 340 m/s | 300 000 km/s | 3 m/s | 10 km/s || Le son va à environ 340 m/s dans l'air : on voit l'éclair avant d'entendre le tonnerre.
+Comment appelle-t-on le gaz rejeté par les êtres vivants qui respirent ? | Le dioxyde de carbone | Le dioxygène | L'azote | L'ozone || La respiration consomme du dioxygène et rejette du dioxyde de carbone (CO₂).
+Quel organe absorbe les nutriments dans le sang ? | L'intestin grêle | L'estomac | Le foie | Le pancréas || Les nutriments passent dans le sang à travers la paroi de l'intestin grêle, très longue et plissée.
+Comment appelle-t-on les petites molécules issues de la digestion ? | Les nutriments | Les enzymes | Les vitamines seulement | Les globules || La digestion découpe les aliments en nutriments assez petits pour passer dans le sang.
+Quelles substances fabriquées par le corps découpent les aliments ? | Les enzymes digestives | Les hormones | Les anticorps | Les vaccins || Les enzymes digestives (salive, suc gastrique…) découpent les grosses molécules des aliments.
+Comment s'appellent les petits vaisseaux où se font les échanges dans les organes ? | Les capillaires | Les artères | Les veines | Les nerfs || Les capillaires sanguins, très fins, permettent les échanges entre le sang et les cellules.
+Quel côté du cœur envoie le sang vers tout le corps ? | Le côté gauche | Le côté droit | Le haut | Le bas || Le côté gauche envoie le sang riche en dioxygène vers le corps ; le côté droit l'envoie vers les poumons.
+Comment s'appellent les petits sacs des poumons où se font les échanges gazeux ? | Les alvéoles pulmonaires | Les bronches | La trachée | Le diaphragme || Dans les alvéoles, le dioxygène passe dans le sang et le CO₂ en sort.
+L'effort physique augmente… | le rythme cardiaque et respiratoire | la taille | la vue | la température de la pièce || Les muscles en effort consomment plus de dioxygène : le cœur bat plus vite et on respire plus vite.
+Quel organe des plantes absorbe l'eau et les sels minéraux ? | Les racines | Les feuilles | Les fleurs | Les fruits || Les racines, grâce à leurs poils absorbants, puisent l'eau et les sels minéraux du sol.
+Comment s'appelle l'ensemble des fossiles et des roches qui racontent l'histoire de la Terre ? | Les archives géologiques | La biodiversité | L'atmosphère | Le climat || Roches et fossiles gardent la trace du passé de la Terre : ce sont des archives géologiques.
+Comment appelle-t-on la diversité des êtres vivants ? | La biodiversité | La photosynthèse | L'écosystème | L'évolution || Bio = vie : la biodiversité est la variété des espèces, des gènes et des milieux.
+Comment appelle-t-on un sol qui s'enlève sous l'effet de l'eau et du vent ? | L'érosion | La sédimentation | La fusion | La germination || L'érosion use et transporte les roches et les sols (eau, vent, glace).
+Comment appelle-t-on une roche formée par refroidissement de lave ? | Une roche magmatique (comme le basalte) | Une roche sédimentaire | Un fossile | Un calcaire || Le magma qui refroidit forme des roches magmatiques, comme le basalte ou le granite.
+Qu'est-ce qu'un capteur dans un système automatique ? | Un composant qui prélève une information | Un moteur | Un écran | Une pile || Le capteur prélève une information (lumière, présence, température) et l'envoie au système.
+Qu'est-ce qu'un actionneur ? | Un composant qui agit (moteur, lampe…) | Un capteur | Un câble | Un programme || L'actionneur agit sur le monde réel : moteur, lampe, haut-parleur…
+Quel est le rôle d'un ordinateur dans un système automatisé ? | Traiter l'information | Fournir l'énergie | Mesurer la température | Remplacer les fils || L'ordinateur (ou la carte programmable) traite l'information des capteurs et commande les actionneurs.
+Quelle unité mesure une quantité d'informations numériques ? | L'octet | Le volt | Le watt | Le mètre || L'octet (8 bits) mesure une quantité de données : ko, Mo, Go…
 
 ### EMC
-Qui fait les lois en France ? | Le Parlement (Assemblée nationale et Sénat) | Le président seul | Les maires | Les juges
-Qui juge les délits et les crimes ? | La justice (les tribunaux) | Le maire | Le professeur | Le gouvernement
-Qu'est-ce que la présomption d'innocence ? | Toute personne est innocente tant que sa culpabilité n'est pas prouvée | Tout accusé est coupable | On ne juge jamais personne | Seuls les adultes sont innocents
-Qu'est-ce que la liberté d'expression ? | Le droit de dire ce qu'on pense, dans le respect de la loi | Le droit d'insulter | Le droit de mentir au tribunal | L'obligation de parler
-Quelle limite à la liberté d'expression existe en France ? | L'interdiction de la diffamation et de l'incitation à la haine | Aucune limite | L'interdiction de critiquer | L'interdiction d'écrire
-Qu'est-ce que l'égalité entre les femmes et les hommes ? | Les mêmes droits et les mêmes chances | Les mêmes vêtements | Les mêmes goûts | Le même métier pour tous
-Qu'est-ce qu'un engagement citoyen ? | Agir pour la collectivité (association, bénévolat…) | Ne rien faire | Regarder la télévision | Jouer en ligne
-Qu'est-ce que le harcèlement ? | Des violences répétées contre une personne | Une dispute unique | Un jeu entre amis | Une règle de sport
+Qui fait les lois en France ? | Le Parlement (Assemblée nationale et Sénat) | Le président seul | Les maires | Les juges || Le Parlement (Assemblée nationale et Sénat) vote les lois : c'est le pouvoir législatif.
+Qui juge les délits et les crimes ? | La justice (les tribunaux) | Le maire | Le professeur | Le gouvernement || La justice, indépendante, juge dans les tribunaux : c'est le pouvoir judiciaire.
+Qu'est-ce que la présomption d'innocence ? | Toute personne est innocente tant que sa culpabilité n'est pas prouvée | Tout accusé est coupable | On ne juge jamais personne | Seuls les adultes sont innocents || Toute personne est présumée innocente tant qu'un tribunal ne l'a pas déclarée coupable (Déclaration de 1789, art. 9).
+Qu'est-ce que la liberté d'expression ? | Le droit de dire ce qu'on pense, dans le respect de la loi | Le droit d'insulter | Le droit de mentir au tribunal | L'obligation de parler || Chacun peut exprimer ses opinions, mais la loi interdit la diffamation, l'injure et l'appel à la haine.
+Quelle limite à la liberté d'expression existe en France ? | L'interdiction de la diffamation et de l'incitation à la haine | Aucune limite | L'interdiction de critiquer | L'interdiction d'écrire || On peut critiquer, mais on ne peut pas diffamer (accuser faussement) ni inciter à la haine ou à la violence.
+Qu'est-ce que l'égalité entre les femmes et les hommes ? | Les mêmes droits et les mêmes chances | Les mêmes vêtements | Les mêmes goûts | Le même métier pour tous || Égalité = mêmes droits et mêmes chances (salaire, métiers, vote), pas forcément les mêmes goûts.
+Qu'est-ce qu'un engagement citoyen ? | Agir pour la collectivité (association, bénévolat…) | Ne rien faire | Regarder la télévision | Jouer en ligne || S'engager, c'est agir pour les autres ou pour la collectivité : association, bénévolat, délégué de classe…
+Qu'est-ce que le harcèlement ? | Des violences répétées contre une personne | Une dispute unique | Un jeu entre amis | Une règle de sport || Le harcèlement, ce sont des violences (moqueries, coups, rumeurs) répétées contre la même personne. Numéro gratuit : 3018.
 
 ### Français
-Comment s'appelle un long poème qui raconte les exploits d'un héros au Moyen Âge ? | Une chanson de geste | Une fable | Un sonnet | Une comédie
-Quel héros de chanson de geste meurt à Roncevaux ? | Roland | Lancelot | Perceval | Tristan
-Quel auteur a écrit « Le Médecin malgré lui » et « Les Fourberies de Scapin » ? | Molière | Corneille | Racine | Voltaire
-Qu'est-ce qu'une comédie ? | Une pièce qui fait rire et finit bien | Une pièce triste qui finit mal | Un roman d'aventure | Un poème
-Qu'est-ce qu'une comparaison ? | Un rapprochement avec un outil (comme, tel…) | Un rapprochement sans outil | Une exagération | Une répétition
-« Il est rusé comme un renard » contient… | une comparaison | une métaphore | une personnification | une hyperbole
-« Je meurs de faim » est… | une hyperbole | une comparaison | une litote | une antithèse
-Qu'est-ce qu'une personnification ? | Donner des traits humains à une chose ou un animal | Exagérer | Comparer avec « comme » | Répéter un son
-Quel mot est un pronom personnel COD dans « Je la vois » ? | la | Je | vois | aucun
-Comment s'appelle la proposition introduite par « qui », « que », « dont », « où » ? | Une proposition subordonnée relative | Une proposition principale | Une proposition indépendante | Une interjection
-Dans « La fille qui chante est ma sœur », quel est l'antécédent de « qui » ? | La fille | chante | ma sœur | est
-Quel est le sens du préfixe « in- » dans « invisible » ? | le contraire | encore | avant | trop
-Quel est le registre d'un texte qui fait peur ? | fantastique ou épouvante | comique | lyrique | didactique
-Quel est le récit de voyage de Marco Polo ? | Le Devisement du monde | L'Odyssée | Les Fables | Candide
+Comment s'appelle un long poème qui raconte les exploits d'un héros au Moyen Âge ? | Une chanson de geste | Une fable | Un sonnet | Une comédie || La chanson de geste (du latin « gesta », exploits) chante les hauts faits de chevaliers.
+Quel héros de chanson de geste meurt à Roncevaux ? | Roland | Lancelot | Perceval | Tristan || La Chanson de Roland raconte la mort de Roland, neveu de Charlemagne, à Roncevaux en 778.
+Quel auteur a écrit « Le Médecin malgré lui » et « Les Fourberies de Scapin » ? | Molière | Corneille | Racine | Voltaire || Molière, auteur de comédies du XVIIe siècle, a écrit ces deux pièces.
+Qu'est-ce qu'une comédie ? | Une pièce qui fait rire et finit bien | Une pièce triste qui finit mal | Un roman d'aventure | Un poème || La comédie fait rire et finit bien ; la tragédie, elle, finit mal.
+Qu'est-ce qu'une comparaison ? | Un rapprochement avec un outil (comme, tel…) | Un rapprochement sans outil | Une exagération | Une répétition || La comparaison rapproche deux éléments avec un outil (comme, tel, pareil à) ; la métaphore le fait sans outil.
+« Il est rusé comme un renard » contient… | une comparaison | une métaphore | une personnification | une hyperbole || Il y a l'outil « comme » : c'est une comparaison.
+« Je meurs de faim » est… | une hyperbole | une comparaison | une litote | une antithèse || On exagère (on ne meurt pas vraiment) : c'est une hyperbole.
+Qu'est-ce qu'une personnification ? | Donner des traits humains à une chose ou un animal | Exagérer | Comparer avec « comme » | Répéter un son || Personnifier, c'est donner à une chose ou un animal des traits humains : « le vent hurle ».
+Quel mot est un pronom personnel COD dans « Je la vois » ? | la | Je | vois | aucun || « Je vois qui ? » : la. Le pronom « la » remplace le COD.
+Comment s'appelle la proposition introduite par « qui », « que », « dont », « où » ? | Une proposition subordonnée relative | Une proposition principale | Une proposition indépendante | Une interjection || Qui, que, dont, où sont des pronoms relatifs : ils introduisent une subordonnée relative.
+Dans « La fille qui chante est ma sœur », quel est l'antécédent de « qui » ? | La fille | chante | ma sœur | est || L'antécédent est le nom que le pronom relatif remplace : « qui » = la fille.
+Quel est le sens du préfixe « in- » dans « invisible » ? | le contraire | encore | avant | trop || In- (im-, il-, ir-) donne le sens contraire : invisible = pas visible.
+Quel est le registre d'un texte qui fait peur ? | fantastique ou épouvante | comique | lyrique | didactique || Le fantastique et l'épouvante cherchent à inquiéter ou effrayer le lecteur.
+Quel est le récit de voyage de Marco Polo ? | Le Devisement du monde | L'Odyssée | Les Fables | Candide || Le Devisement du monde (ou Livre des merveilles) raconte le voyage de Marco Polo en Chine à la fin du XIIIe siècle.

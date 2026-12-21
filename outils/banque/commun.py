@@ -13,6 +13,7 @@ class Q:
     faux: list[str]
     img: str = ""
     theme: str = ""
+    x: str = ""  # explication courte, montrée après la réponse (« pourquoi »)
     extra: dict = field(default_factory=dict)
 
 

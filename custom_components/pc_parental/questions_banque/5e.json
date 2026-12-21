@@ -11,7 +11,8 @@
     "8",
     "−2",
     "2"
-   ]
+   ],
+   "x": "Deux nombres négatifs : on additionne les distances à zéro (3 + 5 = 8) et on garde le signe − : −8."
   },
   {
    "id": "02",
@@ -22,7 +23,8 @@
     "3",
     "−17",
     "17"
-   ]
+   ],
+   "x": "7 − 10 = 7 + (−10) : on descend de 10 depuis 7 et on passe sous zéro : −3."
   },
   {
    "id": "03",
@@ -33,7 +35,8 @@
     "20",
     "24",
     "9"
-   ]
+   ],
+   "x": "La multiplication passe avant l'addition : 3 × 4 = 12, puis 2 + 12 = 14."
   },
   {
    "id": "04",
@@ -44,7 +47,8 @@
     "90°",
     "360°",
     "270°"
-   ]
+   ],
+   "x": "Dans tout triangle, la somme des trois angles vaut 180°."
   },
   {
    "id": "05",
@@ -56,7 +60,8 @@
     "70°",
     "80°"
    ],
-   "img": "5e-a.png"
+   "img": "5e-a.png",
+   "x": "La somme des angles fait 180° : 180 − 50 − 70 = 60°."
   },
   {
    "id": "06",
@@ -67,7 +72,8 @@
     "3/4",
     "1/2",
     "3/2"
-   ]
+   ],
+   "x": "On divise le haut et le bas par 6 : 12 ÷ 6 = 2 et 18 ÷ 6 = 3, donc 2/3."
   },
   {
    "id": "07",
@@ -78,7 +84,8 @@
     "25",
     "40",
     "16"
-   ]
+   ],
+   "x": "25 %, c'est un quart : 80 ÷ 4 = 20."
   },
   {
    "id": "08",
@@ -89,7 +96,8 @@
     "3x + 2",
     "x + 6",
     "5x"
-   ]
+   ],
+   "x": "On multiplie 3 par chaque terme : 3 × x + 3 × 2 = 3x + 6."
   },
   {
    "id": "09",
@@ -101,7 +109,8 @@
     "Un losange",
     "Un rectangle"
    ],
-   "img": "5e-b.png"
+   "img": "5e-b.png",
+   "x": "Ses côtés opposés sont parallèles deux à deux et il n'a pas d'angle droit : c'est un parallélogramme."
   },
   {
    "id": "10",
@@ -112,7 +121,8 @@
     "90°",
     "360°",
     "45°"
-   ]
+   ],
+   "x": "La symétrie centrale est un demi-tour autour du centre : 180°."
   },
   {
    "id": "11",
@@ -123,7 +133,8 @@
     "9 cm³",
     "24 cm²",
     "12 cm³"
-   ]
+   ],
+   "x": "Volume = longueur × largeur × hauteur = 2 × 3 × 4 = 24 cm³ (des cm³, pas des cm²)."
   },
   {
    "id": "12",
@@ -134,7 +145,8 @@
     "240 km/h",
     "120 km/h",
     "30 km/h"
-   ]
+   ],
+   "x": "Vitesse = distance ÷ durée = 120 ÷ 2 = 60 km/h."
   },
   {
    "id": "13",
@@ -146,7 +158,8 @@
     "Février",
     "Avril"
    ],
-   "img": "5e-c.png"
+   "img": "5e-c.png",
+   "x": "La barre de mars est la plus haute (environ 85 mm) : c'est le mois le plus pluvieux."
   },
   {
    "id": "14",
@@ -157,7 +170,8 @@
     "15",
     "21",
     "27"
-   ]
+   ],
+   "x": "13 n'a que deux diviseurs, 1 et 13. 15 = 3 × 5, 21 = 3 × 7, 27 = 3 × 9."
   },
   {
    "id": "15",
@@ -168,7 +182,8 @@
     "8 €",
     "11 €",
     "12 €"
-   ]
+   ],
+   "x": "1 cahier coûte 6 ÷ 3 = 2 € ; 5 cahiers coûtent 5 × 2 = 10 €."
   },
   {
    "id": "16",
@@ -179,7 +194,8 @@
     "allait",
     "allit",
     "irait"
-   ]
+   ],
+   "x": "Au passé simple, les verbes en -er font -a avec il : il alla (aller se conjugue comme un verbe en -er à ce temps)."
   },
   {
    "id": "17",
@@ -190,7 +206,8 @@
     "Une métaphore",
     "Une personnification",
     "Une antithèse"
-   ]
+   ],
+   "x": "Il y a l'outil « comme » : c'est une comparaison."
   },
   {
    "id": "18",
@@ -201,7 +218,8 @@
     "COD",
     "Sujet",
     "Complément circonstanciel"
-   ]
+   ],
+   "x": "« Le roi parla à qui ? » : à lui. « lui » remplace un complément introduit par « à » : c'est un COI."
   },
   {
    "id": "19",
@@ -212,7 +230,8 @@
     "acteuse",
     "acteure",
     "actresse"
-   ]
+   ],
+   "x": "Beaucoup de noms en -teur font -trice : acteur, actrice."
   },
   {
    "id": "20",
@@ -223,7 +242,8 @@
     "Conditionnel présent",
     "Passé simple",
     "Imparfait"
-   ]
+   ],
+   "x": "Le -r- de l'infinitif et la terminaison -ons : nous partirons, futur simple."
   },
   {
    "id": "21",
@@ -234,7 +254,8 @@
     "La Toison d'or",
     "L'épée Durandal",
     "La couronne de fer"
-   ]
+   ],
+   "x": "Dans les romans de la Table ronde, les chevaliers partent en quête du Graal, coupe sacrée."
   },
   {
    "id": "22",
@@ -245,7 +266,8 @@
     "Un long poème épique",
     "Une tragédie",
     "Un roman de science-fiction"
-   ]
+   ],
+   "x": "Le fabliau est un court récit en vers du Moyen Âge qui fait rire, souvent aux dépens des puissants."
   },
   {
    "id": "23",
@@ -256,7 +278,8 @@
     "vent",
     "voir",
     "vrai"
-   ]
+   ],
+   "x": "Vert, verre, vers et ver se prononcent de la même façon : ce sont des homonymes."
   },
   {
    "id": "24",
@@ -267,7 +290,8 @@
     "Une préposition",
     "Un adverbe",
     "Un pronom"
-   ]
+   ],
+   "x": "« parce que » introduit une subordonnée (de cause) : c'est une conjonction de subordination."
   },
   {
    "id": "25",
@@ -278,7 +302,8 @@
     "1066",
     "987",
     "476"
-   ]
+   ],
+   "x": "Charlemagne est couronné empereur à Rome par le pape le 25 décembre 800."
   },
   {
    "id": "26",
@@ -289,7 +314,8 @@
     "Un serf",
     "Un moine",
     "Un bourgeois"
-   ]
+   ],
+   "x": "Le vassal reçoit un fief (une terre) et jure fidélité à son seigneur."
   },
   {
    "id": "27",
@@ -300,7 +326,8 @@
     "l'Inde",
     "la Chine",
     "l'Australie"
-   ]
+   ],
+   "x": "En cherchant l'Asie par l'ouest, Colomb atteint en 1492 les îles d'Amérique (les Antilles)."
   },
   {
    "id": "28",
@@ -311,7 +338,8 @@
     "l'Espagne",
     "l'Italie",
     "l'Irlande"
-   ]
+   ],
+   "x": "En 1066, Guillaume le Conquérant, duc de Normandie, bat le roi anglais à Hastings et devient roi d'Angleterre."
   },
   {
    "id": "29",
@@ -322,7 +350,8 @@
     "La Bible",
     "La Torah",
     "Les Védas"
-   ]
+   ],
+   "x": "Le Coran est le livre sacré de l'islam ; la Torah celui du judaïsme, les Védas ceux de l'hindouisme."
   },
   {
    "id": "30",
@@ -333,7 +362,8 @@
     "L'Afrique",
     "L'Europe",
     "L'Amérique"
-   ]
+   ],
+   "x": "L'Asie compte environ 4,8 milliards d'habitants, soit près de 6 humains sur 10."
   },
   {
    "id": "31",
@@ -344,7 +374,8 @@
     "Le dioxyde de carbone",
     "L'azote",
     "L'hydrogène"
-   ]
+   ],
+   "x": "À la lumière, la photosynthèse consomme du dioxyde de carbone et rejette du dioxygène."
   },
   {
    "id": "32",
@@ -356,7 +387,8 @@
     "Elles ne sont pas reliées",
     "En court-circuit"
    ],
-   "img": "5e-d.png"
+   "img": "5e-d.png",
+   "x": "Les deux lampes sont sur une seule boucle, l'une après l'autre : elles sont en série."
   },
   {
    "id": "33",
@@ -367,7 +399,8 @@
     "L'ampère",
     "Le watt",
     "L'ohm"
-   ]
+   ],
+   "x": "La tension se mesure en volts (V) ; l'intensité en ampères, la puissance en watts."
   },
   {
    "id": "34",
@@ -378,7 +411,8 @@
     "Le cœur",
     "L'estomac",
     "Les reins"
-   ]
+   ],
+   "x": "Dans les poumons, le dioxygène passe dans le sang et le dioxyde de carbone en sort."
   },
   {
    "id": "35",
@@ -389,7 +423,8 @@
     "hétérogène",
     "gazeux",
     "solide"
-   ]
+   ],
+   "x": "On ne distingue plus le sel : le mélange est homogène."
   },
   {
    "id": "36",
@@ -400,7 +435,8 @@
     "goed",
     "gone",
     "going"
-   ]
+   ],
+   "x": "« go » est irrégulier : go, went, gone. On ne dit pas « goed »."
   },
   {
    "id": "37",
@@ -411,7 +447,8 @@
     "It's raining",
     "It's cold",
     "It's snowing"
-   ]
+   ],
+   "x": "« sunny » vient de « sun » (soleil) : it's sunny = il fait beau, il y a du soleil."
   },
   {
    "id": "38",
@@ -422,7 +459,8 @@
     "is",
     "am",
     "be"
-   ]
+   ],
+   "x": "« two cats » est pluriel : there are ; on dit there is devant un singulier."
   },
   {
    "id": "39",
@@ -433,7 +471,8 @@
     "tomorrow",
     "today",
     "tonight"
-   ]
+   ],
+   "x": "yesterday = hier ; today = aujourd'hui ; tomorrow = demain."
   },
   {
    "id": "40",
@@ -444,7 +483,8 @@
     "more big",
     "biggest",
     "biger"
-   ]
+   ],
+   "x": "Adjectif court : on ajoute -er ; big double son g : bigger."
   }
  ]
 }

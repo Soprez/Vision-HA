@@ -2,121 +2,121 @@
 # mondialisation ; SVT, physique-chimie, technologie).
 
 ### Histoire
-Comment appelle-t-on le mouvement intellectuel du XVIIIe siècle qui défend la raison et la liberté ? | Les Lumières | La Renaissance | L'humanisme | Le romantisme
-Quel philosophe des Lumières défend la séparation des pouvoirs ? | Montesquieu | Voltaire | Rousseau | Diderot
-Quel philosophe a écrit « Candide » ? | Voltaire | Rousseau | Montesquieu | Diderot
-Qui a dirigé l'« Encyclopédie » avec d'Alembert ? | Diderot | Voltaire | Rousseau | Montesquieu
-Quel philosophe a écrit « Du contrat social » ? | Rousseau | Voltaire | Montesquieu | Descartes
-Comment appelle-t-on le commerce entre l'Europe, l'Afrique et l'Amérique fondé sur l'esclavage ? | La traite atlantique (commerce triangulaire) | La route de la soie | La Hanse | Le commerce équitable
-Quel port français a été le premier port négrier ? | Nantes | Marseille | Lille | Strasbourg
-En quelle année les colonies anglaises d'Amérique déclarent-elles leur indépendance ? | 1776 | 1789 | 1492 | 1815
-Quel jour les États généraux se réunissent-ils à Versailles en 1789 ? | Le 5 mai | Le 14 juillet | Le 4 août | Le 26 août
-Qu'est-ce que le serment du Jeu de paume (20 juin 1789) ? | Les députés jurent de donner une Constitution à la France | Le roi abdique | La prise de la Bastille | La fin des guerres
-Comment s'appelle la période de répression de 1793-1794 ? | La Terreur | La Restauration | Le Directoire | La Fronde
-Quel révolutionnaire est une figure de la Terreur ? | Robespierre | Napoléon | La Fayette | Louis XVI
-Quand Napoléon Bonaparte prend-il le pouvoir par un coup d'État ? | 1799 | 1789 | 1804 | 1815
-Quelle victoire de Napoléon a eu lieu en 1805 ? | Austerlitz | Waterloo | Trafalgar | Verdun
-Où Napoléon meurt-il en exil en 1821 ? | Sainte-Hélène | L'île d'Elbe | La Corse | Londres
-Quelle révolution de 1830 renverse Charles X ? | Les Trois Glorieuses | La Commune | La Fronde | Mai 68
-Qui est le dernier roi des Français (1830-1848) ? | Louis-Philippe | Charles X | Louis XVIII | Louis XVI
-Qui devient empereur sous le nom de Napoléon III en 1852 ? | Louis-Napoléon Bonaparte | Napoléon Ier | Louis-Philippe | Thiers
-Quelle défaite de 1870 entraîne la chute du Second Empire ? | Sedan | Waterloo | Austerlitz | Verdun
-Quel soulèvement parisien de 1871 est écrasé lors de la « Semaine sanglante » ? | La Commune de Paris | La prise de la Bastille | Les Trois Glorieuses | La Fronde
-Quelle affaire divise la France autour d'un officier juif accusé à tort ? | L'affaire Dreyfus | L'affaire des poisons | L'affaire du collier | L'affaire Calas
-Quel écrivain publie « J'accuse… ! » en 1898 ? | Émile Zola | Victor Hugo | Verne | Maupassant
-Quel pays est le berceau de la révolution industrielle ? | Le Royaume-Uni | La France | Les États-Unis | L'Allemagne
-Quelle invention de James Watt améliore la révolution industrielle ? | La machine à vapeur | L'ampoule électrique | Le téléphone | L'automobile
-Comment appelle-t-on le groupe social des patrons d'usine et des banquiers au XIXe siècle ? | La bourgeoisie | Le prolétariat | La noblesse | Le clergé
-Qui a écrit le « Manifeste du Parti communiste » (1848) ? | Karl Marx et Friedrich Engels | Jean Jaurès | Victor Hugo | Adam Smith
-En quelle année le droit de grève est-il reconnu en France ? | 1864 | 1789 | 1936 | 1905
-En quelle année les syndicats sont-ils autorisés en France ? | 1884 | 1848 | 1905 | 1936
-Qu'est-ce que l'exode rural ? | Le départ des habitants des campagnes vers les villes | Le départ en vacances | L'arrivée d'immigrés | Le retour à la terre
-Quelle conférence de 1884-1885 organise le partage de l'Afrique entre Européens ? | La conférence de Berlin | Le congrès de Vienne | Le traité de Versailles | La conférence de Yalta
-Comment appelle-t-on un territoire dominé et exploité par une puissance étrangère ? | Une colonie | Une république | Une métropole indépendante | Un protectorat libre
-Quel pays d'Afrique du Nord la France conquiert-elle à partir de 1830 ? | L'Algérie | Le Maroc | L'Égypte | La Libye
-Quelle grande colonie britannique est surnommée « le joyau de la Couronne » ? | L'Inde | Le Canada | L'Australie | L'Égypte
-Quelle femme est une figure de la lutte pour le droit de vote des femmes au Royaume-Uni ? | Emmeline Pankhurst | Marie Curie | Simone Veil | Olympe de Gouges
-Qui a écrit la « Déclaration des droits de la femme et de la citoyenne » (1791) ? | Olympe de Gouges | Louise Michel | George Sand | Marie-Antoinette
+Comment appelle-t-on le mouvement intellectuel du XVIIIe siècle qui défend la raison et la liberté ? | Les Lumières | La Renaissance | L'humanisme | Le romantisme || Les philosophes des Lumières veulent « éclairer » les esprits par la raison contre l'ignorance et l'arbitraire.
+Quel philosophe des Lumières défend la séparation des pouvoirs ? | Montesquieu | Voltaire | Rousseau | Diderot || Dans De l'esprit des lois (1748), Montesquieu propose de séparer les pouvoirs législatif, exécutif et judiciaire.
+Quel philosophe a écrit « Candide » ? | Voltaire | Rousseau | Montesquieu | Diderot || Voltaire publie Candide en 1759, un conte philosophique qui se moque de l'optimisme naïf.
+Qui a dirigé l'« Encyclopédie » avec d'Alembert ? | Diderot | Voltaire | Rousseau | Montesquieu || Diderot et d'Alembert dirigent l'Encyclopédie (1751-1772), qui rassemble les savoirs de leur temps.
+Quel philosophe a écrit « Du contrat social » ? | Rousseau | Voltaire | Montesquieu | Descartes || Rousseau publie Du contrat social en 1762 : le pouvoir doit venir du peuple.
+Comment appelle-t-on le commerce entre l'Europe, l'Afrique et l'Amérique fondé sur l'esclavage ? | La traite atlantique (commerce triangulaire) | La route de la soie | La Hanse | Le commerce équitable || Commerce triangulaire : marchandises vers l'Afrique, captifs africains vers l'Amérique, sucre et coton vers l'Europe.
+Quel port français a été le premier port négrier ? | Nantes | Marseille | Lille | Strasbourg || Nantes a organisé environ 40 % des expéditions négrières françaises au XVIIIe siècle.
+En quelle année les colonies anglaises d'Amérique déclarent-elles leur indépendance ? | 1776 | 1789 | 1492 | 1815 || La Déclaration d'indépendance des États-Unis est signée le 4 juillet 1776.
+Quel jour les États généraux se réunissent-ils à Versailles en 1789 ? | Le 5 mai | Le 14 juillet | Le 4 août | Le 26 août || Louis XVI réunit les États généraux le 5 mai 1789 pour régler la crise financière.
+Qu'est-ce que le serment du Jeu de paume (20 juin 1789) ? | Les députés jurent de donner une Constitution à la France | Le roi abdique | La prise de la Bastille | La fin des guerres || Le 20 juin 1789, les députés du tiers état jurent de ne pas se séparer avant d'avoir donné une Constitution à la France.
+Comment s'appelle la période de répression de 1793-1794 ? | La Terreur | La Restauration | Le Directoire | La Fronde || Pendant la Terreur, les « suspects » sont arrêtés et des milliers guillotinés pour défendre la Révolution.
+Quel révolutionnaire est une figure de la Terreur ? | Robespierre | Napoléon | La Fayette | Louis XVI || Robespierre domine le Comité de salut public pendant la Terreur ; il est guillotiné en juillet 1794.
+Quand Napoléon Bonaparte prend-il le pouvoir par un coup d'État ? | 1799 | 1789 | 1804 | 1815 || Le coup d'État du 18 brumaire (novembre 1799) fait de Bonaparte le Premier consul.
+Quelle victoire de Napoléon a eu lieu en 1805 ? | Austerlitz | Waterloo | Trafalgar | Verdun || Austerlitz (2 décembre 1805) est la grande victoire de Napoléon ; Trafalgar, la même année, est une défaite navale.
+Où Napoléon meurt-il en exil en 1821 ? | Sainte-Hélène | L'île d'Elbe | La Corse | Londres || Après Waterloo, Napoléon est exilé à Sainte-Hélène, île de l'Atlantique sud, où il meurt en 1821 ; l'île d'Elbe était son premier exil.
+Quelle révolution de 1830 renverse Charles X ? | Les Trois Glorieuses | La Commune | La Fronde | Mai 68 || Les 27, 28 et 29 juillet 1830, les « Trois Glorieuses » renversent Charles X.
+Qui est le dernier roi des Français (1830-1848) ? | Louis-Philippe | Charles X | Louis XVIII | Louis XVI || Louis-Philippe règne de 1830 à 1848 : c'est le dernier roi de France, renversé par la révolution de 1848.
+Qui devient empereur sous le nom de Napoléon III en 1852 ? | Louis-Napoléon Bonaparte | Napoléon Ier | Louis-Philippe | Thiers || Louis-Napoléon Bonaparte, neveu de Napoléon Ier, élu président en 1848, devient empereur en 1852.
+Quelle défaite de 1870 entraîne la chute du Second Empire ? | Sedan | Waterloo | Austerlitz | Verdun || Napoléon III est capturé à Sedan le 2 septembre 1870 ; la République est proclamée le 4 septembre.
+Quel soulèvement parisien de 1871 est écrasé lors de la « Semaine sanglante » ? | La Commune de Paris | La prise de la Bastille | Les Trois Glorieuses | La Fronde || La Commune de Paris (mars-mai 1871) est écrasée par l'armée lors de la Semaine sanglante.
+Quelle affaire divise la France autour d'un officier juif accusé à tort ? | L'affaire Dreyfus | L'affaire des poisons | L'affaire du collier | L'affaire Calas || Le capitaine Dreyfus, accusé à tort de trahison en 1894, est finalement réhabilité en 1906.
+Quel écrivain publie « J'accuse… ! » en 1898 ? | Émile Zola | Victor Hugo | Verne | Maupassant || Émile Zola publie « J'accuse… ! » dans L'Aurore pour défendre Dreyfus.
+Quel pays est le berceau de la révolution industrielle ? | Le Royaume-Uni | La France | Les États-Unis | L'Allemagne || La révolution industrielle commence au Royaume-Uni à la fin du XVIIIe siècle, grâce au charbon et à la machine à vapeur.
+Quelle invention de James Watt améliore la révolution industrielle ? | La machine à vapeur | L'ampoule électrique | Le téléphone | L'automobile || Vers 1769, Watt améliore la machine à vapeur, qui fait tourner usines, trains et bateaux.
+Comment appelle-t-on le groupe social des patrons d'usine et des banquiers au XIXe siècle ? | La bourgeoisie | Le prolétariat | La noblesse | Le clergé || La bourgeoisie possède les usines et les capitaux ; le prolétariat (les ouvriers) vend sa force de travail.
+Qui a écrit le « Manifeste du Parti communiste » (1848) ? | Karl Marx et Friedrich Engels | Jean Jaurès | Victor Hugo | Adam Smith || Karl Marx et Friedrich Engels publient le Manifeste du Parti communiste en 1848.
+En quelle année le droit de grève est-il reconnu en France ? | 1864 | 1789 | 1936 | 1905 || La loi Ollivier de 1864 supprime le délit de coalition : la grève devient possible.
+En quelle année les syndicats sont-ils autorisés en France ? | 1884 | 1848 | 1905 | 1936 || La loi Waldeck-Rousseau de 1884 autorise les syndicats.
+Qu'est-ce que l'exode rural ? | Le départ des habitants des campagnes vers les villes | Le départ en vacances | L'arrivée d'immigrés | Le retour à la terre || L'exode rural est le départ des habitants des campagnes vers les villes, où se trouvent les usines.
+Quelle conférence de 1884-1885 organise le partage de l'Afrique entre Européens ? | La conférence de Berlin | Le congrès de Vienne | Le traité de Versailles | La conférence de Yalta || À la conférence de Berlin (1884-1885), les puissances européennes fixent les règles du partage de l'Afrique.
+Comment appelle-t-on un territoire dominé et exploité par une puissance étrangère ? | Une colonie | Une république | Une métropole indépendante | Un protectorat libre || Une colonie est un territoire conquis, dominé et exploité par une puissance étrangère, la métropole.
+Quel pays d'Afrique du Nord la France conquiert-elle à partir de 1830 ? | L'Algérie | Le Maroc | L'Égypte | La Libye || La conquête de l'Algérie commence avec la prise d'Alger en 1830.
+Quelle grande colonie britannique est surnommée « le joyau de la Couronne » ? | L'Inde | Le Canada | L'Australie | L'Égypte || L'Inde, très peuplée et riche, était la colonie la plus précieuse du Royaume-Uni.
+Quelle femme est une figure de la lutte pour le droit de vote des femmes au Royaume-Uni ? | Emmeline Pankhurst | Marie Curie | Simone Veil | Olympe de Gouges || Emmeline Pankhurst mène le mouvement des suffragettes, qui réclament le droit de vote des femmes.
+Qui a écrit la « Déclaration des droits de la femme et de la citoyenne » (1791) ? | Olympe de Gouges | Louise Michel | George Sand | Marie-Antoinette || Olympe de Gouges écrit cette Déclaration en 1791 pour réclamer l'égalité des droits ; elle est guillotinée en 1793.
 
 ### Géographie
-Quelle part environ de la population mondiale vit en ville ? | Plus de la moitié | Un dixième | Un quart | Presque 100 %
-Qu'est-ce qu'une ville mondiale ? | Une ville qui concentre des pouvoirs de commandement à l'échelle de la planète | Une ville de plus de 1 000 habitants | Une ville sans banlieue | Une ville de montagne
-Laquelle de ces villes est une ville mondiale ? | New York | Clermont-Ferrand | Brest | Cahors
-Qu'est-ce qu'un bidonville ? | Un quartier d'habitat précaire | Un quartier d'affaires | Un village de vacances | Un centre historique
-Comment appelle-t-on le quartier des affaires d'une ville (ex. La Défense) ? | Le CBD (quartier d'affaires) | La banlieue pavillonnaire | Le bidonville | La zone rurale
-Qu'est-ce que la mondialisation ? | La mise en relation des territoires du monde par les échanges | La disparition des pays | Un sport international | Une monnaie unique mondiale
-Par quel moyen de transport passe la majorité des marchandises dans le monde ? | Le transport maritime | L'avion | Le train | Le camion
-Qu'est-ce qu'un conteneur ? | Une grande boîte métallique standard pour transporter les marchandises | Un bateau de pêche | Un port | Un camion-citerne
-Quel est le plus grand port du monde par le trafic de conteneurs ? | Shanghai | Marseille | Le Havre | New York
-Quel est le premier port de France ? | Marseille-Fos | Brest | Calais | Bordeaux
-Quel canal relie la mer Méditerranée et la mer Rouge ? | Le canal de Suez | Le canal de Panama | Le canal du Midi | Le canal de Corinthe
-Quel canal relie l'océan Atlantique et l'océan Pacifique ? | Le canal de Panama | Le canal de Suez | Le canal de Kiel | Le canal du Midi
-Qu'est-ce qu'un détroit ? | Un passage maritime étroit entre deux terres | Un fleuve | Une montagne | Une baie
-Quel détroit sépare l'Europe et l'Afrique ? | Le détroit de Gibraltar | Le détroit d'Ormuz | Le pas de Calais | Le détroit de Malacca
-Qu'est-ce qu'une firme multinationale ? | Une entreprise implantée dans plusieurs pays | Une petite boutique | Une association | Un service public
-Qu'est-ce qu'un migrant ? | Une personne qui change de pays ou de région pour vivre | Un touriste d'un jour | Un navetteur | Un sportif
-Qu'est-ce qu'un réfugié ? | Une personne qui fuit son pays pour sa sécurité | Un touriste | Un étudiant en échange | Un expatrié riche
-Quel pays reçoit le plus de touristes internationaux ? | La France | Le Brésil | L'Australie | Le Canada
-Qu'est-ce qu'une ZEE (zone économique exclusive) ? | Une zone maritime où un pays exploite seul les ressources | Une zone franche de taxes | Un parc national | Une zone de pêche interdite à tous
-Grâce à l'outre-mer, quelle place la France a-t-elle pour la surface de ZEE ? | 2e au monde | 50e au monde | 10e au monde | dernière
+Quelle part environ de la population mondiale vit en ville ? | Plus de la moitié | Un dixième | Un quart | Presque 100 % || Depuis 2007 environ, plus de la moitié de l'humanité vit en ville.
+Qu'est-ce qu'une ville mondiale ? | Une ville qui concentre des pouvoirs de commandement à l'échelle de la planète | Une ville de plus de 1 000 habitants | Une ville sans banlieue | Une ville de montagne || Une ville mondiale concentre sièges d'entreprises, bourses, institutions : elle commande l'économie mondiale.
+Laquelle de ces villes est une ville mondiale ? | New York | Clermont-Ferrand | Brest | Cahors || New York, avec Wall Street et le siège de l'ONU, est une ville mondiale, comme Londres, Paris ou Tokyo.
+Qu'est-ce qu'un bidonville ? | Un quartier d'habitat précaire | Un quartier d'affaires | Un village de vacances | Un centre historique || Un bidonville est un quartier d'habitations précaires (faites de « bidons », de tôle), souvent sans eau ni égouts.
+Comment appelle-t-on le quartier des affaires d'une ville (ex. La Défense) ? | Le CBD (quartier d'affaires) | La banlieue pavillonnaire | Le bidonville | La zone rurale || CBD = Central Business District : le quartier des affaires, avec ses tours de bureaux.
+Qu'est-ce que la mondialisation ? | La mise en relation des territoires du monde par les échanges | La disparition des pays | Un sport international | Une monnaie unique mondiale || La mondialisation met en relation les territoires par des échanges de marchandises, de personnes, de capitaux et d'informations.
+Par quel moyen de transport passe la majorité des marchandises dans le monde ? | Le transport maritime | L'avion | Le train | Le camion || Environ 80 à 90 % des marchandises voyagent par bateau, le moyen le moins cher pour de gros volumes.
+Qu'est-ce qu'un conteneur ? | Une grande boîte métallique standard pour transporter les marchandises | Un bateau de pêche | Un port | Un camion-citerne || Le conteneur est une boîte métallique de taille standard qui passe du bateau au train ou au camion sans être ouvert.
+Quel est le plus grand port du monde par le trafic de conteneurs ? | Shanghai | Marseille | Le Havre | New York || Shanghai est le premier port à conteneurs du monde ; les plus grands ports sont surtout en Asie de l'Est.
+Quel est le premier port de France ? | Marseille-Fos | Brest | Calais | Bordeaux || Marseille-Fos est le premier port de France par le tonnage de marchandises.
+Quel canal relie la mer Méditerranée et la mer Rouge ? | Le canal de Suez | Le canal de Panama | Le canal du Midi | Le canal de Corinthe || Le canal de Suez (Égypte), ouvert en 1869, évite de contourner l'Afrique.
+Quel canal relie l'océan Atlantique et l'océan Pacifique ? | Le canal de Panama | Le canal de Suez | Le canal de Kiel | Le canal du Midi || Le canal de Panama, ouvert en 1914, évite de contourner l'Amérique du Sud.
+Qu'est-ce qu'un détroit ? | Un passage maritime étroit entre deux terres | Un fleuve | Une montagne | Une baie || Un détroit est un passage maritime étroit entre deux terres : il concentre le trafic.
+Quel détroit sépare l'Europe et l'Afrique ? | Le détroit de Gibraltar | Le détroit d'Ormuz | Le pas de Calais | Le détroit de Malacca || Le détroit de Gibraltar sépare l'Espagne du Maroc (environ 14 km).
+Qu'est-ce qu'une firme multinationale ? | Une entreprise implantée dans plusieurs pays | Une petite boutique | Une association | Un service public || Une multinationale a des usines ou des filiales dans plusieurs pays.
+Qu'est-ce qu'un migrant ? | Une personne qui change de pays ou de région pour vivre | Un touriste d'un jour | Un navetteur | Un sportif || Un migrant change de lieu de vie pour s'installer durablement ailleurs, dans son pays ou à l'étranger.
+Qu'est-ce qu'un réfugié ? | Une personne qui fuit son pays pour sa sécurité | Un touriste | Un étudiant en échange | Un expatrié riche || Un réfugié fuit son pays parce que sa vie ou sa liberté y est menacée (guerre, persécution).
+Quel pays reçoit le plus de touristes internationaux ? | La France | Le Brésil | L'Australie | Le Canada || La France est la première destination touristique mondiale, avec environ 100 millions de visiteurs par an.
+Qu'est-ce qu'une ZEE (zone économique exclusive) ? | Une zone maritime où un pays exploite seul les ressources | Une zone franche de taxes | Un parc national | Une zone de pêche interdite à tous || Jusqu'à 200 milles marins (370 km) des côtes, un pays est seul à pouvoir exploiter poissons, pétrole et minerais.
+Grâce à l'outre-mer, quelle place la France a-t-elle pour la surface de ZEE ? | 2e au monde | 50e au monde | 10e au monde | dernière || Grâce à ses îles dans tous les océans, la France a la 2e ZEE du monde (environ 10 millions de km²).
 
 ### Sciences
-De quoi est constituée la matière ? | D'atomes et de molécules | De cellules seulement | De lumière | D'énergie seulement
-Quel est le symbole de l'atome de carbone ? | C | Ca | Co | K
-Quel est le symbole de l'atome d'oxygène ? | O | Ox | Og | Z
-Quel est le symbole de l'atome d'hydrogène ? | H | Hy | He | Hg
-De quoi est formée la molécule de dioxyde de carbone ? | D'un atome de carbone et de deux atomes d'oxygène | De deux atomes de carbone | D'un atome d'oxygène | D'hydrogène et d'azote
-Lors d'une transformation chimique, que deviennent les atomes ? | Ils se conservent et se réarrangent | Ils disparaissent | Ils se multiplient | Ils fondent
-Quels sont les réactifs de la combustion du carbone ? | Le carbone et le dioxygène | Le CO₂ et l'eau | L'azote et l'eau | Le sel et le sucre
-Quel est le produit de la combustion complète du carbone ? | Le dioxyde de carbone | Le dioxygène | L'eau salée | L'azote
-Quelle est la loi d'Ohm ? | U = R × I | P = U × I | E = P × t | v = d / t
-Quelle unité mesure l'intensité du courant ? | L'ampère | Le volt | L'ohm | Le watt
-Quelle unité mesure une résistance ? | L'ohm | L'ampère | Le volt | Le joule
-Quel appareil mesure une tension ? | Le voltmètre | L'ampèremètre | Le thermomètre | Le baromètre
-Comment branche-t-on un voltmètre ? | En dérivation | En série | Seul sans circuit | En court-circuit
-La lumière blanche est composée… | de toutes les couleurs | d'une seule couleur | de noir et blanc | de rouge seulement
-Qu'est-ce qu'une année-lumière ? | La distance parcourue par la lumière en un an | Une durée d'un an | La lumière d'une année | Une étoile
-Le son ne se propage pas… | dans le vide | dans l'air | dans l'eau | dans les solides
-Que mesure le pH ? | L'acidité d'une solution | La température | La masse | La vitesse
-Une solution de pH 3 est… | acide | neutre | basique | salée obligatoirement
-Une solution de pH 7 est… | neutre | acide | basique | très acide
-Où sont les chromosomes dans une cellule ? | Dans le noyau | Dans la membrane | Dans le cytoplasme seulement | Hors de la cellule
-Combien de chromosomes possède une cellule humaine (hors cellules reproductrices) ? | 46 (23 paires) | 23 | 92 | 12
-Quelle molécule porte l'information génétique ? | L'ADN | L'eau | Le glucose | L'hémoglobine
-Quelles cellules sanguines défendent l'organisme ? | Les globules blancs | Les globules rouges | Les plaquettes | Les neurones
-Quelles cellules transportent le dioxygène dans le sang ? | Les globules rouges | Les globules blancs | Les plaquettes | Les neurones
-Qu'est-ce qu'un antibiotique combat ? | Les bactéries | Les virus | Les champignons seulement | Les allergies
-Comment s'appellent les molécules produites contre un microbe précis ? | Les anticorps | Les antibiotiques | Les hormones | Les enzymes
-Comment fonctionne un vaccin ? | Il prépare le système immunitaire à reconnaître un microbe | Il tue tous les virus présents | Il remplace le sang | Il donne de l'énergie
-Comment s'appelle la cellule reproductrice masculine ? | Le spermatozoïde | L'ovule | Le zygote | L'embryon
-Comment s'appelle la cellule reproductrice féminine ? | L'ovule (ovocyte) | Le spermatozoïde | Le fœtus | L'embryon
-Quel organe produit les ovules ? | Les ovaires | L'utérus | Les testicules | Les reins
-Comment appelle-t-on les mouvements des plaques de la croûte terrestre ? | La tectonique des plaques | L'érosion | La sédimentation | La photosynthèse
-Qu'est-ce qu'un réseau informatique ? | Des appareils reliés qui échangent des informations | Un seul ordinateur | Un câble électrique | Un logiciel de dessin
-Qu'est-ce qu'une adresse IP ? | Un identifiant d'un appareil sur un réseau | Une adresse postale | Un mot de passe | Un site web
+De quoi est constituée la matière ? | D'atomes et de molécules | De cellules seulement | De lumière | D'énergie seulement || Toute matière est faite d'atomes, qui peuvent s'assembler en molécules.
+Quel est le symbole de l'atome de carbone ? | C | Ca | Co | K || C = carbone ; Ca = calcium, Co = cobalt, K = potassium.
+Quel est le symbole de l'atome d'oxygène ? | O | Ox | Og | Z || O = oxygène (H₂O : l'eau contient un atome d'oxygène).
+Quel est le symbole de l'atome d'hydrogène ? | H | Hy | He | Hg || H = hydrogène ; He = hélium, Hg = mercure.
+De quoi est formée la molécule de dioxyde de carbone ? | D'un atome de carbone et de deux atomes d'oxygène | De deux atomes de carbone | D'un atome d'oxygène | D'hydrogène et d'azote || CO₂ : « di-oxyde » = 2 atomes d'oxygène, avec 1 atome de carbone.
+Lors d'une transformation chimique, que deviennent les atomes ? | Ils se conservent et se réarrangent | Ils disparaissent | Ils se multiplient | Ils fondent || Rien ne se perd, rien ne se crée : les atomes se réarrangent en nouvelles molécules, la masse se conserve.
+Quels sont les réactifs de la combustion du carbone ? | Le carbone et le dioxygène | Le CO₂ et l'eau | L'azote et l'eau | Le sel et le sucre || Les réactifs sont consommés : le carbone (combustible) et le dioxygène (comburant).
+Quel est le produit de la combustion complète du carbone ? | Le dioxyde de carbone | Le dioxygène | L'eau salée | L'azote || C + O₂ → CO₂ : le carbone brûle en formant du dioxyde de carbone.
+Quelle est la loi d'Ohm ? | U = R × I | P = U × I | E = P × t | v = d / t || Loi d'Ohm : la tension U (en volts) = la résistance R (en ohms) × l'intensité I (en ampères).
+Quelle unité mesure l'intensité du courant ? | L'ampère | Le volt | L'ohm | Le watt || L'intensité se mesure en ampères (A), avec un ampèremètre branché en série.
+Quelle unité mesure une résistance ? | L'ohm | L'ampère | Le volt | Le joule || La résistance se mesure en ohms (Ω).
+Quel appareil mesure une tension ? | Le voltmètre | L'ampèremètre | Le thermomètre | Le baromètre || Le voltmètre mesure la tension en volts.
+Comment branche-t-on un voltmètre ? | En dérivation | En série | Seul sans circuit | En court-circuit || Le voltmètre se branche en dérivation aux bornes du dipôle ; l'ampèremètre, lui, en série.
+La lumière blanche est composée… | de toutes les couleurs | d'une seule couleur | de noir et blanc | de rouge seulement || Un prisme décompose la lumière blanche en toutes les couleurs de l'arc-en-ciel.
+Qu'est-ce qu'une année-lumière ? | La distance parcourue par la lumière en un an | Une durée d'un an | La lumière d'une année | Une étoile || Malgré son nom, c'est une distance : celle que la lumière parcourt en un an, environ 9 500 milliards de km.
+Le son ne se propage pas… | dans le vide | dans l'air | dans l'eau | dans les solides || Le son est une vibration de la matière : sans matière (dans le vide), il ne se propage pas.
+Que mesure le pH ? | L'acidité d'une solution | La température | La masse | La vitesse || Le pH (de 0 à 14) mesure l'acidité : moins de 7 acide, 7 neutre, plus de 7 basique.
+Une solution de pH 3 est… | acide | neutre | basique | salée obligatoirement || pH inférieur à 7 : la solution est acide (comme le jus de citron).
+Une solution de pH 7 est… | neutre | acide | basique | très acide || pH = 7 : la solution est neutre (comme l'eau pure).
+Où sont les chromosomes dans une cellule ? | Dans le noyau | Dans la membrane | Dans le cytoplasme seulement | Hors de la cellule || Les chromosomes, faits d'ADN, sont dans le noyau de la cellule.
+Combien de chromosomes possède une cellule humaine (hors cellules reproductrices) ? | 46 (23 paires) | 23 | 92 | 12 || 23 paires, soit 46 chromosomes ; les cellules reproductrices n'en ont que 23.
+Quelle molécule porte l'information génétique ? | L'ADN | L'eau | Le glucose | L'hémoglobine || L'ADN, en double hélice, porte les gènes qui déterminent les caractères héréditaires.
+Quelles cellules sanguines défendent l'organisme ? | Les globules blancs | Les globules rouges | Les plaquettes | Les neurones || Les globules blancs (leucocytes) combattent les microbes.
+Quelles cellules transportent le dioxygène dans le sang ? | Les globules rouges | Les globules blancs | Les plaquettes | Les neurones || Les globules rouges, grâce à l'hémoglobine, transportent le dioxygène.
+Qu'est-ce qu'un antibiotique combat ? | Les bactéries | Les virus | Les champignons seulement | Les allergies || Les antibiotiques tuent les bactéries mais sont sans effet sur les virus (grippe, rhume).
+Comment s'appellent les molécules produites contre un microbe précis ? | Les anticorps | Les antibiotiques | Les hormones | Les enzymes || Les anticorps, fabriqués par certains globules blancs, reconnaissent un microbe précis et aident à le détruire.
+Comment fonctionne un vaccin ? | Il prépare le système immunitaire à reconnaître un microbe | Il tue tous les virus présents | Il remplace le sang | Il donne de l'énergie || Le vaccin présente un microbe affaibli ou une partie de celui-ci : le corps apprend à le reconnaître et réagit vite plus tard.
+Comment s'appelle la cellule reproductrice masculine ? | Le spermatozoïde | L'ovule | Le zygote | L'embryon || Le spermatozoïde est la cellule reproductrice masculine, produite par les testicules.
+Comment s'appelle la cellule reproductrice féminine ? | L'ovule (ovocyte) | Le spermatozoïde | Le fœtus | L'embryon || L'ovule (ovocyte) est la cellule reproductrice féminine, produite par les ovaires.
+Quel organe produit les ovules ? | Les ovaires | L'utérus | Les testicules | Les reins || Les ovaires produisent les ovules ; l'utérus accueille l'embryon.
+Comment appelle-t-on les mouvements des plaques de la croûte terrestre ? | La tectonique des plaques | L'érosion | La sédimentation | La photosynthèse || La surface de la Terre est découpée en plaques qui bougent de quelques cm par an : c'est la tectonique des plaques.
+Qu'est-ce qu'un réseau informatique ? | Des appareils reliés qui échangent des informations | Un seul ordinateur | Un câble électrique | Un logiciel de dessin || Un réseau relie des appareils (ordinateurs, téléphones, box) pour qu'ils échangent des données.
+Qu'est-ce qu'une adresse IP ? | Un identifiant d'un appareil sur un réseau | Une adresse postale | Un mot de passe | Un site web || L'adresse IP identifie un appareil sur un réseau pour que les données lui parviennent.
 
 ### EMC
-Quel principe garantit l'égalité de tous devant la loi ? | L'État de droit | La monarchie absolue | Les privilèges | La censure
-Qu'est-ce que la justice des mineurs prend en compte ? | L'âge et l'éducation du jeune | Seulement la punition | La richesse des parents | Rien de particulier
-À partir de quel âge est-on majeur en France ? | 18 ans | 16 ans | 21 ans | 15 ans
-Qu'est-ce qu'un jury populaire à la cour d'assises ? | Des citoyens tirés au sort qui jugent avec des magistrats | Des avocats | Des policiers | Des députés
-Que garantit le droit à un procès équitable ? | Être défendu par un avocat et jugé par un juge impartial | Être toujours acquitté | Ne jamais être jugé | Choisir son juge
-Qu'est-ce que la liberté de la presse ? | Le droit pour les journalistes d'informer sans censure | L'obligation de lire le journal | La gratuité des journaux | Le droit de publier n'importe quoi sans limite
-Comment s'appelle un mot de passe solide ? | Un mot de passe long, avec lettres, chiffres et symboles | Sa date de naissance | « 123456 » | Le prénom de son chien
+Quel principe garantit l'égalité de tous devant la loi ? | L'État de droit | La monarchie absolue | Les privilèges | La censure || Dans un État de droit, tous, gouvernants compris, sont soumis aux mêmes lois.
+Qu'est-ce que la justice des mineurs prend en compte ? | L'âge et l'éducation du jeune | Seulement la punition | La richesse des parents | Rien de particulier || La justice des mineurs privilégie l'éducation : elle tient compte de l'âge et de la situation du jeune.
+À partir de quel âge est-on majeur en France ? | 18 ans | 16 ans | 21 ans | 15 ans || Depuis 1974, la majorité est à 18 ans.
+Qu'est-ce qu'un jury populaire à la cour d'assises ? | Des citoyens tirés au sort qui jugent avec des magistrats | Des avocats | Des policiers | Des députés || À la cour d'assises, des citoyens tirés au sort (les jurés) jugent les crimes avec des magistrats.
+Que garantit le droit à un procès équitable ? | Être défendu par un avocat et jugé par un juge impartial | Être toujours acquitté | Ne jamais être jugé | Choisir son juge || Toute personne a droit à un avocat et à un juge impartial, et peut faire appel.
+Qu'est-ce que la liberté de la presse ? | Le droit pour les journalistes d'informer sans censure | L'obligation de lire le journal | La gratuité des journaux | Le droit de publier n'importe quoi sans limite || Depuis la loi de 1881, les journalistes informent sans censure, dans les limites de la loi (pas de diffamation).
+Comment s'appelle un mot de passe solide ? | Un mot de passe long, avec lettres, chiffres et symboles | Sa date de naissance | « 123456 » | Le prénom de son chien || Un mot de passe long et mélangé (lettres, chiffres, symboles) est difficile à deviner ; une date de naissance se devine vite.
 
 ### Français
-Qu'est-ce qu'une nouvelle ? | Un récit court, avec peu de personnages | Un long roman | Une pièce de théâtre | Un poème
-Qui a écrit « Le Horla » ? | Guy de Maupassant | Émile Zola | Victor Hugo | Balzac
-Quel mouvement littéraire veut représenter la réalité telle qu'elle est (XIXe s.) ? | Le réalisme | Le romantisme | Le surréalisme | Le classicisme
-Qu'est-ce que le fantastique ? | L'hésitation entre une explication rationnelle et surnaturelle | Un monde de fées accepté | Un récit historique | Un texte comique
-Qui a écrit « Les Misérables » ? | Victor Hugo | Émile Zola | Alexandre Dumas | Balzac
-Qui a écrit « Le Cid » ? | Corneille | Jean Racine | Molière | Voltaire
-Quelle pièce a été écrite par Molière ? | L'Avare | Le Cid | Phèdre | Hernani
-Qu'est-ce qu'une tragédie classique ? | Une pièce en vers où le héros affronte un destin funeste | Une pièce comique | Un roman réaliste | Une fable
-Qu'est-ce qu'une lettre ? | Un texte adressé à un destinataire | Un poème en vers libres | Une nouvelle fantastique | Une recette
-« Si j'avais le temps, je lirais » : « lirais » est au… | conditionnel présent | futur | imparfait | subjonctif
-« Il faut que tu viennes » : à quel mode est « viennes » ? | Le subjonctif | L'indicatif | L'impératif | Le conditionnel
-Mets à la voix passive : « Le chat mange la souris ». | La souris est mangée par le chat. | Le chat est mangé par la souris. | La souris mange le chat. | La souris a mangé le chat.
-Qu'est-ce qu'une métaphore ? | Une comparaison sans outil de comparaison | Une exagération | Une répétition de sons | Une question sans réponse
-« Cette femme est une fleur » est… | une métaphore | une comparaison | une hyperbole | une litote
-Quelle proposition est subordonnée conjonctive dans « Je pense qu'il viendra » ? | qu'il viendra | Je pense | Je | il
+Qu'est-ce qu'une nouvelle ? | Un récit court, avec peu de personnages | Un long roman | Une pièce de théâtre | Un poème || La nouvelle est un récit court, avec peu de personnages, souvent une chute surprenante.
+Qui a écrit « Le Horla » ? | Guy de Maupassant | Émile Zola | Victor Hugo | Balzac || Guy de Maupassant publie Le Horla en 1887, nouvelle fantastique.
+Quel mouvement littéraire veut représenter la réalité telle qu'elle est (XIXe s.) ? | Le réalisme | Le romantisme | Le surréalisme | Le classicisme || Le réalisme (Balzac, Flaubert, Maupassant) décrit la société et la vie quotidienne telles qu'elles sont.
+Qu'est-ce que le fantastique ? | L'hésitation entre une explication rationnelle et surnaturelle | Un monde de fées accepté | Un récit historique | Un texte comique || Dans le fantastique, le personnage et le lecteur hésitent : est-ce surnaturel ou explicable ?
+Qui a écrit « Les Misérables » ? | Victor Hugo | Émile Zola | Alexandre Dumas | Balzac || Victor Hugo publie Les Misérables en 1862.
+Qui a écrit « Le Cid » ? | Corneille | Jean Racine | Molière | Voltaire || Corneille fait jouer Le Cid en 1637.
+Quelle pièce a été écrite par Molière ? | L'Avare | Le Cid | Phèdre | Hernani || L'Avare est de Molière (1668) ; Le Cid est de Corneille, Phèdre de Racine, Hernani de Hugo.
+Qu'est-ce qu'une tragédie classique ? | Une pièce en vers où le héros affronte un destin funeste | Une pièce comique | Un roman réaliste | Une fable || La tragédie, en vers, montre des héros nobles pris dans un conflit qui finit mal.
+Qu'est-ce qu'une lettre ? | Un texte adressé à un destinataire | Un poème en vers libres | Une nouvelle fantastique | Une recette || Une lettre s'adresse à un destinataire : lieu et date, formule d'appel, signature.
+« Si j'avais le temps, je lirais » : « lirais » est au… | conditionnel présent | futur | imparfait | subjonctif || Après « si » + imparfait, on met le conditionnel présent : je lirais (radical du futur + terminaison de l'imparfait).
+« Il faut que tu viennes » : à quel mode est « viennes » ? | Le subjonctif | L'indicatif | L'impératif | Le conditionnel || « Il faut que » est suivi du subjonctif : que tu viennes.
+Mets à la voix passive : « Le chat mange la souris ». | La souris est mangée par le chat. | Le chat est mangé par la souris. | La souris mange le chat. | La souris a mangé le chat. || Au passif, le COD devient sujet, et l'ancien sujet devient complément d'agent avec « par » : la souris est mangée par le chat.
+Qu'est-ce qu'une métaphore ? | Une comparaison sans outil de comparaison | Une exagération | Une répétition de sons | Une question sans réponse || La métaphore rapproche deux éléments sans outil de comparaison : « cette femme est une fleur ».
+« Cette femme est une fleur » est… | une métaphore | une comparaison | une hyperbole | une litote || Pas de « comme » : c'est une métaphore.
+Quelle proposition est subordonnée conjonctive dans « Je pense qu'il viendra » ? | qu'il viendra | Je pense | Je | il || « qu'il viendra » est introduite par la conjonction « que » et complète le verbe « pense ».

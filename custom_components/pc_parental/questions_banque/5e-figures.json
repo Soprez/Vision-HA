@@ -1,10 +1,10 @@
 {"niveau":"5e","theme":"Maths","source":"Banque intégrée de Vision (outils/questions_banque.py)","questions":[
-{"id":"fi0001","q":"Quelles sont les coordonnées du point A ?","r":"(−3 ; 1)","faux":["(1 ; −3)","(3 ; 1)","(−3 ; −1)"],"img":"g-5e-01.png"},
-{"id":"fi0002","q":"Quelles sont les coordonnées du point A ?","r":"(−1 ; 4)","faux":["(4 ; −1)","(1 ; 4)","(−1 ; −4)"],"img":"g-5e-02.png"},
-{"id":"fi0003","q":"Quelles sont les coordonnées du point A ?","r":"(−3 ; −2)","faux":["(−2 ; −3)","(3 ; −2)","(−3 ; 2)"],"img":"g-5e-03.png"},
-{"id":"fi0004","q":"Quelles sont les coordonnées du point A ?","r":"(−3 ; 4)","faux":["(4 ; −3)","(3 ; 4)","(−3 ; −4)"],"img":"g-5e-04.png"},
-{"id":"fi0005","q":"Quelles sont les coordonnées du point A ?","r":"(1 ; 4)","faux":["(4 ; 1)","(−1 ; 4)","(1 ; −4)"],"img":"g-5e-05.png"},
-{"id":"fi0006","q":"Quelles sont les coordonnées du point A ?","r":"(4 ; 1)","faux":["(1 ; 4)","(−4 ; 1)","(4 ; −1)"],"img":"g-5e-06.png"},
-{"id":"fi0007","q":"Quelles sont les coordonnées du point A ?","r":"(1 ; −3)","faux":["(−3 ; 1)","(−1 ; −3)","(1 ; 3)"],"img":"g-5e-07.png"},
-{"id":"fi0008","q":"Quelles sont les coordonnées du point A ?","r":"(−4 ; 2)","faux":["(2 ; −4)","(4 ; 2)","(−4 ; −2)"],"img":"g-5e-08.png"}
+{"id":"fi0001","q":"Quelles sont les coordonnées du point A ?","r":"(−3 ; 1)","faux":["(1 ; −3)","(3 ; 1)","(−3 ; −1)"],"img":"g-5e-01.png","x":"On lit d'abord l'abscisse sur l'axe horizontal (−3), puis l'ordonnée sur l'axe vertical (1) : A(−3 ; 1)."},
+{"id":"fi0002","q":"Quelles sont les coordonnées du point A ?","r":"(−1 ; 4)","faux":["(4 ; −1)","(1 ; 4)","(−1 ; −4)"],"img":"g-5e-02.png","x":"On lit d'abord l'abscisse sur l'axe horizontal (−1), puis l'ordonnée sur l'axe vertical (4) : A(−1 ; 4)."},
+{"id":"fi0003","q":"Quelles sont les coordonnées du point A ?","r":"(−3 ; −2)","faux":["(−2 ; −3)","(3 ; −2)","(−3 ; 2)"],"img":"g-5e-03.png","x":"On lit d'abord l'abscisse sur l'axe horizontal (−3), puis l'ordonnée sur l'axe vertical (−2) : A(−3 ; −2)."},
+{"id":"fi0004","q":"Quelles sont les coordonnées du point A ?","r":"(−3 ; 4)","faux":["(4 ; −3)","(3 ; 4)","(−3 ; −4)"],"img":"g-5e-04.png","x":"On lit d'abord l'abscisse sur l'axe horizontal (−3), puis l'ordonnée sur l'axe vertical (4) : A(−3 ; 4)."},
+{"id":"fi0005","q":"Quelles sont les coordonnées du point A ?","r":"(1 ; 4)","faux":["(4 ; 1)","(−1 ; 4)","(1 ; −4)"],"img":"g-5e-05.png","x":"On lit d'abord l'abscisse sur l'axe horizontal (1), puis l'ordonnée sur l'axe vertical (4) : A(1 ; 4)."},
+{"id":"fi0006","q":"Quelles sont les coordonnées du point A ?","r":"(4 ; 1)","faux":["(1 ; 4)","(−4 ; 1)","(4 ; −1)"],"img":"g-5e-06.png","x":"On lit d'abord l'abscisse sur l'axe horizontal (4), puis l'ordonnée sur l'axe vertical (1) : A(4 ; 1)."},
+{"id":"fi0007","q":"Quelles sont les coordonnées du point A ?","r":"(1 ; −3)","faux":["(−3 ; 1)","(−1 ; −3)","(1 ; 3)"],"img":"g-5e-07.png","x":"On lit d'abord l'abscisse sur l'axe horizontal (1), puis l'ordonnée sur l'axe vertical (−3) : A(1 ; −3)."},
+{"id":"fi0008","q":"Quelles sont les coordonnées du point A ?","r":"(−4 ; 2)","faux":["(2 ; −4)","(4 ; 2)","(−4 ; −2)"],"img":"g-5e-08.png","x":"On lit d'abord l'abscisse sur l'axe horizontal (−4), puis l'ordonnée sur l'axe vertical (2) : A(−4 ; 2)."}
 ]}

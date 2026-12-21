@@ -12,7 +12,8 @@
     "9 h 20",
     "4 h 45"
    ],
-   "img": "cm1-a.png"
+   "img": "cm1-a.png",
+   "x": "La petite aiguille est juste avant le 4 et la grande sur le 9 : il manque 15 minutes pour 4 h, donc 4 h moins le quart (3 h 45)."
   },
   {
    "id": "02",
@@ -24,7 +25,8 @@
     "3/5",
     "5/2"
    ],
-   "img": "cm1-b.png"
+   "img": "cm1-b.png",
+   "x": "La bande a 5 parts égales et 2 sont coloriées : 2/5."
   },
   {
    "id": "03",
@@ -36,7 +38,8 @@
     "Un angle obtus",
     "Un angle plat"
    ],
-   "img": "cm1-c.png"
+   "img": "cm1-c.png",
+   "x": "Les deux côtés forment un coin carré, comme celui d'une feuille : 90°, c'est un angle droit (on le vérifie à l'équerre)."
   },
   {
    "id": "04",
@@ -48,7 +51,8 @@
     "Non, il est retourné à l'envers",
     "On ne peut pas savoir"
    ],
-   "img": "cm1-d.png"
+   "img": "cm1-d.png",
+   "x": "Plié le long de l'axe, chaque sommet tombe exactement sur un sommet de l'autre triangle, à la même distance de l'axe : c'est le symétrique."
   },
   {
    "id": "05",
@@ -59,7 +63,8 @@
     "613",
     "523",
     "633"
-   ]
+   ],
+   "x": "5 + 8 = 13, je pose 3 et retiens 1 ; 4 + 7 + 1 = 12, je pose 2 et retiens 1 ; 3 + 2 + 1 = 6 : 623."
   },
   {
    "id": "06",
@@ -70,7 +75,8 @@
     "554",
     "644",
     "556"
-   ]
+   ],
+   "x": "Vérification par l'addition : 544 + 158 = 702."
   },
   {
    "id": "07",
@@ -81,7 +87,8 @@
     "150",
     "175",
     "185"
-   ]
+   ],
+   "x": "36 × 5 = 36 × 10 ÷ 2 = 360 ÷ 2 = 180."
   },
   {
    "id": "08",
@@ -92,7 +99,8 @@
     "24",
     "22",
     "20"
-   ]
+   ],
+   "x": "84 ÷ 4 : 80 ÷ 4 = 20 et 4 ÷ 4 = 1, donc 21 (et 21 × 4 = 84)."
   },
   {
    "id": "09",
@@ -103,7 +111,8 @@
     "2 400",
     "240",
     "20 040"
-   ]
+   ],
+   "x": "2 mille, 0 centaine, 4 dizaines, 0 unité : 2 040."
   },
   {
    "id": "10",
@@ -114,7 +123,8 @@
     "4",
     "2",
     "8"
-   ]
+   ],
+   "x": "4 728 : 8 unités, 2 dizaines, 7 centaines, 4 milliers."
   },
   {
    "id": "11",
@@ -125,7 +135,8 @@
     "9 999",
     "1 001",
     "10 000"
-   ]
+   ],
+   "x": "10 001 a 5 chiffres : il est plus grand que tous les nombres à 4 chiffres."
   },
   {
    "id": "12",
@@ -136,7 +147,8 @@
     "100 minutes",
     "200 minutes",
     "60 minutes"
-   ]
+   ],
+   "x": "1 h = 60 min, donc 2 h = 2 × 60 = 120 minutes."
   },
   {
    "id": "13",
@@ -147,7 +159,8 @@
     "10 cm",
     "1 000 cm",
     "50 cm"
-   ]
+   ],
+   "x": "« Centi » veut dire centième : 1 m = 100 cm."
   },
   {
    "id": "14",
@@ -158,7 +171,8 @@
     "100 g",
     "10 g",
     "10 000 g"
-   ]
+   ],
+   "x": "« Kilo » veut dire mille : 1 kg = 1 000 g."
   },
   {
    "id": "15",
@@ -169,7 +183,8 @@
     "80",
     "95",
     "85"
-   ]
+   ],
+   "x": "Le double, c'est 2 fois : 45 + 45 = 90."
   },
   {
    "id": "16",
@@ -180,7 +195,8 @@
     "34",
     "30",
     "28"
-   ]
+   ],
+   "x": "La moitié, c'est partager en 2 : 64 ÷ 2 = 32 (et 32 + 32 = 64)."
   },
   {
    "id": "17",
@@ -191,7 +207,8 @@
     "5",
     "8",
     "7"
-   ]
+   ],
+   "x": "« Hexa » veut dire six : un hexagone a 6 côtés."
   },
   {
    "id": "18",
@@ -202,7 +219,8 @@
     "25 cm",
     "10 cm",
     "15 cm"
-   ]
+   ],
+   "x": "Le périmètre est le tour : 4 côtés × 5 cm = 20 cm."
   },
   {
    "id": "19",
@@ -213,7 +231,8 @@
     "347",
     "351",
     "359"
-   ]
+   ],
+   "x": "Un nombre pair se termine par 0, 2, 4, 6 ou 8 : 348 finit par 8."
   },
   {
    "id": "20",
@@ -224,7 +243,8 @@
     "1/4",
     "2/3",
     "3/4"
-   ]
+   ],
+   "x": "2/4, c'est 2 parts sur 4 : la moitié. On multiplie 1/2 en haut et en bas par 2."
   },
   {
    "id": "21",
@@ -235,7 +255,8 @@
     "des chevals",
     "des chevaus",
     "des chevales"
-   ]
+   ],
+   "x": "Les noms en -al font leur pluriel en -aux : un cheval, des chevaux."
   },
   {
    "id": "22",
@@ -246,7 +267,8 @@
     "chat",
     "canapé",
     "sur"
-   ]
+   ],
+   "x": "Le verbe se conjugue : « dort » devient « dormait » au passé. Le chat est le sujet."
   },
   {
    "id": "23",
@@ -257,7 +279,8 @@
     "jouent",
     "la cour",
     "dans"
-   ]
+   ],
+   "x": "« Qui est-ce qui joue ? » : les enfants. C'est le sujet du verbe « jouent »."
   },
   {
    "id": "24",
@@ -268,7 +291,8 @@
     "nous finons",
     "nous finirons",
     "nous finissions"
-   ]
+   ],
+   "x": "« finir » est du 2e groupe : nous finissons (avec -iss-), comme nous grandissons."
   },
   {
    "id": "25",
@@ -279,7 +303,8 @@
     "courir",
     "table",
     "vite"
-   ]
+   ],
+   "x": "« joli » décrit un nom et s'accorde : un joli chat, une jolie fleur. C'est un adjectif."
   },
   {
    "id": "26",
@@ -290,7 +315,8 @@
     "gros",
     "haut",
     "long"
-   ]
+   ],
+   "x": "Le contraire (antonyme) de « grand » est « petit »."
   },
   {
    "id": "27",
@@ -301,7 +327,8 @@
     "toujour",
     "toujourd",
     "toujoure"
-   ]
+   ],
+   "x": "« toujours » s'écrit avec un s final, même s'il ne s'entend pas."
   },
   {
    "id": "28",
@@ -312,7 +339,8 @@
     "vais",
     "irai",
     "allons"
-   ]
+   ],
+   "x": "Avec « hier », l'action est passée : passé composé « je suis allé » (aller se conjugue avec être)."
   },
   {
    "id": "29",
@@ -323,7 +351,8 @@
     "Paris",
     "manger",
     "bleu"
-   ]
+   ],
+   "x": "« maison » désigne une chose et on peut dire « une maison » : c'est un nom commun."
   },
   {
    "id": "30",
@@ -334,7 +363,8 @@
     "Liquide",
     "Gazeux",
     "Vapeur"
-   ]
+   ],
+   "x": "En dessous de 0 °C, l'eau gèle et devient de la glace : de l'eau solide."
   },
   {
    "id": "31",
@@ -345,7 +375,8 @@
     "Les poumons",
     "Le foie",
     "L'estomac"
-   ]
+   ],
+   "x": "Le cœur est un muscle qui se contracte pour envoyer le sang dans tout le corps."
   },
   {
    "id": "32",
@@ -356,7 +387,8 @@
     "Mars",
     "Vénus",
     "Jupiter"
-   ]
+   ],
+   "x": "Nous vivons sur la Terre, troisième planète à partir du Soleil."
   },
   {
    "id": "33",
@@ -367,7 +399,8 @@
     "De sable",
     "De nuit",
     "De sel"
-   ]
+   ],
+   "x": "Grâce à la lumière, la plante verte fabrique sa matière avec l'eau, l'air et les sels minéraux : c'est la photosynthèse."
   },
   {
    "id": "34",
@@ -378,7 +411,8 @@
     "Le requin",
     "La truite",
     "Le crocodile"
-   ]
+   ],
+   "x": "La baleine respire avec des poumons et allaite ses petits : c'est un mammifère, pas un poisson."
   },
   {
    "id": "35",
@@ -389,7 +423,8 @@
     "Des Romains",
     "Des Vikings",
     "Des Égyptiens"
-   ]
+   ],
+   "x": "Avant les Romains, la Gaule (à peu près la France actuelle) était peuplée par les Gaulois."
   },
   {
    "id": "36",
@@ -400,7 +435,8 @@
     "Charlemagne",
     "Louis XIV",
     "Vercingétorix"
-   ]
+   ],
+   "x": "Clovis, roi des Francs, est baptisé à Reims vers 496-500 : il s'allie ainsi avec l'Église."
   },
   {
    "id": "37",
@@ -411,7 +447,8 @@
     "La Préhistoire",
     "L'Antiquité",
     "L'époque contemporaine"
-   ]
+   ],
+   "x": "Le Moyen Âge (476-1492) est l'époque des seigneurs, des chevaliers et des châteaux forts."
   },
   {
    "id": "38",
@@ -422,7 +459,8 @@
     "Lyon",
     "Marseille",
     "Bordeaux"
-   ]
+   ],
+   "x": "Paris est la capitale : le président, le gouvernement et le Parlement y siègent."
   },
   {
    "id": "39",
@@ -433,7 +471,8 @@
     "L'océan Pacifique",
     "L'océan Indien",
     "L'océan Arctique"
-   ]
+   ],
+   "x": "La côte ouest (Bretagne, Vendée, Landes) est baignée par l'océan Atlantique."
   },
   {
    "id": "40",
@@ -444,7 +483,8 @@
     "dog",
     "bird",
     "fish"
-   ]
+   ],
+   "x": "« chat » se dit « cat » en anglais (et « chien » : « dog »)."
   },
   {
    "id": "41",
@@ -455,7 +495,8 @@
     "blue",
     "green",
     "yellow"
-   ]
+   ],
+   "x": "« rouge » se dit « red » en anglais."
   },
   {
    "id": "42",
@@ -466,7 +507,8 @@
     "Bonne nuit",
     "Au revoir",
     "Merci"
-   ]
+   ],
+   "x": "« Good morning » = « Bonjour » le matin (« morning » = matin)."
   }
  ]
 }

@@ -1,0 +1,48 @@
+{
+  "version": "2.5.12.58",
+  "date": "2026-12-21",
+  "points": [
+    {
+      "cibles": [
+        "ha"
+      ],
+      "public": "decideurs",
+      "texte": {
+        "fr": "Chaque question bonus explique sa réponse : après une erreur, on voit pourquoi c'est faux et comment trouver.",
+        "en": "Every bonus question explains its answer: after a mistake, you see why it is wrong and how to find it.",
+        "de": "Jede Bonusfrage erklärt ihre Antwort: nach einem Fehler sieht man, warum und wie man sie findet.",
+        "es": "Cada pregunta extra explica su respuesta: tras un error se ve por qué y cómo encontrarla.",
+        "it": "Ogni domanda bonus spiega la risposta: dopo un errore si vede perché e come trovarla.",
+        "nl": "Elke bonusvraag legt het antwoord uit: na een fout zie je waarom en hoe je het vindt."
+      }
+    },
+    {
+      "cibles": [
+        "ha"
+      ],
+      "public": "decideurs",
+      "texte": {
+        "fr": "Calculs détaillés en maths et pour les tables, règles de grammaire, conjugaisons et verbes irréguliers expliqués.",
+        "en": "Worked calculations in maths and tables, grammar rules, conjugations and irregular verbs explained.",
+        "de": "Rechenwege in Mathe und beim Einmaleins, Grammatikregeln, Konjugationen und unregelmäßige Verben erklärt.",
+        "es": "Cálculos detallados en mates y tablas, reglas de gramática, conjugaciones y verbos irregulares explicados.",
+        "it": "Calcoli spiegati in matematica e tabelline, regole di grammatica, coniugazioni e verbi irregolari.",
+        "nl": "Uitgewerkte sommen bij wiskunde en tafels, grammaticaregels, vervoegingen en onregelmatige werkwoorden."
+      }
+    },
+    {
+      "cibles": [
+        "ha"
+      ],
+      "public": "decideurs",
+      "texte": {
+        "fr": "Les questions ajoutées par un Décideur acceptent une explication (colonne « explication » de l'export CSV).",
+        "en": "Questions added by a Decider accept an explanation (\"explication\" column in the CSV export).",
+        "de": "Von einem Entscheider hinzugefügte Fragen erlauben eine Erklärung (Spalte „explication“ im CSV-Export).",
+        "es": "Las preguntas añadidas por un Decisor admiten una explicación (columna «explication» del CSV).",
+        "it": "Le domande aggiunte da un Decisore accettano una spiegazione (colonna «explication» del CSV).",
+        "nl": "Vragen van een Beslisser kunnen een uitleg hebben (kolom „explication” in de CSV-export)."
+      }
+    }
+  ]
+}

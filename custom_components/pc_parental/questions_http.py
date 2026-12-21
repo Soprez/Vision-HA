@@ -276,6 +276,8 @@ class PcParentalQuestionsView(HomeAssistantView):
                              status_code=409 if refus.cle in ("jeton", "trop_vite") else 200)
         sortie: dict[str, Any] = {"ok": True, "juste": res["juste"], "expiree": res["expiree"],
                                   "attendu": "" if res["juste"] else res["attendu"], "fin": res["fin"] or ""}
+        if res.get("explication"):
+            sortie["explication"] = res["explication"]  # le « pourquoi », seulement après la réponse
         if res["fin"] == "gagne":
             minutes, fin, raison = await donner(self.hass, coord, personne)
             sortie["minutes"] = minutes
@@ -421,7 +423,8 @@ def gerer(store, corps: dict[str, Any]) -> dict[str, Any]:
     if op == "ajouter":
         return {"id": qz.ajouter(store, corps.get("question") or "", corps.get("reponses") or [],
                                  corps.get("niveaux") or [], corps.get("personnes") or [], str(corps.get("id") or ""),
-                                 corps.get("faux") or [], str(corps.get("image") or ""), str(corps.get("theme") or ""))}
+                                 corps.get("faux") or [], str(corps.get("image") or ""), str(corps.get("theme") or ""),
+                                 str(corps.get("explication") or ""))}
     if op == "retirer":
         if not qz.retirer(store, str(corps.get("id") or "")):
             raise ValueError("id")
