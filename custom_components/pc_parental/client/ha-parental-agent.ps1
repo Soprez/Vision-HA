@@ -24,7 +24,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-$script:Version           = '1.104.0'
+$script:Version           = '1.105.0'
 $script:Racine            = Split-Path -Parent $ConfigPath
 $script:JournalPath       = Join-Path $script:Racine 'agent.log'
 $script:EtatPath          = Join-Path $script:Racine 'etat.json'
@@ -1065,7 +1065,7 @@ function Get-TextesVerrou {
                      'questions_aide_par_bonne',
                      'questions_valider', 'questions_juste', 'questions_faux', 'questions_attente', 'questions_injoignable',
                      'questions_indice',
-                     'code_indice', 'ouvrir_bouton', 'son_coupe', 'theme', 'fermer', 'ctrl', 'maintenant', 'protege', 'taches')) {
+                     'code_indice', 'ouvrir_bouton', 'son_coupe', 'theme', 'fermer', 'maintenant', 'protege', 'taches')) {
         $t['verrou_ecran.' + $c] = T ('verrou_ecran.' + $c)
     }
     $t['code.verification'] = T 'code.verification'
@@ -3027,7 +3027,7 @@ $xamlPrincipale = @"
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
               <Border x:Name="PastilleSon" Style="{StaticResource Pastille}" Background="{DynamicResource VerreFond}"><TextBlock x:Name="TexteSon" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource Texte}"/></Border>
               <Button x:Name="BoutonTheme" Style="{StaticResource Bouton2}" Height="40" FontSize="17" Margin="12,0,0,0" Padding="0"><TextBlock x:Name="TexteTheme" Margin="20,0"/></Button>
-              <Border Style="{StaticResource Pastille}" Background="{DynamicResource VerreFond}"><TextBlock FontSize="17" Foreground="{DynamicResource Texte2}"><Run x:Name="Appareil"/><Run Text=" · "/><Run x:Name="Heure" FontWeight="SemiBold" Foreground="{DynamicResource Texte}"/></TextBlock></Border>
+              <TextBlock x:Name="Heure" Margin="22,0,0,0" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" VerticalAlignment="Center" TextWrapping="NoWrap"/>
             </StackPanel>
           </DockPanel>
           <Grid Grid.Row="1">
@@ -3078,7 +3078,6 @@ $xamlPrincipale = @"
           </Grid>
           <DockPanel Grid.Row="2">
             <TextBlock x:Name="Protege" DockPanel.Dock="Right" FontSize="16" Foreground="{DynamicResource Texte3}"/>
-            <TextBlock x:Name="Ctrl" FontSize="16" Foreground="{DynamicResource Texte3}"/>
           </DockPanel>
         </Grid>
       </Grid>
@@ -3169,9 +3168,7 @@ $xamlAutre = @"
           <Canvas x:Name="Oeil" Width="52" Height="44"/>
           <TextBlock Text="Vision" Margin="14,0,0,0" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" VerticalAlignment="Center"/>
         </StackPanel>
-        <Border HorizontalAlignment="Right" Background="{DynamicResource Carte}" BorderBrush="{DynamicResource Ligne}" BorderThickness="1" CornerRadius="999" Padding="18,8">
-          <TextBlock FontSize="17" Foreground="{DynamicResource Texte2}"><Run x:Name="Appareil"/><Run Text=" · "/><Run x:Name="Horloge" FontWeight="SemiBold" Foreground="{DynamicResource Texte}"/></TextBlock>
-        </Border>
+        <TextBlock x:Name="Horloge" HorizontalAlignment="Right" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" VerticalAlignment="Center" TextWrapping="NoWrap"/>
       </DockPanel>
       <Viewbox Grid.Row="1" StretchDirection="DownOnly" Margin="0,10">
         <StackPanel Width="1000" HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -3251,7 +3248,6 @@ function Textes {
     $f.FindName('OuvrirAide').Text = Txt 'verrou_ecran.ouvrir_aide'
     $f.FindName('CodeIndice').Text = Txt 'verrou_ecran.code_indice'
     $f.FindName('OuvrirTexte').Text = Txt 'verrou_ecran.ouvrir_bouton'
-    $f.FindName('Ctrl').Text = Txt 'verrou_ecran.ctrl'
     $f.FindName('Protege').Text = (Txt 'verrou_ecran.protege') + ' · Vision ' + [string](Prop $script:Etat 'version' '')
     $f.FindName('ThemesTitre').Text = Txt 'verrou_ecran.theme'
     $f.FindName('FermerThemesTexte').Text = Txt 'verrou_ecran.fermer'
@@ -3271,7 +3267,6 @@ function Textes {
     }
     $voir = $(if ($null -ne $q -and [bool](Prop $q 'possible' $false)) { 'Visible' } else { 'Collapsed' })
     $f.FindName('BoutonQuestions').Visibility = $voir; $f.FindName('QuestionsAide').Visibility = $voir
-    $f.FindName('Appareil').Text = [string](Prop $script:Etat 'appareil' $env:COMPUTERNAME)
     $f.FindName('CarteDemande').Visibility = $(if ([bool](Prop $script:Etat 'demandes' $true)) { 'Visible' } else { 'Collapsed' })
     $f.FindName('PastilleSon').Visibility = $(if ([bool](Prop $script:Etat 'couper_son' $true)) { 'Visible' } else { 'Collapsed' })
     $p = $f.FindName('ChoixTemps'); $p.Children.Clear()
@@ -3329,7 +3324,6 @@ function Widgets {
 function RemplirAutre($a) {
     $p = $script:Principale
     $a.FindName('Titre').Text = $p.FindName('Titre').Text
-    $a.FindName('Appareil').Text = $p.FindName('Appareil').Text
     $a.FindName('Horloge').Text = $p.FindName('Heure').Text
     foreach ($n in 'Motif', 'ReouvertureTexte', 'ReouvertureHeure', 'ReouvertureDans', 'TachesTitre', 'TachesListe') {
         $de = $p.FindName($n); $vers = $a.FindName($n)
