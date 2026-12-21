@@ -55,7 +55,7 @@ async def test_fiche_onglets_et_passage(hass, hass_storage, hass_client):
     d = await r.json()
     assert d["personne"]["prenom"] == "Lou" and d["principal"] == "e1"
     # Les onglets de l'architecture cible, dans l'ordre (Réveil est un module inactif par défaut : pas d'onglet).
-    assert d["onglets"] == ["resume", "horaires", "contenus", "recompenses", "ecrans", "role"]
+    assert d["onglets"] == ["resume", "horaires", "contenus", "recompenses", "questions", "ecrans", "role"]
     # ‹ › : les personnes qui ont une page, dans l'ordre du tableau, avec le chemin de leur page.
     assert [p["prenom"] for p in d["personnes"]] == ["Lou", "Noa", "Nolan"]
     assert d["personnes"][0]["chemin"] == "personne-lou"

@@ -675,7 +675,10 @@ class VisionQuestionsCard extends HTMLElement {
       this._d = await this._hass.callApi("GET", API);
       this._erreur = "";
       const ps = (this._d.personnes || []).map((p) => p.entite);
-      if (!ps.includes(this._personne)) this._personne = ps[0] || "";
+      // 2.5.12.59 : « personne: person.x » (page de la personne) : cette personne-là, sans choix.
+      const fixe = this._config && this._config.personne;
+      if (fixe) this._personne = fixe;
+      else if (!ps.includes(this._personne)) this._personne = ps[0] || "";
     } catch (e) { this._erreur = messageErreur(e); }
     this._rendre();
   }
@@ -701,11 +704,19 @@ class VisionQuestionsCard extends HTMLElement {
     if (this._erreur) corps = `<div class="vide" role="alert">${esc(this._erreur)}</div>`;
     else if (!d) corps = `<div class="vide">${esc(tr("chargement"))}</div>`;
     else if (resultats) corps = this._resultatsHtml(d, (d.personnes || []).filter((p) => p.reglage || (p.stats && p.stats.tout.total)));
+    else if (this._config && this._config.personne) {
+      // 2.5.12.59 : la page de la personne : ses réglages et ses résultats ; la banque reste dans Réglages › Avancé.
+      corps = `${d.actif ? "" : `<div class="note">${esc(tr("module_coupe"))}</div>`}
+      ${this._personneHtml(d)}${this._resultatsHtml(d, (d.personnes || []).filter((p) => p.entite === this._personne))}
+      <div class="statut ${this._ko ? "ko" : ""}" role="status">${esc(this._statut || "")}</div>`;
+    }
     else corps = `${d.actif ? "" : `<div class="note">${esc(tr("module_coupe"))}</div>`}
       <div class="aide">${esc(tr("aide"))}</div>
       ${this._personneHtml(d)}${this._resultatsHtml(d, (d.personnes || []).filter((p) => p.entite === this._personne))}${this._banqueHtml(d)}${this._csvHtml()}
       <div class="statut ${this._ko ? "ko" : ""}" role="status">${esc(this._statut || "")}</div>`;
-    this.shadowRoot.innerHTML = `<style>${this._style()}</style><ha-card><div class="titre">${esc(tr(resultats ? "res_titre" : "titre"))}</div>${corps}</ha-card>`;
+    this.shadowRoot.innerHTML = this._config && this._config.integre
+      ? `<style>${this._style()}</style><div class="integre">${corps}</div>`
+      : `<style>${this._style()}</style><ha-card><div class="titre">${esc(tr(resultats ? "res_titre" : "titre"))}</div>${corps}</ha-card>`;
     this._brancher();
   }
 
@@ -716,12 +727,13 @@ class VisionQuestionsCard extends HTMLElement {
   _personneHtml(d) {
     const ps = d.personnes || [];
     if (!ps.length) return `<fieldset><legend>${esc(tr("section_personne"))}</legend><div class="vide">${esc(tr("aucune_personne"))}</div></fieldset>`;
-    const p = ps.find((x) => x.entite === this._personne) || ps[0];
+    const p = ps.find((x) => x.entite === this._personne) || (this._config && this._config.personne ? null : ps[0]);
+    if (!p) return `<div class="vide">${esc(tr("aucune_personne"))}</div>`;
     const r = p.reglage || { niveau: "", mode: "immediat", objectif: d.defauts.objectif, minutes: d.defauts.minutes, max: d.defauts.max, tables: true };
     const j = p.jour || {};
     const off = this._occupe ? "disabled" : "";
     return `<fieldset><legend>${esc(tr("section_personne"))}</legend>
-      <label class="ligne">${esc(tr("pour"))} <select id="personne">${this._options(ps.map((x) => x.entite), p.entite, (e) => (ps.find((x) => x.entite === e) || {}).nom || e)}</select></label>
+      ${this._config && this._config.personne ? "" : `<label class="ligne">${esc(tr("pour"))} <select id="personne">${this._options(ps.map((x) => x.entite), p.entite, (e) => (ps.find((x) => x.entite === e) || {}).nom || e)}</select></label>`}
       ${p.reglage ? `<div class="note">${esc(tr("jour", { minutes: j.accorde || 0, series: j.series || 0, gagnees: j.gagnees || 0 }))}</div>` : `<div class="note">${esc(tr("inactif"))}</div>`}
       <div class="grille">
         <label class="champ"><span>${esc(tr("niveau"))}</span><select id="niveau">${this._options(d.niveaux, r.niveau || "cm1", (n) => tr("niv_" + n))}</select></label>

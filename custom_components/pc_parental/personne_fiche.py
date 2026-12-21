@@ -30,8 +30,8 @@ URL = "/api/pc_parental/personne/admin"
 # Les onglets de la fiche et la fonction qui les fait exister (None : toujours là) ; voir _modules.
 ONGLETS: tuple[tuple[str, str | None], ...] = (
     ("resume", None), ("horaires", "plages"), ("contenus", None), ("reveils", "reveil"),
-    ("recompenses", "temps_gagne"), ("ecrans", "entites"), ("role", None),
-)
+    ("recompenses", "temps_gagne"), ("questions", "temps_gagne"), ("ecrans", "entites"), ("role", None),
+)  # 2.5.12.59 : « questions » (niveau, mode, minutes, résultats de la personne, sur sa page)
 
 
 def _coord(hass: HomeAssistant):

@@ -18,6 +18,7 @@ const TEXTES = /*i18n-json*/{
     "onglet_contenus": "Contenus",
     "onglet_reveils": "Réveils",
     "onglet_recompenses": "Récompenses",
+    "onglet_questions": "Questions",
     "onglet_ecrans": "Sur ses écrans",
     "onglet_role": "Rôle",
     "onglets": "Sections de la fiche de {prenom}",
@@ -92,6 +93,7 @@ const TEXTES = /*i18n-json*/{
     "onglet_contenus": "Content",
     "onglet_reveils": "Alarms",
     "onglet_recompenses": "Rewards",
+    "onglet_questions": "Questions",
     "onglet_ecrans": "On their screens",
     "onglet_role": "Role",
     "onglets": "Sections of {prenom}'s profile",
@@ -166,6 +168,7 @@ const TEXTES = /*i18n-json*/{
     "onglet_contenus": "Inhalte",
     "onglet_reveils": "Wecker",
     "onglet_recompenses": "Belohnungen",
+    "onglet_questions": "Fragen",
     "onglet_ecrans": "Auf den Bildschirmen",
     "onglet_role": "Rolle",
     "onglets": "Bereiche des Profils von {prenom}",
@@ -240,6 +243,7 @@ const TEXTES = /*i18n-json*/{
     "onglet_contenus": "Contenidos",
     "onglet_reveils": "Alarmas",
     "onglet_recompenses": "Recompensas",
+    "onglet_questions": "Preguntas",
     "onglet_ecrans": "En sus pantallas",
     "onglet_role": "Rol",
     "onglets": "Secciones de la ficha de {prenom}",
@@ -314,6 +318,7 @@ const TEXTES = /*i18n-json*/{
     "onglet_contenus": "Contenuti",
     "onglet_reveils": "Sveglie",
     "onglet_recompenses": "Ricompense",
+    "onglet_questions": "Domande",
     "onglet_ecrans": "Sui suoi schermi",
     "onglet_role": "Ruolo",
     "onglets": "Sezioni della scheda di {prenom}",
@@ -388,6 +393,7 @@ const TEXTES = /*i18n-json*/{
     "onglet_contenus": "Inhoud",
     "onglet_reveils": "Wekkers",
     "onglet_recompenses": "Beloningen",
+    "onglet_questions": "Vragen",
     "onglet_ecrans": "Op de schermen",
     "onglet_role": "Rol",
     "onglets": "Onderdelen van het profiel van {prenom}",
@@ -555,7 +561,7 @@ const messageGeste = (e, defaut) => {
   return defaut || tr("erreur_defaut");
 };
 // Les onglets, dans l'ordre de l'architecture cible (05-architecture-cible.md § 2).
-const ONGLETS = ["resume", "horaires", "contenus", "reveils", "recompenses", "ecrans", "role"];
+const ONGLETS = ["resume", "horaires", "contenus", "reveils", "recompenses", "questions", "ecrans", "role"];
 
 // FAILLE DE SÉCURITÉ (l'auteur, 16/10) : accorder (accepter, déverrouiller, donner du temps, ouvrir, autoriser, valider un
 // appareil, donner un rôle) exige le code de déverrouillage du Décideur À CHAQUE geste. Home Assistant le réclame (403 « code_octroi »,
@@ -767,6 +773,8 @@ class VisionPersonneCard extends HTMLElement {
     }
     if (o === "reveils") return this._reveils();
     if (o === "recompenses") return this._recompenses();
+    // 2.5.12.59 : les questions bonus de la personne (niveau, mode, minutes, plafond, résultats) sur sa page.
+    if (o === "questions") return this._hoteEnfant("questions", "vision-questions-card", { type: "custom:vision-questions-card", personne: p.entite, integre: true });
     if (o === "ecrans") {
       return `<p class="aide">${esc(tr("ecrans_aide", { prenom: p.prenom }))}</p>
         ${this._hoteEnfant("ecrans", "vision-widgets-card", { type: "custom:vision-widgets-card", personne: p.entite, integre: true })}`;
