@@ -3019,7 +3019,7 @@ $xamlPrincipale = @"
           <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
           <DockPanel>
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-              <Grid Width="44" Height="28"><Ellipse Stroke="{DynamicResource Texte}" StrokeThickness="3"/><Ellipse Width="12" Height="12" Fill="{DynamicResource Or}"/></Grid>
+              <Canvas x:Name="Oeil" Width="52" Height="44"/>
               <TextBlock Text="Vision" Margin="14,0,0,0" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" VerticalAlignment="Center"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
@@ -3159,7 +3159,7 @@ $xamlAutre = @"
       <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
       <DockPanel>
         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-          <Grid Width="44" Height="28"><Ellipse Stroke="{DynamicResource Or}" StrokeThickness="3"/><Ellipse Width="12" Height="12" Fill="{DynamicResource Or}"/></Grid>
+          <Canvas x:Name="Oeil" Width="52" Height="44"/>
           <TextBlock Text="Vision" Margin="14,0,0,0" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" VerticalAlignment="Center"/>
         </StackPanel>
         <Border HorizontalAlignment="Right" Background="{DynamicResource Carte}" BorderBrush="{DynamicResource Ligne}" BorderThickness="1" CornerRadius="999" Padding="18,8">
@@ -3578,6 +3578,89 @@ function Tour {
     if ($script:Tours % 2 -eq 0) { try { Set-Content -Path $script:VivantChemin -Value ([DateTime]::UtcNow.Ticks) -Encoding ASCII } catch { } }
 }
 
+# ------------------------------------------------------------------ L'œil de Vision
+# 1.102.1 : le vrai logo de Vision, celui de la fenêtre Vision, de la veille et des télés (une amande claire, l'iris
+# pourpre et or qui regarde ici et là, la paupière qui cligne vite et se rouvre plus doucement), sur chaque écran.
+# Mêmes proportions, mêmes couleurs, même rythme que OeilInstaller de la fenêtre Vision ; un œil par fenêtre, tous
+# animés par une seule minuterie.
+$script:Yeux = @{}
+$script:OeilHasard = New-Object System.Random
+$script:OeilChrono = [System.Diagnostics.Stopwatch]::StartNew()
+function OeilPoser($w) {
+    $toile = $w.FindName('Oeil')
+    if ($null -eq $toile) { return }
+    $inv = [Globalization.CultureInfo]::InvariantCulture
+    $conv = New-Object System.Windows.Media.BrushConverter
+    $pourpre = $conv.ConvertFromString('#C2577B'); $encre = $conv.ConvertFromString('#1B1418'); $creme = $conv.ConvertFromString('#E9E2D6')
+    $or = $conv.ConvertFromString([string]$script:Themes[$script:ThemeNom].Or)
+    $toile.Children.Clear()
+    $amande = New-Object System.Windows.Shapes.Path; $amande.Fill = $creme
+    $iris = New-Object System.Windows.Controls.Canvas; $iris.Width = $toile.Width; $iris.Height = $toile.Height
+    $disques = @()
+    foreach ($def in @(@(1.0, $pourpre, 1.0), @(0.62, $or, 1.0), @(0.34, $encre, 1.0), @(0.14, [System.Windows.Media.Brushes]::White, 0.78))) {
+        $e = New-Object System.Windows.Shapes.Ellipse; $e.Fill = $def[1]; $e.Opacity = $def[2]
+        $iris.Children.Add($e) | Out-Null; $disques += , @{ forme = $e; part = [double]$def[0] }
+    }
+    $haut = New-Object System.Windows.Shapes.Path; $haut.Stroke = $pourpre; $haut.StrokeStartLineCap = 'Round'; $haut.StrokeEndLineCap = 'Round'
+    $bas = New-Object System.Windows.Shapes.Path; $bas.Stroke = $pourpre; $bas.Opacity = 0.59; $bas.StrokeStartLineCap = 'Round'; $bas.StrokeEndLineCap = 'Round'
+    foreach ($x in @($amande, $iris, $haut, $bas)) { $toile.Children.Add($x) | Out-Null }
+    $demiL = ([double]$toile.Width - 6) / 2; $h = $demiL / 0.03
+    $haut.StrokeThickness = $h * 0.004; $bas.StrokeThickness = $h * 0.002
+    $o = @{
+        inv = $inv; amande = $amande; iris = $iris; disques = $disques; haut = $haut; bas = $bas
+        cx = [double]$toile.Width / 2; cy = [double]$toile.Height / 2; demiL = $demiL; demiH = $h * 0.017
+        clinDebut = -9.0; prochainClin = 0.0; prochainRegard = 0.0; cibleX = 0.0; cibleY = 0.0; rx = 0.0; ry = 0.0; repos = $false
+    }
+    $script:Yeux[$w.GetHashCode()] = @{ fenetre = $w; oeil = $o }
+    OeilDessiner $o 0.0
+}
+function OeilDessiner($o, [double]$fermeture) {
+    $cx = $o.cx; $cy = $o.cy; $dl = $o.demiL; $dh = $o.demiH
+    $ouv = $dh * (1 - $fermeture * 0.96); $bas = $dh * 2 * (1 - $fermeture * 0.5)
+    $x0 = $cx - $dl; $x1 = $cx + $dl; $yh = $cy - $ouv * 2; $yb = $cy + $bas
+    $tout = [string]::Format($o.inv, 'M {0:0.##},{1:0.##} Q {2:0.##},{3:0.##} {4:0.##},{1:0.##} Q {2:0.##},{5:0.##} {0:0.##},{1:0.##} Z', $x0, $cy, $cx, $yh, $x1, $yb)
+    $geo = [System.Windows.Media.Geometry]::Parse($tout)
+    $o.amande.Data = $geo; $o.iris.Clip = $geo
+    $o.haut.Data = [System.Windows.Media.Geometry]::Parse([string]::Format($o.inv, 'M {0:0.##},{1:0.##} Q {2:0.##},{3:0.##} {4:0.##},{1:0.##}', $x0, $cy, $cx, $yh, $x1))
+    $o.bas.Data = [System.Windows.Media.Geometry]::Parse([string]::Format($o.inv, 'M {0:0.##},{1:0.##} Q {2:0.##},{3:0.##} {4:0.##},{1:0.##}', $x0, $cy, $cx, $yb, $x1))
+    $ri = $dh * 0.95; $ix = $cx + $o.rx * $dl * 0.45; $iy = $cy + $o.ry * $dh * 0.5
+    $k = 0
+    foreach ($d in $o.disques) {
+        $r = $ri * $d.part; $x = $ix; $y = $iy
+        if ($k -eq 3) { $x = $ix - $ri * 0.28; $y = $iy - $ri * 0.3 }
+        $d.forme.Width = $r * 2; $d.forme.Height = $r * 2
+        [System.Windows.Controls.Canvas]::SetLeft($d.forme, $x - $r); [System.Windows.Controls.Canvas]::SetTop($d.forme, $y - $r)
+        $k++
+    }
+}
+function OeilAnimer($o, [double]$t) {
+    $h = $script:OeilHasard
+    if ($t -ge $o.prochainClin) { $o.clinDebut = $t; $o.prochainClin = $t + $(if ($h.NextDouble() -lt 0.18) { 0.4 } else { 2.5 + $h.NextDouble() * 5 }) }
+    $tt = $t - $o.clinDebut
+    $fermeture = 0.0
+    if ($tt -ge 0 -and $tt -lt 0.10) { $fermeture = $tt / 0.10 } elseif ($tt -ge 0.10 -and $tt -lt 0.26) { $fermeture = 1 - ($tt - 0.10) / 0.16 }
+    if ($t -ge $o.prochainRegard) { $o.cibleX = ($h.NextDouble() - 0.5) * 1.6; $o.cibleY = ($h.NextDouble() - 0.5) * 0.9; $o.prochainRegard = $t + 1.5 + $h.NextDouble() * 4 }
+    $bouge = ([Math]::Abs($o.cibleX - $o.rx) + [Math]::Abs($o.cibleY - $o.ry)) -gt 0.004
+    # Rien ne bouge : on ne redessine pas.
+    if ($fermeture -eq 0 -and -not $bouge) { if ($o.repos) { return }; $o.repos = $true } else { $o.repos = $false }
+    $o.rx += ($o.cibleX - $o.rx) * 0.3; $o.ry += ($o.cibleY - $o.ry) * 0.3
+    OeilDessiner $o $fermeture
+}
+$script:OeilTic = New-Object System.Windows.Threading.DispatcherTimer
+$script:OeilTic.Interval = [TimeSpan]::FromMilliseconds(33)
+$script:OeilTic.Add_Tick({
+    try {
+        $t = $script:OeilChrono.Elapsed.TotalSeconds
+        foreach ($cle in @($script:Yeux.Keys)) {
+            $y = $script:Yeux[$cle]
+            # Fenêtre fermée (écran débranché) : son œil s'en va avec elle.
+            if ($null -eq $y.fenetre.Tag -and $y.fenetre -ne $script:Principale) { $script:Yeux.Remove($cle); continue }
+            if ($y.fenetre.IsVisible) { OeilAnimer $y.oeil $t }
+        }
+    } catch { }
+})
+$script:OeilTic.Start()
+
 # ------------------------------------------------------------------ Un écran, une fenêtre
 $script:EcransSignature = ''
 $script:Demarre = $false
@@ -3603,6 +3686,7 @@ function Colorer($w) {
     # 1.103.0 : les cartes et widgets, presque opaques, posés sur le décor animé.
     $w.Resources['VerreFond'] = (Pinceau ([string]$p.Carte) 0xE0).psobject.BaseObject
     $w.Background = $w.Resources['Fond']
+    try { OeilPoser $w } catch { }
 }
 function Placer($w) {
     $b = $w.Tag
@@ -8893,15 +8977,19 @@ function Save-Etat {
     try {
         # « modules » : la grâce hors ligne applique la dernière décision avec les modules de ce moment-là.
         # « dns_pose » : un filtre DNS posé avant un redémarrage de l'agent se retire même s'il n'est plus voulu.
+        # 1.102.1 : « ecran_verrou » aussi. Sans lui, Home Assistant injoignable (redémarrage, mise à jour), la décision
+        # gardée passait pour celle d'un Home Assistant ancien : retour à la déconnexion de Windows, et l'enfant qui
+        # tapait son code retombait sur l'écran de connexion au lieu de l'écran de blocage de Vision.
         @{
             action     = $Decision.action
+            ecran_verrou = (Get-PropOrDefault $Decision 'ecran_verrou' $null)
             apps       = @($Decision.apps)
             sites      = @($Decision.sites)
             exceptions = @(Get-PropOrDefault $Decision 'exceptions' @())
             modules    = $script:Modules
             dns_pose   = $script:DnsPose
             quand      = (Get-Date).ToString('o')
-        } | ConvertTo-Json -Depth 5 | Set-Content -Path $script:EtatPath -Encoding UTF8
+        } | ConvertTo-Json -Depth 6 | Set-Content -Path $script:EtatPath -Encoding UTF8
     } catch { }
 }
 
