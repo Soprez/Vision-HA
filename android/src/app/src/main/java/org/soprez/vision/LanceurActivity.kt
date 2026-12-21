@@ -2454,6 +2454,15 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
                 c?.measure(MeasureSpec.makeMeasureSpec(largeur, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(hauteur, MeasureSpec.EXACTLY))
             }
             val w = if (MeasureSpec.getMode(l) == MeasureSpec.UNSPECIFIED) largeur else MeasureSpec.getSize(l)
+            // 1.106.0 (l'auteur : « la zone s'agrandit, mais pas la tuile ») : une tuile agrandie en hauteur au-delà de son
+            // contenu donne cette hauteur au contenu lui-même (sa carte s'étire), au lieu de le centrer dans un cadre vide.
+            if (auContenu && c != null && MeasureSpec.getMode(h) == MeasureSpec.EXACTLY && w > 0) {
+                val voulue = (MeasureSpec.getSize(h) * largeur.toFloat() / w).toInt()
+                if (voulue > hauteurContenu) {
+                    hauteurContenu = voulue
+                    c.measure(MeasureSpec.makeMeasureSpec(largeur, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(hauteurContenu, MeasureSpec.EXACTLY))
+                }
+            }
             val naturelle = if (auContenu) (hauteurContenu * w.toFloat() / largeur).toInt() else hauteur
             val ht = when (MeasureSpec.getMode(h)) {
                 MeasureSpec.EXACTLY -> MeasureSpec.getSize(h)
