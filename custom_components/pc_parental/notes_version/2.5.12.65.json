@@ -52,12 +52,12 @@
       ],
       "public": "tous",
       "texte": {
-        "fr": "Télé : caméras à la télécommande (choix, plein écran au bon format), taille du texte par widget, bouton Boost du chauffage, « Tout faire tenir à l'écran », grille de 2 à 5 colonnes.",
-        "en": "TV: cameras with the remote (choice, full screen in the right format), text size per widget, heating Boost button, “Fit everything on screen”, grid of 2 to 5 columns.",
-        "de": "TV: Kameras per Fernbedienung (Auswahl, Vollbild im richtigen Format), Textgröße pro Widget, Boost-Taste der Heizung, „Alles auf den Bildschirm bringen“, Raster mit 2 bis 5 Spalten.",
-        "es": "TV: cámaras con el mando (elección, pantalla completa con el formato correcto), tamaño del texto por widget, botón Boost de la calefacción, «Que todo quepa en pantalla», cuadrícula de 2 a 5 columnas.",
-        "it": "TV: telecamere con il telecomando (scelta, schermo intero nel formato giusto), dimensione del testo per widget, pulsante Boost del riscaldamento, «Far stare tutto sullo schermo», griglia da 2 a 5 colonne.",
-        "nl": "Tv: camera's met de afstandsbediening (keuze, volledig scherm in het juiste formaat), tekstgrootte per widget, Boost-knop van de verwarming, „Alles op het scherm laten passen”, raster van 2 tot 5 kolommen."
+        "fr": "Télé : caméras au choix à la télécommande et en plein écran, taille du texte par widget, bouton Boost du chauffage.",
+        "en": "TV: pick cameras with the remote and show them full screen, text size per widget, heating Boost button.",
+        "de": "TV: Kameras per Fernbedienung wählen und im Vollbild zeigen, Textgröße pro Widget, Boost-Taste der Heizung.",
+        "es": "TV: cámaras elegidas con el mando y a pantalla completa, tamaño del texto por widget, botón Boost de la calefacción.",
+        "it": "TV: telecamere scelte col telecomando e a schermo intero, testo regolabile per widget, pulsante Boost del riscaldamento.",
+        "nl": "Tv: camera's kiezen met de afstandsbediening en op volledig scherm, tekstgrootte per widget, Boost-knop verwarming."
       }
     }
   ]
