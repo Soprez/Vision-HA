@@ -183,7 +183,7 @@ object ReglagesPartages {
     private fun nomWidgetVerrou(ctx: Context, id: String): String = when (id) {
         WidgetsVerrou.TACHES -> ctx.getString(R.string.widgets_verrou_taches)
         WidgetsVerrou.HORLOGE -> ctx.getString(R.string.widgets_verrou_heure)
-        else -> WidgetsHaServeur.entite(ctx, id)?.nom ?: id
+        else -> WidgetsHaStock.entite(ctx, id)?.nom ?: id
     }
 
     fun choisirWidgetsVerrou(a: Activity, apres: () -> Unit) {

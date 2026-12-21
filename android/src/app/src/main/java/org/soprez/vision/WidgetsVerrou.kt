@@ -39,7 +39,7 @@ object WidgetsVerrou {
     }
 
     /** Les tuiles possibles ici : l'heure, puis les widgets de Home Assistant permis sur cet appareil. */
-    fun possibles(ctx: Context): List<String> = listOf(HORLOGE) + WidgetsHaServeur.catalogue(ctx).keys
+    fun possibles(ctx: Context): List<String> = listOf(HORLOGE) + WidgetsHaStock.catalogue(ctx).keys
 
     // ------------------------------------------------------------------ réglages de l'appareil
 

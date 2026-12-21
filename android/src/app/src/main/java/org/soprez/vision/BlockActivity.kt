@@ -414,10 +414,10 @@ class BlockActivity : Activity(), ZoneSure.Geree {
             etatsWidgetsA = maintenant
             val ctx = applicationContext
             Thread {
-                try { etatsWidgets = WidgetsHaServeur.etats(ctx, ha) } catch (_: Exception) { /* hors ligne : valeurs du catalogue */ }
+                try { etatsWidgets = WidgetsHaStock.etats(ctx, ha) } catch (_: Exception) { /* hors ligne : valeurs du catalogue */ }
             }.start()
         }
-        val catalogue = WidgetsHaServeur.catalogue(this)
+        val catalogue = WidgetsHaStock.catalogue(this)
         val cartes = ids.mapNotNull { id ->
             if (id == WidgetsVerrou.HORLOGE) {
                 val d = java.util.Date()
