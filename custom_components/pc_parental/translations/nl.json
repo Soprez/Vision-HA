@@ -2512,6 +2512,38 @@
           "description": "Agenda waarvan een lopende afspraak „op vakantie” betekent; leeg om te verwijderen."
         }
       }
+    },
+    "widgets_partager": {
+      "name": "Widgets — entiteiten delen",
+      "description": "Toont deze entiteiten op alle apparaten (lijst „voor iedereen”); stelt ook rol, wie mag bedienen en bevestiging in als opgegeven.",
+      "fields": {
+        "entites": {
+          "name": "Entiteiten",
+          "description": "De te delen entiteiten."
+        },
+        "role": {
+          "name": "Rol",
+          "description": "lecture, interrupteur, bouton of reglage."
+        },
+        "qui": {
+          "name": "Wie mag bedienen",
+          "description": "decideurs of tous."
+        },
+        "confirmer": {
+          "name": "Bevestiging",
+          "description": "Eerst om een ja vragen."
+        }
+      }
+    },
+    "widgets_tout_voir": {
+      "name": "Widgets — alles zien",
+      "description": "Alle Home Assistant-entiteiten alleen-lezen zichtbaar in widgets (bedienen blijft per entiteit ingesteld).",
+      "fields": {
+        "actif": {
+          "name": "Actief",
+          "description": "Alles zien, of alleen gedeelde entiteiten."
+        }
+      }
     }
   },
   "entity": {

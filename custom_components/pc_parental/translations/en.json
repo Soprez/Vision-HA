@@ -2512,6 +2512,38 @@
           "description": "Calendar whose current event means “on holiday”; empty to remove it."
         }
       }
+    },
+    "widgets_partager": {
+      "name": "Widgets — share entities",
+      "description": "Shows these entities on every device (the “everyone” list); also sets their role, who may act and confirmation when given.",
+      "fields": {
+        "entites": {
+          "name": "Entities",
+          "description": "The entities to share."
+        },
+        "role": {
+          "name": "Role",
+          "description": "lecture, interrupteur, bouton or reglage."
+        },
+        "qui": {
+          "name": "Who may act",
+          "description": "decideurs or tous."
+        },
+        "confirmer": {
+          "name": "Confirmation",
+          "description": "Ask for a yes before acting."
+        }
+      }
+    },
+    "widgets_tout_voir": {
+      "name": "Widgets — see everything",
+      "description": "Every Home Assistant entity visible read-only in widgets (control is still set per entity).",
+      "fields": {
+        "actif": {
+          "name": "Active",
+          "description": "See everything, or only shared entities."
+        }
+      }
     }
   },
   "entity": {
