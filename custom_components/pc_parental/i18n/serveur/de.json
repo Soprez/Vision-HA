@@ -1083,5 +1083,11 @@
   "qz.admin_cible": "Wählen Sie mindestens ein Niveau oder eine Person.",
   "qz.admin_trop": "Die Fragensammlung ist voll (2000 Fragen).",
   "qz.admin_id": "Frage nicht gefunden.",
-  "qz.admin_op": "Unbekannte Aktion."
+  "qz.admin_op": "Unbekannte Aktion.",
+  "questions.x_table_1": "Mal 1 ändert nichts: {a} × {b} = {p}.",
+  "questions.x_table_10": "Mal 10 heißt eine Null anhängen: {a} × {b} = {p}.",
+  "questions.x_table_9": "9-mal ist 10-mal weniger 1-mal: {n} × 10 − {n} = {dix} − {n} = {p}.",
+  "questions.x_table_5": "5-mal ist die Hälfte von 10-mal: {n} × 10 = {dix}, die Hälfte davon ist {p}.",
+  "questions.x_table_2": "2-mal ist das Doppelte: {n} + {n} = {p}.",
+  "questions.x_table_autre": "{k} × {g} = {g} × {k1} + {g} = {g_k1} + {g} = {p} (und {a} × {b} = {b} × {a})."
 }

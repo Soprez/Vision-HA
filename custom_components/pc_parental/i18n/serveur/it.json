@@ -1083,5 +1083,11 @@
   "qz.admin_cible": "Scegli almeno un livello o una persona.",
   "qz.admin_trop": "La banca è piena (2000 domande).",
   "qz.admin_id": "Domanda non trovata.",
-  "qz.admin_op": "Azione sconosciuta."
+  "qz.admin_op": "Azione sconosciuta.",
+  "questions.x_table_1": "Moltiplicare per 1 non cambia nulla: {a} × {b} = {p}.",
+  "questions.x_table_10": "Moltiplicare per 10 vuol dire aggiungere uno zero: {a} × {b} = {p}.",
+  "questions.x_table_9": "9 volte è 10 volte meno 1 volta: {n} × 10 − {n} = {dix} − {n} = {p}.",
+  "questions.x_table_5": "5 volte è la metà di 10 volte: {n} × 10 = {dix}, e la metà è {p}.",
+  "questions.x_table_2": "2 volte è il doppio: {n} + {n} = {p}.",
+  "questions.x_table_autre": "{k} × {g} = {g} × {k1} + {g} = {g_k1} + {g} = {p} (e {a} × {b} = {b} × {a})."
 }

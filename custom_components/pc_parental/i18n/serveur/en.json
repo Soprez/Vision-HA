@@ -1083,5 +1083,11 @@
   "qz.admin_cible": "Choose at least one level or one person.",
   "qz.admin_trop": "The bank is full (2000 questions).",
   "qz.admin_id": "Question not found.",
-  "qz.admin_op": "Unknown action."
+  "qz.admin_op": "Unknown action.",
+  "questions.x_table_1": "Multiplying by 1 changes nothing: {a} × {b} = {p}.",
+  "questions.x_table_10": "Multiplying by 10 adds a zero: {a} × {b} = {p}.",
+  "questions.x_table_9": "9 times is 10 times minus 1 time: {n} × 10 − {n} = {dix} − {n} = {p}.",
+  "questions.x_table_5": "5 times is half of 10 times: {n} × 10 = {dix}, and half of it is {p}.",
+  "questions.x_table_2": "2 times is the double: {n} + {n} = {p}.",
+  "questions.x_table_autre": "{k} × {g} = {g} × {k1} + {g} = {g_k1} + {g} = {p} (and {a} × {b} = {b} × {a})."
 }

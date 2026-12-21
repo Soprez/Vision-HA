@@ -286,23 +286,20 @@ def _generees(niveau: str) -> list[tuple[str, str, list[str]]]:
 
 
 def _x_table(a: int, b: int) -> str:
-    """Le « pourquoi » d'un produit des tables : une façon de le retrouver."""
+    """Le « pourquoi » d'un produit des tables : une façon de le retrouver (catalogue serveur, langue de la requête)."""
+    from . import textes  # import tardif : questions.py reste chargeable seul (outils, essais)
+
     p = a * b
     if 1 in (a, b):
-        return f"Multiplier par 1 ne change rien : {a} × {b} = {p}."
+        return textes.t("questions.x_table_1", a=a, b=b, p=p)
     if 10 in (a, b):
-        return f"Multiplier par 10, c'est ajouter un zéro : {a} × {b} = {p}."
-    if 9 in (a, b):
-        n = b if a == 9 else a
-        return f"9 fois, c'est 10 fois moins 1 fois : {n} × 10 − {n} = {n * 10} − {n} = {p}."
-    if 5 in (a, b):
-        n = b if a == 5 else a
-        return f"5 fois, c'est la moitié de 10 fois : {n} × 10 = {n * 10}, et la moitié fait {p}."
-    if 2 in (a, b):
-        n = b if a == 2 else a
-        return f"2 fois, c'est le double : {n} + {n} = {p}."
+        return textes.t("questions.x_table_10", a=a, b=b, p=p)
+    for facteur in (9, 5, 2):
+        if facteur in (a, b):
+            n = b if a == facteur else a
+            return textes.t(f"questions.x_table_{facteur}", n=n, dix=n * 10, p=p)
     g, k = max(a, b), min(a, b)
-    return f"{k} × {g} = {g} × {k - 1} + {g} = {g * (k - 1)} + {g} = {p} (et {a} × {b} = {b} × {a})."
+    return textes.t("questions.x_table_autre", a=a, b=b, g=g, k=k, k1=k - 1, g_k1=g * (k - 1), p=p)
 
 
 _INTEGREE: dict[str, list[dict[str, Any]]] | None = None

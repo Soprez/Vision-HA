@@ -1083,5 +1083,11 @@
   "qz.admin_cible": "Kies minstens één niveau of één persoon.",
   "qz.admin_trop": "De vragenbank is vol (2000 vragen).",
   "qz.admin_id": "Vraag niet gevonden.",
-  "qz.admin_op": "Onbekende actie."
+  "qz.admin_op": "Onbekende actie.",
+  "questions.x_table_1": "Keer 1 verandert niets: {a} × {b} = {p}.",
+  "questions.x_table_10": "Keer 10 is een nul erachter zetten: {a} × {b} = {p}.",
+  "questions.x_table_9": "9 keer is 10 keer min 1 keer: {n} × 10 − {n} = {dix} − {n} = {p}.",
+  "questions.x_table_5": "5 keer is de helft van 10 keer: {n} × 10 = {dix}, en de helft is {p}.",
+  "questions.x_table_2": "2 keer is het dubbele: {n} + {n} = {p}.",
+  "questions.x_table_autre": "{k} × {g} = {g} × {k1} + {g} = {g_k1} + {g} = {p} (en {a} × {b} = {b} × {a})."
 }
