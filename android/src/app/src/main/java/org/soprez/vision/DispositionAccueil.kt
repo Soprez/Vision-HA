@@ -181,6 +181,15 @@ object DispositionAccueil {
     fun poserCamerasCachees(ctx: Context, ids: Set<String>) { p(ctx).edit().putStringSet("tele_cameras_cachees", HashSet(ids)).apply(); Local.toucher() }
     fun signatureCamerasCachees(ctx: Context): String = p(ctx).getStringSet("tele_cameras_cachees", null)?.sorted()?.joinToString(",") ?: "-"
 
+    /** 1.106.0 (l'auteur : « je dois pouvoir personnaliser la taille des textes ») : la taille du texte d'un widget de la télé. */
+    val TAILLES_TEXTE = listOf(0.8f, 1f, 1.25f, 1.5f)
+    fun tailleTexte(ctx: Context, code: String): Float = p(ctx).getFloat("texte_widget_$code", 1f).takeIf { it in TAILLES_TEXTE } ?: 1f
+    fun poserTailleTexte(ctx: Context, code: String, f: Float) { p(ctx).edit().putFloat("texte_widget_$code", f).apply(); Local.toucher() }
+
+    /** 1.106.0 (l'auteur : « rajoute le bouton mode boost pour le chauffage ») : l'interrupteur Home Assistant du boost, choisi sur l'appareil. */
+    fun boostChauffage(ctx: Context): String = p(ctx).getString("chauffage_boost_entite", "") ?: ""
+    fun poserBoostChauffage(ctx: Context, entite: String) { p(ctx).edit().putString("chauffage_boost_entite", entite).apply(); Local.toucher() }
+
     /** Vrai la première fois qu'on la demande pour [cle] (une correction faite une seule fois), puis toujours faux. */
     fun premiereFois(ctx: Context, cle: String): Boolean {
         val k = "fait_$cle"

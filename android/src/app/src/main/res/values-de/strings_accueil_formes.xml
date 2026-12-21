@@ -22,4 +22,19 @@
     <string name="accueil_forme_vision_courbe">Kurve</string>
     <string name="accueil_camera_choix_une">Kamera wählen: ◀ ▶, OK zum Beenden</string>
     <string name="accueil_camera_choix_mosaique">Kamera mit den Pfeilen wählen, OK für Vollbild</string>
+    <string name="accueil_boost">Boost</string>
+    <string name="accueil_boost_actif">Boost läuft</string>
+    <string name="accueil_boost_lancer">Boost starten</string>
+    <string name="accueil_boost_couper">Boost beenden</string>
+    <string name="accueil_boost_choisir">Boost-Taste…</string>
+    <string name="accueil_boost_aucun">Kein Schalter ist mit Vision geteilt. Teilen Sie den Boost-Schalter in Home Assistant (Vision-Widgets) und wählen Sie ihn hier.</string>
+    <string name="accueil_boost_sans">Keiner</string>
+    <string name="accueil_taille_texte">Textgröße</string>
+    <string name="accueil_texte_petit">Klein</string>
+    <string name="accueil_texte_normal">Normal</string>
+    <string name="accueil_texte_grand">Groß</string>
+    <string name="accueil_texte_tres_grand">Sehr groß</string>
+    <string name="accueil_tout_faire_tenir">Alles auf den Bildschirm bringen</string>
+    <string name="accueil_tout_faire_tenir_non">Nicht alles passt: Kachel verkleinern oder entfernen, oder mehr Spalten wählen.</string>
+    <string name="accueil_horloge_personnaliser">Uhr anpassen</string>
 </resources>

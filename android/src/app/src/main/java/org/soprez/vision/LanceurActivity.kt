@@ -2461,7 +2461,7 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
         // 1.106.0 (l'auteur : « quand on redimensionne les widgets, on redimensionne aussi la taille des textes, c'est pas très
         // logique ; la taille des bordures non plus ») : le widget n'est plus agrandi d'un bloc ; il se dessine à la vraie taille
         // de sa tuile : une tuile plus grande donne plus de place (image, graphique), textes et bordures gardent leur taille.
-        val base = Agrandi(this, px(92f) * w, px(84f) * h, auContenu, natif = true).apply { tag = "widget_tele:$code"; addView(contenuWidget(code)) }
+        val base = Agrandi(this, px(92f) * w, px(84f) * h, auContenu, natif = true).apply { echelleTexte = DispositionAccueil.tailleTexte(this@LanceurActivity, code) }.apply { tag = "widget_tele:$code"; addView(contenuWidget(code)) }
         val cadre = FrameLayout(this).apply {
             setPadding(px(6f), px(6f), px(6f), px(6f)); isFocusable = true; isClickable = true; clipChildren = false
             contentDescription = Accueil.widget(code)?.nom ?: code; tag = "carte_widget_$code"
@@ -2488,6 +2488,13 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
                 }.show()
             })
             if (code == "camera" && (donnees?.optJSONArray("cameras")?.length() ?: 0) > 1) choix.add(getString(R.string.accueil_cameras_affichees) to { choisirCamerasTele { construire() } })
+            // 1.106.0 (l'auteur : « rajoute le bouton mode boost pour le chauffage ») : marche / arrêt du boost, et son choix.
+            if (code == "chauffage") {
+                val boost = DispositionAccueil.boostChauffage(this)
+                if (boost.isNotEmpty()) choix.add(0, getString(if (boostActif) R.string.accueil_boost_couper else R.string.accueil_boost_lancer) to { basculerBoost(boost) })
+                choix.add(getString(R.string.accueil_boost_choisir) to { autoriserWidget { choisirBoost() } })
+            }
+            choix.add(getString(R.string.accueil_taille_texte) to { choisirTailleTexte(code) })
             // 1.106.0 (l'auteur : « je peux toujours pas choisir le type de graphique ») : la forme d'un widget de Vision.
             FormesVision.formes(code).takeIf { it.size > 1 }?.let { formes -> choix.add(getString(R.string.accueil_forme) to {
                 val actuelle = formes.indexOf(FormesVision.forme(this, code))
@@ -2532,16 +2539,21 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
                           /** 1.106.0 : le contenu se mesure à la vraie taille de la tuile, sans agrandissement (widget Caméra). */
                           private val natif: Boolean = false) : FrameLayout(ctx) {
         private var hauteurContenu = hauteur
+        /** 1.106.0 : la taille du texte choisie pour ce widget (le contenu est dessiné plus petit ou plus grand d'autant). */
+        var echelleTexte = 1f
         override fun onMeasure(l: Int, h: Int) {
             val c = getChildAt(0)
             if (natif && c != null) {
+                val k = echelleTexte.coerceIn(0.5f, 2f)
                 val w = if (MeasureSpec.getMode(l) == MeasureSpec.UNSPECIFIED) largeur else MeasureSpec.getSize(l)
+                val wl = (w / k).toInt().coerceAtLeast(1)
                 val mh = if (MeasureSpec.getMode(h) == MeasureSpec.UNSPECIFIED) MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
-                    else MeasureSpec.makeMeasureSpec(MeasureSpec.getSize(h), MeasureSpec.getMode(h))
-                c.measure(MeasureSpec.makeMeasureSpec(w, MeasureSpec.EXACTLY), mh)
-                val ht = if (MeasureSpec.getMode(h) == MeasureSpec.EXACTLY) MeasureSpec.getSize(h) else c.measuredHeight
-                if (MeasureSpec.getMode(h) == MeasureSpec.EXACTLY && c.measuredHeight != ht) c.measure(MeasureSpec.makeMeasureSpec(w, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(ht, MeasureSpec.EXACTLY))
-                hauteurContenu = ht
+                    else MeasureSpec.makeMeasureSpec((MeasureSpec.getSize(h) / k).toInt(), MeasureSpec.getMode(h))
+                c.measure(MeasureSpec.makeMeasureSpec(wl, MeasureSpec.EXACTLY), mh)
+                val ht = if (MeasureSpec.getMode(h) == MeasureSpec.EXACTLY) MeasureSpec.getSize(h) else (c.measuredHeight * k).toInt()
+                val hl = (ht / k).toInt()
+                if (c.measuredHeight != hl && MeasureSpec.getMode(h) == MeasureSpec.EXACTLY) c.measure(MeasureSpec.makeMeasureSpec(wl, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(hl, MeasureSpec.EXACTLY))
+                hauteurContenu = c.measuredHeight
                 setMeasuredDimension(w, ht)
                 return
             }
@@ -2573,7 +2585,12 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
         }
         override fun onLayout(changed: Boolean, g: Int, t: Int, d: Int, b: Int) {
             val c = getChildAt(0) ?: return
-            if (natif) { c.layout(0, 0, d - g, b - t); c.scaleX = 1f; c.scaleY = 1f; c.translationX = 0f; c.translationY = 0f; return }
+            if (natif) {
+                val k = echelleTexte.coerceIn(0.5f, 2f)
+                c.layout(0, 0, c.measuredWidth, c.measuredHeight)
+                c.pivotX = 0f; c.pivotY = 0f; c.scaleX = k; c.scaleY = k; c.translationX = 0f; c.translationY = 0f
+                return
+            }
             c.layout(0, 0, largeur, hauteurContenu)
             val f = minOf((d - g).toFloat() / largeur, (b - t).toFloat() / hauteurContenu).coerceAtLeast(0.1f)
             c.pivotX = 0f; c.pivotY = 0f; c.scaleX = f; c.scaleY = f
@@ -3226,6 +3243,17 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
         else l.addView(pastille(theme.encre3), LinearLayout.LayoutParams(px(8f), px(8f)).apply { rightMargin = px(8f) })
         l.addView(texte(if (ch.optBoolean("bruleur_on")) getString(R.string.lanceur_bruleur_marche) else getString(R.string.lanceur_bruleur_repos), 11.5f, theme.encre2))
         c.addView(l)
+        // 1.106.0 (l'auteur : « le bouton mode boost, son état visible sur la tuile ») : la pastille Boost, allumée quand il tourne.
+        if (tele && DispositionAccueil.boostChauffage(this).isNotEmpty()) {
+            val actif = boostActif
+            val b = LinearLayout(this).apply {
+                gravity = Gravity.CENTER_VERTICAL; setPadding(px(8f), px(3f), px(10f), px(3f)); tag = "boost_" + actif
+                background = GradientDrawable().apply { cornerRadius = px(10f).toFloat(); if (actif) setColor(Palette.melanger(theme.pourpre, 0xFFFF6A2B.toInt(), 0.7f)) else { setColor(0); setStroke(px(1f), theme.encre3) } }
+            }
+            if (actif) b.addView(FlammeVue(this, 0xFFFFE08A.toInt(), 0xFFFFFFFF.toInt()), LinearLayout.LayoutParams(px(9f), px(12f)).apply { rightMargin = px(5f) })
+            b.addView(texte(getString(if (actif) R.string.accueil_boost_actif else R.string.accueil_boost), 11f, if (actif) 0xFFFFFFFF.toInt() else theme.encre2, Polices.demiGras(this)))
+            c.addView(b, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = px(8f) })
+        }
         return c
     }
 
@@ -3542,6 +3570,69 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
         poser()
     }
 
+    // ------------------------------------------------------------------ 1.106.0 : taille du texte, boost, tout faire tenir
+
+    private fun choisirTailleTexte(code: String) {
+        val l = DispositionAccueil.TAILLES_TEXTE
+        val noms = arrayOf(getString(R.string.accueil_texte_petit), getString(R.string.accueil_texte_normal), getString(R.string.accueil_texte_grand), getString(R.string.accueil_texte_tres_grand))
+        Ui.dialogue(this).setTitle(getString(R.string.accueil_taille_texte)).setSingleChoiceItems(noms, l.indexOf(DispositionAccueil.tailleTexte(this, code))) { d, k ->
+            d.dismiss(); DispositionAccueil.poserTailleTexte(this, code, l[k]); construire()
+        }.show()
+    }
+
+    /** L'état du boost du chauffage (relevé avec les données, chaque minute). */
+    @Volatile private var boostActif = false
+
+    private fun basculerBoost(entite: String) {
+        val voulu = !boostActif
+        boostActif = voulu; appliquerDonnees()
+        Thread {
+            val r = WidgetsHaStock.agir(this, entite, if (voulu) "turn_on" else "turn_off")
+            main.post { r.message?.let { m -> boostActif = !voulu; appliquerDonnees(); Toast.makeText(this, m, Toast.LENGTH_LONG).show() } }
+        }.start()
+    }
+
+    /** Le choix de l'interrupteur du boost parmi les entités partagées avec Vision (interrupteurs, booléens). */
+    private fun choisirBoost() {
+        val l = WidgetsHaStock.catalogue(this).values.filter { it.domaine in setOf("switch", "input_boolean") }.sortedBy { it.nom.lowercase() }
+        if (l.isEmpty()) { Ui.dialogue(this).setTitle(getString(R.string.accueil_boost_choisir)).setMessage(getString(R.string.accueil_boost_aucun)).setPositiveButton(android.R.string.ok, null).show(); return }
+        val actuel = DispositionAccueil.boostChauffage(this)
+        val noms = (listOf(getString(R.string.accueil_boost_sans)) + l.map { it.nom }).toTypedArray()
+        Ui.dialogue(this).setTitle(getString(R.string.accueil_boost_choisir)).setSingleChoiceItems(noms, l.indexOfFirst { it.entityId == actuel } + 1) { d, k ->
+            d.dismiss(); DispositionAccueil.poserBoostChauffage(this, if (k == 0) "" else l[k - 1].entityId); construire(); demarrerDonnees()
+        }.show()
+    }
+
+    /**
+     * 1.106.0 (l'auteur : « je veux pas avoir à scroller ») : range la zone de [v] pour que tout tienne à l'écran : places
+     * remises à zéro (rangement serré), hauteurs au contenu, puis les tuiles qui savent se réduire (caméras, horloge)
+     * rapetissent jusqu'à ce que tout tienne. Rend vrai si tout tient.
+     */
+    private fun toutFaireTenir(v: View): Boolean {
+        val (g, _) = grilleDe(v) ?: return false
+        val za = g.parent as? ZoneAjustee
+        val rangeesZone = if (za != null && za.height > 0) (za.height - g.paddingTop - g.paddingBottom + g.ecart) / g.pas else return false
+        val enfants = (0 until g.childCount).map { g.getChildAt(it) }.filter { it.visibility != View.GONE }
+        val lps = enfants.mapNotNull { g.lp(it) }
+        if (lps.size != enfants.size) return false
+        val h = lps.map { it.naturel }.toMutableList()
+        fun placement() = GrilleCalcul.placer(lps.mapIndexed { i, l -> GrilleCalcul.Voulu(l.pistesW.coerceIn(1, g.pistes), h[i]) }, g.pistes, -1)
+        var cases = placement()
+        var garde = 400
+        while (GrilleCalcul.rangeesTotales(cases) > rangeesZone && garde-- > 0) {
+            // La plus haute des tuiles qui peuvent encore rapetisser perd une rangée.
+            val i = lps.indices.filter { lps[it].compressible && h[it] > lps[it].minimum }.maxByOrNull { h[it] } ?: break
+            h[i]--; cases = placement()
+        }
+        enfants.forEachIndexed { i, c ->
+            val l = lps[i]; val k = cases[i]
+            l.x = k.x; l.y = k.y; l.rangeesH = if (h[i] == l.naturel) 0 else h[i]
+            (c.getTag(R.id.cadre_tele) as? CadreTele)?.let { t -> DispositionAccueil.poserTailleWidget(this, t.zone, t.cle, DispositionAccueil.TailleWidget(k.w, l.rangeesH, k.x, k.y)) }
+        }
+        g.requestLayout()
+        return GrilleCalcul.rangeesTotales(cases) <= rangeesZone
+    }
+
     /** 1.106.0 : le format (largeur / hauteur) de chaque caméra, appris de ses images ; gardé d'un affichage à l'autre. */
     private val formatsCameras = HashMap<String, Float>()
 
@@ -3720,6 +3811,10 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
                     Local.amorcer(this, r.optJSONObject("reglages"))
                     Accueil.noterDisponibles(this, r)
                     MusicAssistant.noter(this, r)
+                    // 1.106.0 : l'état du boost du chauffage, s'il est choisi sur cet appareil.
+                    DispositionAccueil.boostChauffage(this).takeIf { it.isNotEmpty() && tele }?.let { b ->
+                        try { WidgetsHaStock.etats(this, listOf(b))[b]?.let { boostActif = it.etat == "on" } } catch (_: Exception) {}
+                    }
                     donnees = r
                     val p = r.optJSONObject("moi")?.optString("public").orEmpty()
                     val profilChange = p.isNotEmpty() && p != profilConnu
@@ -4401,6 +4496,8 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
     /** 1.105.0 : le menu d'une tuile de zone (OK ou Menu) : la déplacer, la redimensionner, ou choisir les widgets de la zone. */
     private fun menuCarteZone(z: String, v: View) {
         val choix = ArrayList<Pair<String, () -> Unit>>()
+        // 1.106.0 (l'auteur : « j'arrive pas à personnaliser l'horloge directement depuis l'accueil ») : style, taille, format, date.
+        if ((v.getTag(R.id.cadre_tele) as? CadreTele)?.cle == ZoneHaut.HORLOGE) choix.add(getString(R.string.accueil_horloge_personnaliser) to { ZoneHaut.reglerHorloge(this) { construire() } })
         choixGrille(v, choix)
         choix.add(getString(R.string.lanceur_zone_widgets) to { personnaliserZoneTele(z) })
         Ui.dialogue(this).setTitle(ZoneHaut.nom(this, (v.getTag(R.id.cadre_tele) as? CadreTele)?.cle ?: "")).setItems(choix.map { it.first }.toTypedArray()) { _, k -> choix[k].second() }.show()
@@ -4428,6 +4525,9 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
         if (grilleDe(v) == null) return
         choix.add(getString(R.string.accueil_deplacer) to { modifierTuile(v, true) })
         choix.add(getString(R.string.accueil_redimensionner) to { modifierTuile(v, false) })
+        choix.add(getString(R.string.accueil_tout_faire_tenir) to {
+            if (!toutFaireTenir(v)) Toast.makeText(this, getString(R.string.accueil_tout_faire_tenir_non), Toast.LENGTH_LONG).show()
+        })
         // 1.106.0 (l'auteur : « c'est la taille de la grille qu'il faut pouvoir gérer ») : la finesse de la grille, d'ici aussi.
         choix.add(getString(R.string.accueil_colonnes_widgets) to {
             val l = DispositionAccueil.CHOIX_COLONNES

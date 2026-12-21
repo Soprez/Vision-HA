@@ -22,4 +22,19 @@
     <string name="accueil_forme_vision_courbe">Lijn</string>
     <string name="accueil_camera_choix_une">Camera kiezen: ◀ ▶, OK om te stoppen</string>
     <string name="accueil_camera_choix_mosaique">Kies een camera met de pijlen, OK voor volledig scherm</string>
+    <string name="accueil_boost">Boost</string>
+    <string name="accueil_boost_actif">Boost actief</string>
+    <string name="accueil_boost_lancer">Boost starten</string>
+    <string name="accueil_boost_couper">Boost stoppen</string>
+    <string name="accueil_boost_choisir">Boostknop…</string>
+    <string name="accueil_boost_aucun">Er is geen schakelaar gedeeld met Vision. Deel de boostschakelaar in Home Assistant (Vision-widgets) en kies hem hier.</string>
+    <string name="accueil_boost_sans">Geen</string>
+    <string name="accueil_taille_texte">Tekstgrootte</string>
+    <string name="accueil_texte_petit">Klein</string>
+    <string name="accueil_texte_normal">Normaal</string>
+    <string name="accueil_texte_grand">Groot</string>
+    <string name="accueil_texte_tres_grand">Zeer groot</string>
+    <string name="accueil_tout_faire_tenir">Alles op het scherm laten passen</string>
+    <string name="accueil_tout_faire_tenir_non">Niet alles past: verklein of verwijder een tegel, of kies meer kolommen.</string>
+    <string name="accueil_horloge_personnaliser">Klok aanpassen</string>
 </resources>

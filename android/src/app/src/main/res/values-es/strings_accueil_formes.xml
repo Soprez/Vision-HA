@@ -23,4 +23,19 @@
     <string name="accueil_forme_vision_courbe">Curva</string>
     <string name="accueil_camera_choix_une">Elegir cámara: ◀ ▶, OK para salir</string>
     <string name="accueil_camera_choix_mosaique">Elija una cámara con las flechas, OK para pantalla completa</string>
+    <string name="accueil_boost">Boost</string>
+    <string name="accueil_boost_actif">Boost activo</string>
+    <string name="accueil_boost_lancer">Iniciar el boost</string>
+    <string name="accueil_boost_couper">Detener el boost</string>
+    <string name="accueil_boost_choisir">Botón Boost…</string>
+    <string name="accueil_boost_aucun">Ningún interruptor está compartido con Vision. Comparta el interruptor del boost en Home Assistant (widgets de Vision) y elíjalo aquí.</string>
+    <string name="accueil_boost_sans">Ninguno</string>
+    <string name="accueil_taille_texte">Tamaño del texto</string>
+    <string name="accueil_texte_petit">Pequeño</string>
+    <string name="accueil_texte_normal">Normal</string>
+    <string name="accueil_texte_grand">Grande</string>
+    <string name="accueil_texte_tres_grand">Muy grande</string>
+    <string name="accueil_tout_faire_tenir">Que todo quepa en pantalla</string>
+    <string name="accueil_tout_faire_tenir_non">No todo cabe: reduzca o quite un mosaico, o elija más columnas.</string>
+    <string name="accueil_horloge_personnaliser">Personalizar el reloj</string>
 </resources>
