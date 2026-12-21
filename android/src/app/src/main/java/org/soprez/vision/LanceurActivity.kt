@@ -546,6 +546,13 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
             val horloge = zonesTele.keys.any { ZoneHaut.HORLOGE in DispositionAccueil.widgetsZone(this, it) }
             if (c.cle == ZoneHaut.HORLOGE || !horloge) { ouvrirParametresProteges(); return }
         }
+        // 1.106.0 (l'auteur : « j'arrive toujours pas à redimensionner mes widgets ») : dans une zone de côté (grille), l'appui
+        // long ouvre le menu de la tuile (forme, déplacer, redimensionner) ; l'ancienne Modification n'agit pas sur la grille.
+        if (!modeTele.modification) (currentFocus ?: racine.findFocus())?.let { f ->
+            val g = grilleDe(f)?.first ?: return@let
+            var x: View? = f
+            while (x != null && x !== g) { if (x.hasOnLongClickListeners()) { x.performLongClick(); return }; x = x.parent as? View }
+        }
         if (!modeTele.modification) { entrerModification(c?.cle); return }
         // En Modification, l'appui long ouvre les options du cadre (retirer, détail…) : la télécommande du Chromecast
         // n'a pas de touche Menu.
