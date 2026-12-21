@@ -423,6 +423,9 @@ def widgets_disponibles(d: dict[str, Any]) -> list[str]:
     # 2.5.12.60 : les résultats aux questions bonus, dès qu'une personne a répondu.
     if d.get("questions"):
         disponibles.append("questions")
+    # 2.5.12.63 : « Agenda et tâches » : un rendez-vous aujourd'hui ou demain, ou une liste de tâches réglée (taches_regler).
+    if d.get("agenda") or d.get("taches"):
+        disponibles.append("agenda")
     # Les personnes (et celles qui sont là) : des appareils inscrits, rangés par personne.
     if d.get("maison"):
         disponibles += ["enfants", "maison"]
@@ -466,6 +469,7 @@ async def etat_veille(hass: HomeAssistant, coord: PcParentalCoordinator, moi: di
         "photos": await plus.photos(hass),
         "batteries": await _sans_erreur(plus.batteries(hass), []),
         "questions": _questions_sans_erreur(hass, coord),
+        "taches": _taches_accueil(hass, coord),
         "tableaux": await _sans_erreur(tableaux.pour_appareil(hass, coord, moi, ecran), None),
         "moi": _moi(hass, coord, moi),
         "musique_ma": await _sans_erreur(_ma(hass, coord, moi), None),
@@ -477,6 +481,22 @@ async def etat_veille(hass: HomeAssistant, coord: PcParentalCoordinator, moi: di
 
 
 _dernieres_erreurs: list[str] = []
+
+
+def _taches_accueil(hass: HomeAssistant, coord: PcParentalCoordinator) -> dict[str, Any] | None:
+    """2.5.12.63 : la liste de tâches de la maison (celle des écrans de blocage, `taches_regler`) pour le widget « Agenda et
+    tâches » de l'accueil : son nom et ses tâches encore à faire, en lecture seule. Rien si aucune liste n'est réglée."""
+    from . import taches
+
+    liste = str(getattr(coord.store, "taches_liste", "") or "")
+    if not liste:
+        return None
+    try:
+        etat = hass.states.get(liste)
+        return {"nom": str(etat.name) if etat is not None else liste, "taches": taches.ouvertes(hass, coord.store)}
+    except Exception:  # noqa: BLE001
+        _LOGGER.exception("Vision : tâches du widget « Agenda et tâches »")
+        return None
 
 
 def _questions_sans_erreur(hass: HomeAssistant, coord: PcParentalCoordinator) -> list[dict[str, Any]]:

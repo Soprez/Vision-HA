@@ -344,6 +344,29 @@ object WidgetsHa {
         return if (MINI_CARTE in base) base else base + MINI_CARTE
     }
 
+    // ------------------------------------------------------------------ 1.106.0 : la forme choisie à la télécommande
+
+    /** Une forme d'affichage : un style et, pour un graphique, sa variante (courbe ou barres) et sa période. */
+    data class Forme(val style: String, val variante: String = "ligne", val periode: String = "24h")
+
+    /**
+     * 1.106.0 (l'auteur : « choisir, directement dans ma télé, la forme du widget : un graphique en barres, en ligne, ou
+     * simplement un indicateur ») : les formes possibles d'un widget d'une seule entité, dans l'ordre de ses styles proposés
+     * (sans la mini-carte, qui en demande plusieurs) ; un graphique se décline en courbe ou en barres, sur 24 h ou 7 jours.
+     */
+    fun formes(e: Entite): List<Forme> = stylesProposes(e).filter { it != MINI_CARTE }.flatMap { s ->
+        if (s == GRAPHIQUE) listOf("ligne", "barres").flatMap { v -> listOf("24h", "7j").map { Forme(s, v, it) } } else listOf(Forme(s))
+    }
+
+    /** La forme actuelle d'un réglage (la variante et la période ne comptent que pour un graphique). */
+    fun formeDe(r: Reglage): Forme = if (r.style == GRAPHIQUE) Forme(r.style, r.variante, r.periode) else Forme(r.style)
+
+    /** Le réglage [r] sous la forme [f] ; la largeur et la hauteur de départ du style si le style change. */
+    fun avecForme(r: Reglage, f: Forme): Reglage {
+        val t = if (f.style == r.style) r.w to r.h else taillesPermises(f.style).first()
+        return r.copy(style = f.style, variante = f.variante, periode = f.periode, w = t.first, h = t.second)
+    }
+
     /** Les tailles proposées par style (colonnes × lignes), la première étant celle de départ. */
     fun taillesPermises(style: String): List<Pair<Int, Int>> = when (style) {
         TUILE -> listOf(2 to 1, 1 to 1, 2 to 2, 4 to 1, 4 to 2)

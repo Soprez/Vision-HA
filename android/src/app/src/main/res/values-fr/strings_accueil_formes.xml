@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 1.106.0 : accueil de la télé : forme des widgets, caméra en direct, agenda et tâches. -->
+<resources>
+    <string name="accueil_forme">Forme</string>
+    <string name="accueil_forme_indicateur">Indicateur (valeur)</string>
+    <string name="accueil_forme_courbe">Courbe sur %1$s</string>
+    <string name="accueil_forme_barres">Barres sur %1$s</string>
+    <string name="accueil_camera_direct">En direct</string>
+    <string name="accueil_widget_agenda">Agenda et tâches</string>
+    <string name="agenda_tout_fait">Tout est fait</string>
+    <string name="agenda_a_faire">À faire · %1$d</string>
+    <plurals name="agenda_et_autres">
+        <item quantity="one">+ %1$d autre</item>
+        <item quantity="many">+ %1$d autres</item>
+        <item quantity="other">+ %1$d autres</item>
+    </plurals>
+</resources>
