@@ -4,30 +4,15 @@
   "points": [
     {
       "cibles": [
-        "ha"
+        "pc"
       ],
-      "public": "decideurs",
       "texte": {
-        "fr": "Questions bonus en QCM, avec images, et une banque intégrée de la 6e à la 3e (la 3e révise les niveaux d'avant).",
-        "en": "Multiple-choice bonus questions with pictures, and a built-in bank from 6e to 3e (3e reviews earlier levels).",
-        "de": "Bonusfragen als Multiple Choice mit Bildern und eingebaute Fragen von 6e bis 3e (3e wiederholt frühere Stufen).",
-        "es": "Preguntas extra tipo test, con imágenes, y un banco integrado de 6e a 3e (3e repasa los niveles anteriores).",
-        "it": "Domande bonus a scelta multipla con immagini e una banca integrata dalla 6e alla 3e (la 3e ripassa i livelli prima).",
-        "nl": "Bonusvragen als meerkeuze met afbeeldingen, en ingebouwde vragen van 6e tot 3e (3e herhaalt eerdere niveaus)."
-      }
-    },
-    {
-      "cibles": [
-        "ha"
-      ],
-      "public": "decideurs",
-      "texte": {
-        "fr": "Nouveau mode « par bonne réponse » : chaque bonne réponse avance la réouverture de quelques minutes.",
-        "en": "New “per correct answer” mode: each correct answer brings reopening forward by a few minutes.",
-        "de": "Neuer Modus „pro richtiger Antwort“: Jede richtige Antwort zieht die Öffnung um einige Minuten vor.",
-        "es": "Nuevo modo «por respuesta correcta»: cada acierto adelanta unos minutos la reapertura.",
-        "it": "Nuova modalità «per risposta giusta»: ogni risposta giusta anticipa di qualche minuto la riapertura.",
-        "nl": "Nieuwe modus „per goed antwoord”: elk goed antwoord haalt de heropening een paar minuten naar voren."
+        "fr": "Écran de blocage du PC redessiné : grande heure de réouverture, barre d'avancement et bouton « Demander du temps ».",
+        "en": "Redesigned PC lock screen: large reopening time, progress bar and an \"Ask for time\" button.",
+        "de": "Neuer Sperrbildschirm des PCs: große Uhrzeit der Wiederöffnung, Fortschrittsbalken und Knopf „Zeit anfragen“.",
+        "es": "Pantalla de bloqueo del PC rediseñada: hora de reapertura grande, barra de progreso y botón «Pedir tiempo».",
+        "it": "Schermata di blocco del PC ridisegnata: ora di riapertura grande, barra di avanzamento e pulsante «Chiedi tempo».",
+        "nl": "Vernieuwd vergrendelscherm van de pc: grote heropeningstijd, voortgangsbalk en knop „Tijd vragen”."
       }
     },
     {
@@ -35,26 +20,25 @@
         "pc"
       ],
       "texte": {
-        "fr": "Sur l'écran de blocage du PC, les QCM se choisissent par boutons et les images s'affichent.",
-        "en": "On the PC lock screen, multiple-choice answers are buttons and pictures are shown.",
-        "de": "Auf dem Sperrbildschirm des PCs: Antworten per Schaltfläche, Bilder werden angezeigt.",
-        "es": "En la pantalla de bloqueo del PC, las opciones son botones y se muestran las imágenes.",
-        "it": "Sulla schermata di blocco del PC, le risposte sono pulsanti e le immagini vengono mostrate.",
-        "nl": "Op het blokkeerscherm van de pc zijn de keuzes knoppen en worden afbeeldingen getoond."
+        "fr": "Douze thèmes animés inspirés des jeux, des sports et des sciences, de Jungle à Silicium, chacun avec sa scène.",
+        "en": "Twelve animated themes inspired by games, sports and science, from Jungle to Silicon, each with its own scene.",
+        "de": "Zwölf animierte Themen nach Spielen, Sport und Wissenschaft, von Dschungel bis Silizium, jedes mit eigener Szene.",
+        "es": "Doce temas animados inspirados en juegos, deportes y ciencias, de Jungla a Silicio, cada uno con su escena.",
+        "it": "Dodici temi animati ispirati a giochi, sport e scienze, da Giungla a Silicio, ognuno con la sua scena.",
+        "nl": "Twaalf geanimeerde thema's naar games, sport en wetenschap, van Jungle tot Silicium, elk met een eigen scène."
       }
     },
     {
       "cibles": [
-        "telephone",
-        "tele"
+        "pc"
       ],
       "texte": {
-        "fr": "Téléphones et télés : QCM à la télécommande ou au doigt, avec les images.",
-        "en": "Phones and TVs: multiple choice with the remote or by touch, with pictures.",
-        "de": "Handys und Fernseher: Multiple Choice per Fernbedienung oder Finger, mit Bildern.",
-        "es": "Móviles y teles: preguntas tipo test con el mando o el dedo, con imágenes.",
-        "it": "Telefoni e TV: scelta multipla con il telecomando o al tocco, con le immagini.",
-        "nl": "Telefoons en tv's: meerkeuze met de afstandsbediening of met de vinger, met afbeeldingen."
+        "fr": "L'écran de blocage du PC affiche des widgets : l'heure et les entités que l'appareil a le droit de voir (4 au plus).",
+        "en": "The PC lock screen shows widgets: the time and the entities the device may see (4 at most).",
+        "de": "Der Sperrbildschirm des PCs zeigt Widgets: die Uhrzeit und die Entitäten, die das Gerät sehen darf (höchstens 4).",
+        "es": "La pantalla de bloqueo del PC muestra widgets: la hora y las entidades que el dispositivo puede ver (4 como máximo).",
+        "it": "La schermata di blocco del PC mostra widget: l'ora e le entità che il dispositivo può vedere (al massimo 4).",
+        "nl": "Het vergrendelscherm van de pc toont widgets: de tijd en de entiteiten die het apparaat mag zien (maximaal 4)."
       }
     }
   ]

@@ -8,11 +8,11 @@ Trois modes, réglés par personne :
 - « avance » : possible seulement pendant une coupure qui finit dans les N minutes (N = minutes gagnées) : une plage
   du planning, ou une fermeture posée avec une heure de fin (Décideur, automatisation) ; la série réussie rouvre
   l'appareil en avance ;
-- « par_bonne » (2.5.12.46) : pendant toute coupure dont l'heure de fin est connue, chaque bonne réponse avance la
+- « par_bonne » (2.5.12.47) : pendant toute coupure dont l'heure de fin est connue, chaque bonne réponse avance la
   réouverture de N minutes ; quand l'avance rejoint l'heure actuelle, l'appareil rouvre.
 
 Banque : questions générées (tables de multiplication, par niveau), banque intégrée par niveau (questions_banque/,
-QCM avec images, 2.5.12.46 ; « révision » ajoute les niveaux d'avant du même cycle) et questions saisies par
+QCM avec images, 2.5.12.47 ; « révision » ajoute les niveaux d'avant du même cycle) et questions saisies par
 l'administrateur (réponses acceptées, mauvais choix pour un QCM, image, par niveau et/ou par personne). CSV.
 
 Anti-triche : tout se décide ici. L'appareil ne reçoit que le texte et un jeton à usage unique ; la réponse attendue

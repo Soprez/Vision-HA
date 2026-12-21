@@ -1,4 +1,4 @@
-# Questions bonus : contrat des appareils (2.5.12.43, QCM et mode « par_bonne » en 2.5.12.46)
+# Questions bonus : contrat des appareils (2.5.12.43, QCM et mode « par_bonne » en 2.5.12.47)
 
 Une personne gagne du temps en répondant juste à une série de questions. Home Assistant tire les questions, garde
 les réponses attendues et corrige : l'appareil n'affiche que ce qu'on lui envoie.
@@ -11,7 +11,7 @@ intégrées du niveau (oui), révision des niveaux d'avant du même cycle (oui p
 - `avance` : les questions ne sont possibles que pendant une coupure qui finit dans les N minutes (plage du
   planning, ou fermeture posée avec une heure de fin par un Décideur ou une automatisation)
   (N = minutes gagnées) ; une série réussie rouvre l'appareil en avance.
-- `par_bonne` (2.5.12.46) : pendant toute coupure dont l'heure de fin est connue (plage du planning, fermeture
+- `par_bonne` (2.5.12.47) : pendant toute coupure dont l'heure de fin est connue (plage du planning, fermeture
   posée avec une heure de fin), chaque bonne réponse avance la réouverture de N minutes (N = « minutes gagnées »,
   par exemple 1). Quand l'avance rejoint l'heure actuelle, l'appareil rouvre. Pas d'objectif de série : on répond
   tant qu'on veut, dans la limite du plafond du jour ; 3 erreurs donnent la pause habituelle, l'avance est gardée.
