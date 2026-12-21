@@ -549,7 +549,7 @@ def credit(store, personne: str, fin_coupure: float) -> int:
 def a_rattraper(store, maintenant: float) -> list[tuple[str, float]]:
     """Les personnes dont l'avance gagnée a rattrapé l'heure de réouverture : [(personne, fin de la coupure)].
 
-    2.5.12.52 : sans cela, l'appareil ne rouvrait qu'à la bonne réponse suivante (une avance qui tombait à 14 h 33
+    2.5.12.54 : sans cela, l'appareil ne rouvrait qu'à la bonne réponse suivante (une avance qui tombait à 14 h 33
     attendait encore à 14 h 37).
     """
     sortie = []

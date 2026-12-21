@@ -400,7 +400,7 @@ async def test_parcours_par_bonne_et_image(hass, hass_storage, hass_client, monk
     assert r.status == 200 and d["nom"].startswith("a-") and d["nom"].endswith(".png") and qz.image(d["nom"])
     r = await client.post(admin, json={"op": "image", "donnees": base64.b64encode(b"<svg/>").decode()})
     assert r.status == 400 and (await r.json())["error"] == "image"
-    # 2.5.12.52 : l'avance gagnée rouvre à l'heure dite, sans attendre une autre bonne réponse.
+    # 2.5.12.54 : l'avance gagnée rouvre à l'heure dite, sans attendre une autre bonne réponse.
     from custom_components.pc_parental import ecran_verrou, questions_http as qzh
 
     pc["override"] = {"mode": "locked", "until": horloge[0] + 12 * 60}

@@ -104,7 +104,7 @@ def pour_releve(store, pc: dict[str, Any], etat: dict[str, Any], langue: str | N
     elif etat.get("next_change"):
         reouverture = int(_ts(etat["next_change"]))
     if reouverture and pc.get("person"):
-        # 2.5.12.52 : les minutes gagnées aux questions (« par_bonne ») avancent l'heure affichée.
+        # 2.5.12.54 : les minutes gagnées aux questions (« par_bonne ») avancent l'heure affichée.
         try:
             from . import questions as _qz
 

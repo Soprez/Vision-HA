@@ -71,7 +71,7 @@ class PcParentalCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     async def _async_update_data(self) -> dict[str, Any]:
         etats: dict[str, Any] = {}
-        # 2.5.12.52 : une avance gagnée aux questions qui rattrape la réouverture rouvre l'appareil à l'heure dite.
+        # 2.5.12.54 : une avance gagnée aux questions qui rattrape la réouverture rouvre l'appareil à l'heure dite.
         try:
             from . import questions_http as _qzh
 

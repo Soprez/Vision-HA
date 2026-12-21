@@ -150,7 +150,7 @@ async def avancer(hass: HomeAssistant, coord, personne: str) -> dict[str, Any]:
 
 
 def rattraper(hass: HomeAssistant, store) -> bool:
-    """2.5.12.52 : rouvre, à l'heure dite, les appareils dont l'avance gagnée (« par_bonne ») a rattrapé la réouverture.
+    """2.5.12.54 : rouvre, à l'heure dite, les appareils dont l'avance gagnée (« par_bonne ») a rattrapé la réouverture.
 
     Appelé à chaque tour du coordinateur (15 s). Rend True si un appareil a été rouvert (à sauver)."""
     maintenant = qz.maintenant()
