@@ -3323,9 +3323,9 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
         fun montrer() {
             val k = Math.floorMod(cameraTele, n)
             // La vidéo et la pastille passent dans la case de la caméra choisie.
-            (direct.parent as? ViewGroup)?.removeView(direct); (pastille.parent as? ViewGroup)?.removeView(pastille)
+            (pastille.parent as? ViewGroup)?.removeView(pastille)
             val ecran = cases[if (mosaique) k else 0]
-            ecran.addView(direct, 1, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            if (direct.parent !== ecran) direct.deplacer(ecran, minOf(1, ecran.childCount), FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
             ecran.addView(pastille, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END).apply { setMargins(0, px(tv(6f)), px(tv(6f)), 0) })
             cases.forEachIndexed { i, e -> e.foreground = if (mosaique && i == k) cadreOr else null }
             if (!mosaique) {
@@ -3389,7 +3389,7 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
                             else -> PiloteCamera.Effet.RIEN
                         }
                     }
-                    KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> { cameraPleinEcran(ids, noms, actuelle) { i -> cameraTele = i; montrer() }; PiloteCamera.Effet.RIEN }
+                    KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> { cameraPleinEcran(ids, noms, actuelle, direct) { i -> cameraTele = i; montrer() }; PiloteCamera.Effet.RIEN }
                     else -> PiloteCamera.Effet.SORTIR
                 }
             },
@@ -3445,15 +3445,18 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
      * sur OK ») : la caméra choisie en direct sur tout l'écran ; gauche / droite passent aux autres, OK ou Retour reviennent
      * à la mosaïque. La télé n'a qu'un décodeur : la vidéo de la tuile s'arrête le temps du plein écran.
      */
-    private fun cameraPleinEcran(ids: List<String>, noms: List<String>, depart: Int, retour: (Int) -> Unit) {
+    private fun cameraPleinEcran(ids: List<String>, noms: List<String>, depart: Int, partage: CameraDirecte? = null, retour: (Int) -> Unit) {
         if (pleinEcranCamera != null || ids.isEmpty()) return
-        piloteCamera?.arreterDirect?.invoke()
         var i = depart
         val ecran = FrameLayout(this).apply { setBackgroundColor(0xFF000000.toInt()); isClickable = true }
         val img = ImageView(this).apply { scaleType = ImageView.ScaleType.FIT_CENTER }
         ecran.addView(img, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        val direct = CameraDirecte(this, 0f)
-        ecran.addView(direct, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        // La vidéo de la tuile passe telle quelle en plein écran (flux déjà ouvert : pas d'attente) ; sinon une nouvelle.
+        val reprise = partage != null && partage.camera == ids[depart]
+        if (!reprise) piloteCamera?.arreterDirect?.invoke()
+        val direct = if (reprise) partage!! else CameraDirecte(this, 0f)
+        val lpDirect = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.CENTER)
+        if (reprise) direct.deplacer(ecran, 1, lpDirect) else ecran.addView(direct, lpDirect)
         val nom = texte("", 16f, 0xFFFFFFFF.toInt(), Polices.demiGras(this)).apply {
             setPadding(px(12f), px(5f), px(12f), px(5f))
             background = GradientDrawable().apply { cornerRadius = px(10f).toFloat(); setColor(0x99000000.toInt()) }
@@ -3475,11 +3478,17 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
             direct.camera = id
         }
         fun fermer() {
-            direct.camera = ""
-            racine.removeView(ecran)
             pleinEcranCamera = null; toucheCameraPleinEcran = null
-            retour(i)
-            piloteCamera?.reprendreDirect?.invoke()
+            if (reprise) {
+                // La vidéo revient dans sa case (montrer() la replace), toujours sans couper le flux.
+                retour(i)
+                racine.removeView(ecran)
+            } else {
+                direct.camera = ""
+                racine.removeView(ecran)
+                retour(i)
+                piloteCamera?.reprendreDirect?.invoke()
+            }
         }
         // La vidéo remplace l'image dès qu'elle joue, au format de la vidéo.
         val suiviPlein = object : Runnable {
@@ -4260,8 +4269,18 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
         val lpC = contenu.layoutParams
         carte.addView(contenu, FrameLayout.LayoutParams(lpC?.width ?: ViewGroup.LayoutParams.WRAP_CONTENT, lpC?.height ?: ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
         if (propre) {
+            // Le cadre de sélection serre la carte du widget (le widget garde sa petite marge à lui).
+            carte.setPadding(0, 0, 0, 0)
             contenu.onFocusChangeListener.let { avant ->
-                contenu.setOnFocusChangeListener { v, a -> avant?.onFocusChange(v, a); if (a) dernieresCartes[z] = v; carte.background = fondCarteZone(focus = a) }
+                contenu.setOnFocusChangeListener { v, a ->
+                    avant?.onFocusChange(v, a)
+                    // 1.106.0 (l'auteur, photo : « un double surlignage des widgets, c'est pas possible ») : un seul cadre de
+                    // sélection, celui de la carte ; le widget à l'intérieur ne dessine pas le sien.
+                    v.animate().cancel(); v.background = null; v.scaleX = 1f; v.scaleY = 1f
+                    if (a) dernieresCartes[z] = v
+                    carte.background = fondCarteZone(focus = a)
+                    carte.animate().scaleX(if (a) 1.03f else 1f).scaleY(if (a) 1.03f else 1f).setDuration(Anim.duree(140, Anim.actif(this))).setInterpolator(Anim.interpolateurEntree).start()
+                }
             }
             return carte
         }

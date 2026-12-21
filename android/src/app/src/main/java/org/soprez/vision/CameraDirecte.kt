@@ -50,7 +50,20 @@ class CameraDirecte(ctx: Context, rayon: Float) : FrameLayout(ctx) {
 
     override fun onAttachedToWindow() { super.onAttachedToWindow(); removeCallbacks(suivre); post(suivre) }
 
+    /** Vrai pendant un [deplacer] : le flux reste ouvert (pas de nouvelle connexion). */
+    private var deplacement = false
+
+    /**
+     * 1.106.0 (l'auteur : « la vue en direct met beaucoup de temps » en plein écran) : passe la vidéo dans un autre parent
+     * (la tuile ↔ le plein écran) sans fermer le flux déjà ouvert.
+     */
+    fun deplacer(vers: android.view.ViewGroup, index: Int, lp: android.view.ViewGroup.LayoutParams) {
+        deplacement = true
+        try { (parent as? android.view.ViewGroup)?.removeView(this); vers.addView(this, index, lp) } finally { deplacement = false }
+    }
+
     override fun onDetachedFromWindow() {
+        if (deplacement) { removeCallbacks(suivre); super.onDetachedFromWindow(); return }
         removeCallbacks(suivre)
         ouvert = false
         couche.cacher()
