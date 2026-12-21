@@ -22,13 +22,13 @@
     <string name="accueil_forme_vision_barres">Barres</string>
     <string name="accueil_forme_vision_courbe">Courbe</string>
     <string name="accueil_camera_choix_une">Choix de la caméra : ◀ ▶, OK pour sortir</string>
-    <string name="accueil_camera_choix_mosaique">Choisissez une caméra avec les flèches, OK pour le plein écran</string>
+    <string name="accueil_camera_choix_mosaique">Choisis une caméra avec les flèches, OK pour le plein écran</string>
     <string name="accueil_boost">Boost</string>
     <string name="accueil_boost_actif">Boost en cours</string>
     <string name="accueil_boost_lancer">Lancer le boost</string>
     <string name="accueil_boost_couper">Arrêter le boost</string>
     <string name="accueil_boost_choisir">Bouton Boost…</string>
-    <string name="accueil_boost_aucun">Aucun interrupteur n\'est partagé avec Vision. Partagez l\'interrupteur du boost dans Home Assistant (widgets de Vision), puis choisissez-le ici.</string>
+    <string name="accueil_boost_aucun">Aucun interrupteur n\'est partagé avec Vision. Partage l\'interrupteur du boost dans Home Assistant (widgets de Vision), puis choisis-le ici.</string>
     <string name="accueil_boost_sans">Aucun</string>
     <string name="accueil_taille_texte">Taille du texte</string>
     <string name="accueil_texte_petit">Petit</string>
@@ -36,6 +36,6 @@
     <string name="accueil_texte_grand">Grand</string>
     <string name="accueil_texte_tres_grand">Très grand</string>
     <string name="accueil_tout_faire_tenir">Tout faire tenir à l\'écran</string>
-    <string name="accueil_tout_faire_tenir_non">Tout ne tient pas : réduisez ou retirez une tuile, ou choisissez plus de colonnes.</string>
+    <string name="accueil_tout_faire_tenir_non">Tout ne tient pas : réduis ou retire une tuile, ou choisis plus de colonnes.</string>
     <string name="accueil_horloge_personnaliser">Personnaliser l\'horloge</string>
 </resources>
