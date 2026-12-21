@@ -59,12 +59,12 @@ class VeilleService : DreamService() {
         super.onDreamingStarted()
         if (neutre) { parGeste = true; finish(); return }
         // 1.86.14 (retour d'essai) : la musique de cette télé joue (même pilotée d'un téléphone, Vision derrière le récepteur Cast) : pas de veille.
-        if (VeilleMusique.bloque(this)) { parGeste = true; finish(); return }
+        if (VeilleMusique.bloque(this)) { android.util.Log.i("VisionVeille", "Économiseur rendu : musique de la télé en cours"); parGeste = true; finish(); return }
         // Une appli joue : si elle a le droit de rester en fond (Spotify…), la veille passe dessus sans sa radio ;
         // sinon (Netflix, un jeu…) ce n'est pas le moment, on rend la main tout de suite.
         appFond = try { Local.appEnFond(this) } catch (_: Exception) { null }
         val proteger = try { Local.appAProteger(this) } catch (_: Exception) { false }
-        if (proteger) { parGeste = true; finish(); return }
+        if (proteger) { android.util.Log.i("VisionVeille", "Économiseur rendu : du son joue (appli à ne pas couvrir)"); parGeste = true; finish(); return }
         if (appFond != null && Veille.permise(this)) {
             // Le rêve met l'appli en pause (YouTube s'arrête) : la couche, elle, la laisse jouer.
             appFond = null

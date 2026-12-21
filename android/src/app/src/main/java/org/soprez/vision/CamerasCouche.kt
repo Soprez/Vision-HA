@@ -9,6 +9,7 @@ import android.os.Handler
 import android.os.Looper
 import android.view.TextureView
 import android.widget.FrameLayout
+import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
@@ -170,6 +171,9 @@ class CamerasCouche(ctx: Context) : FrameLayout(ctx) {
                     val p = ExoPlayer.Builder(context, rendus).build()
                     l.joueur = p
                     p.volume = 0f
+                    // 1.108.1 : sans piste son du tout. Une piste muette lue reste « de la musique en cours » pour Android :
+                    // l'économiseur de la télé croyait qu'une appli jouait et se refermait aussitôt (la veille qui « flashe »).
+                    p.trackSelectionParameters = p.trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, true).build()
                     p.addListener(object : Player.Listener {
                         override fun onRenderedFirstFrame() { l.rendu = true; l.dernierRendu = SystemClock.uptimeMillis() }
                         override fun onPlayerError(error: PlaybackException) { l.echec = true }
