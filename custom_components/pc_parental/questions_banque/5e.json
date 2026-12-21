@@ -228,12 +228,12 @@
   {
    "id": "21",
    "theme": "Français",
-   "q": "Les chevaliers de la Table ronde servent le roi…",
-   "r": "Arthur",
+   "q": "Quel objet sacré les chevaliers de la Table ronde cherchent-ils ?",
+   "r": "Le Graal",
    "faux": [
-    "Charlemagne",
-    "Louis IX",
-    "Clovis"
+    "La Toison d'or",
+    "L'épée Durandal",
+    "La couronne de fer"
    ]
   },
   {

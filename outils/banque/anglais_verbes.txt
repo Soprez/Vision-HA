@@ -1,0 +1,100 @@
+# Verbes irréguliers anglais : base ; prétérit ; participe passé ; français. Rubrique « ## <niveau> ».
+## 6e
+be ; was ; been ; être
+have ; had ; had ; avoir
+do ; did ; done ; faire
+go ; went ; gone ; aller
+come ; came ; come ; venir
+see ; saw ; seen ; voir
+eat ; ate ; eaten ; manger
+drink ; drank ; drunk ; boire
+get ; got ; got ; obtenir
+make ; made ; made ; fabriquer
+say ; said ; said ; dire
+take ; took ; taken ; prendre
+give ; gave ; given ; donner
+buy ; bought ; bought ; acheter
+run ; ran ; run ; courir
+swim ; swam ; swum ; nager
+sing ; sang ; sung ; chanter
+read ; read ; read ; lire
+write ; wrote ; written ; écrire
+sleep ; slept ; slept ; dormir
+sit ; sat ; sat ; s'asseoir
+know ; knew ; known ; savoir
+## 5e
+begin ; began ; begun ; commencer
+bring ; brought ; brought ; apporter
+build ; built ; built ; construire
+catch ; caught ; caught ; attraper
+choose ; chose ; chosen ; choisir
+draw ; drew ; drawn ; dessiner
+drive ; drove ; driven ; conduire
+fall ; fell ; fallen ; tomber
+find ; found ; found ; trouver
+fly ; flew ; flown ; voler
+forget ; forgot ; forgotten ; oublier
+hear ; heard ; heard ; entendre
+leave ; left ; left ; partir
+lose ; lost ; lost ; perdre
+meet ; met ; met ; rencontrer
+pay ; paid ; paid ; payer
+put ; put ; put ; mettre
+ride ; rode ; ridden ; monter (à cheval, à vélo)
+send ; sent ; sent ; envoyer
+speak ; spoke ; spoken ; parler
+tell ; told ; told ; raconter
+think ; thought ; thought ; penser
+wear ; wore ; worn ; porter (un vêtement)
+win ; won ; won ; gagner
+## 4e
+become ; became ; become ; devenir
+break ; broke ; broken ; casser
+cost ; cost ; cost ; coûter
+cut ; cut ; cut ; couper
+feel ; felt ; felt ; ressentir
+fight ; fought ; fought ; se battre
+forgive ; forgave ; forgiven ; pardonner
+grow ; grew ; grown ; grandir
+hide ; hid ; hidden ; cacher
+hit ; hit ; hit ; frapper
+hold ; held ; held ; tenir
+keep ; kept ; kept ; garder
+lend ; lent ; lent ; prêter
+let ; let ; let ; laisser
+lie ; lay ; lain ; être allongé
+mean ; meant ; meant ; signifier
+sell ; sold ; sold ; vendre
+shut ; shut ; shut ; fermer
+spend ; spent ; spent ; dépenser
+stand ; stood ; stood ; être debout
+steal ; stole ; stolen ; voler (dérober)
+teach ; taught ; taught ; enseigner
+throw ; threw ; thrown ; lancer
+understand ; understood ; understood ; comprendre
+wake ; woke ; woken ; se réveiller
+## 3e
+bite ; bit ; bitten ; mordre
+blow ; blew ; blown ; souffler
+burn ; burnt ; burnt ; brûler
+dig ; dug ; dug ; creuser
+feed ; fed ; fed ; nourrir
+freeze ; froze ; frozen ; geler
+hang ; hung ; hung ; suspendre
+hurt ; hurt ; hurt ; blesser
+lead ; led ; led ; mener
+learn ; learnt ; learnt ; apprendre
+light ; lit ; lit ; allumer
+quit ; quit ; quit ; quitter
+rise ; rose ; risen ; se lever (soleil)
+seek ; sought ; sought ; chercher
+shake ; shook ; shaken ; secouer
+shine ; shone ; shone ; briller
+shoot ; shot ; shot ; tirer (avec une arme)
+sink ; sank ; sunk ; couler
+spread ; spread ; spread ; répandre
+strike ; struck ; struck ; frapper (heurter)
+swear ; swore ; sworn ; jurer
+tear ; tore ; torn ; déchirer
+upset ; upset ; upset ; contrarier
+weep ; wept ; wept ; pleurer

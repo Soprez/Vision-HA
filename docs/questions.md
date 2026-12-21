@@ -1,11 +1,11 @@
-# Questions bonus : contrat des appareils (2.5.12.43, QCM et mode « par_bonne » en 2.5.12.47, CM1/CM2 et résultats en 2.5.12.48)
+# Questions bonus : contrat des appareils (2.5.12.43, QCM et mode « par_bonne » en 2.5.12.47, CM1/CM2 et résultats en 2.5.12.48, banque CM1-3e en 2.5.12.55)
 
 Une personne gagne du temps en répondant juste à une série de questions. Home Assistant tire les questions, garde
 les réponses attendues et corrige : l'appareil n'affiche que ce qu'on lui envoie.
 
 Réglage par personne (Réglages › Avancé › Questions bonus) : niveau d'études, mode, bonnes réponses à donner
 (10 par défaut), minutes gagnées (10), plafond du jour (30), tables de multiplication du niveau (oui), questions
-intégrées du niveau (oui), révision des niveaux d'avant du même cycle (oui par défaut en 3e et en terminale).
+intégrées du niveau (oui), révision des niveaux d'avant du même cycle (oui par défaut en 3e et en terminale ; du CM1 à la 3e en 2.5.12.55).
 
 - `immediat` : une série réussie ajoute ses minutes tout de suite sur tous les appareils de la personne.
 - `avance` : les questions ne sont possibles que pendant une coupure qui finit dans les N minutes (plage du
@@ -20,9 +20,16 @@ intégrées du niveau (oui), révision des niveaux d'avant du même cycle (oui p
 ## Banque
 
 - Tables de multiplication du niveau (générées), un quart des tirages au plus quand il y a d'autres questions.
-- Banque intégrée (`custom_components/pc_parental/questions_banque/<niveau>.json`) : QCM du CM1 à la 3e
-  (maths, français, histoire-géographie, sciences, anglais), certaines avec une figure (`images/`, dessinées par
-  `outils/questions_images.py`, noms neutres). La révision ajoute les niveaux d'avant du même cycle.
+- Banque intégrée (`custom_components/pc_parental/questions_banque/<niveau>.json` et `<niveau>-<matière>.json`,
+  2.5.12.55) : plus de 10 000 QCM du CM1 à la 3e, d'après les programmes 2026-2027 : maths (calculs générés,
+  justes par construction), français (conjugaisons, homophones, pluriels, classes de mots, cours), anglais
+  (2 000 mots dans les deux sens, verbes irréguliers, temps de base), espagnol de la 5e à la 3e (LV2 : 1 500 mots,
+  conjugaisons), histoire, géographie, sciences, EMC. Questions illustrées (horloges, fractions, drapeaux, repère ;
+  `images/`, noms neutres). Le tout est produit par `outils/questions_banque.py` à partir des sources de
+  `outils/banque/` (listes et gabarits) : on corrige une source puis on relance le script, qui refuse d'écrire si
+  une question est mal formée. Les cycles de révision : CP-CE2, CM1-3e (la 3e revoit tout depuis le CM1), lycée.
+- Tirage : un quart de tables au plus, puis un thème au hasard pondéré par son nombre de questions, plafonné à 150
+  (le vocabulaire ne noie pas l'histoire, un petit thème ne revient pas sans cesse), puis une question de ce thème.
 - Questions de l'administrateur : réponses acceptées, mauvais choix (`faux` : la question devient un QCM), image
   (PNG ou JPEG de 150 Ko au plus, envoyée depuis la carte, gardée dans `/config/pc_parental/questions_images`),
   thème, par niveau et/ou par personne.

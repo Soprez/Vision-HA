@@ -1,0 +1,621 @@
+"""Questions de maths générées (calculées, donc justes par construction), par niveau, CM1 à 3e.
+
+Chaque gabarit tire des nombres avec un hasard fixé (graine par niveau) : la banque est la même à chaque génération.
+Les mauvais choix sont des erreurs typiques (retenue oubliée, opération confondue, virgule mal placée), jamais
+égaux à la bonne réponse.
+"""
+from __future__ import annotations
+
+import math
+import random
+from fractions import Fraction
+
+from .commun import Q, nb, choix_num, pgcd
+
+# ------------------------------------------------------------------ gabarits communs
+
+
+def addition(r, a_max, b_max):
+    a, b = r.randint(a_max // 10, a_max), r.randint(b_max // 10, b_max)
+    s = a + b
+    return Q(f"{nb(a)} + {nb(b)} = ?", nb(s), [nb(x) for x in choix_num(r, s, [s - 10, s + 10, s - 1, s + 100, s - 100])])
+
+
+def soustraction(r, a_max):
+    a = r.randint(a_max // 5, a_max)
+    b = r.randint(a // 10, a - 1)
+    d = a - b
+    return Q(f"{nb(a)} − {nb(b)} = ?", nb(d), [nb(x) for x in choix_num(r, d, [d + 10, d - 10, d + 1, d + 100, a + b])])
+
+
+def multiplication(r, a_rng, b_rng):
+    a, b = r.randint(*a_rng), r.randint(*b_rng)
+    p = a * b
+    return Q(f"{nb(a)} × {nb(b)} = ?", nb(p), [nb(x) for x in choix_num(r, p, [p + a, p - a, p + b, p + 10, a + b])])
+
+
+def division_exacte(r, d_rng, q_rng):
+    d, q = r.randint(*d_rng), r.randint(*q_rng)
+    return Q(f"{nb(d * q)} ÷ {d} = ?", nb(q), [nb(x) for x in choix_num(r, q, [q + 1, q - 1, q + 10, q * 10, d])])
+
+
+def division_euclide(r):
+    d = r.randint(3, 9)
+    q = r.randint(5, 30)
+    reste = r.randint(1, d - 1)
+    n = d * q + reste
+    t = f"Dans la division de {n} par {d}, quel est le reste ?"
+    return Q(t, str(reste), [str(x) for x in choix_num(r, reste, [reste + 1, reste - 1, q, d - reste, 0])])
+
+
+def quotient_euclide(r):
+    d = r.randint(3, 9)
+    q = r.randint(5, 30)
+    reste = r.randint(1, d - 1)
+    n = d * q + reste
+    t = f"Dans la division de {n} par {d}, quel est le quotient ?"
+    return Q(t, str(q), [str(x) for x in choix_num(r, q, [q + 1, q - 1, reste, n - d])])
+
+
+def chiffre_rang(r, max_chiffres):
+    rangs = ["unités", "dizaines", "centaines", "unités de mille", "dizaines de mille", "centaines de mille"]
+    rangs = rangs[:max_chiffres]
+    while True:
+        n = r.randint(10 ** (max_chiffres - 1), 10 ** max_chiffres - 1)
+        chiffres = str(n)
+        if len(set(chiffres)) == len(chiffres):
+            break
+    i = r.randrange(len(rangs))
+    bon = chiffres[-1 - i]
+    faux = [c for c in chiffres if c != bon]
+    r.shuffle(faux)
+    return Q(f"Dans {nb(n)}, quel est le chiffre des {rangs[i]} ?", bon, faux[:3])
+
+
+def double_moitie(r):
+    n = r.randrange(12, 400, 2)
+    if r.random() < 0.5:
+        return Q(f"Quel est le double de {n} ?", str(2 * n), [str(x) for x in choix_num(r, 2 * n, [n + 2, n // 2, 2 * n + 2, 2 * n - 10])])
+    return Q(f"Quelle est la moitié de {n} ?", str(n // 2), [str(x) for x in choix_num(r, n // 2, [2 * n, n - 2, n // 2 + 1, n // 2 - 10])])
+
+
+def comparer_decimaux(r, chiffres=2):
+    e = r.randint(0, 20)
+    vals = set()
+    while len(vals) < 4:
+        d = r.randint(1, 10 ** chiffres - 1)
+        vals.add(round(e + d / 10 ** chiffres, chiffres))
+        vals.add(round(e + r.randint(1, 9) / 10, 1))
+    vals = list(vals)[:4]
+    m = max(vals)
+    return Q("Quel est le plus grand de ces nombres ?", nb(m), [nb(v) for v in vals if v != m][:3])
+
+
+def conversion(r, niveau):
+    tables = [
+        ("m", "cm", 100), ("m", "mm", 1000), ("km", "m", 1000), ("cm", "mm", 10), ("kg", "g", 1000),
+        ("L", "cL", 100), ("L", "mL", 1000), ("h", "min", 60), ("min", "s", 60), ("t", "kg", 1000),
+        ("dm", "cm", 10), ("m", "dm", 10), ("g", "mg", 1000), ("jour", "h", 24),
+    ]
+    if niveau in ("6e", "5e", "4e", "3e"):
+        tables += [("m²", "dm²", 100), ("m²", "cm²", 10000), ("dm³", "cm³", 1000), ("m³", "dm³", 1000),
+                   ("L", "dm³", 1), ("ha", "m²", 10000), ("km²", "ha", 100)]
+    g, p, f = r.choice(tables)
+    k = r.randint(2, 12)
+    pluriel = {"jour": "jours"}.get(g, g)
+    bon = k * f
+    autres = [x for x in (k * f * 10, k * f // 10 if f >= 10 else k * 10, k * 100 if f != 100 else k * 1000, k + f) if x != bon]
+    return Q(f"{k} {pluriel} = combien de {p} ?", f"{nb(bon)} {p}", [f"{nb(x)} {p}" for x in choix_num(r, bon, autres)])
+
+
+def fraction_de(r, grand=False):
+    den = r.choice([2, 3, 4, 5, 10] + ([6, 8, 100] if grand else []))
+    num = r.randint(1, den - 1) if grand else 1
+    base = den * r.randint(2, 12)
+    rep = base * num // den
+    t = f"Combien font les {num}/{den} de {base} ?" if num > 1 else f"Combien vaut 1/{den} de {base} ?"
+    return Q(t, nb(rep), [nb(x) for x in choix_num(r, rep, [base // num if num else base, base - rep, rep + den, base * num, base // den + num])])
+
+
+def perimetre_rectangle(r):
+    lo, la = r.randint(4, 20), r.randint(2, 15)
+    if lo == la:
+        lo += 1
+    p = 2 * (lo + la)
+    return Q(f"Quel est le périmètre d'un rectangle de {lo} cm sur {la} cm ?", f"{p} cm",
+             [f"{x} cm" for x in choix_num(r, p, [lo + la, lo * la, 2 * lo + la, p + 2])])
+
+
+def aire_rectangle(r):
+    lo, la = r.randint(3, 15), r.randint(2, 12)
+    if lo == la:
+        lo += 1
+    a = lo * la
+    return Q(f"Quelle est l'aire d'un rectangle de {lo} cm sur {la} cm ?", f"{a} cm²",
+             [f"{x} cm²" for x in choix_num(r, a, [2 * (lo + la), lo + la, a + lo, a * 2])])
+
+
+def aire_carre(r):
+    c = r.randint(2, 15)
+    return Q(f"Quelle est l'aire d'un carré de {c} cm de côté ?", f"{c * c} cm²",
+             [f"{x} cm²" for x in choix_num(r, c * c, [4 * c, 2 * c, c * c + c, (c + 1) ** 2])])
+
+
+def perimetre_carre(r):
+    c = r.randint(2, 25)
+    return Q(f"Quel est le périmètre d'un carré de {c} cm de côté ?", f"{4 * c} cm",
+             [f"{x} cm" for x in choix_num(r, 4 * c, [c * c, 2 * c, 3 * c, 4 * c + 4])])
+
+
+def dixieme(r):
+    n = r.randint(1, 999)
+    k = r.choice([10, 100, 1000])
+    op = r.choice(["×", "÷"])
+    v = n / 10 ** 1  # placeholder
+    base = Fraction(n, 10)
+    res = base * k if op == "×" else base / k
+    autres = [base * k * 10, base * k / 10, base / k * 10, base / k / 10, base + k]
+    return Q(f"{nb(base)} {op} {nb(k)} = ?", nb(res), [nb(x) for x in choix_num(r, res, autres)])
+
+
+def addition_decimaux(r):
+    a = Fraction(r.randint(11, 999), 10)
+    b = Fraction(r.randint(11, 999), 100)
+    s = a + b
+    return Q(f"{nb(a)} + {nb(b)} = ?", nb(s), [nb(x) for x in choix_num(r, s, [s + 1, s - Fraction(1, 10), a + b * 10, s + Fraction(1, 10)])])
+
+
+def pourcentage(r):
+    p = r.choice([10, 20, 25, 50, 75, 5, 30, 40])
+    base = r.choice([20, 40, 60, 80, 100, 120, 200, 300, 400, 500, 160, 240])
+    rep = Fraction(p * base, 100)
+    return Q(f"Combien font {p} % de {base} ?", nb(rep), [nb(x) for x in choix_num(r, rep, [Fraction(base, p) if p else 1, base - rep, rep * 2, rep + 10, p])])
+
+
+def proportion(r):
+    n, prix = r.randint(2, 6), r.randint(2, 9)
+    m = n * r.randint(2, 4)
+    objets = r.choice([("cahiers", "€"), ("croissants", "€"), ("stylos", "€"), ("billets", "€")])
+    tot = n * prix
+    rep = m * prix
+    return Q(f"{n} {objets[0]} coûtent {tot} {objets[1]}. Combien coûtent {m} {objets[0]} ?", f"{rep} €",
+             [f"{x} €" for x in choix_num(r, rep, [tot + m - n, rep + prix, tot * m, m + prix])])
+
+
+def heures(r):
+    h, m = r.randint(6, 20), r.choice([5, 10, 15, 20, 25, 30, 35, 40, 45, 50])
+    d = r.choice([15, 20, 25, 30, 35, 40, 45, 50, 55, 70, 85, 95])
+    tot = h * 60 + m + d
+    def f(t):
+        t = int(t)
+        return f"{(t // 60) % 24} h {t % 60:02d}"
+    return Q(f"Un film commence à {h} h {m:02d} et dure {d} min. À quelle heure finit-il ?", f(tot),
+             [f(x) for x in choix_num(r, tot, [tot + 40, tot - 60, h * 60 + m + d + 100 - 60, tot - 10, tot + 60])])
+
+
+def relatifs_add(r):
+    a, b = r.randint(-15, 15), r.randint(-15, 15)
+    if a == 0 or b == 0:
+        a, b = a or -7, b or 4
+    s = a + b
+    return Q(f"({rel(a)}) + ({rel(b)}) = ?", rel(s), [rel(x) for x in choix_num(r, s, [-s, a - b, -(a - b), abs(a) + abs(b)])])
+
+
+def relatifs_sous(r):
+    a, b = r.randint(-12, 12), r.randint(-12, 12)
+    if a == 0 or b == 0:
+        a, b = a or 5, b or -3
+    s = a - b
+    return Q(f"({rel(a)}) − ({rel(b)}) = ?", rel(s), [rel(x) for x in choix_num(r, s, [-s, a + b, -(a + b), abs(a) - abs(b)])])
+
+
+def relatifs_mul(r):
+    a, b = r.randint(-9, 9), r.randint(-9, 9)
+    a, b = a or -4, b or 6
+    if a > 0 and b > 0:
+        a = -a
+    p = a * b
+    return Q(f"({rel(a)}) × ({rel(b)}) = ?", rel(p), [rel(x) for x in choix_num(r, p, [-p, a + b, p + 1, -(a + b)])])
+
+
+def rel(x):
+    x = int(x)
+    return f"+{x}" if x > 0 else ("−" + str(-x) if x < 0 else "0")
+
+
+def priorites(r):
+    a, b, c = r.randint(2, 20), r.randint(2, 9), r.randint(2, 9)
+    forme = r.randrange(3)
+    if forme == 0:
+        t, v, faux = f"{a} + {b} × {c}", a + b * c, [(a + b) * c]
+    elif forme == 1:
+        a = max(a, b * c + 1)
+        t, v, faux = f"{a} − {b} × {c}", a - b * c, [(a - b) * c]
+    else:
+        t, v, faux = f"({a} + {b}) × {c}", (a + b) * c, [a + b * c]
+    return Q(f"Combien vaut {t} ?", str(v), [str(x) for x in choix_num(r, v, faux + [v + c, v - b, a * b + c])])
+
+
+def simplifier(r):
+    while True:
+        n, d = r.randint(1, 9), r.randint(2, 10)
+        if n < d and pgcd(n, d) == 1:
+            break
+    k = r.randint(2, 9)
+    bon = f"{n}/{d}"
+    faux = {f"{n * k}/{d}", f"{n}/{d * k}", f"{d}/{n}", f"{n + 1}/{d}", f"{n}/{d + 1}"} - {bon}
+    faux = sorted(f for f in faux if Fraction(f) != Fraction(n, d))
+    r.shuffle(faux)
+    return Q(f"Quelle est la forme simplifiée de {n * k}/{d * k} ?", bon, faux[:3])
+
+
+def fraction_op(r, op):
+    a = Fraction(r.randint(1, 7), r.choice([2, 3, 4, 5, 6]))
+    b = Fraction(r.randint(1, 7), r.choice([2, 3, 4, 5, 6]))
+    if op == "+":
+        v, fa = a + b, [Fraction(a.numerator + b.numerator, a.denominator + b.denominator)]
+    elif op == "×":
+        v, fa = a * b, [a + b, Fraction(a.numerator * b.denominator, a.denominator * b.numerator)]
+    else:
+        v, fa = a - b, [Fraction(a.numerator - b.numerator, a.denominator + b.denominator) if a.denominator + b.denominator else a]
+    return Q(f"{fr(a)} {op} {fr(b)} = ? (forme simplifiée)", fr(v), [fr(x) for x in choix_num(r, v, fa + [v + 1, v * 2, -v, v + Fraction(1, 2)])])
+
+
+def fr(x):
+    x = Fraction(x)
+    if x.denominator == 1:
+        return rel(x.numerator) if x.numerator < 0 else str(x.numerator)
+    s = "−" if x < 0 else ""
+    return f"{s}{abs(x.numerator)}/{x.denominator}"
+
+
+def puissance(r):
+    a, n = r.choice([(2, r.randint(2, 6)), (3, r.randint(2, 4)), (5, 2), (5, 3), (10, r.randint(2, 6)), (4, 3), (6, 2), (7, 2)])
+    v = a ** n
+    return Q(f"Combien vaut {a}^{n} ?", nb(v), [nb(x) for x in choix_num(r, v, [a * n, a ** (n - 1), a ** (n + 1), v + a, n ** a])])
+
+
+def puissance_dix(r):
+    n = r.randint(-4, 6)
+    v = Fraction(10) ** n
+    return Q(f"Quelle est l'écriture décimale de 10^{n} ?" if n >= 0 else f"Quelle est l'écriture décimale de 10^({n}) ?",
+             nb(v), [nb(x) for x in choix_num(r, v, [v * 10, v / 10, Fraction(10 * n) if n else Fraction(10), -v if n else Fraction(0)])])
+
+
+def scientifique(r):
+    m = Fraction(r.randint(11, 99), 10)
+    e = r.randint(-5, 7)
+    v = m * Fraction(10) ** e
+    faux = [f"{nb(m)} × 10^{x}" for x in (e + 1, e - 1, -e if e else 2)] + [f"{nb(m * 10)} × 10^{e - 1}"]
+    bon = f"{nb(m)} × 10^{e}"
+    faux = [f for f in faux if f != bon]
+    return Q(f"Quelle est la notation scientifique de {nb(v)} ?", bon, faux[:3])
+
+
+def equation(r, niveau):
+    x = r.randint(-6, 12) if niveau in ("4e", "3e") else r.randint(1, 12)
+    a, b = r.randint(2, 9), r.randint(1, 20)
+    c = a * x + b
+    return Q(f"Quelle est la solution de {a}x + {b} = {c} ?", f"x = {rel(x) if x < 0 else x}",
+             [f"x = {rel(v) if v < 0 else v}" for v in choix_num(r, x, [x + 1, -x, c - b, (c + b) // a, x - 2]) if v is not None])
+
+
+def developper(r):
+    k, a = r.randint(2, 9), r.randint(1, 9)
+    signe = r.choice(["+", "−"])
+    bon = f"{k}x {signe} {k * a}"
+    faux = [f"{k}x {signe} {a}", f"{k}x {('−' if signe == '+' else '+')} {k * a}", f"{k + a}x", f"x {signe} {k * a}"]
+    return Q(f"Développe {k}(x {signe} {a}).", bon, faux[:3] if r.random() < 0.5 else faux[1:])
+
+
+def identite(r):
+    a = r.choice([1, 3, 4, 5, 6, 7, 8, 9])  # pas 2 : 2a = a², des choix se confondraient
+    forme = r.randrange(3)
+    if forme == 0:
+        return Q(f"Développe (x + {a})².", f"x² + {2 * a}x + {a * a}", [f"x² + {a * a}", f"x² + {a}x + {a * a}", f"x² + {2 * a}x + {2 * a}"])
+    if forme == 1:
+        return Q(f"Développe (x − {a})².", f"x² − {2 * a}x + {a * a}", [f"x² − {a * a}", f"x² + {2 * a}x + {a * a}", f"x² − {2 * a}x − {a * a}"])
+    return Q(f"Développe (x + {a})(x − {a}).", f"x² − {a * a}", [f"x² + {a * a}", f"x² − {2 * a}x + {a * a}", f"x² − {2 * a}"])
+
+
+def racine(r):
+    n = r.randint(2, 15)
+    return Q(f"Combien vaut √{n * n} ?", str(n), [str(x) for x in choix_num(r, n, [n * n // 2, n + 1, n - 1, 2 * n])])
+
+
+def pythagore(r):
+    a, b, c = r.choice([(3, 4, 5), (6, 8, 10), (5, 12, 13), (9, 12, 15), (8, 15, 17), (12, 16, 20), (7, 24, 25), (15, 20, 25)])
+    if r.random() < 0.6:
+        return Q(f"Un triangle est rectangle ; ses côtés de l'angle droit mesurent {a} cm et {b} cm. Combien mesure l'hypoténuse ?",
+                 f"{c} cm", [f"{x} cm" for x in choix_num(r, c, [a + b, c + 1, c - 1, a * b // 2])])
+    return Q(f"Un triangle rectangle a une hypoténuse de {c} cm et un côté de l'angle droit de {a} cm. Combien mesure l'autre côté ?",
+             f"{b} cm", [f"{x} cm" for x in choix_num(r, b, [c - a, c + a, b + 1, b - 1])])
+
+
+def affine(r):
+    a, b, x = r.randint(-5, 6) or 2, r.randint(-9, 9), r.randint(-4, 6)
+    v = a * x + b
+    sb = f"+ {b}" if b >= 0 else f"− {-b}"
+    return Q(f"f(x) = {a}x {sb}. Combien vaut f({x}) ?", rel(v) if v < 0 else str(v),
+             [rel(y) if y < 0 else str(y) for y in choix_num(r, v, [a + x + b, a * x - b, -v, v + a])])
+
+
+def premier(r):
+    premiers = [p for p in range(11, 100) if all(p % d for d in range(2, int(p ** 0.5) + 1))]
+    composes = [n for n in range(21, 100, 2) if n not in premiers and n % 5]
+    p = r.choice(premiers)
+    return Q("Lequel de ces nombres est premier ?", str(p), [str(x) for x in r.sample(composes, 3)])
+
+
+def pgcd_q(r):
+    g = r.randint(2, 12)
+    a, b = g * r.randint(2, 9), g * r.randint(2, 9)
+    while pgcd(a, b) != g or a == b:
+        a, b = g * r.randint(2, 9), g * r.randint(2, 9)
+    return Q(f"Quel est le plus grand diviseur commun de {a} et {b} ?", str(g),
+             [str(x) for x in choix_num(r, g, [g * 2, a * b // g, 1, a - b if a > b else b - a, g // 2 if g > 3 else g + 3])])
+
+
+def moyenne(r):
+    vals = [r.randint(5, 18) for _ in range(r.choice([3, 4, 5]))]
+    while sum(vals) % len(vals):
+        vals[-1] += 1
+    m = sum(vals) // len(vals)
+    return Q(f"Quelle est la moyenne de ces notes : {', '.join(map(str, vals))} ?", str(m),
+             [str(x) for x in choix_num(r, m, [m + 1, m - 1, sum(vals), sorted(vals)[len(vals) // 2] if sorted(vals)[len(vals) // 2] != m else m + 2])])
+
+
+def evolution(r):
+    p = r.choice([10, 20, 25, 50, 5, 30])
+    base = r.choice([40, 60, 80, 100, 120, 200, 300, 500])
+    hausse = r.random() < 0.5
+    v = base + base * p // 100 if hausse else base - base * p // 100
+    mot = "augmente" if hausse else "baisse"
+    return Q(f"Un prix de {base} € {mot} de {p} %. Quel est le nouveau prix ?", f"{nb(v)} €",
+             [f"{nb(x)} €" for x in choix_num(r, v, [base + p if hausse else base - p, base * p // 100, 2 * base - v, v + 10])])
+
+
+def proba(r):
+    n = r.choice([6, 10, 12, 20, 8])
+    k = r.randint(1, n - 1)
+    couleur = r.choice(["rouges", "bleues", "vertes"])
+    return Q(f"Un sac contient {n} boules dont {k} {couleur}. Quelle est la probabilité de tirer une boule {couleur[:-1]} ?",
+             fr(Fraction(k, n)), [fr(x) for x in choix_num(r, Fraction(k, n), [Fraction(n - k, n), Fraction(1, k) if k > 1 else Fraction(1, n + 1), Fraction(k, n - k) if n - k != k else Fraction(k + 1, n), Fraction(k, n + 1)])])
+
+
+def litterale(r):
+    a, b, x = r.randint(2, 9), r.randint(1, 15), r.randint(2, 9)
+    v = a * x + b
+    return Q(f"Combien vaut {a}x + {b} pour x = {x} ?", str(v), [str(y) for y in choix_num(r, v, [a + x + b, a * (x + b), v + a, 10 * a + x + b])])
+
+
+def volume_pave(r):
+    a, b, c = r.randint(2, 10), r.randint(2, 8), r.randint(2, 6)
+    v = a * b * c
+    return Q(f"Quel est le volume d'un pavé droit de {a} cm × {b} cm × {c} cm ?", f"{v} cm³",
+             [f"{x} cm³" for x in choix_num(r, v, [a + b + c, 2 * (a * b + b * c + a * c), a * b, v + a])])
+
+
+def aire_triangle(r):
+    b, h = r.randrange(4, 20, 2), r.randint(3, 12)
+    a = b * h // 2
+    return Q(f"Quelle est l'aire d'un triangle de base {b} cm et de hauteur {h} cm ?", f"{a} cm²",
+             [f"{x} cm²" for x in choix_num(r, a, [b * h, b + h, a + h, 2 * (b + h)])])
+
+
+def angles_triangle(r):
+    a, b = r.randint(20, 90), r.randint(20, 70)
+    c = 180 - a - b
+    return Q(f"Dans un triangle, deux angles mesurent {a}° et {b}°. Combien mesure le troisième ?", f"{c}°",
+             [f"{x}°" for x in choix_num(r, c, [360 - a - b, 90 - b if 90 - b > 0 else c + 20, c + 10, a + b])])
+
+
+def multiple(r):
+    d = r.choice([2, 3, 5, 9, 10])
+    bon = d * r.randint(12, 111)
+    autres = set()
+    while len(autres) < 3:
+        x = r.randint(25, 999)
+        if x % d:
+            autres.add(x)
+    return Q(f"Lequel de ces nombres est divisible par {d} ?", str(bon), [str(x) for x in autres])
+
+
+def arrondi(r):
+    v = Fraction(r.randint(1001, 99999), 1000)
+    rang = r.choice([("à l'unité", 0), ("au dixième", 1), ("au centième", 2)])
+    k = 10 ** rang[1]
+    bon = Fraction(math.floor(v * k + Fraction(1, 2)), k)
+    tronc = Fraction(math.floor(v * k), k)
+    autres = [tronc if tronc != bon else tronc + Fraction(1, k), bon + Fraction(1, k), bon - Fraction(1, k), Fraction(math.floor(v * k * 10 + Fraction(1, 2)), k * 10)]
+    return Q(f"Arrondis {nb(v)} {rang[0]}.", nb(bon), [nb(x) for x in choix_num(r, bon, autres)])
+
+
+# ------------------------------------------------------------------ questions de cours (fixes)
+
+COURS = {
+    "cm1": [
+        ("Combien y a-t-il de minutes dans une heure ?", "60", ["100", "30", "24"]),
+        ("Combien de côtés a un pentagone ?", "5", ["6", "4", "8"]),
+        ("Combien de côtés a un hexagone ?", "6", ["5", "8", "7"]),
+        ("Un angle droit mesure…", "90°", ["180°", "45°", "100°"]),
+        ("Combien de sommets a un triangle ?", "3", ["4", "2", "6"]),
+        ("Un quadrilatère qui a 4 angles droits et 4 côtés égaux est…", "un carré", ["un losange quelconque", "un trapèze", "un triangle"]),
+        ("Comment s'écrit « deux mille quarante-cinq » en chiffres ?", "2 045", ["2 450", "245", "20 045"]),
+        ("Combien de jours a une année non bissextile ?", "365", ["366", "360", "352"]),
+        ("Combien de mois ont 31 jours ?", "7", ["6", "5", "8"]),
+        ("Combien de centimes y a-t-il dans 1 € ?", "100", ["10", "1 000", "50"]),
+        ("Quelle fraction est égale à un demi ?", "2/4", ["1/4", "2/3", "1/3"]),
+        ("Le cercle est l'ensemble des points situés à la même distance…", "du centre", ["du diamètre", "d'une droite", "du rayon"]),
+        ("Le diamètre d'un cercle mesure 10 cm. Combien mesure son rayon ?", "5 cm", ["20 cm", "10 cm", "2,5 cm"]),
+        ("Deux droites qui se coupent en formant un angle droit sont…", "perpendiculaires", ["parallèles", "sécantes sans angle droit", "confondues"]),
+        ("Deux droites qui ne se coupent jamais sont…", "parallèles", ["perpendiculaires", "sécantes", "obliques"]),
+        ("Combien font 0,5 + 0,5 ?", "1", ["0,10", "1,10", "0,55"]),
+        ("Combien y a-t-il de dixièmes dans une unité ?", "10", ["100", "1", "1 000"]),
+        ("Que vaut le nombre romain X ?", "10", ["5", "50", "100"]),
+        ("Combien y a-t-il de secondes dans une minute ?", "60", ["100", "30", "3 600"]),
+        ("Combien de faces a un cube ?", "6", ["8", "4", "12"]),
+    ],
+    "cm2": [
+        ("Combien d'arêtes a un cube ?", "12", ["6", "8", "10"]),
+        ("Combien de sommets a un cube ?", "8", ["6", "12", "4"]),
+        ("Un angle aigu mesure…", "moins de 90°", ["exactement 90°", "plus de 90°", "180°"]),
+        ("Un angle obtus mesure…", "entre 90° et 180°", ["moins de 90°", "exactement 90°", "plus de 180°"]),
+        ("Que vaut le nombre romain L ?", "50", ["100", "500", "1 000"]),
+        ("Que vaut le nombre romain C ?", "100", ["50", "500", "1 000"]),
+        ("Quel nombre s'écrit 7/10 en écriture décimale ?", "0,7", ["7,10", "0,07", "7,0"]),
+        ("Quel nombre s'écrit 23/100 en écriture décimale ?", "0,23", ["2,3", "23,100", "0,023"]),
+        ("Combien y a-t-il de millimètres dans un mètre ?", "1 000", ["100", "10", "10 000"]),
+        ("Quel solide a 6 faces rectangulaires ?", "Le pavé droit", ["La pyramide", "Le cylindre", "La sphère"]),
+        ("Quel instrument sert à mesurer un angle ?", "Le rapporteur", ["Le compas", "L'équerre", "La règle graduée"]),
+        ("Quel instrument sert à tracer un cercle ?", "Le compas", ["Le rapporteur", "L'équerre", "La règle"]),
+        ("Un triangle qui a deux côtés égaux est…", "isocèle", ["équilatéral obligatoirement", "rectangle", "scalène"]),
+        ("Un triangle qui a ses trois côtés égaux est…", "équilatéral", ["isocèle seulement", "rectangle", "quelconque"]),
+        ("Combien y a-t-il de millièmes dans un centième ?", "10", ["100", "1", "1 000"]),
+        ("Que vaut 1/4 en écriture décimale ?", "0,25", ["0,4", "1,4", "0,14"]),
+        ("Que vaut 3/4 en écriture décimale ?", "0,75", ["0,34", "3,4", "0,7"]),
+        ("Combien de minutes dans un quart d'heure ?", "15", ["25", "4", "45"]),
+        ("Combien de minutes dans trois quarts d'heure ?", "45", ["30", "34", "75"]),
+        ("Combien de grammes dans un demi-kilogramme ?", "500 g", ["50 g", "200 g", "5 000 g"]),
+    ],
+    "6e": [
+        ("Comment s'appelle un nombre qui s'écrit sous la forme a/b ?", "Une fraction", ["Un décimal relatif", "Une puissance", "Une racine"]),
+        ("Le périmètre d'un cercle de rayon r est…", "2 × π × r", ["π × r × r", "π × r", "2 × r"]),
+        ("L'aire d'un disque de rayon r est…", "π × r²", ["2 × π × r", "π × 2r", "r²"]),
+        ("Combien de degrés mesure un angle plat ?", "180°", ["90°", "360°", "100°"]),
+        ("Une figure symétrique par rapport à une droite a…", "un axe de symétrie", ["un centre de gravité", "un sommet", "une diagonale"]),
+        ("Combien d'axes de symétrie a un carré ?", "4", ["2", "1", "8"]),
+        ("Combien d'axes de symétrie a un rectangle (non carré) ?", "2", ["4", "1", "0"]),
+        ("Combien d'axes de symétrie a un triangle équilatéral ?", "3", ["1", "2", "6"]),
+        ("La médiatrice d'un segment le coupe…", "en son milieu et perpendiculairement", ["en deux angles de 45°", "à une extrémité", "en trois parties égales"]),
+        ("Combien vaut π arrondi au centième ?", "3,14", ["3,41", "3,12", "3,16"]),
+        ("Un nombre divisible par 2 est…", "pair", ["impair", "premier", "décimal non entier"]),
+        ("Un nombre est divisible par 3 si…", "la somme de ses chiffres est divisible par 3", ["il finit par 3", "il finit par 0 ou 3", "il est impair"]),
+        ("Un nombre est divisible par 9 si…", "la somme de ses chiffres est divisible par 9", ["il finit par 9", "il est impair", "il finit par 0"]),
+        ("Un nombre est divisible par 5 s'il se termine par…", "0 ou 5", ["5 seulement", "un chiffre pair", "1 ou 5"]),
+        ("Combien de m² dans un hectare ?", "10 000 m²", ["100 m²", "1 000 m²", "100 000 m²"]),
+        ("1 L est égal à…", "1 dm³", ["1 cm³", "1 m³", "10 dm³"]),
+        ("Quelle est l'unité d'aire du système international ?", "Le mètre carré", ["Le mètre", "Le litre", "Le mètre cube"]),
+        ("Comment s'appelle le point de rencontre des diagonales d'un rectangle ?", "Son centre", ["Son sommet", "Sa médiane", "Son axe"]),
+        ("Quel quadrilatère a 4 côtés de même longueur ?", "Le losange", ["Le rectangle", "Le trapèze", "Le parallélogramme quelconque"]),
+        ("La bissectrice d'un angle le partage en…", "deux angles égaux", ["trois angles égaux", "deux angles droits", "un angle plat"]),
+    ],
+    "5e": [
+        ("La somme des angles d'un triangle vaut…", "180°", ["360°", "90°", "270°"]),
+        ("Les diagonales d'un parallélogramme…", "se coupent en leur milieu", ["sont toujours égales", "sont toujours perpendiculaires", "ne se coupent pas"]),
+        ("Deux nombres relatifs opposés ont une somme égale à…", "0", ["1", "le double", "−1"]),
+        ("L'opposé de −7 est…", "+7", ["−7", "1/7", "0"]),
+        ("Quel est le signe de (−3) + (−5) ?", "négatif", ["positif", "nul", "ça dépend"]),
+        ("Un nombre premier a exactement…", "deux diviseurs", ["un diviseur", "trois diviseurs", "aucun diviseur"]),
+        ("Le nombre 1 est-il premier ?", "Non", ["Oui", "Seulement en 6e", "Ça dépend"]),
+        ("Le volume d'un prisme droit est…", "aire de la base × hauteur", ["périmètre × hauteur", "aire de la base + hauteur", "côté × côté"]),
+        ("Le volume d'un cylindre de rayon r et hauteur h est…", "π × r² × h", ["2 × π × r × h", "π × r × h", "r² × h"]),
+        ("Dans un triangle, la plus grande longueur est…", "inférieure à la somme des deux autres", ["égale à la somme des deux autres", "toujours le double d'un côté", "supérieure à la somme des deux autres"]),
+        ("Deux angles alternes-internes formés par deux parallèles et une sécante sont…", "égaux", ["supplémentaires", "complémentaires", "droits"]),
+        ("Deux angles complémentaires ont une somme de…", "90°", ["180°", "360°", "45°"]),
+        ("Deux angles supplémentaires ont une somme de…", "180°", ["90°", "360°", "100°"]),
+        ("Le symétrique d'un point par rapport à un point O est tel que O est…", "le milieu du segment", ["une extrémité", "sur la médiatrice seulement", "le sommet d'un angle droit"]),
+        ("Quelle fréquence correspond à 15 élèves sur 60 ?", "25 %", ["15 %", "40 %", "4 %"]),
+        ("Dans un repère, l'abscisse d'un point se lit sur l'axe…", "horizontal", ["vertical", "des ordonnées", "oblique"]),
+        ("Un ratio 2 : 3 partage 50 bonbons en…", "20 et 30", ["25 et 25", "10 et 40", "2 et 3"]),
+        ("2 × (x + 3) est…", "un produit", ["une somme", "une différence", "un quotient"]),
+        ("Le point A(3 ; −2) a pour ordonnée…", "−2", ["3", "1", "−3"]),
+        ("Que vaut 0,5 en fraction ?", "1/2", ["1/5", "5/100", "2/5"]),
+    ],
+    "4e": [
+        ("Dans un triangle rectangle, l'hypoténuse est…", "le côté opposé à l'angle droit", ["le plus petit côté", "un côté de l'angle droit", "la hauteur"]),
+        ("Le théorème de Pythagore dit que, dans un triangle rectangle…", "le carré de l'hypoténuse est égal à la somme des carrés des deux autres côtés", ["l'hypoténuse est la somme des deux autres côtés", "les trois angles sont égaux", "l'aire est la moitié du périmètre"]),
+        ("Un triangle de côtés 6, 8 et 10 est-il rectangle ?", "Oui", ["Non", "Seulement s'il est isocèle", "On ne peut pas savoir"]),
+        ("Un triangle de côtés 4, 5 et 6 est-il rectangle ?", "Non", ["Oui", "Seulement s'il est isocèle", "Oui, en 5"]),
+        ("Le produit de deux nombres négatifs est…", "positif", ["négatif", "nul", "ça dépend"]),
+        ("a^m × a^n = …", "a^(m+n)", ["a^(m×n)", "a^(m−n)", "2a^(m+n)"]),
+        ("Que vaut 10^0 ?", "1", ["0", "10", "−10"]),
+        ("Que vaut 5^0 ?", "1", ["0", "5", "−5"]),
+        ("Le cosinus d'un angle aigu d'un triangle rectangle est…", "côté adjacent ÷ hypoténuse", ["côté opposé ÷ hypoténuse", "côté opposé ÷ côté adjacent", "hypoténuse ÷ côté adjacent"]),
+        ("Le volume d'une pyramide est…", "aire de la base × hauteur ÷ 3", ["aire de la base × hauteur", "aire de la base × hauteur ÷ 2", "base + hauteur"]),
+        ("Le volume d'un cône de révolution est…", "π × r² × h ÷ 3", ["π × r² × h", "2 × π × r × h", "π × r × h ÷ 2"]),
+        ("Diviser par une fraction revient à…", "multiplier par son inverse", ["multiplier par son opposé", "diviser par son inverse", "ajouter son inverse"]),
+        ("L'inverse de 2/5 est…", "5/2", ["−2/5", "2/5", "1/5"]),
+        ("Si un tableau est de proportionnalité, on passe d'une ligne à l'autre en…", "multipliant par un même nombre", ["ajoutant un même nombre", "élevant au carré", "soustrayant un même nombre"]),
+        ("La médiane d'une série ordonnée de 7 valeurs est…", "la 4e valeur", ["la moyenne", "la 7e valeur", "la plus fréquente"]),
+        ("Factoriser 3x + 3y donne…", "3(x + y)", ["3xy", "x(3 + y)", "6xy"]),
+        ("Le cercle circonscrit à un triangle rectangle a pour diamètre…", "l'hypoténuse", ["un côté de l'angle droit", "la hauteur", "la médiane"]),
+        ("Une translation déplace une figure…", "sans la tourner ni la retourner", ["en la retournant", "en l'agrandissant", "en la tournant d'un quart de tour"]),
+        ("Que vaut 2^(−1) ?", "1/2", ["−2", "−1/2", "2"]),
+        ("Quelle vitesse correspond à 150 km parcourus en 2 h ?", "75 km/h", ["300 km/h", "150 km/h", "152 km/h"]),
+    ],
+    "3e": [
+        ("Le théorème de Thalès s'applique avec…", "deux droites parallèles coupées par deux sécantes", ["un triangle rectangle seulement", "deux droites perpendiculaires", "un cercle"]),
+        ("sin(30°) vaut…", "0,5", ["√3/2", "1", "0"]),
+        ("cos(60°) vaut…", "0,5", ["√3/2", "1", "0"]),
+        ("tan(45°) vaut…", "1", ["0,5", "0", "√2"]),
+        ("Le sinus d'un angle aigu d'un triangle rectangle est…", "côté opposé ÷ hypoténuse", ["côté adjacent ÷ hypoténuse", "côté opposé ÷ côté adjacent", "hypoténuse ÷ côté opposé"]),
+        ("La tangente d'un angle aigu d'un triangle rectangle est…", "côté opposé ÷ côté adjacent", ["côté adjacent ÷ côté opposé", "côté opposé ÷ hypoténuse", "côté adjacent ÷ hypoténuse"]),
+        ("(a + b)² = …", "a² + 2ab + b²", ["a² + b²", "a² + ab + b²", "2a + 2b"]),
+        ("(a − b)² = …", "a² − 2ab + b²", ["a² − b²", "a² + 2ab − b²", "a² − ab + b²"]),
+        ("(a + b)(a − b) = …", "a² − b²", ["a² + b²", "a² − 2ab + b²", "2a − 2b"]),
+        ("Une fonction linéaire s'écrit…", "f(x) = ax", ["f(x) = ax + b avec b ≠ 0", "f(x) = x²", "f(x) = a/x"]),
+        ("La représentation graphique d'une fonction affine est…", "une droite", ["une parabole", "un cercle", "une courbe en U"]),
+        ("Dans f(x) = 3x − 2, le coefficient directeur est…", "3", ["−2", "1", "x"]),
+        ("Dans f(x) = 3x − 2, l'ordonnée à l'origine est…", "−2", ["3", "0", "2"]),
+        ("Un produit de facteurs est nul si…", "l'un au moins des facteurs est nul", ["tous les facteurs sont positifs", "les facteurs sont opposés", "jamais"]),
+        ("Les solutions de x² = 16 sont…", "4 et −4", ["4 seulement", "8 et −8", "16 et −16"]),
+        ("Le volume d'une boule de rayon r est…", "4/3 × π × r³", ["4 × π × r²", "π × r² × h", "2 × π × r"]),
+        ("L'aire d'une sphère de rayon r est…", "4 × π × r²", ["4/3 × π × r³", "π × r²", "2 × π × r"]),
+        ("Un agrandissement de rapport 3 multiplie les aires par…", "9", ["3", "6", "27"]),
+        ("Un agrandissement de rapport 2 multiplie les volumes par…", "8", ["2", "4", "6"]),
+        ("Que vaut √2 arrondi au centième ?", "1,41", ["1,42", "1,73", "1,12"]),
+        ("Deux nombres sont premiers entre eux si leur seul diviseur commun est…", "1", ["0", "2", "eux-mêmes"]),
+        ("Combien vaut 2^10 ?", "1 024", ["1 000", "20", "512"]),
+    ],
+}
+
+# Gabarits par niveau : (fonction, combien).
+GABARITS = {
+    "cm1": [(lambda r: addition(r, 9999, 999), 15), (lambda r: soustraction(r, 9999), 15),
+            (lambda r: multiplication(r, (11, 99), (2, 9)), 15), (lambda r: division_exacte(r, (2, 9), (2, 12)), 15),
+            (lambda r: chiffre_rang(r, 5), 12), (double_moitie, 12), (lambda r: comparer_decimaux(r, 1), 8),
+            (lambda r: conversion(r, "cm1"), 15), (lambda r: fraction_de(r), 10), (perimetre_rectangle, 8),
+            (perimetre_carre, 6), (heures, 10), (quotient_euclide, 8), (multiple, 6)],
+    "cm2": [(lambda r: addition(r, 99999, 9999), 12), (lambda r: soustraction(r, 99999), 12),
+            (lambda r: multiplication(r, (12, 99), (11, 49)), 12), (lambda r: division_exacte(r, (3, 12), (11, 50)), 12),
+            (lambda r: chiffre_rang(r, 6), 10), (lambda r: comparer_decimaux(r, 2), 10), (addition_decimaux, 10),
+            (dixieme, 10), (lambda r: conversion(r, "cm2"), 12), (lambda r: fraction_de(r, True), 10),
+            (pourcentage, 8), (proportion, 10), (aire_rectangle, 8), (aire_carre, 6), (heures, 8),
+            (division_euclide, 8), (multiple, 6)],
+    "6e": [(lambda r: multiplication(r, (12, 99), (12, 99)), 10), (lambda r: division_exacte(r, (6, 25), (12, 99)), 10),
+           (dixieme, 14), (addition_decimaux, 10), (lambda r: comparer_decimaux(r, 3), 10),
+           (lambda r: conversion(r, "6e"), 14), (lambda r: fraction_de(r, True), 12), (pourcentage, 10), (proportion, 10),
+           (aire_rectangle, 6), (aire_triangle, 8), (volume_pave, 8), (division_euclide, 8), (multiple, 8),
+           (arrondi, 10), (heures, 6)],
+    "5e": [(priorites, 15), (relatifs_add, 15), (relatifs_sous, 12), (simplifier, 12), (lambda r: fraction_op(r, "+"), 8),
+           (pourcentage, 8), (litterale, 12), (aire_triangle, 6), (angles_triangle, 10), (volume_pave, 6),
+           (moyenne, 8), (proba, 8), (premier, 8), (lambda r: conversion(r, "5e"), 8), (proportion, 6), (arrondi, 6)],
+    "4e": [(relatifs_mul, 14), (lambda r: fraction_op(r, "×"), 10), (lambda r: fraction_op(r, "+"), 8),
+           (lambda r: fraction_op(r, "−"), 6), (puissance, 12), (puissance_dix, 10), (scientifique, 10),
+           (lambda r: equation(r, "4e"), 14), (developper, 12), (pythagore, 14), (moyenne, 6), (proba, 6),
+           (priorites, 6), (litterale, 6), (evolution, 6)],
+    "3e": [(lambda r: equation(r, "3e"), 12), (identite, 14), (racine, 10), (affine, 14), (premier, 8), (pgcd_q, 10),
+           (scientifique, 8), (evolution, 10), (proba, 10), (pythagore, 8), (relatifs_mul, 6), (puissance, 6),
+           (lambda r: fraction_op(r, "×"), 6), (developper, 6)],
+}
+
+
+def generer(niveau: str) -> list[Q]:
+    r = random.Random(f"maths-{niveau}")
+    sortie: list[Q] = []
+    vus: set[str] = set()
+    for fonction, combien in GABARITS[niveau]:
+        essais = 0
+        fait = 0
+        while fait < combien and essais < combien * 20:
+            essais += 1
+            q = fonction(r)
+            if q is None or q.q in vus or len(set(q.faux)) < 2:
+                continue
+            vus.add(q.q)
+            sortie.append(q)
+            fait += 1
+    for t, bon, faux in COURS[niveau]:
+        sortie.append(Q(t, bon, faux))
+    return sortie

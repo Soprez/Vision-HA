@@ -12,7 +12,8 @@ Trois modes, réglés par personne :
   réouverture de N minutes ; quand l'avance rejoint l'heure actuelle, l'appareil rouvre.
 
 Banque : questions générées (tables de multiplication, par niveau), banque intégrée par niveau (questions_banque/,
-QCM avec images, 2.5.12.47 ; « révision » ajoute les niveaux d'avant du même cycle) et questions saisies par
+QCM avec images, 2.5.12.47 ; CM1 à 3e, plusieurs fichiers par niveau, outils/questions_banque.py, 2.5.12.55 ;
+« révision » ajoute les niveaux d'avant du même cycle, la 3e revoit tout depuis le CM1) et questions saisies par
 l'administrateur (réponses acceptées, mauvais choix pour un QCM, image, par niveau et/ou par personne). CSV.
 
 Anti-triche : tout se décide ici. L'appareil ne reçoit que le texte et un jeton à usage unique ; la réponse attendue
@@ -39,8 +40,8 @@ from typing import Any
 
 NIVEAUX = ("cp", "ce1", "ce2", "cm1", "cm2", "6e", "5e", "4e", "3e", "2nde", "1re", "term", "superieur")
 MODES = ("immediat", "avance", "par_bonne")
-# Cycles : la « révision » ajoute les niveaux d'avant du même cycle (la 3e revoit la 6e, la 5e et la 4e).
-CYCLES = (("cp", "ce1", "ce2", "cm1", "cm2"), ("6e", "5e", "4e", "3e"), ("2nde", "1re", "term"), ("superieur",))
+# Cycles : la « révision » ajoute les niveaux d'avant du même cycle (la 3e revoit tout depuis le CM1).
+CYCLES = (("cp", "ce1", "ce2"), ("cm1", "cm2", "6e", "5e", "4e", "3e"), ("2nde", "1re", "term"), ("superieur",))
 REVISION_DEFAUT = ("3e", "term")
 
 OBJECTIF_DEFAUT = 10
@@ -57,6 +58,7 @@ TEXTE_MAX = 300
 CHOIX_MAX = 5           # mauvais choix d'un QCM (plus la bonne réponse)
 IMAGE_MAX = 150_000     # octets d'une image (PNG ou JPEG)
 PART_TABLES = 0.25      # part des tables quand il y a aussi d'autres questions
+POIDS_THEME_MAX = 150   # poids d'un thème au tirage : son nombre de questions, plafonné
 NOM_IMAGE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,47}\.(png|jpg)$")
 DOSSIER_INTEGREE = Path(__file__).parent / "questions_banque"
 
@@ -65,7 +67,7 @@ _TABLES: dict[str, tuple[tuple[int, ...], int]] = {
     "cp": ((1, 2), 5),
     "ce1": ((2, 3, 4, 5), 10),
     "ce2": ((2, 3, 4, 5, 6, 10), 10),
-    "cm1": (tuple(range(2, 10)), 10),
+    "cm1": (tuple(range(1, 11)), 10),
     "cm2": (tuple(range(1, 11)), 10),
 }
 _TABLES_GRANDS = (tuple(range(2, 13)), 12)
@@ -288,23 +290,24 @@ def charger_integree(dossier_admin: str | Path | None = None) -> None:
     """
     global _INTEGREE
     banque: dict[str, list[dict[str, Any]]] = {}
+    # Un niveau peut avoir plusieurs fichiers : « 6e.json », « 6e-anglais.json »… (identifiants uniques par niveau).
     for f in sorted(DOSSIER_INTEGREE.glob("*.json")):
-        niveau = f.stem
+        niveau = f.stem.partition("-")[0]
         if niveau not in NIVEAUX:
             continue
         try:
             brut = json.loads(f.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             continue
-        sortie = []
+        sortie = banque.setdefault(niveau, [])
         for q in brut.get("questions") or []:
             if not isinstance(q, dict) or not q.get("id") or not q.get("q") or not q.get("r"):
                 continue
             reps = q["r"] if isinstance(q["r"], list) else [q["r"]]
             sortie.append({"id": f"i-{niveau}-{q['id']}", "texte": str(q["q"]), "reponses": [str(r) for r in reps],
                            "faux": [str(x) for x in q.get("faux") or []][:CHOIX_MAX], "image": str(q.get("img") or ""),
-                           "theme": str(q.get("theme") or brut.get("theme") or "")})
-        banque[niveau] = sortie
+                           "theme": str(q.get("theme") or brut.get("theme") or ""), "groupe": "banque",
+                           "niveau": niveau})
     for dossier in (DOSSIER_INTEGREE / "images", Path(dossier_admin) if dossier_admin else None):
         if dossier is None or not dossier.is_dir():
             continue
@@ -368,8 +371,7 @@ def reserve(store, personne: str) -> list[dict[str, Any]]:
               if q.get("actif", True) and (set(niveaux) & set(q.get("niveaux") or []) or personne in (q.get("personnes") or []))]
     if r.get("integree", True):
         for n in niveaux:
-            sortie += [_fiche(q["id"], q["texte"], q["reponses"], q["faux"], q["image"], q["theme"], niveau=n)
-                       for q in integree(n)]
+            sortie += integree(n)  # fiches déjà prêtes (niveau compris, lecture seule) : pas de copie par question
     if r.get("tables", True):
         sortie += [_fiche(i, t, reps, groupe="tables", niveau=r["niveau"]) for i, t, reps in _generees(r["niveau"])]
     return sortie
@@ -401,6 +403,15 @@ def _tirer(store, personne: str, serie: dict[str, Any], maintenant: float) -> di
         pool = tables if _ALEA.random() < PART_TABLES else autres
     vues = set(serie.get("vues") or [])
     libres = [q for q in pool if q["id"] not in vues] or pool
+    # Tirage par thème, chacun pesant son nombre de questions plafonné : le vocabulaire (des milliers de mots) ne
+    # noie pas l'histoire ou les maths, et un thème de quelques questions ne revient pas sans cesse.
+    par_theme: dict[str, list[dict[str, Any]]] = {}
+    for q in libres:
+        par_theme.setdefault(q["theme"], []).append(q)
+    if len(par_theme) > 1:
+        themes = sorted(par_theme)
+        theme = _ALEA.choices(themes, weights=[min(len(par_theme[t]), POIDS_THEME_MAX) for t in themes])[0]
+        libres = par_theme[theme]
     q = _ALEA.choice(libres)
     serie.setdefault("vues", []).append(q["id"])
     serie["vues"] = serie["vues"][-200:]

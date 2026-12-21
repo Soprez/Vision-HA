@@ -1,0 +1,378 @@
+"""Français généré : conjugaisons (tables écrites à la main, vérifiées), homophones, pluriels, classes de mots.
+
+Les temps suivent les programmes : CM1 présent, imparfait, futur, passé composé ; CM2 et 6e passé simple
+(3e personne puis toutes) ; 5e conditionnel ; 4e subjonctif ; 3e révision de tout.
+"""
+from __future__ import annotations
+
+import random
+
+from .commun import Q
+
+PERS = ("je", "tu", "il", "nous", "vous", "ils")
+
+# Formes complètes (avec le pronom), dans l'ordre je, tu, il, nous, vous, ils.
+CONJ: dict[str, dict[str, tuple[str, ...]]] = {
+    "être": {
+        "présent": ("je suis", "tu es", "il est", "nous sommes", "vous êtes", "ils sont"),
+        "imparfait": ("j'étais", "tu étais", "il était", "nous étions", "vous étiez", "ils étaient"),
+        "futur": ("je serai", "tu seras", "il sera", "nous serons", "vous serez", "ils seront"),
+        "passé composé": ("j'ai été", "tu as été", "il a été", "nous avons été", "vous avez été", "ils ont été"),
+        "passé simple": ("je fus", "tu fus", "il fut", "nous fûmes", "vous fûtes", "ils furent"),
+        "conditionnel présent": ("je serais", "tu serais", "il serait", "nous serions", "vous seriez", "ils seraient"),
+        "subjonctif présent": ("que je sois", "que tu sois", "qu'il soit", "que nous soyons", "que vous soyez", "qu'ils soient"),
+    },
+    "avoir": {
+        "présent": ("j'ai", "tu as", "il a", "nous avons", "vous avez", "ils ont"),
+        "imparfait": ("j'avais", "tu avais", "il avait", "nous avions", "vous aviez", "ils avaient"),
+        "futur": ("j'aurai", "tu auras", "il aura", "nous aurons", "vous aurez", "ils auront"),
+        "passé composé": ("j'ai eu", "tu as eu", "il a eu", "nous avons eu", "vous avez eu", "ils ont eu"),
+        "passé simple": ("j'eus", "tu eus", "il eut", "nous eûmes", "vous eûtes", "ils eurent"),
+        "conditionnel présent": ("j'aurais", "tu aurais", "il aurait", "nous aurions", "vous auriez", "ils auraient"),
+        "subjonctif présent": ("que j'aie", "que tu aies", "qu'il ait", "que nous ayons", "que vous ayez", "qu'ils aient"),
+    },
+    "aller": {
+        "présent": ("je vais", "tu vas", "il va", "nous allons", "vous allez", "ils vont"),
+        "imparfait": ("j'allais", "tu allais", "il allait", "nous allions", "vous alliez", "ils allaient"),
+        "futur": ("j'irai", "tu iras", "il ira", "nous irons", "vous irez", "ils iront"),
+        "passé composé": ("je suis allé", "tu es allé", "il est allé", "nous sommes allés", "vous êtes allés", "ils sont allés"),
+        "passé simple": ("j'allai", "tu allas", "il alla", "nous allâmes", "vous allâtes", "ils allèrent"),
+        "conditionnel présent": ("j'irais", "tu irais", "il irait", "nous irions", "vous iriez", "ils iraient"),
+        "subjonctif présent": ("que j'aille", "que tu ailles", "qu'il aille", "que nous allions", "que vous alliez", "qu'ils aillent"),
+    },
+    "faire": {
+        "présent": ("je fais", "tu fais", "il fait", "nous faisons", "vous faites", "ils font"),
+        "imparfait": ("je faisais", "tu faisais", "il faisait", "nous faisions", "vous faisiez", "ils faisaient"),
+        "futur": ("je ferai", "tu feras", "il fera", "nous ferons", "vous ferez", "ils feront"),
+        "passé composé": ("j'ai fait", "tu as fait", "il a fait", "nous avons fait", "vous avez fait", "ils ont fait"),
+        "passé simple": ("je fis", "tu fis", "il fit", "nous fîmes", "vous fîtes", "ils firent"),
+        "conditionnel présent": ("je ferais", "tu ferais", "il ferait", "nous ferions", "vous feriez", "ils feraient"),
+        "subjonctif présent": ("que je fasse", "que tu fasses", "qu'il fasse", "que nous fassions", "que vous fassiez", "qu'ils fassent"),
+    },
+    "dire": {
+        "présent": ("je dis", "tu dis", "il dit", "nous disons", "vous dites", "ils disent"),
+        "imparfait": ("je disais", "tu disais", "il disait", "nous disions", "vous disiez", "ils disaient"),
+        "futur": ("je dirai", "tu diras", "il dira", "nous dirons", "vous direz", "ils diront"),
+        "passé composé": ("j'ai dit", "tu as dit", "il a dit", "nous avons dit", "vous avez dit", "ils ont dit"),
+        "passé simple": ("je dis", "tu dis", "il dit", "nous dîmes", "vous dîtes", "ils dirent"),
+        "conditionnel présent": ("je dirais", "tu dirais", "il dirait", "nous dirions", "vous diriez", "ils diraient"),
+        "subjonctif présent": ("que je dise", "que tu dises", "qu'il dise", "que nous disions", "que vous disiez", "qu'ils disent"),
+    },
+    "venir": {
+        "présent": ("je viens", "tu viens", "il vient", "nous venons", "vous venez", "ils viennent"),
+        "imparfait": ("je venais", "tu venais", "il venait", "nous venions", "vous veniez", "ils venaient"),
+        "futur": ("je viendrai", "tu viendras", "il viendra", "nous viendrons", "vous viendrez", "ils viendront"),
+        "passé composé": ("je suis venu", "tu es venu", "il est venu", "nous sommes venus", "vous êtes venus", "ils sont venus"),
+        "passé simple": ("je vins", "tu vins", "il vint", "nous vînmes", "vous vîntes", "ils vinrent"),
+        "conditionnel présent": ("je viendrais", "tu viendrais", "il viendrait", "nous viendrions", "vous viendriez", "ils viendraient"),
+        "subjonctif présent": ("que je vienne", "que tu viennes", "qu'il vienne", "que nous venions", "que vous veniez", "qu'ils viennent"),
+    },
+    "pouvoir": {
+        "présent": ("je peux", "tu peux", "il peut", "nous pouvons", "vous pouvez", "ils peuvent"),
+        "imparfait": ("je pouvais", "tu pouvais", "il pouvait", "nous pouvions", "vous pouviez", "ils pouvaient"),
+        "futur": ("je pourrai", "tu pourras", "il pourra", "nous pourrons", "vous pourrez", "ils pourront"),
+        "passé composé": ("j'ai pu", "tu as pu", "il a pu", "nous avons pu", "vous avez pu", "ils ont pu"),
+        "passé simple": ("je pus", "tu pus", "il put", "nous pûmes", "vous pûtes", "ils purent"),
+        "conditionnel présent": ("je pourrais", "tu pourrais", "il pourrait", "nous pourrions", "vous pourriez", "ils pourraient"),
+        "subjonctif présent": ("que je puisse", "que tu puisses", "qu'il puisse", "que nous puissions", "que vous puissiez", "qu'ils puissent"),
+    },
+    "vouloir": {
+        "présent": ("je veux", "tu veux", "il veut", "nous voulons", "vous voulez", "ils veulent"),
+        "imparfait": ("je voulais", "tu voulais", "il voulait", "nous voulions", "vous vouliez", "ils voulaient"),
+        "futur": ("je voudrai", "tu voudras", "il voudra", "nous voudrons", "vous voudrez", "ils voudront"),
+        "passé composé": ("j'ai voulu", "tu as voulu", "il a voulu", "nous avons voulu", "vous avez voulu", "ils ont voulu"),
+        "passé simple": ("je voulus", "tu voulus", "il voulut", "nous voulûmes", "vous voulûtes", "ils voulurent"),
+        "conditionnel présent": ("je voudrais", "tu voudrais", "il voudrait", "nous voudrions", "vous voudriez", "ils voudraient"),
+        "subjonctif présent": ("que je veuille", "que tu veuilles", "qu'il veuille", "que nous voulions", "que vous vouliez", "qu'ils veuillent"),
+    },
+    "prendre": {
+        "présent": ("je prends", "tu prends", "il prend", "nous prenons", "vous prenez", "ils prennent"),
+        "imparfait": ("je prenais", "tu prenais", "il prenait", "nous prenions", "vous preniez", "ils prenaient"),
+        "futur": ("je prendrai", "tu prendras", "il prendra", "nous prendrons", "vous prendrez", "ils prendront"),
+        "passé composé": ("j'ai pris", "tu as pris", "il a pris", "nous avons pris", "vous avez pris", "ils ont pris"),
+        "passé simple": ("je pris", "tu pris", "il prit", "nous prîmes", "vous prîtes", "ils prirent"),
+        "conditionnel présent": ("je prendrais", "tu prendrais", "il prendrait", "nous prendrions", "vous prendriez", "ils prendraient"),
+        "subjonctif présent": ("que je prenne", "que tu prennes", "qu'il prenne", "que nous prenions", "que vous preniez", "qu'ils prennent"),
+    },
+    "voir": {
+        "présent": ("je vois", "tu vois", "il voit", "nous voyons", "vous voyez", "ils voient"),
+        "imparfait": ("je voyais", "tu voyais", "il voyait", "nous voyions", "vous voyiez", "ils voyaient"),
+        "futur": ("je verrai", "tu verras", "il verra", "nous verrons", "vous verrez", "ils verront"),
+        "passé composé": ("j'ai vu", "tu as vu", "il a vu", "nous avons vu", "vous avez vu", "ils ont vu"),
+        "passé simple": ("je vis", "tu vis", "il vit", "nous vîmes", "vous vîtes", "ils virent"),
+        "conditionnel présent": ("je verrais", "tu verrais", "il verrait", "nous verrions", "vous verriez", "ils verraient"),
+        "subjonctif présent": ("que je voie", "que tu voies", "qu'il voie", "que nous voyions", "que vous voyiez", "qu'ils voient"),
+    },
+    "partir": {
+        "présent": ("je pars", "tu pars", "il part", "nous partons", "vous partez", "ils partent"),
+        "imparfait": ("je partais", "tu partais", "il partait", "nous partions", "vous partiez", "ils partaient"),
+        "futur": ("je partirai", "tu partiras", "il partira", "nous partirons", "vous partirez", "ils partiront"),
+        "passé composé": ("je suis parti", "tu es parti", "il est parti", "nous sommes partis", "vous êtes partis", "ils sont partis"),
+        "passé simple": ("je partis", "tu partis", "il partit", "nous partîmes", "vous partîtes", "ils partirent"),
+        "conditionnel présent": ("je partirais", "tu partirais", "il partirait", "nous partirions", "vous partiriez", "ils partiraient"),
+        "subjonctif présent": ("que je parte", "que tu partes", "qu'il parte", "que nous partions", "que vous partiez", "qu'ils partent"),
+    },
+    "mettre": {
+        "présent": ("je mets", "tu mets", "il met", "nous mettons", "vous mettez", "ils mettent"),
+        "imparfait": ("je mettais", "tu mettais", "il mettait", "nous mettions", "vous mettiez", "ils mettaient"),
+        "futur": ("je mettrai", "tu mettras", "il mettra", "nous mettrons", "vous mettrez", "ils mettront"),
+        "passé composé": ("j'ai mis", "tu as mis", "il a mis", "nous avons mis", "vous avez mis", "ils ont mis"),
+        "passé simple": ("je mis", "tu mis", "il mit", "nous mîmes", "vous mîtes", "ils mirent"),
+        "conditionnel présent": ("je mettrais", "tu mettrais", "il mettrait", "nous mettrions", "vous mettriez", "ils mettraient"),
+        "subjonctif présent": ("que je mette", "que tu mettes", "qu'il mette", "que nous mettions", "que vous mettiez", "qu'ils mettent"),
+    },
+}
+
+
+def _premier(rad: str, inf: str) -> dict[str, tuple[str, ...]]:
+    """Verbe du 1er groupe sans particularité (radical commençant par une consonne)."""
+    r = rad
+    return {
+        "présent": (f"je {r}e", f"tu {r}es", f"il {r}e", f"nous {r}ons", f"vous {r}ez", f"ils {r}ent"),
+        "imparfait": (f"je {r}ais", f"tu {r}ais", f"il {r}ait", f"nous {r}ions", f"vous {r}iez", f"ils {r}aient"),
+        "futur": (f"je {r}erai", f"tu {r}eras", f"il {r}era", f"nous {r}erons", f"vous {r}erez", f"ils {r}eront"),
+        "passé composé": (f"j'ai {r}é", f"tu as {r}é", f"il a {r}é", f"nous avons {r}é", f"vous avez {r}é", f"ils ont {r}é"),
+        "passé simple": (f"je {r}ai", f"tu {r}as", f"il {r}a", f"nous {r}âmes", f"vous {r}âtes", f"ils {r}èrent"),
+        "conditionnel présent": (f"je {r}erais", f"tu {r}erais", f"il {r}erait", f"nous {r}erions", f"vous {r}eriez", f"ils {r}eraient"),
+        "subjonctif présent": (f"que je {r}e", f"que tu {r}es", f"qu'il {r}e", f"que nous {r}ions", f"que vous {r}iez", f"qu'ils {r}ent"),
+    }
+
+
+def _deuxieme(rad: str) -> dict[str, tuple[str, ...]]:
+    """Verbe du 2e groupe (finir) ; radical commençant par une consonne."""
+    r = rad
+    return {
+        "présent": (f"je {r}is", f"tu {r}is", f"il {r}it", f"nous {r}issons", f"vous {r}issez", f"ils {r}issent"),
+        "imparfait": (f"je {r}issais", f"tu {r}issais", f"il {r}issait", f"nous {r}issions", f"vous {r}issiez", f"ils {r}issaient"),
+        "futur": (f"je {r}irai", f"tu {r}iras", f"il {r}ira", f"nous {r}irons", f"vous {r}irez", f"ils {r}iront"),
+        "passé composé": (f"j'ai {r}i", f"tu as {r}i", f"il a {r}i", f"nous avons {r}i", f"vous avez {r}i", f"ils ont {r}i"),
+        "passé simple": (f"je {r}is", f"tu {r}is", f"il {r}it", f"nous {r}îmes", f"vous {r}îtes", f"ils {r}irent"),
+        "conditionnel présent": (f"je {r}irais", f"tu {r}irais", f"il {r}irait", f"nous {r}irions", f"vous {r}iriez", f"ils {r}iraient"),
+        "subjonctif présent": (f"que je {r}isse", f"que tu {r}isses", f"qu'il {r}isse", f"que nous {r}issions", f"que vous {r}issiez", f"qu'ils {r}issent"),
+    }
+
+
+for _v in ("chanter", "jouer", "parler", "regarder", "danser", "porter", "tomber", "dessiner"):
+    CONJ[_v] = _premier(_v[:-2], _v)
+for _v in ("finir", "choisir", "grandir", "réussir", "remplir", "bondir"):
+    CONJ[_v] = _deuxieme(_v[:-2])
+# « tomber » se conjugue avec être aux temps composés.
+CONJ["tomber"]["passé composé"] = ("je suis tombé", "tu es tombé", "il est tombé", "nous sommes tombés", "vous êtes tombés", "ils sont tombés")
+
+TEMPS_PAR_NIVEAU = {
+    "cm1": ("présent", "imparfait", "futur", "passé composé"),
+    "cm2": ("présent", "imparfait", "futur", "passé composé", "passé simple"),
+    "6e": ("présent", "imparfait", "futur", "passé composé", "passé simple"),
+    "5e": ("passé simple", "conditionnel présent", "imparfait", "futur"),
+    "4e": ("subjonctif présent", "conditionnel présent", "passé simple"),
+    "3e": ("subjonctif présent", "conditionnel présent", "passé simple", "futur", "imparfait"),
+}
+PERSONNES_PAR_NIVEAU = {"cm2": (2, 5)}  # passé simple : 3e personne seulement en CM2
+COMBIEN = {"cm1": 70, "cm2": 70, "6e": 60, "5e": 50, "4e": 45, "3e": 45}
+
+
+def conjugaisons(niveau: str) -> list[Q]:
+    r = random.Random(f"conj-{niveau}")
+    temps = TEMPS_PAR_NIVEAU[niveau]
+    sortie, vus = [], set()
+    essais = 0
+    while len(sortie) < COMBIEN[niveau] and essais < 5000:
+        essais += 1
+        verbe = r.choice(sorted(CONJ))
+        t = r.choice(temps)
+        i = r.randrange(6)
+        if niveau == "cm2" and t == "passé simple" and i not in (2, 5):
+            continue
+        if (verbe, t, i) in vus:
+            continue
+        vus.add((verbe, t, i))
+        bon = CONJ[verbe][t][i]
+        autres = list(dict.fromkeys(CONJ[verbe][x][i] for x in CONJ[verbe] if x != t and CONJ[verbe][x][i] != bon))
+        r.shuffle(autres)
+        if len(autres) < 3:
+            continue
+        pers = PERS[i]
+        au = "à l'" if t == "imparfait" else "au "
+        sortie.append(Q(f"Conjugue « {verbe} » {au}{t} avec « {pers} ».", bon, autres[:3]))
+    # Reconnaître le temps d'une forme.
+    for _ in range(COMBIEN[niveau] // 3):
+        verbe = r.choice(sorted(CONJ))
+        t = r.choice(temps)
+        i = r.randrange(6)
+        forme = CONJ[verbe][t][i]
+        if any(CONJ[verbe][x][i] == forme for x in CONJ[verbe] if x != t):
+            continue
+        q = f"À quel temps est « {forme} » ?"
+        if q in {s.q for s in sortie}:
+            continue
+        faux = [x for x in ("présent", "imparfait", "futur", "passé composé", "passé simple", "conditionnel présent",
+                            "subjonctif présent") if x != t]
+        r.shuffle(faux)
+        sortie.append(Q(q, t, faux[:3]))
+    return sortie
+
+
+# ------------------------------------------------------------------ homophones grammaticaux
+
+HOMOPHONES = {
+    ("a", "à"): [
+        ("Il ___ un vélo rouge.", "a"), ("Je vais ___ la piscine.", "à"), ("Elle ___ perdu sa clé.", "a"),
+        ("Nous partons ___ midi.", "à"), ("Mon frère ___ dix ans.", "a"), ("C'est une machine ___ laver.", "à"),
+        ("Le chat ___ faim.", "a"), ("Il habite ___ Lyon.", "à"), ("Paul ___ mangé une pomme.", "a"),
+        ("J'ai offert un livre ___ ma sœur.", "à"), ("On ___ gagné le match !", "a"), ("Il pense ___ ses vacances.", "à"),
+    ],
+    ("et", "est"): [
+        ("Le ciel ___ bleu.", "est"), ("J'aime les pommes ___ les poires.", "et"), ("Elle ___ partie tôt.", "est"),
+        ("Il fait chaud ___ beau.", "et"), ("Ce gâteau ___ délicieux.", "est"), ("Lucie ___ Tom jouent dehors.", "et"),
+        ("Mon chien ___ très gentil.", "est"), ("Il chante ___ il danse.", "et"), ("La porte ___ fermée.", "est"),
+        ("Prends ton sac ___ ton manteau.", "et"),
+    ],
+    ("son", "sont"): [
+        ("Il a perdu ___ cahier.", "son"), ("Les enfants ___ dans la cour.", "sont"), ("Elle range ___ bureau.", "son"),
+        ("Mes amis ___ en retard.", "sont"), ("Le chat dort dans ___ panier.", "son"), ("Les fleurs ___ jolies.", "sont"),
+        ("Il appelle ___ frère.", "son"), ("Ils ___ partis en vacances.", "sont"),
+    ],
+    ("on", "ont"): [
+        ("___ va au cinéma ce soir.", "On"), ("Ils ___ un grand jardin.", "ont"), ("Mes parents ___ acheté une voiture.", "ont"),
+        ("___ entend la pluie.", "On"), ("Les élèves ___ fini leurs devoirs.", "ont"), ("Demain, ___ partira tôt.", "on"),
+        ("Elles ___ beaucoup ri.", "ont"),
+    ],
+    ("ces", "ses"): [
+        ("Il a oublié ___ clés chez lui.", "ses"), ("Regarde ___ nuages là-bas !", "ces"), ("Elle aime ___ parents.", "ses"),
+        ("___ chaussures-ci sont trop petites.", "Ces"), ("Le chat lèche ___ pattes.", "ses"), ("Qui a laissé ___ papiers ici ?", "ces"),
+    ],
+    ("ou", "où"): [
+        ("Veux-tu du lait ___ du jus ?", "ou"), ("___ habites-tu ?", "Où"), ("La ville ___ je suis né est petite.", "où"),
+        ("Tu viens lundi ___ mardi ?", "ou"), ("Je ne sais pas ___ est mon stylo.", "où"), ("Rouge ___ bleu, choisis !", "ou"),
+    ],
+    ("ce", "se"): [
+        ("___ matin, il pleut.", "Ce"), ("Il ___ lave les mains.", "se"), ("Ils ___ promènent au parc.", "se"),
+        ("J'aime ___ livre.", "ce"), ("Elle ___ réveille tôt.", "se"), ("___ chien est perdu.", "Ce"),
+    ],
+    ("leur", "leurs"): [
+        ("Ils ont rangé ___ jouets.", "leurs"), ("Les enfants aiment ___ maîtresse.", "leur"),
+        ("Elles promènent ___ chiens.", "leurs"), ("Ils ont vendu ___ maison.", "leur"),
+    ],
+    ("c'est", "s'est"): [
+        ("___ mon meilleur ami.", "C'est"), ("Il ___ trompé de chemin.", "s'est"), ("Elle ___ cachée derrière l'arbre.", "s'est"),
+        ("___ l'heure de partir.", "C'est"),
+    ],
+    ("quand", "quant", "qu'en"): [
+        ("___ partez-vous ?", "Quand"), ("___ à moi, je reste ici.", "Quant"), ("Il ne sort ___ été.", "qu'en"),
+        ("Je lis ___ il pleut.", "quand"),
+    ],
+    ("peu", "peut", "peux"): [
+        ("Il ___ venir demain.", "peut"), ("Tu ___ m'aider ?", "peux"), ("J'ai un ___ froid.", "peu"),
+        ("Elle mange très ___.", "peu"), ("Je ___ courir vite.", "peux"),
+    ],
+    ("é", "er"): [
+        ("Il va (mang…) une pomme.", "manger"), ("Il a (mang…) une pomme.", "mangé"), ("Je dois (rang…) ma chambre.", "ranger"),
+        ("Nous avons (jou…) dehors.", "joué"), ("Il faut (travaill…).", "travailler"), ("Elle est (tomb…) dans la boue.", "tombée"),
+    ],
+}
+HOMOPHONES_NIVEAU = {
+    "cm1": [("a", "à"), ("et", "est"), ("son", "sont"), ("on", "ont"), ("ou", "où")],
+    "cm2": [("ces", "ses"), ("ce", "se"), ("leur", "leurs"), ("é", "er"), ("a", "à"), ("et", "est")],
+    "6e": [("c'est", "s'est"), ("peu", "peut", "peux"), ("é", "er"), ("ces", "ses"), ("son", "sont")],
+    "5e": [("quand", "quant", "qu'en"), ("c'est", "s'est"), ("leur", "leurs"), ("é", "er")],
+    "4e": [("quand", "quant", "qu'en"), ("peu", "peut", "peux"), ("ce", "se")],
+    "3e": [("quand", "quant", "qu'en"), ("c'est", "s'est"), ("leur", "leurs")],
+}
+
+
+def homophones(niveau: str) -> list[Q]:
+    sortie = []
+    for groupe in HOMOPHONES_NIVEAU[niveau]:
+        for phrase, bon in HOMOPHONES[groupe]:
+            if "…" in phrase and "___" not in phrase:  # é / er : la forme entière
+                base = phrase[phrase.index("(") + 1:phrase.index("…")]
+                choix = [base + x for x in ("er", "é", "ée", "ez", "ais") if base + x != bon][:3]
+                sortie.append(Q(f"Complète : « {phrase} »", bon, choix))
+                continue
+            choix = [g for g in groupe if g.lower() != bon.lower()]
+            if bon[0].isupper():
+                choix = [c[0].upper() + c[1:] for c in choix]
+            if len(choix) < 2:
+                choix += [{"a": "as", "à": "as", "et": "es", "est": "es", "son": "sons", "sont": "sons", "on": "ons",
+                           "ont": "ons", "ou": "oû", "où": "oû", "ces": "c'est", "ses": "c'est", "ce": "ceux",
+                           "se": "ceux", "leur": "leure", "leurs": "leures", "c'est": "sait", "s'est": "sait"}.get(bon.lower(), "…")]
+                choix = list(dict.fromkeys(c for c in choix if c.lower() != bon.lower()))
+            sortie.append(Q(f"Complète : « {phrase} »", bon, choix[:3]))
+    return sortie
+
+
+# ------------------------------------------------------------------ pluriels, féminins, classes de mots
+
+PLURIELS = [
+    ("un cheval", "des chevaux", ["des chevals", "des chevauxs", "des chevaus"]),
+    ("un journal", "des journaux", ["des journals", "des journeaux", "des journales"]),
+    ("un bijou", "des bijoux", ["des bijous", "des bijoue", "des bijouxs"]),
+    ("un chou", "des choux", ["des chous", "des chouxs", "des choues"]),
+    ("un caillou", "des cailloux", ["des caillous", "des caillou", "des caillouxs"]),
+    ("un genou", "des genoux", ["des genous", "des genou", "des genouxs"]),
+    ("un hibou", "des hiboux", ["des hibous", "des hibou", "des hibouxs"]),
+    ("un clou", "des clous", ["des cloux", "des clou", "des clouxs"]),
+    ("un trou", "des trous", ["des troux", "des trou", "des trouxs"]),
+    ("un bateau", "des bateaux", ["des bateaus", "des bateau", "des bateauxs"]),
+    ("un jeu", "des jeux", ["des jeus", "des jeu", "des jeuxs"]),
+    ("un pneu", "des pneus", ["des pneux", "des pneu", "des pneuxs"]),
+    ("un bal", "des bals", ["des baux", "des bal", "des bales"]),
+    ("un festival", "des festivals", ["des festivaux", "des festival", "des festivales"]),
+    ("un travail", "des travaux", ["des travails", "des travail", "des travaus"]),
+    ("un œil", "des yeux", ["des œils", "des œuils", "des yeus"]),
+    ("un ciel", "des cieux", ["des ciels bleus", "des cieus", "des ciel"]),
+    ("un nez", "des nez", ["des nezs", "des nés", "des nezes"]),
+    ("une souris", "des souris", ["des sourix", "des sourises", "des souriss"]),
+    ("un gâteau", "des gâteaux", ["des gâteaus", "des gâteau", "des gâteauxs"]),
+    ("un feu", "des feux", ["des feus", "des feu", "des feuxs"]),
+    ("un landau", "des landaus", ["des landaux", "des landau", "des landauxs"]),
+    ("un vitrail", "des vitraux", ["des vitrails", "des vitrail", "des vitraus"]),
+    ("un détail", "des détails", ["des détaux", "des détail", "des détaus"]),
+    ("un prix", "des prix", ["des prixs", "des pris", "des prixes"]),
+]
+FEMININS = [
+    ("un acteur", "une actrice", ["une acteuse", "une acteure", "une actrisse"]),
+    ("un chanteur", "une chanteuse", ["une chantrice", "une chanteure", "une chanteresse"]),
+    ("un lion", "une lionne", ["une lione", "une lionesse", "une lionnette"]),
+    ("un boulanger", "une boulangère", ["une boulangeuse", "une boulangerie", "une boulangeresse"]),
+    ("un roi", "une reine", ["une roie", "une royale", "une princesse"]),
+    ("un coq", "une poule", ["une coque", "une cane", "une coquette"]),
+    ("un cheval", "une jument", ["une chevale", "une ânesse", "une chevrette"]),
+    ("un directeur", "une directrice", ["une directeuse", "une directeure", "une directresse"]),
+    ("un sportif", "une sportive", ["une sportife", "une sportiffe", "une sportisse"]),
+    ("un loup", "une louve", ["une loupe", "une loupette", "une loutre"]),
+    ("un héros", "une héroïne", ["une héroïse", "une hérosse", "une héroesse"]),
+    ("un prince", "une princesse", ["une princière", "une princette", "une prinçonne"]),
+]
+CLASSES = [
+    ("rapidement", "adverbe"), ("maison", "nom"), ("courir", "verbe"), ("joli", "adjectif"), ("sous", "préposition"),
+    ("mais", "conjonction de coordination"), ("le", "déterminant"), ("il", "pronom"), ("souvent", "adverbe"),
+    ("table", "nom"), ("chanter", "verbe"), ("grand", "adjectif"), ("avec", "préposition"), ("donc", "conjonction de coordination"),
+    ("ces", "déterminant"), ("nous", "pronom"), ("bonheur", "nom"), ("finir", "verbe"), ("rouge", "adjectif"),
+    ("dans", "préposition"), ("toujours", "adverbe"), ("mon", "déterminant"), ("leur (dans « je leur parle »)", "pronom"),
+    ("très", "adverbe"), ("courageux", "adjectif"), ("pendant", "préposition"), ("or", "conjonction de coordination"),
+]
+NATURES = ("nom", "verbe", "adjectif", "adverbe", "préposition", "déterminant", "pronom", "conjonction de coordination")
+
+
+def mots(niveau: str) -> list[Q]:
+    r = random.Random(f"mots-{niveau}")
+    sortie = []
+    tranche = {"cm1": slice(0, 12), "cm2": slice(8, 22), "6e": slice(12, 25), "5e": slice(0, 25), "4e": slice(5, 25), "3e": slice(0, 25)}[niveau]
+    for sing, plur, faux in PLURIELS[tranche]:
+        sortie.append(Q(f"Quel est le pluriel de « {sing} » ?", plur, faux))
+    if niveau in ("cm1", "cm2", "6e"):
+        for m, f, faux in FEMININS:
+            sortie.append(Q(f"Quel est le féminin de « {m} » ?", f, faux))
+    debut = {"cm1": 15, "cm2": 21}.get(niveau, len(CLASSES))
+    for mot, nature in CLASSES[:debut]:
+        if niveau == "cm1" and nature in ("conjonction de coordination", "préposition", "pronom"):
+            continue
+        faux = [n for n in NATURES if n != nature]
+        r.shuffle(faux)
+        sortie.append(Q(f"Quelle est la classe (nature) du mot « {mot} » ?", nature, faux[:3]))
+    return sortie
+
+
+def generer(niveau: str) -> list[Q]:
+    return conjugaisons(niveau) + homophones(niveau) + mots(niveau)

@@ -1,0 +1,48 @@
+{
+  "version": "2.5.12.55",
+  "date": "2026-12-21",
+  "points": [
+    {
+      "cibles": [
+        "ha"
+      ],
+      "public": "decideurs",
+      "texte": {
+        "fr": "Questions bonus du CM1 à la 3e : plus de 10 000 QCM dans toutes les matières, dont l'anglais et l'espagnol.",
+        "en": "Bonus questions from CM1 to 3e: over 10,000 multiple-choice questions in every subject, English and Spanish included.",
+        "de": "Bonusfragen von CM1 bis 3e: über 10 000 Multiple-Choice-Fragen in allen Fächern, auch Englisch und Spanisch.",
+        "es": "Preguntas extra de CM1 a 3e: más de 10 000 preguntas tipo test de todas las materias, inglés y español incluidos.",
+        "it": "Domande bonus dal CM1 alla 3e: oltre 10 000 domande a scelta multipla in ogni materia, inglese e spagnolo inclusi.",
+        "nl": "Bonusvragen van CM1 tot 3e: ruim 10.000 meerkeuzevragen in alle vakken, ook Engels en Spaans."
+      }
+    },
+    {
+      "cibles": [
+        "ha"
+      ],
+      "public": "decideurs",
+      "texte": {
+        "fr": "Tirage par matière (le vocabulaire ne noie plus le reste), tables de 1 à 10 dès le CM1, révision en 3e depuis le CM1.",
+        "en": "Drawn subject by subject (vocabulary no longer drowns the rest), tables 1 to 10 from CM1, 3e reviews from CM1.",
+        "de": "Ziehung nach Fach (Vokabeln überdecken den Rest nicht mehr), Einmaleins 1 bis 10 ab CM1, 3e wiederholt ab CM1.",
+        "es": "Sorteo por materia (el vocabulario ya no tapa lo demás), tablas del 1 al 10 desde CM1, 3e repasa desde CM1.",
+        "it": "Estrazione per materia (il vocabolario non copre più il resto), tabelline 1-10 dal CM1, la 3e ripassa dal CM1.",
+        "nl": "Trekking per vak (woordenschat overheerst niet meer), tafels 1 tot 10 vanaf CM1, 3e herhaalt vanaf CM1."
+      }
+    },
+    {
+      "cibles": [
+        "ha"
+      ],
+      "public": "decideurs",
+      "texte": {
+        "fr": "Le tirage d'une question est environ quinze fois plus rapide, même avec des milliers de questions.",
+        "en": "Drawing a question is about fifteen times faster, even with thousands of questions.",
+        "de": "Das Ziehen einer Frage ist etwa fünfzehnmal schneller, auch bei Tausenden von Fragen.",
+        "es": "Sortear una pregunta es unas quince veces más rápido, incluso con miles de preguntas.",
+        "it": "L'estrazione di una domanda è circa quindici volte più veloce, anche con migliaia di domande.",
+        "nl": "Een vraag trekken gaat ongeveer vijftien keer sneller, ook met duizenden vragen."
+      }
+    }
+  ]
+}

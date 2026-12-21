@@ -238,14 +238,21 @@ def test_banque_integree_et_revision():
     from custom_components.pc_parental import questions as qz
 
     qz.charger_integree()
-    for niveau in ("6e", "5e", "4e", "3e"):
+    for niveau in ("cm1", "cm2", "6e", "5e", "4e", "3e"):
         banque = qz.integree(niveau)
-        assert len(banque) >= 30, niveau
+        assert len(banque) >= 500, niveau  # 2.5.12.48 : au moins 500 QCM par classe
+        assert len({q["id"] for q in banque}) == len(banque), niveau  # identifiants uniques, tous fichiers confondus
         for q in banque:
             # La bonne réponse n'est jamais parmi les mauvais choix, et chaque image citée existe.
-            assert q["reponses"][0] not in q["faux"] and len(q["faux"]) >= 2
+            assert q["reponses"][0] not in q["faux"] and len(q["faux"]) >= 2, q
+            assert len(set(q["faux"])) == len(q["faux"]), q
             assert not q["image"] or qz.image(q["image"]), q["image"]
-    assert qz.niveaux_vus("3e", True) == ["6e", "5e", "4e", "3e"]
+            assert q["theme"], q
+    # L'espagnol (LV2) commence en 5e ; l'anglais dès le CM1.
+    assert not any(q["theme"] == "Espagnol" for n in ("cm1", "cm2", "6e") for q in qz.integree(n))
+    assert any(q["theme"] == "Anglais" for q in qz.integree("cm1"))
+    assert qz.niveaux_vus("3e", True) == ["cm1", "cm2", "6e", "5e", "4e", "3e"]
+    assert qz.niveaux_vus("ce2", True) == ["cp", "ce1", "ce2"]
     assert qz.niveaux_vus("5e", False) == ["5e"]
     store = SimpleNamespace()
     qz.regler(store, "person.demandeur_1", "3e")
@@ -264,7 +271,7 @@ def test_qcm_et_image_sans_reponse_envoyee():
 
     qz.charger_integree()
     store = SimpleNamespace()
-    qz.regler(store, "person.demandeur_1", "6e", tables=False)
+    qz.regler(store, "person.demandeur_1", "6e", tables=False, integree=False)
     qid = qz.ajouter(store, "Capitale de l'Italie ?", "Rome", ["6e"], faux="Milan|Naples|rome", image="6e-a.png",
                      theme="Géographie")
     fiche = next(q for q in qz.donnees(store)["banque"] if q["id"] == qid)
@@ -304,6 +311,30 @@ def test_tables_ne_noient_pas_la_banque():
     serie = {"vues": []}
     tables = sum(qz._tirer(store, "person.demandeur_1", serie, 0.0)["id"].startswith("x") for _ in range(400))
     assert 40 < tables < 170  # environ un quart
+
+
+def test_tirage_par_theme():
+    """2.5.12.48 : le vocabulaire (des milliers de mots) ne noie pas les autres matières."""
+    from collections import Counter
+
+    from custom_components.pc_parental import questions as qz
+
+    qz.charger_integree()
+    store = SimpleNamespace()
+    qz.regler(store, "person.demandeur_1", "3e", tables=False)
+    serie = {"vues": []}
+    themes = Counter(qz._tirer(store, "person.demandeur_1", serie, 0.0)["theme"] for _ in range(1200))
+    assert {"Maths", "Français", "Anglais", "Espagnol", "Histoire", "Géographie", "Sciences", "EMC"} <= set(themes)
+    # Sans pondération, l'anglais et l'espagnol feraient plus des deux tiers des tirages.
+    assert themes["Anglais"] + themes["Espagnol"] < 0.45 * 1200
+    assert themes["Histoire"] > 0.08 * 1200
+
+
+def test_tables_un_a_dix_des_le_cm1():
+    from custom_components.pc_parental import questions as qz
+
+    ids = {i for i, _, _ in qz._generees("cm1")}
+    assert {f"x{a}x{b}" for a in range(1, 11) for b in range(1, 11)} <= ids
 
 
 def test_mode_par_bonne():
