@@ -485,6 +485,7 @@
   "verrou_ecran.questions_bouton": "Gagner du temps avec des questions",
   "verrou_ecran.questions_aide_immediat": "{n} bonnes réponses = {min} min en plus.",
   "verrou_ecran.questions_aide_avance": "{n} bonnes réponses = réouverture {min} min plus tôt.",
+  "verrou_ecran.questions_aide_par_bonne": "Chaque bonne réponse = réouverture {min} min plus tôt.",
   "verrou_ecran.questions_titre": "Questions bonus",
   "verrou_ecran.questions_progres": "Bonnes réponses : {n} sur {total} · erreurs : {e} sur {emax}",
   "verrou_ecran.questions_valider": "Valider",

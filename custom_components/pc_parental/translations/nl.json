@@ -2040,7 +2040,7 @@
         },
         "mode": {
           "name": "Modus",
-          "description": "immediat: meteen extra tijd; avance: eerder openen, in de minuten voor het einde van een blokkering."
+          "description": "immediat: meteen extra tijd; avance: eerder weer open, in de minuten voor het einde van een blokkering; par_bonne: elk goed antwoord haalt de heropening naar voren."
         },
         "objectif": {
           "name": "Goede antwoorden",
@@ -2048,7 +2048,7 @@
         },
         "minutes": {
           "name": "Verdiende minuten",
-          "description": "Minuten per gewonnen reeks (standaard 10)."
+          "description": "Minuten voor een gewonnen reeks (standaard 10); in modus par_bonne minuten per goed antwoord."
         },
         "max": {
           "name": "Dagmaximum",
@@ -2057,6 +2057,14 @@
         "tables": {
           "name": "Tafels",
           "description": "De tafels van vermenigvuldiging van het niveau toevoegen."
+        },
+        "integree": {
+          "name": "Ingebouwde vragen",
+          "description": "De ingebouwde meerkeuzevragen van het niveau toevoegen."
+        },
+        "revision": {
+          "name": "Eerdere niveaus herhalen",
+          "description": "Ook de vragen van eerdere niveaus van dezelfde cyclus stellen (standaard in 3e en term)."
         }
       }
     },

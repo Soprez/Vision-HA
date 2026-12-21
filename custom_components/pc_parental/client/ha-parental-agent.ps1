@@ -24,7 +24,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-$script:Version           = '1.102.0'
+$script:Version           = '1.104.0'
 $script:Racine            = Split-Path -Parent $ConfigPath
 $script:JournalPath       = Join-Path $script:Racine 'agent.log'
 $script:EtatPath          = Join-Path $script:Racine 'etat.json'
@@ -1061,6 +1061,8 @@ function Get-TextesVerrou {
                      'demander_aide', 'motif_indice', 'envoyer', 'envoyee', 'attente', 'redemander', 'ouvrir_titre', 'ouvrir_aide',
                      # 1.102.0 : questions bonus (Home Assistant 2.5.12.43, docs/questions.md).
                      'questions_bouton', 'questions_aide_immediat', 'questions_aide_avance', 'questions_titre', 'questions_progres',
+                     # 1.104.0 : QCM, images, mode « par_bonne » (Home Assistant 2.5.12.46).
+                     'questions_aide_par_bonne',
                      'questions_valider', 'questions_juste', 'questions_faux', 'questions_attente', 'questions_injoignable',
                      'questions_indice',
                      'code_indice', 'ouvrir_bouton', 'son_coupe', 'theme', 'fermer', 'ctrl', 'protege', 'taches')) {
@@ -2527,8 +2529,13 @@ $xamlPrincipale = @"
             <TextBlock x:Name="QuestionsTitre" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" VerticalAlignment="Center"/>
           </DockPanel>
           <TextBlock x:Name="QProgres" FontSize="18" Foreground="{DynamicResource Texte2}"/>
-          <TextBlock x:Name="QTexte" FontSize="54" FontWeight="SemiBold" Foreground="{DynamicResource Or}" TextAlignment="Center" TextWrapping="Wrap" Margin="0,26,0,22"/>
-          <Grid Margin="0,0,0,14">
+          <TextBlock x:Name="QTheme" FontSize="16" Foreground="{DynamicResource Texte3}" HorizontalAlignment="Center" Margin="0,18,0,0" Visibility="Collapsed"/>
+          <TextBlock x:Name="QTexte" FontSize="54" FontWeight="SemiBold" Foreground="{DynamicResource Or}" TextAlignment="Center" TextWrapping="Wrap" Margin="0,18,0,18"/>
+          <Border x:Name="QCadreImage" Visibility="Collapsed" CornerRadius="12" Background="#FFFAF8F2" HorizontalAlignment="Center" Margin="0,0,0,18" Padding="6">
+            <Image x:Name="QImage" MaxHeight="260" MaxWidth="560" Stretch="Uniform"/>
+          </Border>
+          <UniformGrid x:Name="QChoix" Columns="2" Visibility="Collapsed" Margin="0,0,0,10"/>
+          <Grid x:Name="QSaisie" Margin="0,0,0,14">
             <TextBox x:Name="QReponse" FontSize="28" Padding="14,10" MaxLength="80" HorizontalContentAlignment="Center" Background="{DynamicResource Fond}" Foreground="{DynamicResource Texte}" BorderBrush="{DynamicResource Ligne}" CaretBrush="{DynamicResource Or}"/>
             <TextBlock x:Name="QIndice" FontSize="22" Margin="0,14,0,0" HorizontalAlignment="Center" Foreground="{DynamicResource Texte3}" IsHitTestVisible="False"/>
           </Grid>
@@ -2658,7 +2665,7 @@ function Textes {
     $f.FindName('QValiderTexte').Text = Txt 'verrou_ecran.questions_valider'
     $f.FindName('QIndice').Text = Txt 'verrou_ecran.questions_indice'
     if ($null -ne $q) {
-        $cleAide = $(if ([string](Prop $q 'mode' '') -eq 'avance') { 'verrou_ecran.questions_aide_avance' } else { 'verrou_ecran.questions_aide_immediat' })
+        $cleAide = 'verrou_ecran.questions_aide_' + $(if (@('avance', 'par_bonne') -contains [string](Prop $q 'mode' '')) { [string]$q.mode } else { 'immediat' })
         $f.FindName('QuestionsAide').Text = Txt $cleAide @{ n = [int](Prop $q 'objectif' 10); min = [int](Prop $q 'minutes' 10) }
     }
     $voir = $(if ($null -ne $q -and [bool](Prop $q 'possible' $false)) { 'Visible' } else { 'Collapsed' })
@@ -2782,7 +2789,7 @@ function QDeposer([hashtable]$corps) {
         Set-Content -Path (Join-Path $Dossier ('question-{0}.json' -f $t)) -Value ($corps | ConvertTo-Json -Compress) -Encoding UTF8
         $script:QAttendu = $t; $script:QDepuis = Get-Date
         $f = $script:Principale
-        $f.FindName('QValider').IsEnabled = $false
+        $f.FindName('QValider').IsEnabled = $false; $f.FindName('QChoix').IsEnabled = $false
         $f.FindName('QRetour').Foreground = $f.Resources['Texte2']
         if ($corps['op'] -ne 'repondre') { $f.FindName('QRetour').Text = Txt 'verrou_ecran.questions_attente' }
     } catch { }
@@ -2791,8 +2798,50 @@ function QOuvrir {
     $f = $script:Principale
     $script:QFini = $false; $script:QJeton = ''
     $f.FindName('QTexte').Text = ''; $f.FindName('QProgres').Text = ''; $f.FindName('QReponse').Text = ''
+    QMontrer $null
     $f.FindName('Questions').Visibility = 'Visible'
     QDeposer @{ op = 'commencer' }
+}
+function QChoisir([string]$choix) {
+    if (-not $choix -or -not $script:QJeton -or $script:QAttendu) { return }
+    QDeposer @{ op = 'repondre'; jeton = $script:QJeton; reponse = $choix }
+}
+function QMontrer($q) {
+    # 1.104.0 : une question de calcul (« 7 × 8 = ? ») se tape ; un QCM se choisit par boutons ; une image l'illustre.
+    $f = $script:Principale
+    $theme = [string](Prop $q 'theme' '')
+    $f.FindName('QTheme').Text = $theme
+    $f.FindName('QTheme').Visibility = $(if ($theme) { 'Visible' } else { 'Collapsed' })
+    $cadre = $f.FindName('QCadreImage'); $cadre.Visibility = 'Collapsed'; $f.FindName('QImage').Source = $null
+    $b64 = [string](Prop $q 'image' '')
+    if ($b64) {
+        try {
+            $flux = New-Object System.IO.MemoryStream(, [Convert]::FromBase64String($b64))
+            $bi = New-Object System.Windows.Media.Imaging.BitmapImage
+            $bi.BeginInit(); $bi.CacheOption = 'OnLoad'; $bi.StreamSource = $flux; $bi.EndInit(); $bi.Freeze()
+            $f.FindName('QImage').Source = $bi; $cadre.Visibility = 'Visible'
+        } catch { }
+    }
+    $grille = $f.FindName('QChoix'); $grille.Children.Clear()
+    $choix = @(Prop $q 'choix' @() | Where-Object { [string]$_ })
+    if ($choix.Count -gt 0) {
+        $grille.Columns = $(if ($choix.Count -le 2 -or (@($choix | Where-Object { ([string]$_).Length -gt 26 }).Count -gt 0)) { 1 } else { 2 })
+        foreach ($c in $choix) {
+            $b = New-Object System.Windows.Controls.Button
+            $b.Style = $f.Resources['Bouton2']; $b.MinHeight = 58; $b.Margin = '6'; $b.FontSize = 22; $b.Tag = [string]$c
+            $t = New-Object System.Windows.Controls.TextBlock
+            $t.Text = [string]$c; $t.TextWrapping = 'Wrap'; $t.TextAlignment = 'Center'; $t.Margin = '16,8'
+            $b.Content = $t
+            $b.Add_Click({ param($s, $e) QChoisir ([string]$s.Tag) })
+            $grille.Children.Add($b) | Out-Null
+        }
+        $grille.Visibility = 'Visible'; $grille.IsEnabled = $true
+        $f.FindName('QSaisie').Visibility = 'Collapsed'; $f.FindName('QValider').Visibility = 'Collapsed'
+        [void]$grille.Children[0].Focus()
+    } else {
+        $grille.Visibility = 'Collapsed'
+        $f.FindName('QSaisie').Visibility = 'Visible'; $f.FindName('QValider').Visibility = 'Visible'
+    }
 }
 function QValider {
     $f = $script:Principale
@@ -2809,13 +2858,13 @@ function QTour {
         if (((Get-Date) - $script:QDepuis).TotalSeconds -gt 20) {
             $script:QAttendu = ''
             $f.FindName('QRetour').Text = Txt 'verrou_ecran.questions_injoignable'
-            $f.FindName('QValider').IsEnabled = [bool]$script:QJeton
+            $f.FindName('QValider').IsEnabled = [bool]$script:QJeton; $f.FindName('QChoix').IsEnabled = [bool]$script:QJeton
         }
         return
     }
     $script:QAttendu = ''
     $retour = $f.FindName('QRetour')
-    if ([bool](Prop $r 'reseau' $false)) { $retour.Text = Txt 'verrou_ecran.questions_injoignable'; $f.FindName('QValider').IsEnabled = [bool]$script:QJeton; return }
+    if ([bool](Prop $r 'reseau' $false)) { $retour.Text = Txt 'verrou_ecran.questions_injoignable'; $f.FindName('QValider').IsEnabled = [bool]$script:QJeton; $f.FindName('QChoix').IsEnabled = [bool]$script:QJeton; return }
     $x = Prop $r 'r' $null
     $erreur = [string](Prop $x 'error' '')
     if ($erreur -eq 'jeton') { QDeposer @{ op = 'commencer' }; return }
@@ -2829,15 +2878,23 @@ function QTour {
     $q = Prop $s 'question' $null
     if ($null -ne $q -and -not [string](Prop $x 'fin' '') -and -not $erreur) {
         $script:QJeton = [string](Prop $q 'jeton' '')
-        $f.FindName('QTexte').Text = ([string](Prop $q 'texte' '')) + ' = ?'
-        $f.FindName('QProgres').Text = Txt 'verrou_ecran.questions_progres' @{ n = [int](Prop $s 'bonnes' 0); total = [int](Prop $s 'objectif' 10); e = [int](Prop $s 'erreurs' 0); emax = [int](Prop $s 'erreurs_max' 3) }
+        $enonce = [string](Prop $q 'texte' '')
+        # Un calcul (« 7 × 8 ») reçoit « = ? » ; une phrase reste telle quelle, en plus petit si elle est longue.
+        if ($enonce -match '^[\s\d+\-\u2212\u00d7x*\u00f7/:().,]+$') { $enonce += ' = ?' }
+        $f.FindName('QTexte').Text = $enonce
+        $f.FindName('QTexte').FontSize = $(if ($enonce.Length -le 18) { 54 } elseif ($enonce.Length -le 60) { 32 } else { 26 })
+        $progres = [string](Prop $s 'progres' '')
+        if (-not $progres) { $progres = Txt 'verrou_ecran.questions_progres' @{ n = [int](Prop $s 'bonnes' 0); total = [int](Prop $s 'objectif' 10); e = [int](Prop $s 'erreurs' 0); emax = [int](Prop $s 'erreurs_max' 3) } }
+        $f.FindName('QProgres').Text = $progres
+        QMontrer $q
         $f.FindName('QReponse').Text = ''; $f.FindName('QReponse').IsEnabled = $true; $f.FindName('QValider').IsEnabled = $true
-        [void]$f.FindName('QReponse').Focus()
+        if ($f.FindName('QSaisie').Visibility -eq 'Visible') { [void]$f.FindName('QReponse').Focus() }
     } elseif ($erreur -eq 'trop_vite') {
-        $f.FindName('QValider').IsEnabled = $true
+        $f.FindName('QValider').IsEnabled = $true; $f.FindName('QChoix').IsEnabled = $true
     } else {
         # Série finie (gagnée, perdue) ou refusée : plus de question.
         $script:QJeton = ''; $script:QFini = $true
+        QMontrer $null; $f.FindName('QChoix').Visibility = 'Collapsed'
         $f.FindName('QTexte').Text = ''; $f.FindName('QReponse').IsEnabled = $false; $f.FindName('QValider').IsEnabled = $false
         if ([string](Prop $x 'fin' '') -eq 'gagne') { $couleur = 'Vert' }
     }

@@ -5,6 +5,7 @@
     <string name="qz_bouton_court">Questions</string>
     <string name="qz_titre">Gagner du temps</string>
     <string name="qz_regle">%1$d bonnes réponses = %2$d min</string>
+    <string name="qz_regle_par_bonne">Chaque bonne réponse = réouverture %1$d min plus tôt</string>
     <string name="qz_commencer">Commencer</string>
     <string name="qz_valider">Valider</string>
     <string name="qz_fermer">Fermer</string>

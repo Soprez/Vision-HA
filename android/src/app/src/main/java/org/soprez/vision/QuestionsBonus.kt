@@ -13,7 +13,9 @@ object QuestionsBonus {
     const val CHEMIN = "/api/pc_parental/questions"
 
     /** Le bloc `questions` du relevé : null quand Home Assistant n'a rien à proposer à cet appareil. */
-    class Bloc(val mode: String, val objectif: Int, val minutes: Int, val reste: Int, val possible: Boolean, val raison: String)
+    class Bloc(val mode: String, val objectif: Int, val minutes: Int, val reste: Int, val possible: Boolean, val raison: String,
+               /** Mode « par_bonne » (1.100.0) : l'heure de réouverture visée, en secondes UNIX (0 : inconnue). */
+               val reouverture: Long = 0L)
 
     fun lire(o: JSONObject?): Bloc? {
         if (o == null) return null
@@ -24,6 +26,7 @@ object QuestionsBonus {
             reste = o.optInt("reste", 0).coerceAtLeast(0),
             possible = o.optBoolean("possible", false),
             raison = o.optString("raison", ""),
+            reouverture = o.optDouble("reouverture", 0.0).toLong(),
         )
     }
 
@@ -44,16 +47,40 @@ object QuestionsBonus {
         return t.isNotEmpty() && t.any { it.isDigit() } && calcul.matches(t)
     }
 
-    /** La question suivante d'une série (`serie.question`), ou null. */
-    class Question(val jeton: String, val texte: String)
-    class Serie(val bonnes: Int, val erreurs: Int, val objectif: Int, val erreursMax: Int, val question: Question?)
+    /**
+     * La question suivante d'une série (`serie.question`), ou null. 1.100.0 : [choix] (un QCM : on répond par un
+     * bouton, pratique à la télécommande), [image] (PNG ou JPEG en base64) et [theme] (« Maths »).
+     */
+    class Question(val jeton: String, val texte: String, val choix: List<String> = emptyList(), val image: String = "",
+                   val theme: String = "")
+    /** [objectif] 0 : mode « par_bonne », pas de nombre à atteindre ; [progres] : la ligne de Home Assistant, déjà traduite. */
+    class Serie(val bonnes: Int, val erreurs: Int, val objectif: Int, val erreursMax: Int, val question: Question?,
+                val progres: String = "")
 
     fun serie(o: JSONObject?): Serie? {
         if (o == null) return null
-        val q = o.optJSONObject("question")?.let { Question(it.optString("jeton"), it.optString("texte")) }
-            ?.takeIf { it.jeton.isNotEmpty() && it.texte.isNotEmpty() }
-        return Serie(o.optInt("bonnes", 0), o.optInt("erreurs", 0), o.optInt("objectif", 10).coerceAtLeast(1),
-            o.optInt("erreurs_max", 3).coerceAtLeast(1), q)
+        val q = o.optJSONObject("question")?.let { j ->
+            val choix = j.optJSONArray("choix")?.let { a -> (0 until a.length()).map { a.optString(it) }.filter { it.isNotEmpty() } } ?: emptyList()
+            Question(j.optString("jeton"), j.optString("texte"), choix, j.optString("image"), j.optString("theme"))
+        }?.takeIf { it.jeton.isNotEmpty() && it.texte.isNotEmpty() }
+        return Serie(o.optInt("bonnes", 0), o.optInt("erreurs", 0), o.optInt("objectif", 10).coerceAtLeast(0),
+            o.optInt("erreurs_max", 3).coerceAtLeast(1), q, o.optString("progres"))
+    }
+
+    /** L'image d'une question, décodée (null si absente ou illisible). */
+    fun image(base64: String): android.graphics.Bitmap? {
+        if (base64.isEmpty()) return null
+        return try {
+            val octets = android.util.Base64.decode(base64, android.util.Base64.DEFAULT)
+            android.graphics.BitmapFactory.decodeByteArray(octets, 0, octets.size)
+        } catch (e: Exception) { null }
+    }
+
+    /** Taille du texte de la question : grand pour un calcul, plus petit pour une phrase longue. */
+    fun tailleTexte(texte: String): Float = when {
+        texte.length <= 18 -> 34f
+        texte.length <= 60 -> 24f
+        else -> 20f
     }
 
     /** Une erreur pour laquelle la question reste posée (on peut réessayer sans relancer la série). */

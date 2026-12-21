@@ -2040,7 +2040,7 @@
         },
         "mode": {
           "name": "Mode",
-          "description": "immediat: extra time right away; avance: reopen early, in the minutes before a block ends."
+          "description": "immediat: extra time right away; avance: reopen early, in the minutes before a block ends; par_bonne: each correct answer brings the reopening forward."
         },
         "objectif": {
           "name": "Correct answers",
@@ -2048,7 +2048,7 @@
         },
         "minutes": {
           "name": "Minutes earned",
-          "description": "Minutes given by a won round (10 by default)."
+          "description": "Minutes given by a won round (10 by default); in par_bonne mode, minutes per correct answer."
         },
         "max": {
           "name": "Daily maximum",
@@ -2057,6 +2057,14 @@
         "tables": {
           "name": "Multiplication tables",
           "description": "Add the multiplication tables of the level."
+        },
+        "integree": {
+          "name": "Built-in questions",
+          "description": "Add the built-in multiple-choice questions of the level."
+        },
+        "revision": {
+          "name": "Review earlier levels",
+          "description": "Also ask the questions of the earlier levels of the same cycle (on by default in 3e and term)."
         }
       }
     },

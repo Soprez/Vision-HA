@@ -1,0 +1,450 @@
+{
+ "niveau": "5e",
+ "source": "Banque intégrée de Vision, programmes du collège (France)",
+ "questions": [
+  {
+   "id": "01",
+   "theme": "Maths",
+   "q": "(−3) + (−5) = ?",
+   "r": "−8",
+   "faux": [
+    "8",
+    "−2",
+    "2"
+   ]
+  },
+  {
+   "id": "02",
+   "theme": "Maths",
+   "q": "7 − 10 = ?",
+   "r": "−3",
+   "faux": [
+    "3",
+    "−17",
+    "17"
+   ]
+  },
+  {
+   "id": "03",
+   "theme": "Maths",
+   "q": "Combien fait 2 + 3 × 4 ?",
+   "r": "14",
+   "faux": [
+    "20",
+    "24",
+    "9"
+   ]
+  },
+  {
+   "id": "04",
+   "theme": "Maths",
+   "q": "Quelle est la somme des angles d'un triangle ?",
+   "r": "180°",
+   "faux": [
+    "90°",
+    "360°",
+    "270°"
+   ]
+  },
+  {
+   "id": "05",
+   "theme": "Maths",
+   "q": "Quelle est la mesure de l'angle marqué « ? » ?",
+   "r": "60°",
+   "faux": [
+    "50°",
+    "70°",
+    "80°"
+   ],
+   "img": "5e-a.png"
+  },
+  {
+   "id": "06",
+   "theme": "Maths",
+   "q": "Simplifie la fraction 12/18.",
+   "r": "2/3",
+   "faux": [
+    "3/4",
+    "1/2",
+    "3/2"
+   ]
+  },
+  {
+   "id": "07",
+   "theme": "Maths",
+   "q": "Combien font 25 % de 80 ?",
+   "r": "20",
+   "faux": [
+    "25",
+    "40",
+    "16"
+   ]
+  },
+  {
+   "id": "08",
+   "theme": "Maths",
+   "q": "Développe 3(x + 2).",
+   "r": "3x + 6",
+   "faux": [
+    "3x + 2",
+    "x + 6",
+    "5x"
+   ]
+  },
+  {
+   "id": "09",
+   "theme": "Maths",
+   "q": "Comment s'appelle ce quadrilatère ?",
+   "r": "Un parallélogramme",
+   "faux": [
+    "Un trapèze",
+    "Un losange",
+    "Un rectangle"
+   ],
+   "img": "5e-b.png"
+  },
+  {
+   "id": "10",
+   "theme": "Maths",
+   "q": "Une symétrie centrale fait tourner une figure de…",
+   "r": "180°",
+   "faux": [
+    "90°",
+    "360°",
+    "45°"
+   ]
+  },
+  {
+   "id": "11",
+   "theme": "Maths",
+   "q": "Quel est le volume d'un pavé de 2 cm × 3 cm × 4 cm ?",
+   "r": "24 cm³",
+   "faux": [
+    "9 cm³",
+    "24 cm²",
+    "12 cm³"
+   ]
+  },
+  {
+   "id": "12",
+   "theme": "Maths",
+   "q": "Une voiture parcourt 120 km en 2 h. Quelle est sa vitesse moyenne ?",
+   "r": "60 km/h",
+   "faux": [
+    "240 km/h",
+    "120 km/h",
+    "30 km/h"
+   ]
+  },
+  {
+   "id": "13",
+   "theme": "Maths",
+   "q": "D'après le diagramme, quel mois a été le plus pluvieux ?",
+   "r": "Mars",
+   "faux": [
+    "Janvier",
+    "Février",
+    "Avril"
+   ],
+   "img": "5e-c.png"
+  },
+  {
+   "id": "14",
+   "theme": "Maths",
+   "q": "Lequel de ces nombres est premier ?",
+   "r": "13",
+   "faux": [
+    "15",
+    "21",
+    "27"
+   ]
+  },
+  {
+   "id": "15",
+   "theme": "Maths",
+   "q": "3 cahiers coûtent 6 €. Combien coûtent 5 cahiers ?",
+   "r": "10 €",
+   "faux": [
+    "8 €",
+    "11 €",
+    "12 €"
+   ]
+  },
+  {
+   "id": "16",
+   "theme": "Français",
+   "q": "Conjugue « aller » au passé simple avec « il ».",
+   "r": "alla",
+   "faux": [
+    "allait",
+    "allit",
+    "irait"
+   ]
+  },
+  {
+   "id": "17",
+   "theme": "Français",
+   "q": "« Il est fort comme un bœuf » : quelle figure de style ?",
+   "r": "Une comparaison",
+   "faux": [
+    "Une métaphore",
+    "Une personnification",
+    "Une antithèse"
+   ]
+  },
+  {
+   "id": "18",
+   "theme": "Français",
+   "q": "Dans « Le roi lui parla », « lui » est…",
+   "r": "COI",
+   "faux": [
+    "COD",
+    "Sujet",
+    "Complément circonstanciel"
+   ]
+  },
+  {
+   "id": "19",
+   "theme": "Français",
+   "q": "Quel est le féminin de « acteur » ?",
+   "r": "actrice",
+   "faux": [
+    "acteuse",
+    "acteure",
+    "actresse"
+   ]
+  },
+  {
+   "id": "20",
+   "theme": "Français",
+   "q": "« Nous partirons demain » : à quel temps est le verbe ?",
+   "r": "Futur simple",
+   "faux": [
+    "Conditionnel présent",
+    "Passé simple",
+    "Imparfait"
+   ]
+  },
+  {
+   "id": "21",
+   "theme": "Français",
+   "q": "Les chevaliers de la Table ronde servent le roi…",
+   "r": "Arthur",
+   "faux": [
+    "Charlemagne",
+    "Louis IX",
+    "Clovis"
+   ]
+  },
+  {
+   "id": "22",
+   "theme": "Français",
+   "q": "Qu'est-ce qu'un fabliau ?",
+   "r": "Un court récit comique du Moyen Âge",
+   "faux": [
+    "Un long poème épique",
+    "Une tragédie",
+    "Un roman de science-fiction"
+   ]
+  },
+  {
+   "id": "23",
+   "theme": "Français",
+   "q": "Quel mot se prononce comme « vert » ?",
+   "r": "verre",
+   "faux": [
+    "vent",
+    "voir",
+    "vrai"
+   ]
+  },
+  {
+   "id": "24",
+   "theme": "Français",
+   "q": "« parce que » est…",
+   "r": "Une conjonction de subordination",
+   "faux": [
+    "Une préposition",
+    "Un adverbe",
+    "Un pronom"
+   ]
+  },
+  {
+   "id": "25",
+   "theme": "Histoire",
+   "q": "En quelle année Charlemagne est-il couronné empereur ?",
+   "r": "800",
+   "faux": [
+    "1066",
+    "987",
+    "476"
+   ]
+  },
+  {
+   "id": "26",
+   "theme": "Histoire",
+   "q": "Comment s'appelle celui qui reçoit un fief de son seigneur ?",
+   "r": "Un vassal",
+   "faux": [
+    "Un serf",
+    "Un moine",
+    "Un bourgeois"
+   ]
+  },
+  {
+   "id": "27",
+   "theme": "Histoire",
+   "q": "En 1492, Christophe Colomb atteint…",
+   "r": "l'Amérique",
+   "faux": [
+    "l'Inde",
+    "la Chine",
+    "l'Australie"
+   ]
+  },
+  {
+   "id": "28",
+   "theme": "Histoire",
+   "q": "En 1066, la bataille d'Hastings permet à Guillaume de conquérir…",
+   "r": "l'Angleterre",
+   "faux": [
+    "l'Espagne",
+    "l'Italie",
+    "l'Irlande"
+   ]
+  },
+  {
+   "id": "29",
+   "theme": "Histoire",
+   "q": "Comment s'appelle le livre sacré de l'islam ?",
+   "r": "Le Coran",
+   "faux": [
+    "La Bible",
+    "La Torah",
+    "Les Védas"
+   ]
+  },
+  {
+   "id": "30",
+   "theme": "Géographie",
+   "q": "Quel continent compte le plus d'habitants ?",
+   "r": "L'Asie",
+   "faux": [
+    "L'Afrique",
+    "L'Europe",
+    "L'Amérique"
+   ]
+  },
+  {
+   "id": "31",
+   "theme": "Sciences",
+   "q": "Quel gaz les plantes rejettent-elles à la lumière ?",
+   "r": "Le dioxygène",
+   "faux": [
+    "Le dioxyde de carbone",
+    "L'azote",
+    "L'hydrogène"
+   ]
+  },
+  {
+   "id": "32",
+   "theme": "Sciences",
+   "q": "Comment les deux lampes sont-elles branchées ?",
+   "r": "En série",
+   "faux": [
+    "En dérivation",
+    "Elles ne sont pas reliées",
+    "En court-circuit"
+   ],
+   "img": "5e-d.png"
+  },
+  {
+   "id": "33",
+   "theme": "Sciences",
+   "q": "Quelle est l'unité de la tension électrique ?",
+   "r": "Le volt",
+   "faux": [
+    "L'ampère",
+    "Le watt",
+    "L'ohm"
+   ]
+  },
+  {
+   "id": "34",
+   "theme": "Sciences",
+   "q": "Quel organe permet les échanges de gaz lors de la respiration ?",
+   "r": "Les poumons",
+   "faux": [
+    "Le cœur",
+    "L'estomac",
+    "Les reins"
+   ]
+  },
+  {
+   "id": "35",
+   "theme": "Sciences",
+   "q": "De l'eau salée où l'on ne voit plus le sel est un mélange…",
+   "r": "homogène",
+   "faux": [
+    "hétérogène",
+    "gazeux",
+    "solide"
+   ]
+  },
+  {
+   "id": "36",
+   "theme": "Anglais",
+   "q": "Quel est le prétérit de « go » ?",
+   "r": "went",
+   "faux": [
+    "goed",
+    "gone",
+    "going"
+   ]
+  },
+  {
+   "id": "37",
+   "theme": "Anglais",
+   "q": "Comment dit-on « il fait beau, il y a du soleil » ?",
+   "r": "It's sunny",
+   "faux": [
+    "It's raining",
+    "It's cold",
+    "It's snowing"
+   ]
+  },
+  {
+   "id": "38",
+   "theme": "Anglais",
+   "q": "Complète : « There ___ two cats in the garden. »",
+   "r": "are",
+   "faux": [
+    "is",
+    "am",
+    "be"
+   ]
+  },
+  {
+   "id": "39",
+   "theme": "Anglais",
+   "q": "Comment dit-on « hier » en anglais ?",
+   "r": "yesterday",
+   "faux": [
+    "tomorrow",
+    "today",
+    "tonight"
+   ]
+  },
+  {
+   "id": "40",
+   "theme": "Anglais",
+   "q": "Quel est le comparatif de « big » ?",
+   "r": "bigger",
+   "faux": [
+    "more big",
+    "biggest",
+    "biger"
+   ]
+  }
+ ]
+}

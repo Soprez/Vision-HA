@@ -108,10 +108,10 @@ def test_banque_saisie_csv():
     qz.regler(store, "person.demandeur_1", "cm2", tables=False)
     qid = qz.ajouter(store, "Capitale de l'Italie ?", ["Rome"], ["cm2"])
     qz.ajouter(store, "Pluriel de cheval ?", "chevaux", personnes=["person.demandeur_2"])
-    assert [q[0] for q in qz.reserve(store, "person.demandeur_1")] == [qid]
+    assert [q["id"] for q in qz.reserve(store, "person.demandeur_1")] == [qid]  # cm2 : pas de banque intégrée
     assert qz.normaliser(" RÔME ") == qz.normaliser("rome") and qz.normaliser("2,5") == "2.5"
     texte = qz.exporter(store)
-    assert texte.splitlines()[0] == "niveaux;personnes;question;reponses"
+    assert texte.splitlines()[0] == "niveaux;personnes;question;reponses;faux;image;theme"
     autre = SimpleNamespace()
     assert qz.importer(autre, texte + "licence;;Faux niveau;x\n;;Sans cible;y\n") == (2, [4, 5])
     assert len(qz.donnees(autre)["banque"]) == 2
@@ -224,3 +224,174 @@ def test_bloc_du_releve():
     assert b["mode"] == "immediat" and b["reste"] == 30
     # La personne n'a aucun appareil (store.pcs vide) : rien à gagner.
     assert b["possible"] is False and b["raison"] == "aucun_appareil"
+
+
+# ------------------------------------------------------------------ 2.5.12.46 : QCM, images, banque intégrée, « par_bonne »
+
+
+def test_banque_integree_et_revision():
+    from custom_components.pc_parental import questions as qz
+
+    qz.charger_integree()
+    for niveau in ("6e", "5e", "4e", "3e"):
+        banque = qz.integree(niveau)
+        assert len(banque) >= 30, niveau
+        for q in banque:
+            # La bonne réponse n'est jamais parmi les mauvais choix, et chaque image citée existe.
+            assert q["reponses"][0] not in q["faux"] and len(q["faux"]) >= 2
+            assert not q["image"] or qz.image(q["image"]), q["image"]
+    assert qz.niveaux_vus("3e", True) == ["6e", "5e", "4e", "3e"]
+    assert qz.niveaux_vus("5e", False) == ["5e"]
+    store = SimpleNamespace()
+    qz.regler(store, "person.demandeur_1", "3e")
+    assert qz.reglage(store, "person.demandeur_1")["revision"] is True  # révision par défaut en 3e
+    ids = {q["id"] for q in qz.reserve(store, "person.demandeur_1")}
+    assert any(i.startswith("i-6e-") for i in ids) and any(i.startswith("i-3e-") for i in ids)
+    qz.regler(store, "person.demandeur_1", "6e", integree=False, tables=False)
+    assert qz.reglage(store, "person.demandeur_1")["revision"] is False
+    assert qz.reserve(store, "person.demandeur_1") == []
+    # Les noms d'images sont neutres : jamais la réponse dans le nom.
+    assert all(qz.NOM_IMAGE.match(n) for n in qz._IMAGES)
+
+
+def test_qcm_et_image_sans_reponse_envoyee():
+    from custom_components.pc_parental import questions as qz
+
+    qz.charger_integree()
+    store = SimpleNamespace()
+    qz.regler(store, "person.demandeur_1", "6e", tables=False)
+    qid = qz.ajouter(store, "Capitale de l'Italie ?", "Rome", ["6e"], faux="Milan|Naples|rome", image="6e-a.png",
+                     theme="Géographie")
+    fiche = next(q for q in qz.donnees(store)["banque"] if q["id"] == qid)
+    assert fiche["faux"] == ["Milan", "Naples"]  # « rome » = la bonne réponse, écartée
+    with pytest.raises(ValueError):
+        qz.ajouter(store, "Q ?", "a", ["6e"], image="../secret.png")
+    vu_image = vu_choix = False
+    t = 1000.0
+    for _ in range(40):
+        serie = qz.commencer(store, "person.demandeur_1", t, JOUR, None)
+        vue = qz.public(serie, 10)["question"]
+        assert "attendu" not in vue and "reponses" not in vue
+        q = qz.donnees(store)["suivi"]["person.demandeur_1"]["serie"]["question"]
+        assert vue.get("choix") and q["attendu"][0] in vue["choix"]
+        vu_choix = True
+        if vue.get("image"):
+            vu_image = True
+            assert vue["image_type"] == "png" and len(vue["image"]) > 100
+        t += 3
+        qz.repondre(store, "person.demandeur_1", q["jeton"], q["attendu"][0], t, JOUR)
+        qz.donnees(store)["suivi"]["person.demandeur_1"].pop("serie", None)
+    assert vu_choix and vu_image
+    # CSV : colonnes faux, image, thème ; l'ancien format (4 colonnes) passe encore.
+    texte = qz.exporter(store)
+    assert texte.splitlines()[0] == "niveaux;personnes;question;reponses;faux;image;theme"
+    assert "Milan|Naples;6e-a.png;Géographie" in texte
+    assert qz.importer(store, "cm2;;Combien de pattes a une araignée ?;8")[0] == 1
+    assert qz.importer(store, "cm2;;Combien de pattes a un insecte ?;6;4|8;;Sciences")[0] == 1
+
+
+def test_tables_ne_noient_pas_la_banque():
+    from custom_components.pc_parental import questions as qz
+
+    qz.charger_integree()
+    store = SimpleNamespace()
+    qz.regler(store, "person.demandeur_1", "6e")
+    serie = {"vues": []}
+    tables = sum(qz._tirer(store, "person.demandeur_1", serie, 0.0)["id"].startswith("x") for _ in range(400))
+    assert 40 < tables < 170  # environ un quart
+
+
+def test_mode_par_bonne():
+    from custom_components.pc_parental import questions as qz
+
+    moment = datetime(2026, 12, 21, 13, 5)
+    maintenant = 10_000.0
+
+    class Magasin:
+        def planning_locked(self, pc, m):
+            return pc["ferme"]
+
+        def next_change(self, pc, m):
+            return m + timedelta(minutes=pc["fin_dans"])
+
+    loin = [{"id": "a", "ferme": False, "fin_dans": 0, "override": {"mode": "locked", "until": maintenant + 55 * 60}}]
+    assert qz.possible(Magasin(), loin, "par_bonne", 1, moment, maintenant) == (None, loin)
+    assert qz.fin_coupure(Magasin(), loin[0], moment, maintenant) == maintenant + 55 * 60
+    plage = [{"id": "b", "ferme": True, "fin_dans": 120}]
+    assert qz.fin_coupure(Magasin(), plage[0], moment, maintenant) == maintenant + 7200
+    sans_fin = [{"id": "c", "ferme": False, "fin_dans": 0, "override": {"mode": "locked", "until": 0}}]
+    assert qz.possible(Magasin(), sans_fin, "par_bonne", 1, moment, maintenant)[0] == "hors_creneau_par_bonne"
+    ouvert = [{"id": "d", "ferme": False, "fin_dans": 0}]
+    assert qz.possible(Magasin(), ouvert, "par_bonne", 1, moment, maintenant)[0] == "hors_creneau_par_bonne"
+
+    store = SimpleNamespace()
+    qz.regler(store, "person.demandeur_1", "cm2", "par_bonne", minutes=2, plafond=60, integree=False)
+    fin = maintenant + 55 * 60
+    assert qz.crediter(store, "person.demandeur_1", JOUR, fin) == 2
+    assert qz.crediter(store, "person.demandeur_1", JOUR, fin + 30) == 4  # même coupure (à la minute près)
+    assert qz.credit(store, "person.demandeur_1", fin) == 4
+    assert qz.crediter(store, "person.demandeur_1", JOUR, fin + 3600) == 2  # autre coupure : on repart de zéro
+    assert qz.reste(store, "person.demandeur_1", JOUR) == 54
+    # Pas d'objectif en mode « par_bonne » : la série continue tant qu'on répond juste.
+    t = 1000.0
+    qz.commencer(store, "person.demandeur_1", t, JOUR, None)
+    for _ in range(15):
+        t += 3
+        q = qz.donnees(store)["suivi"]["person.demandeur_1"]["serie"]["question"]
+        res = qz.repondre(store, "person.demandeur_1", q["jeton"], q["attendu"][0], t, JOUR)
+        assert res["juste"] and res["fin"] is None
+
+
+async def test_parcours_par_bonne_et_image(hass, hass_storage, hass_client, monkeypatch):
+    import base64
+
+    from custom_components.pc_parental import questions as qz
+
+    hass_storage[DOMAIN] = {"version": 1, "minor_version": 1, "key": DOMAIN, "data": {
+        "enroll_key": "x" * 16, "enroll_key_v": 2, "roles_migres": True, "pcs": {
+            "e1": _fiche("e1", "PC-LOU", ENFANT["secret"], person="person.lou", platform="windows", type="pc"),
+        }}}
+    hass.states.async_set("person.lou", "home", {"friendly_name": "Lou"})
+    entree = MockConfigEntry(domain=DOMAIN, data={"tableau_voulu": True}, unique_id=DOMAIN, title="Vision")
+    entree.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entree.entry_id)
+    await hass.async_block_till_done()
+    coord = hass.data[DOMAIN][entree.entry_id]
+    client = await hass_client()
+    url, admin = "/api/pc_parental/questions", "/api/pc_parental/questions/admin"
+    auth = {"id": "e1", "secret": ENFANT["secret"]}
+    horloge = [time.time()]
+    monkeypatch.setattr(qz, "maintenant", lambda: horloge[0])
+
+    r = await client.post(admin, json={"op": "regler", "personne": "person.lou", "niveau": "6e", "mode": "par_bonne",
+                                       "minutes": 5, "max": 60})
+    d = await r.json()
+    assert r.status == 200, d
+    assert d["integree"]["6e"] >= 30 and d["personnes"][0]["reglage"]["mode"] == "par_bonne"
+    # Ouvert : rien à avancer.
+    d = await (await client.post(url, json={**auth, "op": "etat"})).json()
+    assert d["possible"] is False and d["raison"] == "hors_creneau_par_bonne"
+    # Fermé par une règle jusqu'à dans 12 min : 3 bonnes réponses de 5 min le rattrapent.
+    pc = coord.store.pcs["e1"]
+    pc["override"] = {"mode": "locked", "until": horloge[0] + 12 * 60}
+    d = await (await client.post(url, json={**auth, "op": "etat"})).json()
+    assert d["possible"] and d["retour"]
+    d = await (await client.post(url, json={**auth, "op": "commencer"})).json()
+    assert d["serie"]["progres"] and d["serie"]["objectif"] == 0
+    for i in range(3):
+        horloge[0] += 3
+        q = qz.donnees(coord.store)["suivi"]["person.lou"]["serie"]["question"]
+        d = await (await client.post(url, json={**auth, "op": "repondre", "jeton": q["jeton"], "reponse": q["attendu"][0]})).json()
+        assert d["juste"], d
+        if i < 2:
+            assert d["fin"] == "" and d["retour"] and d["serie"]["question"]
+    assert d["fin"] == "gagne" and d["minutes"] == 15
+    assert pc["override"]["mode"] == "unlocked"
+    assert qz.credit(coord.store, "person.lou", horloge[0] + 12 * 60) == 0
+    # Une image envoyée depuis le tableau : PNG accepté, nom neutre ; autre chose refusé.
+    png = (qz.DOSSIER_INTEGREE / "images" / "6e-a.png").read_bytes()
+    r = await client.post(admin, json={"op": "image", "donnees": "data:image/png;base64," + base64.b64encode(png).decode()})
+    d = await r.json()
+    assert r.status == 200 and d["nom"].startswith("a-") and d["nom"].endswith(".png") and qz.image(d["nom"])
+    r = await client.post(admin, json={"op": "image", "donnees": base64.b64encode(b"<svg/>").decode()})
+    assert r.status == 400 and (await r.json())["error"] == "image"

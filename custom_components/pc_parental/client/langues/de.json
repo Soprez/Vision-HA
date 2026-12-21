@@ -485,6 +485,7 @@
   "verrou_ecran.questions_bouton": "Zeit mit Fragen gewinnen",
   "verrou_ecran.questions_aide_immediat": "{n} richtige Antworten = {min} Min. mehr.",
   "verrou_ecran.questions_aide_avance": "{n} richtige Antworten = {min} Min. früher offen.",
+  "verrou_ecran.questions_aide_par_bonne": "Jede richtige Antwort = {min} Min. früher wieder offen.",
   "verrou_ecran.questions_titre": "Bonusfragen",
   "verrou_ecran.questions_progres": "Richtig: {n} von {total} · Fehler: {e} von {emax}",
   "verrou_ecran.questions_valider": "Prüfen",

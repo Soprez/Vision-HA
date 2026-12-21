@@ -8,14 +8,22 @@ Appareil (secret de l'appareil, comme les autres vues d'agent) :
 
 Administrateur (compte Home Assistant administrateur) :
     GET  /api/pc_parental/questions/admin                    → banque, réglages, compte du jour, niveaux
-    POST /api/pc_parental/questions/admin  {"op": "regler", "personne", "niveau", "mode", "objectif", "minutes", "max", "tables"}
-                                           {"op": "ajouter", "question", "reponses", "niveaux", "personnes", "id"?}
+    POST /api/pc_parental/questions/admin  {"op": "regler", "personne", "niveau", "mode", "objectif", "minutes", "max", "tables",
+                                            "integree", "revision"}
+                                           {"op": "ajouter", "question", "reponses", "niveaux", "personnes", "id"?,
+                                            "faux", "image", "theme"}
+                                           {"op": "image", "nom", "donnees" (base64 PNG ou JPEG)} → {"nom"}
                                            {"op": "retirer", "id"} · {"op": "activer", "id", "actif"}
                                            {"op": "importer", "csv", "remplacer"} · {"op": "exporter"}
 """
 from __future__ import annotations
 
+import asyncio
+import base64
+import binascii
 import logging
+import math
+from pathlib import Path
 from typing import Any
 
 from aiohttp import web
@@ -31,6 +39,24 @@ _LOGGER = logging.getLogger(__name__)
 URL = "/api/pc_parental/questions"
 URL_ADMIN = "/api/pc_parental/questions/admin"
 EVENEMENT = f"{DOMAIN}_questions"
+
+
+def dossier_images(hass: HomeAssistant) -> Path:
+    """Les images envoyées par l'administrateur (hors du dossier de l'intégration, qu'un déploiement remplace)."""
+    return Path(hass.config.path("pc_parental", "questions_images"))
+
+
+_CHARGE: asyncio.Task | None = None
+
+
+async def assurer_banque(hass: HomeAssistant) -> None:
+    """La banque intégrée et les images, lues une fois hors de la boucle."""
+    global _CHARGE
+    if qz._INTEGREE is not None:
+        return
+    if _CHARGE is None:
+        _CHARGE = hass.async_create_task(hass.async_add_executor_job(qz.charger_integree, dossier_images(hass)))
+    await asyncio.shield(_CHARGE)
 
 
 def _coord(hass: HomeAssistant):
@@ -56,6 +82,13 @@ def _possible(store, personne: str) -> tuple[str | None, list[dict[str, Any]]]:
                        dt_util.now().replace(tzinfo=None), qz.maintenant())
 
 
+def _fin_par_bonne(store, cibles: list[dict[str, Any]]) -> float:
+    """La réouverture la plus proche parmi les appareils fermés de la personne (mode « par_bonne »)."""
+    moment, maintenant = dt_util.now().replace(tzinfo=None), qz.maintenant()
+    fins = [f for pc in cibles if (f := qz.fin_coupure(store, pc, moment, maintenant))]
+    return min(fins) if fins else 0.0
+
+
 def _refus(cle: str, langue: str, **champs: Any) -> str:
     return textes.t(f"qz.{cle}", langue, **champs)
 
@@ -78,16 +111,53 @@ async def donner(hass: HomeAssistant, coord, personne: str) -> tuple[int, float,
     return minutes, fin, None
 
 
+async def avancer(hass: HomeAssistant, coord, personne: str) -> dict[str, Any]:
+    """Mode « par_bonne » : une bonne réponse avance la réouverture ; rouvre les appareils rattrapés.
+
+    Rend {"raison"} (rien avancé), ou {"avance", "reouverture", "minutes", "fin"} (minutes > 0 : appareil rouvert).
+    """
+    store = coord.store
+    raison, cibles = _possible(store, personne)
+    if raison:
+        return {"raison": raison}
+    if qz.reste(store, personne, _jour()) <= 0:
+        return {"raison": "plafond"}
+    fin_ref = _fin_par_bonne(store, cibles)
+    avance = qz.crediter(store, personne, _jour(), fin_ref)
+    maintenant = qz.maintenant()
+    reouverture = fin_ref - avance * 60
+    sortie: dict[str, Any] = {"avance": avance, "reouverture": reouverture, "minutes": 0, "fin": 0.0}
+    if reouverture <= maintenant:
+        moment = dt_util.now().replace(tzinfo=None)
+        fin = 0.0
+        for pc in cibles:
+            f = qz.fin_coupure(store, pc, moment, maintenant)
+            if f and f - avance * 60 <= maintenant:
+                fin = max(fin, store.ajouter_temps(pc, max(1, math.ceil((f - maintenant) / 60))))
+        qz.solder(store, personne)
+        sortie.update(minutes=avance, fin=fin)
+        hass.bus.async_fire(EVENEMENT, {"personne": personne, "minutes": avance, "fin": fin, "mode": "par_bonne"})
+        _LOGGER.info("Vision (questions) : %s rouvre en avance (%s min gagnées).", personne, avance)
+        await coord.async_ecrire(structurel=False)
+    else:
+        await store.async_save()
+    return sortie
+
+
 def pour_releve(store, pc: dict[str, Any]) -> dict[str, Any] | None:
     """Le bloc « questions » du relevé : None si rien à proposer à cet appareil."""
     personne = str(pc.get("person") or "")
     r = qz.reglage(store, personne) if personne else None
     if not r or _coupe(store):
         return None
-    raison, _ = _possible(store, personne)
+    raison, cibles = _possible(store, personne)
     reste = qz.reste(store, personne, _jour())
-    return {"mode": r["mode"], "objectif": r["objectif"], "minutes": r["minutes"], "reste": reste,
+    bloc = {"mode": r["mode"], "objectif": r["objectif"], "minutes": r["minutes"], "reste": reste,
             "possible": raison is None and reste > 0, "raison": raison or ("plafond" if reste <= 0 else "")}
+    if r["mode"] == "par_bonne" and not raison:
+        fin_ref = _fin_par_bonne(store, cibles)
+        bloc["reouverture"] = fin_ref - qz.credit(store, personne, fin_ref) * 60
+    return bloc
 
 
 class PcParentalQuestionsView(HomeAssistantView):
@@ -111,11 +181,28 @@ class PcParentalQuestionsView(HomeAssistantView):
         pause = float(suivi.get("pause") or 0) - qz.maintenant()
         if not raison and pause > 0:
             raison = "pause"
+        invite = ""
+        if not raison:
+            heure = ""
+            if r["mode"] == "par_bonne":
+                fin_ref = _fin_par_bonne(store, _possible(store, personne)[1])
+                heure = textes.heure(fin_ref - qz.credit(store, personne, fin_ref) * 60, langue) if fin_ref else ""
+            invite = textes.t(f"qz.invite_{r['mode']}", langue, bonnes=r["objectif"], minutes=r["minutes"], heure=heure)
         return {"ok": True, "actif": True, "mode": r["mode"], "objectif": r["objectif"], "minutes": r["minutes"],
                 "max": r["max"], "reste": reste, "possible": raison is None, "raison": raison or "",
                 "retour": _refus(raison, langue, minutes=r["minutes"] if raison != "pause" else max(1, int((pause + 59) // 60)),
-                                 max=r["max"]) if raison else textes.t(f"qz.invite_{r['mode']}", langue, bonnes=r["objectif"], minutes=r["minutes"]),
-                "serie": qz.public(suivi.get("serie"), r["objectif"])}
+                                 max=r["max"]) if raison else invite,
+                "serie": self._serie(store, personne, suivi.get("serie"), r, langue)}
+
+    def _serie(self, store, personne: str, serie, r: dict[str, Any], langue: str) -> dict[str, Any] | None:
+        """La série vue par l'appareil ; en mode « par_bonne », la ligne de progression (réouverture visée)."""
+        vue = qz.public(serie, r["objectif"] if r["mode"] != "par_bonne" else 0)
+        if vue is not None and r["mode"] == "par_bonne":
+            fin_ref = _fin_par_bonne(store, _possible(store, personne)[1])
+            if fin_ref:
+                vue["progres"] = textes.t("qz.progres_par_bonne", langue, bonnes=vue["bonnes"], minutes=r["minutes"],
+                                          heure=textes.heure(fin_ref - qz.credit(store, personne, fin_ref) * 60, langue))
+        return vue
 
     async def post(self, request: web.Request) -> web.Response:
         try:
@@ -131,6 +218,7 @@ class PcParentalQuestionsView(HomeAssistantView):
             return self.json({"ok": False, "error": "auth"}, status_code=401)
         textes.noter_langue(pc, corps)
         langue = textes.pour(self.hass, pc)
+        await assurer_banque(self.hass)
         if refus := modules.refus(self, store, "temps_gagne", langue=langue):
             return refus
         if refus := modules.refus(self, store, "temps", langue=langue):
@@ -148,7 +236,7 @@ class PcParentalQuestionsView(HomeAssistantView):
                 raison, _ = _possible(store, personne)
                 serie = qz.commencer(store, personne, maintenant, jour, raison)
                 await store.async_save()
-                return self.json({"ok": True, "serie": qz.public(serie, r["objectif"])})
+                return self.json({"ok": True, "serie": self._serie(store, personne, serie, r, langue)})
             if op == "repondre":
                 rep = str(corps.get("reponse") or "")[:qz.TEXTE_MAX]
                 res = qz.repondre(store, personne, str(corps.get("jeton") or ""), rep, maintenant, jour)
@@ -169,8 +257,23 @@ class PcParentalQuestionsView(HomeAssistantView):
         elif res["fin"] == "perdu":
             sortie["retour"] = textes.t("qz.perdu", langue, erreurs=qz.ERREURS_MAX, minutes=qz.PAUSE_PERTE // 60)
             await store.async_save()
+        elif r["mode"] == "par_bonne" and res["juste"]:
+            a = await avancer(self.hass, coord, personne)
+            if a.get("minutes"):
+                # Rattrapé : l'appareil rouvre, la série s'arrête là.
+                qz.donnees(store)["suivi"].get(personne, {}).pop("serie", None)
+                await store.async_save()
+                sortie.update(fin="gagne", minutes=a["minutes"],
+                              retour=textes.t("qz.gagne_par_bonne", langue, bonnes=res["serie"]["bonnes"], minutes=a["minutes"]))
+            else:
+                if a.get("raison"):
+                    sortie["retour"] = _refus(a["raison"], langue, minutes=r["minutes"], max=r["max"])
+                else:
+                    sortie["retour"] = textes.t("qz.avance", langue, minutes=r["minutes"],
+                                                heure=textes.heure(a["reouverture"], langue))
+                sortie["serie"] = self._serie(store, personne, res["serie"], r, langue)
         else:
-            sortie["serie"] = qz.public(res["serie"], r["objectif"])
+            sortie["serie"] = self._serie(store, personne, res["serie"], r, langue)
             await store.async_save()
         return self.json(sortie)
 
@@ -199,6 +302,8 @@ class PcParentalQuestionsAdminView(HomeAssistantView):
             return str(e.name) if e is not None and e.name else eid.split(".")[-1]
 
         return {"ok": True, "niveaux": list(qz.NIVEAUX), "modes": list(qz.MODES),
+                "integree": {n: len(qz.integree(n)) for n in qz.NIVEAUX if qz.integree(n)},
+                "revision_defaut": list(qz.REVISION_DEFAUT),
                 "defauts": {"objectif": qz.OBJECTIF_DEFAUT, "minutes": qz.MINUTES_DEFAUT, "max": qz.MAX_DEFAUT},
                 "personnes": [{"entite": p, "nom": nom(p), "reglage": d["reglages"].get(p), "jour": qz.journal(store, p)}
                               for p in personnes],
@@ -210,6 +315,7 @@ class PcParentalQuestionsAdminView(HomeAssistantView):
         coord = _coord(self.hass)
         if coord is None:
             return self.json({"ok": False, "error": "loading"}, status_code=503)
+        await assurer_banque(self.hass)
         return self.json(self._etat(coord.store))
 
     async def post(self, request: web.Request) -> web.Response:
@@ -227,18 +333,45 @@ class PcParentalQuestionsAdminView(HomeAssistantView):
         store = coord.store
         op = str(corps.get("op") or "")
         langue = textes.ha(self.hass)
+        await assurer_banque(self.hass)
         if op == "exporter":
             return self.json({"ok": True, "csv": qz.exporter(store)})
         try:
-            fait = gerer(store, corps)
+            if op == "image":
+                fait = await self._image(corps)
+            else:
+                fait = gerer(store, corps)
         except ValueError as err:
             return self.json({"ok": False, "error": str(err), "retour": textes.t(f"qz.admin_{err}", langue)
                               if str(err) in ADMIN_ERREURS else textes.t("qz.admin_refus", langue)}, status_code=400)
         await store.async_save()
         return self.json({**self._etat(store), **fait})
 
+    async def _image(self, corps: dict[str, Any]) -> dict[str, Any]:
+        """Une image envoyée depuis le tableau : PNG ou JPEG, au plus qz.IMAGE_MAX octets, nom neutre."""
+        try:
+            brut = base64.b64decode(str(corps.get("donnees") or "").split(",")[-1], validate=True)
+        except (binascii.Error, ValueError) as err:
+            raise ValueError("image") from err
+        genre = qz.image_valide(brut)
+        if not genre or len(brut) > qz.IMAGE_MAX:
+            raise ValueError("image")
+        import hashlib
 
-ADMIN_ERREURS = ("personne", "niveau", "mode", "objectif", "minutes", "question", "reponses", "cible", "trop", "id", "op")
+        nom = f"a-{hashlib.sha256(brut).hexdigest()[:16]}.{genre}"
+        dossier = dossier_images(self.hass)
+
+        def ecrire() -> None:
+            dossier.mkdir(parents=True, exist_ok=True)
+            (dossier / nom).write_bytes(brut)
+
+        await self.hass.async_add_executor_job(ecrire)
+        qz.garder_image(nom, brut)
+        return {"nom": nom}
+
+
+ADMIN_ERREURS = ("personne", "niveau", "mode", "objectif", "minutes", "question", "reponses", "cible", "trop", "id", "op",
+                 "image")
 
 
 def gerer(store, corps: dict[str, Any]) -> dict[str, Any]:
@@ -248,11 +381,13 @@ def gerer(store, corps: dict[str, Any]) -> dict[str, Any]:
         qz.regler(store, str(corps.get("personne") or ""), str(corps.get("niveau") or ""),
                   str(corps.get("mode") or "immediat"), int(corps.get("objectif") or qz.OBJECTIF_DEFAUT),
                   int(corps.get("minutes") or qz.MINUTES_DEFAUT), int(corps.get("max") or qz.MAX_DEFAUT),
-                  corps.get("tables", True) is not False)
+                  corps.get("tables", True) is not False, corps.get("integree", True) is not False,
+                  None if corps.get("revision") is None else bool(corps.get("revision")))
         return {}
     if op == "ajouter":
         return {"id": qz.ajouter(store, corps.get("question") or "", corps.get("reponses") or [],
-                                 corps.get("niveaux") or [], corps.get("personnes") or [], str(corps.get("id") or ""))}
+                                 corps.get("niveaux") or [], corps.get("personnes") or [], str(corps.get("id") or ""),
+                                 corps.get("faux") or [], str(corps.get("image") or ""), str(corps.get("theme") or ""))}
     if op == "retirer":
         if not qz.retirer(store, str(corps.get("id") or "")):
             raise ValueError("id")

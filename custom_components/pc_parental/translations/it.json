@@ -2040,7 +2040,7 @@
         },
         "mode": {
           "name": "Modalità",
-          "description": "immediat: tempo in più subito; avance: riapertura anticipata, nei minuti prima della fine di un blocco."
+          "description": "immediat: tempo in più subito; avance: riapertura anticipata, nei minuti prima della fine di un blocco; par_bonne: ogni risposta giusta anticipa la riapertura."
         },
         "objectif": {
           "name": "Risposte giuste",
@@ -2048,7 +2048,7 @@
         },
         "minutes": {
           "name": "Minuti guadagnati",
-          "description": "Minuti per serie vinta (10 di default)."
+          "description": "Minuti di una serie vinta (10 di default); in modalità par_bonne, minuti per risposta giusta."
         },
         "max": {
           "name": "Massimo giornaliero",
@@ -2057,6 +2057,14 @@
         "tables": {
           "name": "Tabelline",
           "description": "Aggiungere le tabelline del livello."
+        },
+        "integree": {
+          "name": "Domande integrate",
+          "description": "Aggiungere le domande a scelta multipla integrate del livello."
+        },
+        "revision": {
+          "name": "Ripasso dei livelli precedenti",
+          "description": "Porre anche le domande dei livelli precedenti dello stesso ciclo (di default in 3e e term)."
         }
       }
     },

@@ -1258,7 +1258,8 @@ def _async_register_services(hass: HomeAssistant) -> None:
         try:
             _qz.regler(coord.store, personne, str(call.data.get("niveau") or ""), call.data.get("mode", "immediat"),
                        call.data.get("objectif", _qz.OBJECTIF_DEFAUT), call.data.get("minutes", _qz.MINUTES_DEFAUT),
-                       call.data.get("max", _qz.MAX_DEFAUT), call.data.get("tables", True))
+                       call.data.get("max", _qz.MAX_DEFAUT), call.data.get("tables", True),
+                       call.data.get("integree", True), call.data.get("revision"))
         except ValueError as err:
             raise HomeAssistantError(textes.t(f"qz.admin_{err}", textes.ha(hass))) from err
         await coord.store.async_save()
@@ -1268,11 +1269,13 @@ def _async_register_services(hass: HomeAssistant) -> None:
     service_admin(hass, "questions_regler", _questions_regler, schema=vol.Schema({
         vol.Required("personne"): cv.string,
         vol.Optional("niveau"): vol.Any(None, "", cv.string),
-        vol.Optional("mode"): vol.In(["immediat", "avance"]),
+        vol.Optional("mode"): vol.In(["immediat", "avance", "par_bonne"]),
         vol.Optional("objectif"): vol.All(vol.Coerce(int), vol.Range(min=1, max=50)),
         vol.Optional("minutes"): vol.All(vol.Coerce(int), vol.Range(min=1, max=240)),
         vol.Optional("max"): vol.All(vol.Coerce(int), vol.Range(min=1, max=720)),
         vol.Optional("tables"): cv.boolean,
+        vol.Optional("integree"): cv.boolean,
+        vol.Optional("revision"): cv.boolean,
     }), supports_response=SupportsResponse.OPTIONAL)
 
     async def _veille_regler(call: ServiceCall) -> dict:

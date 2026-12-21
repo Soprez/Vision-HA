@@ -3,14 +3,17 @@
 Une personne répond, sur son appareil, à une série de questions adaptées à son niveau d'études ; une série réussie
 (par défaut 10 bonnes réponses) donne des minutes (par défaut 10), au plus tant par jour (par défaut 30).
 
-Deux modes, réglés par personne :
+Trois modes, réglés par personne :
 - « immediat » : la série réussie ajoute ses minutes tout de suite sur tous les appareils de la personne ;
 - « avance » : possible seulement pendant une coupure qui finit dans les N minutes (N = minutes gagnées) : une plage
   du planning, ou une fermeture posée avec une heure de fin (Décideur, automatisation) ; la série réussie rouvre
-  l'appareil en avance.
+  l'appareil en avance ;
+- « par_bonne » (2.5.12.46) : pendant toute coupure dont l'heure de fin est connue, chaque bonne réponse avance la
+  réouverture de N minutes ; quand l'avance rejoint l'heure actuelle, l'appareil rouvre.
 
-Banque : questions générées (tables de multiplication, par niveau) et questions saisies par l'administrateur
-(une ou plusieurs réponses acceptées, par niveau et/ou par personne). Import et export en CSV.
+Banque : questions générées (tables de multiplication, par niveau), banque intégrée par niveau (questions_banque/,
+QCM avec images, 2.5.12.46 ; « révision » ajoute les niveaux d'avant du même cycle) et questions saisies par
+l'administrateur (réponses acceptées, mauvais choix pour un QCM, image, par niveau et/ou par personne). CSV.
 
 Anti-triche : tout se décide ici. L'appareil ne reçoit que le texte et un jeton à usage unique ; la réponse attendue
 reste dans Home Assistant. Réponse trop rapide refusée, question expirée, trois erreurs = série perdue et pause.
@@ -21,17 +24,24 @@ Stockage : `store.questions = {"banque": [...], "reglages": {personne: {...}}, "
 """
 from __future__ import annotations
 
+import base64
 import csv
 import io
+import json
 import random
+import re
 import secrets
 import time
 import unicodedata
 from datetime import datetime
+from pathlib import Path
 from typing import Any
 
 NIVEAUX = ("cp", "ce1", "ce2", "cm1", "cm2", "6e", "5e", "4e", "3e", "2nde", "1re", "term", "superieur")
-MODES = ("immediat", "avance")
+MODES = ("immediat", "avance", "par_bonne")
+# Cycles : la « révision » ajoute les niveaux d'avant du même cycle (la 3e revoit la 6e, la 5e et la 4e).
+CYCLES = (("cp", "ce1", "ce2", "cm1", "cm2"), ("6e", "5e", "4e", "3e"), ("2nde", "1re", "term"), ("superieur",))
+REVISION_DEFAUT = ("3e", "term")
 
 OBJECTIF_DEFAUT = 10
 MINUTES_DEFAUT = 10
@@ -42,6 +52,11 @@ DELAI_MIN = 1.5
 DELAI_MAX = 60
 BANQUE_MAX = 2000
 TEXTE_MAX = 300
+CHOIX_MAX = 5           # mauvais choix d'un QCM (plus la bonne réponse)
+IMAGE_MAX = 150_000     # octets d'une image (PNG ou JPEG)
+PART_TABLES = 0.25      # part des tables quand il y a aussi d'autres questions
+NOM_IMAGE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,47}\.(png|jpg)$")
+DOSSIER_INTEGREE = Path(__file__).parent / "questions_banque"
 
 # Tables de multiplication par niveau : (tables, plus grand facteur).
 _TABLES: dict[str, tuple[tuple[int, ...], int]] = {
@@ -96,7 +111,8 @@ def reglage(store, personne: str) -> dict[str, Any] | None:
 
 
 def regler(store, personne: str, niveau: str, mode: str = "immediat", objectif: int = OBJECTIF_DEFAUT,
-           minutes: int = MINUTES_DEFAUT, plafond: int = MAX_DEFAUT, tables: bool = True) -> None:
+           minutes: int = MINUTES_DEFAUT, plafond: int = MAX_DEFAUT, tables: bool = True,
+           integree: bool = True, revision: bool | None = None) -> None:
     """Pose (ou retire, niveau vide) le réglage d'une personne. ValueError(champ) si refusé."""
     personne = str(personne or "").strip()
     if not personne.startswith("person."):
@@ -116,10 +132,14 @@ def regler(store, personne: str, niveau: str, mode: str = "immediat", objectif: 
         raise ValueError("objectif")
     if not 1 <= minutes <= 240 or not 1 <= plafond <= 720 or plafond < minutes:
         raise ValueError("minutes")
+    if revision is None:
+        revision = niveau in REVISION_DEFAUT
     d["reglages"][personne] = {"niveau": niveau, "mode": mode, "objectif": objectif, "minutes": minutes,
-                               "max": plafond, "tables": bool(tables)}
-    # Un réglage changé annule la série en cours (pas le compte du jour).
+                               "max": plafond, "tables": bool(tables), "integree": bool(integree),
+                               "revision": bool(revision)}
+    # Un réglage changé annule la série en cours et l'avance acquise (pas le compte du jour).
     (d["suivi"].get(personne) or {}).pop("serie", None)
+    (d["suivi"].get(personne) or {}).pop("credit", None)
 
 
 # ------------------------------------------------------------------ banque
@@ -149,8 +169,13 @@ def _liste(brut: Any, permis: tuple[str, ...] | None = None) -> list[str]:
     return sortie
 
 
-def ajouter(store, question: str, reponses: Any, niveaux: Any = (), personnes: Any = (), qid: str = "") -> str:
-    """Ajoute (ou remplace, `qid` donné) une question saisie. Rend son identifiant. ValueError(champ) si refusé."""
+def ajouter(store, question: str, reponses: Any, niveaux: Any = (), personnes: Any = (), qid: str = "",
+            faux: Any = (), image: str = "", theme: str = "") -> str:
+    """Ajoute (ou remplace, `qid` donné) une question saisie. Rend son identifiant. ValueError(champ) si refusé.
+
+    `faux` : les mauvais choix d'un QCM (la question se pose alors avec des boutons) ; `image` : le nom d'une image
+    de la banque intégrée ou envoyée par l'administrateur ; `theme` : une étiquette (« Maths »).
+    """
     question = " ".join(str(question or "").split())[:TEXTE_MAX]
     if not question:
         raise ValueError("question")
@@ -161,9 +186,21 @@ def ajouter(store, question: str, reponses: Any, niveaux: Any = (), personnes: A
     pers = [p for p in _liste(personnes) if p.startswith("person.")]
     if not niv and not pers:
         raise ValueError("cible")
+    bons = {normaliser(r) for r in reps}
+    mauvais = [f[:TEXTE_MAX] for f in _liste(faux) if normaliser(f) and normaliser(f) not in bons][:CHOIX_MAX]
+    image = str(image or "").strip().lower()
+    if image and not NOM_IMAGE.match(image):
+        raise ValueError("image")
     banque = donnees(store)["banque"]
     fiche = {"id": qid or secrets.token_hex(4), "question": question, "reponses": reps, "niveaux": niv,
              "personnes": pers, "actif": True}
+    if mauvais:
+        fiche["faux"] = mauvais
+    if image:
+        fiche["image"] = image
+    theme = " ".join(str(theme or "").split())[:40]
+    if theme:
+        fiche["theme"] = theme
     for i, q in enumerate(banque):
         if q["id"] == fiche["id"]:
             fiche["actif"] = q.get("actif", True)
@@ -192,7 +229,7 @@ def activer(store, qid: str, actif: bool) -> bool:
     return False
 
 
-CSV_COLONNES = ("niveaux", "personnes", "question", "reponses")
+CSV_COLONNES = ("niveaux", "personnes", "question", "reponses", "faux", "image", "theme")
 
 
 def exporter(store) -> str:
@@ -202,14 +239,15 @@ def exporter(store) -> str:
     w.writerow(CSV_COLONNES)
     for q in donnees(store)["banque"]:
         w.writerow(["|".join(q.get("niveaux") or []), "|".join(q.get("personnes") or []), q["question"],
-                    "|".join(q.get("reponses") or [])])
+                    "|".join(q.get("reponses") or []), "|".join(q.get("faux") or []), q.get("image") or "",
+                    q.get("theme") or ""])
     return sortie.getvalue()
 
 
 def importer(store, texte: str, remplacer: bool = False) -> tuple[int, list[int]]:
     """Ajoute les lignes d'un CSV (même format que l'export). Rend (ajoutées, numéros de lignes refusées)."""
     lignes = list(csv.reader(io.StringIO(str(texte or "")), delimiter=";"))
-    if lignes and [c.strip().lower() for c in lignes[0][:4]] == list(CSV_COLONNES):
+    if lignes and [c.strip().lower() for c in lignes[0][:4]] == list(CSV_COLONNES[:4]):
         lignes = lignes[1:]
         decalage = 2
     else:
@@ -220,9 +258,9 @@ def importer(store, texte: str, remplacer: bool = False) -> tuple[int, list[int]
     for n, ligne in enumerate(lignes, start=decalage):
         if not any(c.strip() for c in ligne):
             continue
-        ligne = (ligne + ["", "", "", ""])[:4]
+        ligne = (ligne + [""] * 7)[:7]
         try:
-            ajouter(store, ligne[2], ligne[3], ligne[0], ligne[1])
+            ajouter(store, ligne[2], ligne[3], ligne[0], ligne[1], faux=ligne[4], image=ligne[5], theme=ligne[6])
             ajoutees += 1
         except ValueError:
             refusees.append(n)
@@ -235,16 +273,99 @@ def _generees(niveau: str) -> list[tuple[str, str, list[str]]]:
     return [(f"x{a}x{b}", f"{a} × {b}", [str(a * b)]) for a in tables for b in range(1, plus_grand + 1)]
 
 
-def reserve(store, personne: str) -> list[tuple[str, str, list[str]]]:
-    """Toutes les questions qu'on peut poser à cette personne : [(id, texte, réponses)]."""
+_INTEGREE: dict[str, list[dict[str, Any]]] | None = None
+_IMAGES: dict[str, bytes] = {}
+
+
+def charger_integree(dossier_admin: str | Path | None = None) -> None:
+    """Lit la banque intégrée (un JSON par niveau) et les images (intégrées, puis celles de l'administrateur).
+
+    Lecture de fichiers : à appeler hors de la boucle (executor) ; les essais l'appellent directement.
+    """
+    global _INTEGREE
+    banque: dict[str, list[dict[str, Any]]] = {}
+    for f in sorted(DOSSIER_INTEGREE.glob("*.json")):
+        niveau = f.stem
+        if niveau not in NIVEAUX:
+            continue
+        try:
+            brut = json.loads(f.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        sortie = []
+        for q in brut.get("questions") or []:
+            if not isinstance(q, dict) or not q.get("id") or not q.get("q") or not q.get("r"):
+                continue
+            reps = q["r"] if isinstance(q["r"], list) else [q["r"]]
+            sortie.append({"id": f"i-{niveau}-{q['id']}", "texte": str(q["q"]), "reponses": [str(r) for r in reps],
+                           "faux": [str(x) for x in q.get("faux") or []][:CHOIX_MAX], "image": str(q.get("img") or ""),
+                           "theme": str(q.get("theme") or brut.get("theme") or "")})
+        banque[niveau] = sortie
+    for dossier in (DOSSIER_INTEGREE / "images", Path(dossier_admin) if dossier_admin else None):
+        if dossier is None or not dossier.is_dir():
+            continue
+        for f in dossier.iterdir():
+            if NOM_IMAGE.match(f.name) and f.stat().st_size <= IMAGE_MAX:
+                _IMAGES[f.name] = f.read_bytes()
+    _INTEGREE = banque
+
+
+def integree(niveau: str) -> list[dict[str, Any]]:
+    if _INTEGREE is None:
+        charger_integree()
+    return list((_INTEGREE or {}).get(niveau) or [])
+
+
+def image_valide(donnees_image: bytes) -> str | None:
+    """« png » ou « jpg » si les octets en sont, sinon None."""
+    if donnees_image.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "png"
+    if donnees_image.startswith(b"\xff\xd8\xff"):
+        return "jpg"
+    return None
+
+
+def garder_image(nom: str, donnees_image: bytes) -> None:
+    """Une image envoyée par l'administrateur, gardée en mémoire (l'appelant l'écrit sur disque)."""
+    _IMAGES[nom] = donnees_image
+
+
+def image(nom: str) -> str:
+    """L'image en base64 (vide si inconnue)."""
+    brut = _IMAGES.get(str(nom or ""))
+    return base64.b64encode(brut).decode("ascii") if brut else ""
+
+
+def niveaux_vus(niveau: str, revision: bool) -> list[str]:
+    """Le niveau, et avec la révision les niveaux d'avant du même cycle."""
+    if not revision:
+        return [niveau]
+    for cycle in CYCLES:
+        if niveau in cycle:
+            return list(cycle[: cycle.index(niveau) + 1])
+    return [niveau]
+
+
+def _fiche(qid: str, texte: str, reps: list[str], faux=(), image_nom: str = "", theme: str = "",
+           groupe: str = "banque") -> dict[str, Any]:
+    return {"id": qid, "texte": texte, "reponses": list(reps), "faux": list(faux or []), "image": image_nom or "",
+            "theme": theme or "", "groupe": groupe}
+
+
+def reserve(store, personne: str) -> list[dict[str, Any]]:
+    """Toutes les questions qu'on peut poser à cette personne (fiches « id, texte, reponses, faux, image… »)."""
     r = reglage(store, personne)
     if not r:
         return []
-    niveau = r["niveau"]
-    sortie = [(q["id"], q["question"], list(q["reponses"])) for q in donnees(store)["banque"]
-              if q.get("actif", True) and (niveau in (q.get("niveaux") or []) or personne in (q.get("personnes") or []))]
+    niveaux = niveaux_vus(r["niveau"], bool(r.get("revision")))
+    sortie = [_fiche(q["id"], q["question"], q["reponses"], q.get("faux"), q.get("image", ""), q.get("theme", ""))
+              for q in donnees(store)["banque"]
+              if q.get("actif", True) and (set(niveaux) & set(q.get("niveaux") or []) or personne in (q.get("personnes") or []))]
+    if r.get("integree", True):
+        for n in niveaux:
+            sortie += [_fiche(q["id"], q["texte"], q["reponses"], q["faux"], q["image"], q["theme"]) for q in integree(n)]
     if r.get("tables", True):
-        sortie += _generees(niveau)
+        sortie += [_fiche(i, t, reps, groupe="tables") for i, t, reps in _generees(r["niveau"])]
     return sortie
 
 
@@ -267,12 +388,22 @@ def reste(store, personne: str, jour: str) -> int:
 
 def _tirer(store, personne: str, serie: dict[str, Any], maintenant: float) -> dict[str, Any]:
     pool = reserve(store, personne)
+    tables = [q for q in pool if q["groupe"] == "tables"]
+    autres = [q for q in pool if q["groupe"] != "tables"]
+    # Les tables (une centaine de calculs) ne noient pas les autres questions : un quart des tirages.
+    if tables and autres:
+        pool = tables if _ALEA.random() < PART_TABLES else autres
     vues = set(serie.get("vues") or [])
-    libres = [q for q in pool if q[0] not in vues] or pool
-    qid, texte, reps = _ALEA.choice(libres)
-    serie.setdefault("vues", []).append(qid)
-    serie["question"] = {"jeton": secrets.token_urlsafe(12), "id": qid, "texte": texte, "attendu": reps,
-                         "pose": maintenant}
+    libres = [q for q in pool if q["id"] not in vues] or pool
+    q = _ALEA.choice(libres)
+    serie.setdefault("vues", []).append(q["id"])
+    serie["vues"] = serie["vues"][-200:]
+    choix: list[str] = []
+    if q["faux"]:
+        choix = [q["reponses"][0], *q["faux"]]
+        _ALEA.shuffle(choix)
+    serie["question"] = {"jeton": secrets.token_urlsafe(12), "id": q["id"], "texte": q["texte"], "attendu": q["reponses"],
+                         "pose": maintenant, "choix": choix, "image": q["image"], "theme": q["theme"]}
     return serie["question"]
 
 
@@ -281,9 +412,18 @@ def public(serie: dict[str, Any] | None, objectif: int) -> dict[str, Any] | None
     if not serie:
         return None
     q = serie.get("question") or {}
+    vue = None
+    if q:
+        vue = {"jeton": q["jeton"], "texte": q["texte"]}
+        if q.get("choix"):
+            vue["choix"] = list(q["choix"])
+        if q.get("theme"):
+            vue["theme"] = q["theme"]
+        if q.get("image") and (donnees_image := image(q["image"])):
+            vue["image"] = donnees_image
+            vue["image_type"] = "jpg" if q["image"].endswith(".jpg") else "png"
     return {"bonnes": int(serie.get("bonnes") or 0), "erreurs": int(serie.get("erreurs") or 0),
-            "objectif": objectif, "erreurs_max": ERREURS_MAX,
-            "question": {"jeton": q["jeton"], "texte": q["texte"]} if q else None}
+            "objectif": objectif, "erreurs_max": ERREURS_MAX, "question": vue}
 
 
 def commencer(store, personne: str, maintenant: float, jour: str, possible: str | None) -> dict[str, Any]:
@@ -333,7 +473,7 @@ def repondre(store, personne: str, jeton: str, reponse: Any, maintenant: float, 
         serie["erreurs"] = int(serie.get("erreurs") or 0) + 1
     r = reglage(store, personne) or {"objectif": OBJECTIF_DEFAUT}
     fin = None
-    if serie["bonnes"] >= int(r["objectif"]):
+    if r.get("mode") != "par_bonne" and serie["bonnes"] >= int(r["objectif"]):
         fin = "gagne"
     elif serie["erreurs"] >= ERREURS_MAX:
         fin = "perdu"
@@ -360,7 +500,57 @@ def accorder(store, personne: str, jour: str) -> int:
     return donne
 
 
+def crediter(store, personne: str, jour: str, fin_coupure: float) -> int:
+    """Mode « par_bonne » : une bonne réponse avance la réouverture (heure `fin_coupure`) de N minutes.
+
+    Rend les minutes d'avance acquises pour cette coupure (rognées au maximum du jour). Une autre coupure (heure de
+    fin différente) repart de zéro.
+    """
+    r = reglage(store, personne)
+    if not r:
+        return 0
+    s = _suivi(store, personne, jour)
+    c = s.get("credit") or {}
+    if abs(float(c.get("fin") or 0) - fin_coupure) > 60:
+        c = {"fin": fin_coupure, "min": 0}
+    donne = min(int(r["minutes"]), reste(store, personne, jour))
+    s["accorde"] = int(s.get("accorde") or 0) + donne
+    c["min"] = int(c.get("min") or 0) + donne
+    s["credit"] = c
+    return int(c["min"])
+
+
+def credit(store, personne: str, fin_coupure: float) -> int:
+    """Les minutes d'avance déjà acquises pour cette coupure."""
+    c = (donnees(store)["suivi"].get(personne) or {}).get("credit") or {}
+    return int(c.get("min") or 0) if abs(float(c.get("fin") or 0) - fin_coupure) <= 60 else 0
+
+
+def solder(store, personne: str) -> None:
+    """La coupure est rattrapée (appareil rouvert) : l'avance est consommée."""
+    (donnees(store)["suivi"].get(personne) or {}).pop("credit", None)
+
+
 # ------------------------------------------------------------------ appareils
+
+
+def fin_coupure(store, pc: dict[str, Any], moment: datetime, maintenant: float) -> float | None:
+    """L'heure (horodatage) à laquelle cet appareil fermé rouvrira : None s'il est ouvert ou si on ne la connaît pas."""
+    from .const import MODE_LOCKED
+
+    o = pc.get("override") or {}
+    fin = float(o.get("until") or 0)
+    if o.get("mode") == MODE_LOCKED and (not fin or fin > maintenant):
+        return fin or None
+    if o.get("mode") and (not o.get("until") or fin > maintenant):
+        return None  # déjà ouvert par une dérogation
+    if not store.planning_locked(pc, moment):
+        return None
+    suivant = store.next_change(pc, moment)
+    if suivant is None:
+        return None
+    return maintenant + max(0.0, (suivant - moment).total_seconds())
+
 
 
 def possible(store, appareils: list[dict[str, Any]], mode: str, minutes: int,
@@ -379,6 +569,10 @@ def possible(store, appareils: list[dict[str, Any]], mode: str, minutes: int,
             return fin
         return None
 
+    if mode == "par_bonne":
+        # Toute coupure dont on connaît la fin, aussi loin soit-elle.
+        cibles = [pc for pc in appareils if fin_coupure(store, pc, moment, maintenant)]
+        return (None, cibles) if cibles else ("hors_creneau_par_bonne", [])
     if mode != "avance":
         if any(ferme_a_la_main(pc) is not None for pc in appareils):
             return "verrou", []

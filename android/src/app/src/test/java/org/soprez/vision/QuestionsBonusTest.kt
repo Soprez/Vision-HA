@@ -78,4 +78,24 @@ class QuestionsBonusTest {
             }
         }
     }
+
+    /** 1.100.0 : QCM (choix), image, thème, ligne de progression du mode « par_bonne ». */
+    @Test fun qcm_image_et_par_bonne() {
+        val s = QuestionsBonus.serie(JSONObject().put("bonnes", 2).put("erreurs", 0).put("objectif", 0).put("erreurs_max", 3)
+            .put("progres", "2 bonnes réponses · réouverture à 13h40")
+            .put("question", JSONObject().put("jeton", "j").put("texte", "Quelle fraction ?").put("theme", "Maths")
+                .put("choix", org.json.JSONArray().put("3/8").put("5/8").put("").put("3/5")).put("image", "")))!!
+        assertEquals(listOf("3/8", "5/8", "3/5"), s.question!!.choix)
+        assertEquals("Maths", s.question!!.theme)
+        assertEquals(0, s.objectif)
+        assertEquals("2 bonnes réponses · réouverture à 13h40", s.progres)
+        assertNull(QuestionsBonus.image(""))
+        assertNull(QuestionsBonus.image("pas-une-image"))
+        // Sans choix : réponse à taper (tables).
+        val t = QuestionsBonus.serie(JSONObject().put("question", JSONObject().put("jeton", "j").put("texte", "6 × 7")))!!
+        assertTrue(t.question!!.choix.isEmpty())
+        assertTrue(QuestionsBonus.tailleTexte("6 × 7") > QuestionsBonus.tailleTexte("Quel est le sujet de la phrase « Le chat de ma voisine dort au soleil » ?"))
+        val b = QuestionsBonus.lire(JSONObject().put("mode", "par_bonne").put("minutes", 1).put("possible", true).put("reouverture", 1_766_321_400.0))!!
+        assertEquals(1_766_321_400L, b.reouverture)
+    }
 }

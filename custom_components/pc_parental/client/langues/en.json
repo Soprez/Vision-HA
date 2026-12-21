@@ -485,6 +485,7 @@
   "verrou_ecran.questions_bouton": "Earn time with questions",
   "verrou_ecran.questions_aide_immediat": "{n} correct answers = {min} extra min.",
   "verrou_ecran.questions_aide_avance": "{n} correct answers = reopens {min} min early.",
+  "verrou_ecran.questions_aide_par_bonne": "Each correct answer = reopening {min} min earlier.",
   "verrou_ecran.questions_titre": "Bonus questions",
   "verrou_ecran.questions_progres": "Correct: {n} of {total} · mistakes: {e} of {emax}",
   "verrou_ecran.questions_valider": "Check",

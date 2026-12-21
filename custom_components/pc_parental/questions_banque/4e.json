@@ -1,0 +1,393 @@
+{
+ "niveau": "4e",
+ "source": "Banque intégrée de Vision, programmes du collège (France)",
+ "questions": [
+  {
+   "id": "01",
+   "theme": "Maths",
+   "q": "Combien vaut 2³ ?",
+   "r": "8",
+   "faux": [
+    "6",
+    "9",
+    "5"
+   ]
+  },
+  {
+   "id": "02",
+   "theme": "Maths",
+   "q": "Combien vaut 10⁻² ?",
+   "r": "0,01",
+   "faux": [
+    "0,1",
+    "−100",
+    "0,001"
+   ]
+  },
+  {
+   "id": "03",
+   "theme": "Maths",
+   "q": "Ce triangle est rectangle. Combien mesure le côté marqué « ? » ?",
+   "r": "5 cm",
+   "faux": [
+    "7 cm",
+    "6 cm",
+    "25 cm"
+   ],
+   "img": "4e-a.png"
+  },
+  {
+   "id": "04",
+   "theme": "Maths",
+   "q": "Dans un triangle rectangle, le carré de l'hypoténuse est égal…",
+   "r": "à la somme des carrés des deux autres côtés",
+   "faux": [
+    "au produit des deux autres côtés",
+    "à la différence des deux autres côtés",
+    "au double du plus petit côté"
+   ]
+  },
+  {
+   "id": "05",
+   "theme": "Maths",
+   "q": "(−4) × (−3) = ?",
+   "r": "12",
+   "faux": [
+    "−12",
+    "−7",
+    "7"
+   ]
+  },
+  {
+   "id": "06",
+   "theme": "Maths",
+   "q": "2/3 + 1/6 = ?",
+   "r": "5/6",
+   "faux": [
+    "3/9",
+    "1/2",
+    "3/6"
+   ]
+  },
+  {
+   "id": "07",
+   "theme": "Maths",
+   "q": "Résous l'équation 2x + 3 = 11.",
+   "r": "x = 4",
+   "faux": [
+    "x = 7",
+    "x = 5,5",
+    "x = 8"
+   ]
+  },
+  {
+   "id": "08",
+   "theme": "Maths",
+   "q": "Combien vaut 5 × 10³ ?",
+   "r": "5 000",
+   "faux": [
+    "500",
+    "50 000",
+    "15"
+   ]
+  },
+  {
+   "id": "09",
+   "theme": "Maths",
+   "q": "Quelle est l'écriture scientifique de 45 000 ?",
+   "r": "4,5 × 10⁴",
+   "faux": [
+    "45 × 10³",
+    "4,5 × 10³",
+    "0,45 × 10⁵"
+   ]
+  },
+  {
+   "id": "10",
+   "theme": "Maths",
+   "q": "Un prix de 50 € augmente de 10 %. Quel est le nouveau prix ?",
+   "r": "55 €",
+   "faux": [
+    "60 €",
+    "51 €",
+    "50,10 €"
+   ]
+  },
+  {
+   "id": "11",
+   "theme": "Maths",
+   "q": "Dans un triangle rectangle, le cosinus d'un angle aigu est égal à…",
+   "r": "côté adjacent ÷ hypoténuse",
+   "faux": [
+    "côté opposé ÷ hypoténuse",
+    "côté opposé ÷ côté adjacent",
+    "hypoténuse ÷ côté adjacent"
+   ]
+  },
+  {
+   "id": "12",
+   "theme": "Maths",
+   "q": "Quelle est la moyenne de 8, 12 et 16 ?",
+   "r": "12",
+   "faux": [
+    "36",
+    "10",
+    "14"
+   ]
+  },
+  {
+   "id": "13",
+   "theme": "Maths",
+   "q": "La droite représente une situation de proportionnalité. Quel est le coefficient ?",
+   "r": "3",
+   "faux": [
+    "2",
+    "6",
+    "1/3"
+   ],
+   "img": "4e-b.png"
+  },
+  {
+   "id": "14",
+   "theme": "Français",
+   "q": "« Si j'avais le temps, je lirais » : « lirais » est au…",
+   "r": "conditionnel présent",
+   "faux": [
+    "futur simple",
+    "imparfait",
+    "passé simple"
+   ]
+  },
+  {
+   "id": "15",
+   "theme": "Français",
+   "q": "« Il faut que tu viennes » : à quel mode est « viennes » ?",
+   "r": "Subjonctif",
+   "faux": [
+    "Indicatif",
+    "Impératif",
+    "Conditionnel"
+   ]
+  },
+  {
+   "id": "16",
+   "theme": "Français",
+   "q": "Qui a écrit « Les Misérables » ?",
+   "r": "Victor Hugo",
+   "faux": [
+    "Émile Zola",
+    "Honoré de Balzac",
+    "Molière"
+   ]
+  },
+  {
+   "id": "17",
+   "theme": "Français",
+   "q": "Une proposition subordonnée relative est introduite par…",
+   "r": "un pronom relatif",
+   "faux": [
+    "une conjonction de coordination",
+    "une préposition",
+    "un adverbe"
+   ]
+  },
+  {
+   "id": "18",
+   "theme": "Français",
+   "q": "Mets à la voix passive : « Le chat mange la souris ».",
+   "r": "La souris est mangée par le chat",
+   "faux": [
+    "La souris mange le chat",
+    "Le chat est mangé par la souris",
+    "La souris a mangé le chat"
+   ]
+  },
+  {
+   "id": "19",
+   "theme": "Français",
+   "q": "Quelle pièce a été écrite par Molière ?",
+   "r": "Le Bourgeois gentilhomme",
+   "faux": [
+    "Le Cid",
+    "Candide",
+    "Germinal"
+   ]
+  },
+  {
+   "id": "20",
+   "theme": "Français",
+   "q": "Que veut dire « tirer son épingle du jeu » ?",
+   "r": "Se sortir habilement d'une situation difficile",
+   "faux": [
+    "Gagner une partie de cartes",
+    "Coudre très vite",
+    "Abandonner une partie"
+   ]
+  },
+  {
+   "id": "21",
+   "theme": "Histoire",
+   "q": "En quelle année commence la Révolution française ?",
+   "r": "1789",
+   "faux": [
+    "1792",
+    "1815",
+    "1848"
+   ]
+  },
+  {
+   "id": "22",
+   "theme": "Histoire",
+   "q": "Qui devient empereur des Français en 1804 ?",
+   "r": "Napoléon Ier",
+   "faux": [
+    "Louis XVI",
+    "Napoléon III",
+    "Charles X"
+   ]
+  },
+  {
+   "id": "23",
+   "theme": "Histoire",
+   "q": "De quand date la Déclaration des droits de l'homme et du citoyen ?",
+   "r": "1789",
+   "faux": [
+    "1793",
+    "1804",
+    "1848"
+   ]
+  },
+  {
+   "id": "24",
+   "theme": "Histoire",
+   "q": "En quelle année l'esclavage est-il définitivement aboli en France ?",
+   "r": "1848",
+   "faux": [
+    "1794",
+    "1815",
+    "1905"
+   ]
+  },
+  {
+   "id": "25",
+   "theme": "Histoire",
+   "q": "Dans quel pays commence la révolution industrielle ?",
+   "r": "Le Royaume-Uni",
+   "faux": [
+    "La France",
+    "L'Allemagne",
+    "Les États-Unis"
+   ]
+  },
+  {
+   "id": "26",
+   "theme": "Géographie",
+   "q": "Qu'est-ce qu'une métropole ?",
+   "r": "Une grande ville qui concentre population et activités",
+   "faux": [
+    "Un petit village rural",
+    "Une région agricole",
+    "Un pays d'outre-mer"
+   ]
+  },
+  {
+   "id": "27",
+   "theme": "Sciences",
+   "q": "Quelle est la formule chimique de l'eau ?",
+   "r": "H₂O",
+   "faux": [
+    "CO₂",
+    "O₂",
+    "H₂O₂"
+   ]
+  },
+  {
+   "id": "28",
+   "theme": "Sciences",
+   "q": "Quelle est l'unité de la résistance électrique ?",
+   "r": "L'ohm",
+   "faux": [
+    "Le volt",
+    "L'ampère",
+    "Le watt"
+   ]
+  },
+  {
+   "id": "29",
+   "theme": "Sciences",
+   "q": "Quelle est, environ, la vitesse de la lumière dans le vide ?",
+   "r": "300 000 km/s",
+   "faux": [
+    "300 km/s",
+    "3 000 km/s",
+    "30 000 km/s"
+   ]
+  },
+  {
+   "id": "30",
+   "theme": "Sciences",
+   "q": "Comment s'écrit la loi d'Ohm ?",
+   "r": "U = R × I",
+   "faux": [
+    "I = R × U",
+    "R = U × I",
+    "U = R ÷ I"
+   ]
+  },
+  {
+   "id": "31",
+   "theme": "Sciences",
+   "q": "À quoi servent les globules blancs ?",
+   "r": "À défendre l'organisme",
+   "faux": [
+    "À transporter le dioxygène",
+    "À faire coaguler le sang",
+    "À digérer les aliments"
+   ]
+  },
+  {
+   "id": "32",
+   "theme": "Anglais",
+   "q": "Complète : « I ___ already eaten. »",
+   "r": "have",
+   "faux": [
+    "has",
+    "am",
+    "did"
+   ]
+  },
+  {
+   "id": "33",
+   "theme": "Anglais",
+   "q": "Quel est le superlatif de « good » ?",
+   "r": "the best",
+   "faux": [
+    "the goodest",
+    "the better",
+    "the most good"
+   ]
+  },
+  {
+   "id": "34",
+   "theme": "Anglais",
+   "q": "« You must wear a helmet » : « must » exprime…",
+   "r": "l'obligation",
+   "faux": [
+    "le passé",
+    "le futur",
+    "la permission"
+   ]
+  },
+  {
+   "id": "35",
+   "theme": "Anglais",
+   "q": "Comment dit-on « j'ai peur » ?",
+   "r": "I'm scared",
+   "faux": [
+    "I'm hungry",
+    "I'm tired",
+    "I'm happy"
+   ]
+  }
+ ]
+}

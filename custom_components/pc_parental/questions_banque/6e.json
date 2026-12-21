@@ -1,0 +1,451 @@
+{
+ "niveau": "6e",
+ "source": "Banque intégrée de Vision, programmes du collège (France)",
+ "questions": [
+  {
+   "id": "01",
+   "theme": "Maths",
+   "q": "Combien font les 3/4 de 20 ?",
+   "r": "15",
+   "faux": [
+    "12",
+    "16",
+    "5"
+   ]
+  },
+  {
+   "id": "02",
+   "theme": "Maths",
+   "q": "Quelle fraction du disque est coloriée ?",
+   "r": "3/8",
+   "faux": [
+    "3/5",
+    "5/8",
+    "8/3"
+   ],
+   "img": "6e-a.png"
+  },
+  {
+   "id": "03",
+   "theme": "Maths",
+   "q": "Quel est le périmètre d'un carré de 7 cm de côté ?",
+   "r": "28 cm",
+   "faux": [
+    "49 cm",
+    "14 cm",
+    "21 cm"
+   ]
+  },
+  {
+   "id": "04",
+   "theme": "Maths",
+   "q": "Quelle est l'aire d'un rectangle de 6 cm sur 4 cm ?",
+   "r": "24 cm²",
+   "faux": [
+    "20 cm²",
+    "10 cm²",
+    "48 cm²"
+   ]
+  },
+  {
+   "id": "05",
+   "theme": "Maths",
+   "q": "Comment s'appelle cet angle ?",
+   "r": "Un angle aigu",
+   "faux": [
+    "Un angle obtus",
+    "Un angle droit",
+    "Un angle plat"
+   ],
+   "img": "6e-b.png"
+  },
+  {
+   "id": "06",
+   "theme": "Maths",
+   "q": "Quel est le plus grand de ces nombres ?",
+   "r": "2,5",
+   "faux": [
+    "2,45",
+    "2,405",
+    "2,09"
+   ]
+  },
+  {
+   "id": "07",
+   "theme": "Maths",
+   "q": "12,5 × 10 = ?",
+   "r": "125",
+   "faux": [
+    "1 250",
+    "12,50",
+    "1,25"
+   ]
+  },
+  {
+   "id": "08",
+   "theme": "Maths",
+   "q": "Combien de faces a un cube ?",
+   "r": "6",
+   "faux": [
+    "4",
+    "8",
+    "12"
+   ]
+  },
+  {
+   "id": "09",
+   "theme": "Maths",
+   "q": "Quelle est la nature de ce triangle ?",
+   "r": "Équilatéral",
+   "faux": [
+    "Isocèle seulement",
+    "Rectangle",
+    "Quelconque"
+   ],
+   "img": "6e-c.png"
+  },
+  {
+   "id": "10",
+   "theme": "Maths",
+   "q": "Lequel de ces nombres est divisible par 9 ?",
+   "r": "4 527",
+   "faux": [
+    "4 528",
+    "3 562",
+    "1 234"
+   ]
+  },
+  {
+   "id": "11",
+   "theme": "Maths",
+   "q": "Quelle est l'abscisse du point A ?",
+   "r": "2,5",
+   "faux": [
+    "2,05",
+    "3,5",
+    "25"
+   ],
+   "img": "6e-d.png"
+  },
+  {
+   "id": "12",
+   "theme": "Maths",
+   "q": "Combien de minutes y a-t-il dans 2 h 15 ?",
+   "r": "135",
+   "faux": [
+    "215",
+    "120",
+    "150"
+   ]
+  },
+  {
+   "id": "13",
+   "theme": "Maths",
+   "q": "Un cercle a un rayon de 5 cm. Quel est son diamètre ?",
+   "r": "10 cm",
+   "faux": [
+    "2,5 cm",
+    "25 cm",
+    "15 cm"
+   ]
+  },
+  {
+   "id": "14",
+   "theme": "Maths",
+   "q": "Combien d'axes de symétrie a ce rectangle ?",
+   "r": "2",
+   "faux": [
+    "4",
+    "1",
+    "0"
+   ],
+   "img": "6e-e.png"
+  },
+  {
+   "id": "15",
+   "theme": "Maths",
+   "q": "0,5 est égal à…",
+   "r": "1/2",
+   "faux": [
+    "1/5",
+    "5/100",
+    "5"
+   ]
+  },
+  {
+   "id": "16",
+   "theme": "Français",
+   "q": "Quel est le sujet de la phrase « Le chat de ma voisine dort au soleil » ?",
+   "r": "Le chat de ma voisine",
+   "faux": [
+    "ma voisine",
+    "dort",
+    "au soleil"
+   ]
+  },
+  {
+   "id": "17",
+   "theme": "Français",
+   "q": "Conjugue « finir » au présent avec « nous ».",
+   "r": "finissons",
+   "faux": [
+    "finons",
+    "finissions",
+    "finirons"
+   ]
+  },
+  {
+   "id": "18",
+   "theme": "Français",
+   "q": "Quel est le pluriel de « un cheval » ?",
+   "r": "des chevaux",
+   "faux": [
+    "des chevals",
+    "des chevaus",
+    "des chevauxs"
+   ]
+  },
+  {
+   "id": "19",
+   "theme": "Français",
+   "q": "Quelle est la classe grammaticale du mot « rapidement » ?",
+   "r": "Un adverbe",
+   "faux": [
+    "Un adjectif",
+    "Un verbe",
+    "Un nom"
+   ]
+  },
+  {
+   "id": "20",
+   "theme": "Français",
+   "q": "Dans « Il mange une pomme », « une pomme » est…",
+   "r": "COD",
+   "faux": [
+    "COI",
+    "Sujet",
+    "Attribut du sujet"
+   ]
+  },
+  {
+   "id": "21",
+   "theme": "Français",
+   "q": "Quel mot est un synonyme de « content » ?",
+   "r": "joyeux",
+   "faux": [
+    "triste",
+    "fâché",
+    "inquiet"
+   ]
+  },
+  {
+   "id": "22",
+   "theme": "Français",
+   "q": "Conjugue « être » à l'imparfait avec « ils ».",
+   "r": "étaient",
+   "faux": [
+    "était",
+    "sont",
+    "seraient"
+   ]
+  },
+  {
+   "id": "23",
+   "theme": "Français",
+   "q": "Quel est le contraire de « fragile » ?",
+   "r": "solide",
+   "faux": [
+    "faible",
+    "cassant",
+    "léger"
+   ]
+  },
+  {
+   "id": "24",
+   "theme": "Français",
+   "q": "Quel est le participe passé du verbe « prendre » ?",
+   "r": "pris",
+   "faux": [
+    "prit",
+    "prendu",
+    "prie"
+   ]
+  },
+  {
+   "id": "25",
+   "theme": "Histoire",
+   "q": "Quelle civilisation a bâti les pyramides de Gizeh ?",
+   "r": "L'Égypte antique",
+   "faux": [
+    "Rome",
+    "La Grèce antique",
+    "La Gaule"
+   ]
+  },
+  {
+   "id": "26",
+   "theme": "Histoire",
+   "q": "En quelle année la tradition fixe-t-elle la fondation de Rome ?",
+   "r": "753 av. J.-C.",
+   "faux": [
+    "1000 av. J.-C.",
+    "476 ap. J.-C.",
+    "52 av. J.-C."
+   ]
+  },
+  {
+   "id": "27",
+   "theme": "Histoire",
+   "q": "Qui est le roi des dieux dans la mythologie grecque ?",
+   "r": "Zeus",
+   "faux": [
+    "Apollon",
+    "Poséidon",
+    "Hermès"
+   ]
+  },
+  {
+   "id": "28",
+   "theme": "Histoire",
+   "q": "Quelle écriture est apparue en Mésopotamie vers 3300 av. J.-C. ?",
+   "r": "Le cunéiforme",
+   "faux": [
+    "Les hiéroglyphes",
+    "L'alphabet latin",
+    "Les runes"
+   ]
+  },
+  {
+   "id": "29",
+   "theme": "Géographie",
+   "q": "Quel est le plus long fleuve de France ?",
+   "r": "La Loire",
+   "faux": [
+    "La Seine",
+    "Le Rhône",
+    "La Garonne"
+   ]
+  },
+  {
+   "id": "30",
+   "theme": "Géographie",
+   "q": "Quel est le plus grand océan du monde ?",
+   "r": "L'océan Pacifique",
+   "faux": [
+    "L'océan Atlantique",
+    "L'océan Indien",
+    "L'océan Arctique"
+   ]
+  },
+  {
+   "id": "31",
+   "theme": "Géographie",
+   "q": "Quelle est la capitale de l'Espagne ?",
+   "r": "Madrid",
+   "faux": [
+    "Barcelone",
+    "Séville",
+    "Lisbonne"
+   ]
+  },
+  {
+   "id": "32",
+   "theme": "Sciences",
+   "q": "L'eau existe à l'état solide, liquide et…",
+   "r": "gazeux",
+   "faux": [
+    "glacé",
+    "mou",
+    "fondu"
+   ]
+  },
+  {
+   "id": "33",
+   "theme": "Sciences",
+   "q": "À quelle température l'eau pure bout-elle au niveau de la mer ?",
+   "r": "100 °C",
+   "faux": [
+    "0 °C",
+    "50 °C",
+    "212 °C"
+   ]
+  },
+  {
+   "id": "34",
+   "theme": "Sciences",
+   "q": "Quel organe fait circuler le sang dans le corps ?",
+   "r": "Le cœur",
+   "faux": [
+    "Les poumons",
+    "Le foie",
+    "L'estomac"
+   ]
+  },
+  {
+   "id": "35",
+   "theme": "Sciences",
+   "q": "Un animal qui ne mange que des végétaux est…",
+   "r": "herbivore",
+   "faux": [
+    "carnivore",
+    "omnivore",
+    "insectivore"
+   ]
+  },
+  {
+   "id": "36",
+   "theme": "Sciences",
+   "q": "Comment appelle-t-on la transformation d'une chenille en papillon ?",
+   "r": "La métamorphose",
+   "faux": [
+    "La mue",
+    "La germination",
+    "La photosynthèse"
+   ]
+  },
+  {
+   "id": "37",
+   "theme": "Anglais",
+   "q": "Comment dit-on « pomme » en anglais ?",
+   "r": "apple",
+   "faux": [
+    "pear",
+    "peach",
+    "plum"
+   ]
+  },
+  {
+   "id": "38",
+   "theme": "Anglais",
+   "q": "Complète : « She ___ twelve years old. »",
+   "r": "is",
+   "faux": [
+    "are",
+    "am",
+    "be"
+   ]
+  },
+  {
+   "id": "39",
+   "theme": "Anglais",
+   "q": "Quel jour vient après « Monday » ?",
+   "r": "Tuesday",
+   "faux": [
+    "Thursday",
+    "Sunday",
+    "Wednesday"
+   ]
+  },
+  {
+   "id": "40",
+   "theme": "Anglais",
+   "q": "Que veut dire « I have got a dog » ?",
+   "r": "J'ai un chien",
+   "faux": [
+    "Je suis un chien",
+    "J'aime les chiens",
+    "Il a un chien"
+   ]
+  }
+ ]
+}

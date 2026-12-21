@@ -5,6 +5,7 @@
     <string name="qz_bouton_court">Vragen</string>
     <string name="qz_titre">Tijd verdienen</string>
     <string name="qz_regle">%1$d goede antwoorden = %2$d min</string>
+    <string name="qz_regle_par_bonne">Elk goed antwoord = %1$d min eerder open</string>
     <string name="qz_commencer">Beginnen</string>
     <string name="qz_valider">Controleren</string>
     <string name="qz_fermer">Sluiten</string>

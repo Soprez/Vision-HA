@@ -126,8 +126,35 @@ class QuestionsActivity : Activity() {
     private fun poser(s: QuestionsBonus.Serie, note: String, couleurNote: Int) {
         val q = s.question ?: return
         question = q
-        entete(getString(R.string.qz_progression, s.bonnes, s.objectif, s.erreurs, s.erreursMax))
-        pleine(Ui.texte(this, q.texte, 34f, Ui.TEXTE, gras = true, centre = true).apply { contentDescription = q.texte }, 26f)
+        entete(s.progres.ifEmpty { getString(R.string.qz_progression, s.bonnes, s.objectif, s.erreurs, s.erreursMax) })
+        if (q.theme.isNotEmpty()) pleine(Ui.texte(this, q.theme, 14f, Ui.TEXTE_3, centre = true), 18f)
+        pleine(Ui.texte(this, q.texte, QuestionsBonus.tailleTexte(q.texte), Ui.TEXTE, gras = true, centre = true).apply { contentDescription = q.texte }, if (q.theme.isNotEmpty()) 6f else 26f)
+        QuestionsBonus.image(q.image)?.let { bmp ->
+            // Une figure (manuel) : sur fond clair, à la largeur de l'écran, au plus 40 % de sa hauteur.
+            val haut = (resources.displayMetrics.heightPixels * 0.4f).toInt()
+            pleine(android.widget.ImageView(this).apply {
+                setImageBitmap(bmp); adjustViewBounds = true; maxHeight = haut
+                scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+                setBackgroundColor(0xFFFAF8F2.toInt()); val p = Ui.dp(this@QuestionsActivity, 6f); setPadding(p, p, p, p)
+                contentDescription = q.texte
+            }, 16f)
+        }
+        if (q.choix.isNotEmpty()) {
+            // QCM : un bouton par choix, que la télécommande parcourt avec les flèches.
+            champ = null
+            var premier: android.view.View? = null
+            q.choix.forEach { c ->
+                val b = Ui.boutonSecondaire(this, c) { choisir(c) }
+                if (premier == null) premier = b
+                pleine(b, 10f)
+            }
+            val r = Ui.texte(this, note, 16f, couleurNote, gras = true, centre = true)
+            retour = r
+            pleine(r, 16f)
+            pleine(Ui.boutonSecondaire(this, getString(R.string.qz_fermer)) { finish() }, 26f)
+            premier?.requestFocus()
+            return
+        }
         val chiffres = QuestionsBonus.clavierChiffres(q.texte)
         val c = EditText(this).also { ClavierTele.brancher(it) }.apply {
             hint = getString(R.string.qz_reponse)
@@ -152,6 +179,14 @@ class QuestionsActivity : Activity() {
         if (!ReglagesTvActivity.estTele(this)) principal.postDelayed({
             if (!fini) (getSystemService(Context.INPUT_METHOD_SERVICE) as? android.view.inputmethod.InputMethodManager)?.showSoftInput(c, 0)
         }, 200)
+    }
+
+    private fun choisir(choix: String) {
+        val q = question ?: return
+        if (envoi) return
+        envoi = true
+        retour?.apply { text = getString(R.string.qz_verification); setTextColor(Ui.TEXTE_2) }
+        appel("repondre", extra = { put("jeton", q.jeton); put("reponse", choix) }, encore = { choisir(choix) }) { r -> corrige(r) }
     }
 
     private fun valider() {
@@ -196,7 +231,8 @@ class QuestionsActivity : Activity() {
             else -> {
                 val s = QuestionsBonus.serie(r.optJSONObject("serie"))
                 if (s?.question == null) { commencer(); return }
-                poser(s, note, couleur)
+                // Mode « par_bonne » : une bonne réponse avance la réouverture ; la phrase de Home Assistant le dit.
+                poser(s, if (juste && texte.isNotEmpty()) texte else note, couleur)
             }
         }
     }

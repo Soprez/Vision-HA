@@ -2040,7 +2040,7 @@
         },
         "mode": {
           "name": "Modus",
-          "description": "immediat: sofort mehr Zeit; avance: früher öffnen, in den Minuten vor dem Ende einer Sperre."
+          "description": "immediat: sofort mehr Zeit; avance: früher wieder offen, in den Minuten vor Ende einer Sperre; par_bonne: jede richtige Antwort zieht die Öffnung vor."
         },
         "objectif": {
           "name": "Richtige Antworten",
@@ -2048,7 +2048,7 @@
         },
         "minutes": {
           "name": "Gewonnene Minuten",
-          "description": "Minuten pro gewonnener Runde (standardmäßig 10)."
+          "description": "Minuten für eine gewonnene Runde (standardmäßig 10); im Modus par_bonne Minuten pro richtiger Antwort."
         },
         "max": {
           "name": "Tagesmaximum",
@@ -2057,6 +2057,14 @@
         "tables": {
           "name": "Einmaleins",
           "description": "Das Einmaleins der Stufe hinzufügen."
+        },
+        "integree": {
+          "name": "Eingebaute Fragen",
+          "description": "Die eingebauten Multiple-Choice-Fragen der Stufe hinzufügen."
+        },
+        "revision": {
+          "name": "Frühere Stufen wiederholen",
+          "description": "Auch die Fragen der früheren Stufen desselben Zyklus stellen (standardmäßig in 3e und term)."
         }
       }
     },

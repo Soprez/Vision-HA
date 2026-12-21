@@ -2040,7 +2040,7 @@
         },
         "mode": {
           "name": "Mode",
-          "description": "immediat : temps en plus tout de suite ; avance : réouverture en avance, dans les minutes avant la fin d'une coupure."
+          "description": "immediat : temps en plus tout de suite ; avance : réouverture en avance, dans les minutes avant la fin d'une coupure ; par_bonne : chaque bonne réponse avance la réouverture."
         },
         "objectif": {
           "name": "Bonnes réponses",
@@ -2048,7 +2048,7 @@
         },
         "minutes": {
           "name": "Minutes gagnées",
-          "description": "Minutes données par une série gagnée (10 par défaut)."
+          "description": "Minutes données par une série gagnée (10 par défaut) ; en mode par_bonne, minutes par bonne réponse."
         },
         "max": {
           "name": "Maximum du jour",
@@ -2057,6 +2057,14 @@
         "tables": {
           "name": "Tables de multiplication",
           "description": "Ajouter les tables de multiplication du niveau."
+        },
+        "integree": {
+          "name": "Questions intégrées",
+          "description": "Ajouter les QCM intégrés du niveau."
+        },
+        "revision": {
+          "name": "Révision des niveaux d'avant",
+          "description": "Poser aussi les questions des niveaux d'avant du même cycle (par défaut en 3e et en terminale)."
         }
       }
     },

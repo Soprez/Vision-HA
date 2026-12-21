@@ -2040,7 +2040,7 @@
         },
         "mode": {
           "name": "Modo",
-          "description": "immediat: tiempo extra al instante; avance: reabrir antes, en los minutos previos al fin de un corte."
+          "description": "immediat: tiempo extra al momento; avance: reapertura anticipada, en los minutos antes del fin de un corte; par_bonne: cada respuesta correcta adelanta la reapertura."
         },
         "objectif": {
           "name": "Respuestas correctas",
@@ -2048,7 +2048,7 @@
         },
         "minutes": {
           "name": "Minutos ganados",
-          "description": "Minutos por serie ganada (10 por defecto)."
+          "description": "Minutos de una serie ganada (10 por defecto); en modo par_bonne, minutos por respuesta correcta."
         },
         "max": {
           "name": "Máximo diario",
@@ -2057,6 +2057,14 @@
         "tables": {
           "name": "Tablas de multiplicar",
           "description": "Añadir las tablas de multiplicar del nivel."
+        },
+        "integree": {
+          "name": "Preguntas integradas",
+          "description": "Añadir las preguntas tipo test integradas del nivel."
+        },
+        "revision": {
+          "name": "Repaso de niveles anteriores",
+          "description": "Preguntar también los niveles anteriores del mismo ciclo (por defecto en 3e y term)."
         }
       }
     },

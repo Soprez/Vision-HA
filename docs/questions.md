@@ -1,15 +1,31 @@
-# Questions bonus : contrat des appareils (2.5.12.43)
+# Questions bonus : contrat des appareils (2.5.12.43, QCM et mode « par_bonne » en 2.5.12.46)
 
 Une personne gagne du temps en répondant juste à une série de questions. Home Assistant tire les questions, garde
 les réponses attendues et corrige : l'appareil n'affiche que ce qu'on lui envoie.
 
 Réglage par personne (Réglages › Avancé › Questions bonus) : niveau d'études, mode, bonnes réponses à donner
-(10 par défaut), minutes gagnées (10), plafond du jour (30), tables de multiplication du niveau (oui).
+(10 par défaut), minutes gagnées (10), plafond du jour (30), tables de multiplication du niveau (oui), questions
+intégrées du niveau (oui), révision des niveaux d'avant du même cycle (oui par défaut en 3e et en terminale).
 
 - `immediat` : une série réussie ajoute ses minutes tout de suite sur tous les appareils de la personne.
 - `avance` : les questions ne sont possibles que pendant une coupure qui finit dans les N minutes (plage du
   planning, ou fermeture posée avec une heure de fin par un Décideur ou une automatisation)
   (N = minutes gagnées) ; une série réussie rouvre l'appareil en avance.
+- `par_bonne` (2.5.12.46) : pendant toute coupure dont l'heure de fin est connue (plage du planning, fermeture
+  posée avec une heure de fin), chaque bonne réponse avance la réouverture de N minutes (N = « minutes gagnées »,
+  par exemple 1). Quand l'avance rejoint l'heure actuelle, l'appareil rouvre. Pas d'objectif de série : on répond
+  tant qu'on veut, dans la limite du plafond du jour ; 3 erreurs donnent la pause habituelle, l'avance est gardée.
+  Une fermeture sans heure de fin ne peut pas être raccourcie ; une autre coupure repart de zéro.
+
+## Banque
+
+- Tables de multiplication du niveau (générées), un quart des tirages au plus quand il y a d'autres questions.
+- Banque intégrée (`custom_components/pc_parental/questions_banque/<niveau>.json`) : QCM de la 6e à la 3e
+  (maths, français, histoire-géographie, sciences, anglais), certaines avec une figure (`images/`, dessinées par
+  `outils/questions_images.py`, noms neutres). La révision ajoute les niveaux d'avant du même cycle.
+- Questions de l'administrateur : réponses acceptées, mauvais choix (`faux` : la question devient un QCM), image
+  (PNG ou JPEG de 150 Ko au plus, envoyée depuis la carte, gardée dans `/config/pc_parental/questions_images`),
+  thème, par niveau et/ou par personne.
 
 En mode `immediat`, un appareil fermé par un Décideur ou une automatisation (dérogation « fermé ») ne gagne rien ;
 en mode `avance`, seulement dans les N minutes avant l'heure de fin de cette fermeture. Les catégories fermées
@@ -23,10 +39,15 @@ celle à qui l'appareil est attribué. Chaque réponse porte `retour`, la phrase
 | `op` | Corps en plus | Réponse |
 |---|---|---|
 | `etat` | | `actif`, `mode`, `objectif`, `minutes`, `max`, `reste` (minutes encore possibles aujourd'hui), `possible`, `raison`, `retour`, `serie` (série en cours ou `null`) |
-| `commencer` | | `serie` : `{bonnes, erreurs, objectif, erreurs_max, question: {jeton, texte}}` (reprend la série en cours) |
+| `commencer` | | `serie` : `{bonnes, erreurs, objectif, erreurs_max, question: {jeton, texte, choix?, image?, image_type?, theme?}, progres?}` (reprend la série en cours) |
 | `repondre` | `jeton`, `reponse` | `juste`, `expiree`, `attendu` (la bonne réponse si faux), `fin` (`""`, `gagne`, `perdu`), `serie` (question suivante) ou `minutes` + `retour` à la fin |
 
-Refus (`ok: false`, `error`, `retour`) : `inactif`, `plafond`, `pause`, `verrou`, `hors_creneau`, `vide`,
+`choix` : un QCM, l'appareil montre un bouton par choix et renvoie le texte choisi comme `reponse`. `image` : PNG
+ou JPEG en base64. `objectif` vaut 0 en mode `par_bonne` ; `progres` est alors la ligne à afficher (« 4 bonnes
+réponses · réouverture à 13h40 »). En mode `par_bonne`, une bonne réponse qui ne suffit pas encore porte `retour`
+(« réouverture avancée… ») ; celle qui rattrape l'heure porte `fin: "gagne"` et `minutes`.
+
+Refus (`ok: false`, `error`, `retour`) : `inactif`, `plafond`, `pause`, `verrou`, `hors_creneau`, `hors_creneau_par_bonne`, `vide`,
 `aucun_appareil` (200) ; `jeton` (question périmée : relancer `commencer`) et `trop_vite` (409).
 
 ## Anti-triche (côté Home Assistant)
@@ -39,8 +60,10 @@ Refus (`ok: false`, `error`, `retour`) : `inactif`, `plafond`, `pause`, `verrou`
 
 ## Administration : `GET/POST /api/pc_parental/questions/admin` (administrateurs)
 
-`regler`, `ajouter` (ou modifier avec `id`), `retirer`, `activer`, `importer` (`csv`, `remplacer`), `exporter`.
-CSV : `niveaux;personnes;question;reponses`, listes séparées par `|`, une question par ligne.
+`regler` (+ `integree`, `revision`), `ajouter` (ou modifier avec `id` ; + `faux`, `image`, `theme`), `retirer`,
+`activer`, `image` (`donnees` en base64 → `nom`), `importer` (`csv`, `remplacer`), `exporter`.
+CSV : `niveaux;personnes;question;reponses;faux;image;theme`, listes séparées par `|`, une question par ligne
+(les trois dernières colonnes sont facultatives : l'ancien format à quatre colonnes passe toujours).
 Niveaux : `cp ce1 ce2 cm1 cm2 6e 5e 4e 3e 2nde 1re term superieur`.
 
 ## Agent PC (1.102.0)
@@ -49,4 +72,10 @@ L'écran de blocage montre « Gagner du temps avec des questions » quand le rel
 `possible: true`. Il dépose `question-<ticks>.json` (`op`, `jeton`, `reponse`, `t`) dans le dossier de la sonde ;
 l'agent (SYSTEM) le porte à `/api/pc_parental/questions` et écrit la réponse dans `questions-retour.json`
 (`{t, reseau, r}`), que l'écran lit chaque seconde. Pendant le blocage, l'agent regarde les questions toutes les
-demi-secondes ; une série gagnée relance le relevé tout de suite.
+demi-secondes ; une série gagnée relance le relevé tout de suite. 1.104.0 : boutons pour un QCM, image sous la
+question, thème, « = ? » seulement pour un calcul, ligne `progres` du mode `par_bonne`.
+
+## Appli Android (1.100.0, téléphones et télés)
+
+Même contrat : un bouton par choix (parcouru à la télécommande sur une télé), l'image sous la question (au plus 40 %
+de la hauteur de l'écran), la ligne `progres`. Sur l'écran de blocage, la règle affichée suit le mode.

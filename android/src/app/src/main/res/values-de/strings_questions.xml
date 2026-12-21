@@ -5,6 +5,7 @@
     <string name="qz_bouton_court">Fragen</string>
     <string name="qz_titre">Zeit verdienen</string>
     <string name="qz_regle">%1$d richtige Antworten = %2$d Min.</string>
+    <string name="qz_regle_par_bonne">Jede richtige Antwort = %1$d Min. früher offen</string>
     <string name="qz_commencer">Starten</string>
     <string name="qz_valider">Prüfen</string>
     <string name="qz_fermer">Schließen</string>

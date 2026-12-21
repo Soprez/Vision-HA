@@ -295,7 +295,8 @@ class BlockActivity : Activity(), ZoneSure.Geree {
         b.isFocusableInTouchMode = false
         zoneDemande.addView(b, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         Etat.questions?.let { q ->
-            if (q.minutes > 0) zoneDemande.addView(Ui.texte(this, getString(R.string.qz_regle, q.objectif, q.minutes), 13f, Ui.TEXTE_2, centre = true),
+            val regle = if (q.mode == "par_bonne") getString(R.string.qz_regle_par_bonne, q.minutes) else getString(R.string.qz_regle, q.objectif, q.minutes)
+            if (q.minutes > 0) zoneDemande.addView(Ui.texte(this, regle, 13f, Ui.TEXTE_2, centre = true),
                 LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
                     topMargin = Ui.dp(this@BlockActivity, 6f); bottomMargin = Ui.dp(this@BlockActivity, 14f) })
         }

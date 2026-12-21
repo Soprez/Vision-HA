@@ -23,6 +23,16 @@ const TEXTES = /*i18n-json*/{
     "minutes": "Minutes gagnées",
     "max": "Au plus par jour (minutes)",
     "tables": "Tables de multiplication du niveau",
+    "mode_par_bonne": "Chaque bonne réponse avance la réouverture",
+    "integree": "Questions intégrées du niveau ({n})",
+    "revision": "Réviser aussi les niveaux d'avant du même cycle",
+    "par_bonne_aide": "Mode « par bonne réponse » : « Minutes gagnées » = minutes par bonne réponse ; seulement pendant une coupure dont l'heure de fin est connue.",
+    "faux": "Mauvais choix pour un QCM (séparés par |, vide : réponse à taper)",
+    "theme": "Thème (ex. Maths)",
+    "image": "Image (PNG ou JPEG, 150 Ko au plus)",
+    "image_retirer": "Retirer l'image",
+    "image_ok": "Image envoyée.",
+    "qcm": "QCM",
     "enregistrer": "Enregistrer",
     "retirer_reglage": "Couper les questions",
     "inactif": "Questions bonus coupées pour cette personne.",
@@ -45,7 +55,7 @@ const TEXTES = /*i18n-json*/{
     "desactiver": "Mettre de côté",
     "mise_de_cote": "mise de côté",
     "section_csv": "Importer, exporter",
-    "csv_aide": "Format CSV, une question par ligne : niveaux;personnes;question;reponses (listes séparées par |). Ex. : cm2;;Capitale de l'Italie ?;Rome",
+    "csv_aide": "Format CSV, une question par ligne : niveaux;personnes;question;reponses;faux;image;theme (listes séparées par |, les 3 dernières colonnes facultatives). Ex. : cm2;;Capitale de l'Italie ?;Rome;Milan|Naples;;Géographie",
     "csv_champ": "Lignes à importer",
     "remplacer": "Remplacer toute la banque",
     "importer": "Importer",
@@ -88,6 +98,16 @@ const TEXTES = /*i18n-json*/{
     "minutes": "Minutes earned",
     "max": "At most per day (minutes)",
     "tables": "Multiplication tables for the level",
+    "mode_par_bonne": "Each correct answer brings reopening forward",
+    "integree": "Built-in questions for the level ({n})",
+    "revision": "Also review earlier levels of the same cycle",
+    "par_bonne_aide": "“Per correct answer” mode: “Minutes earned” = minutes per correct answer; only during a block whose end time is known.",
+    "faux": "Wrong choices for a multiple-choice question (separated by |, empty: typed answer)",
+    "theme": "Topic (e.g. Maths)",
+    "image": "Picture (PNG or JPEG, 150 KB at most)",
+    "image_retirer": "Remove the picture",
+    "image_ok": "Picture uploaded.",
+    "qcm": "Multiple choice",
     "enregistrer": "Save",
     "retirer_reglage": "Turn questions off",
     "inactif": "Bonus questions off for this person.",
@@ -110,7 +130,7 @@ const TEXTES = /*i18n-json*/{
     "desactiver": "Set aside",
     "mise_de_cote": "set aside",
     "section_csv": "Import, export",
-    "csv_aide": "CSV format, one question per line: niveaux;personnes;question;reponses (lists separated by |). E.g.: cm2;;Capital of Italy?;Rome",
+    "csv_aide": "CSV format, one question per line: niveaux;personnes;question;reponses;faux;image;theme (lists separated by |, last 3 columns optional). E.g.: cm2;;Capital of Italy?;Rome;Milan|Naples;;Geography",
     "csv_champ": "Lines to import",
     "remplacer": "Replace the whole bank",
     "importer": "Import",
@@ -153,6 +173,16 @@ const TEXTES = /*i18n-json*/{
     "minutes": "Gewonnene Minuten",
     "max": "Höchstens pro Tag (Minuten)",
     "tables": "Einmaleins der Stufe",
+    "mode_par_bonne": "Jede richtige Antwort zieht die Öffnung vor",
+    "integree": "Eingebaute Fragen der Stufe ({n})",
+    "revision": "Auch frühere Stufen desselben Zyklus wiederholen",
+    "par_bonne_aide": "Modus „pro richtiger Antwort“: „Gewonnene Minuten“ = Minuten pro richtiger Antwort; nur während einer Sperre mit bekanntem Ende.",
+    "faux": "Falsche Antworten für Multiple Choice (getrennt durch |, leer: Antwort eintippen)",
+    "theme": "Thema (z. B. Mathe)",
+    "image": "Bild (PNG oder JPEG, höchstens 150 KB)",
+    "image_retirer": "Bild entfernen",
+    "image_ok": "Bild hochgeladen.",
+    "qcm": "Multiple Choice",
     "enregistrer": "Speichern",
     "retirer_reglage": "Fragen ausschalten",
     "inactif": "Bonusfragen für diese Person aus.",
@@ -175,7 +205,7 @@ const TEXTES = /*i18n-json*/{
     "desactiver": "Zurückstellen",
     "mise_de_cote": "zurückgestellt",
     "section_csv": "Importieren, exportieren",
-    "csv_aide": "CSV-Format, eine Frage pro Zeile: niveaux;personnes;question;reponses (Listen getrennt durch |). Z. B.: cm2;;Hauptstadt Italiens?;Rom",
+    "csv_aide": "CSV-Format, eine Frage pro Zeile: niveaux;personnes;question;reponses;faux;image;theme (Listen getrennt durch |, letzte 3 Spalten optional). Z. B.: cm2;;Hauptstadt Italiens?;Rom;Mailand|Neapel;;Erdkunde",
     "csv_champ": "Zu importierende Zeilen",
     "remplacer": "Gesamte Sammlung ersetzen",
     "importer": "Importieren",
@@ -218,6 +248,16 @@ const TEXTES = /*i18n-json*/{
     "minutes": "Minutos ganados",
     "max": "Como máximo al día (minutos)",
     "tables": "Tablas de multiplicar del nivel",
+    "mode_par_bonne": "Cada respuesta correcta adelanta la reapertura",
+    "integree": "Preguntas integradas del nivel ({n})",
+    "revision": "Repasar también los niveles anteriores del mismo ciclo",
+    "par_bonne_aide": "Modo «por respuesta correcta»: «Minutos ganados» = minutos por acierto; solo durante un corte con hora de fin conocida.",
+    "faux": "Opciones incorrectas para un test (separadas por |, vacío: respuesta escrita)",
+    "theme": "Tema (p. ej. Mates)",
+    "image": "Imagen (PNG o JPEG, 150 KB como máximo)",
+    "image_retirer": "Quitar la imagen",
+    "image_ok": "Imagen enviada.",
+    "qcm": "Tipo test",
     "enregistrer": "Guardar",
     "retirer_reglage": "Desactivar las preguntas",
     "inactif": "Preguntas extra desactivadas para esta persona.",
@@ -240,7 +280,7 @@ const TEXTES = /*i18n-json*/{
     "desactiver": "Apartar",
     "mise_de_cote": "apartada",
     "section_csv": "Importar, exportar",
-    "csv_aide": "Formato CSV, una pregunta por línea: niveaux;personnes;question;reponses (listas separadas por |). Ej.: cm2;;¿Capital de Italia?;Roma",
+    "csv_aide": "Formato CSV, una pregunta por línea: niveaux;personnes;question;reponses;faux;image;theme (listas separadas por |, las 3 últimas columnas opcionales). Ej.: cm2;;¿Capital de Italia?;Roma;Milán|Nápoles;;Geografía",
     "csv_champ": "Líneas para importar",
     "remplacer": "Reemplazar todo el banco",
     "importer": "Importar",
@@ -283,6 +323,16 @@ const TEXTES = /*i18n-json*/{
     "minutes": "Minuti guadagnati",
     "max": "Al massimo al giorno (minuti)",
     "tables": "Tabelline del livello",
+    "mode_par_bonne": "Ogni risposta giusta anticipa la riapertura",
+    "integree": "Domande integrate del livello ({n})",
+    "revision": "Ripassare anche i livelli precedenti dello stesso ciclo",
+    "par_bonne_aide": "Modalità «per risposta giusta»: «Minuti guadagnati» = minuti per risposta giusta; solo durante un blocco con ora di fine nota.",
+    "faux": "Scelte sbagliate per un quiz (separate da |, vuoto: risposta da scrivere)",
+    "theme": "Tema (es. Matematica)",
+    "image": "Immagine (PNG o JPEG, al massimo 150 KB)",
+    "image_retirer": "Togli l'immagine",
+    "image_ok": "Immagine inviata.",
+    "qcm": "Scelta multipla",
     "enregistrer": "Salva",
     "retirer_reglage": "Disattiva le domande",
     "inactif": "Domande bonus disattivate per questa persona.",
@@ -305,7 +355,7 @@ const TEXTES = /*i18n-json*/{
     "desactiver": "Metti da parte",
     "mise_de_cote": "messa da parte",
     "section_csv": "Importa, esporta",
-    "csv_aide": "Formato CSV, una domanda per riga: niveaux;personnes;question;reponses (liste separate da |). Es.: cm2;;Capitale d'Italia?;Roma",
+    "csv_aide": "Formato CSV, una domanda per riga: niveaux;personnes;question;reponses;faux;image;theme (liste separate da |, ultime 3 colonne facoltative). Es.: cm2;;Capitale d'Italia?;Roma;Milano|Napoli;;Geografia",
     "csv_champ": "Righe da importare",
     "remplacer": "Sostituisci tutta la banca",
     "importer": "Importa",
@@ -348,6 +398,16 @@ const TEXTES = /*i18n-json*/{
     "minutes": "Verdiende minuten",
     "max": "Hoogstens per dag (minuten)",
     "tables": "Tafels van vermenigvuldiging van het niveau",
+    "mode_par_bonne": "Elk goed antwoord haalt de heropening naar voren",
+    "integree": "Ingebouwde vragen van het niveau ({n})",
+    "revision": "Ook eerdere niveaus van dezelfde cyclus herhalen",
+    "par_bonne_aide": "Modus „per goed antwoord”: „Verdiende minuten” = minuten per goed antwoord; alleen tijdens een blokkering met bekend einde.",
+    "faux": "Foute keuzes voor meerkeuze (gescheiden door |, leeg: antwoord typen)",
+    "theme": "Onderwerp (bijv. Wiskunde)",
+    "image": "Afbeelding (PNG of JPEG, hoogstens 150 kB)",
+    "image_retirer": "Afbeelding verwijderen",
+    "image_ok": "Afbeelding verstuurd.",
+    "qcm": "Meerkeuze",
     "enregistrer": "Opslaan",
     "retirer_reglage": "Vragen uitzetten",
     "inactif": "Bonusvragen uit voor deze persoon.",
@@ -370,7 +430,7 @@ const TEXTES = /*i18n-json*/{
     "desactiver": "Opzijzetten",
     "mise_de_cote": "opzijgezet",
     "section_csv": "Importeren, exporteren",
-    "csv_aide": "CSV-formaat, één vraag per regel: niveaux;personnes;question;reponses (lijsten gescheiden door |). Bijv.: cm2;;Hoofdstad van Italië?;Rome",
+    "csv_aide": "CSV-formaat, één vraag per regel: niveaux;personnes;question;reponses;faux;image;theme (lijsten gescheiden door |, laatste 3 kolommen optioneel). Bijv.: cm2;;Hoofdstad van Italië?;Rome;Milaan|Napels;;Aardrijkskunde",
     "csv_champ": "Te importeren regels",
     "remplacer": "Hele bank vervangen",
     "importer": "Importeren",
@@ -565,7 +625,10 @@ class VisionQuestionsCard extends HTMLElement {
         <label class="champ"><span>${esc(tr("minutes"))}</span><input id="minutes" type="number" inputmode="numeric" min="1" max="240" value="${esc(r.minutes)}"></label>
         <label class="champ"><span>${esc(tr("max"))}</span><input id="max" type="number" inputmode="numeric" min="1" max="720" step="5" value="${esc(r.max)}"></label>
       </div>
+      ${r.mode === "par_bonne" ? `<div class="sous">${esc(tr("par_bonne_aide"))}</div>` : ""}
       <label class="case"><input id="tables" type="checkbox" ${r.tables !== false ? "checked" : ""}> ${esc(tr("tables"))}</label>
+      <label class="case"><input id="integree" type="checkbox" ${r.integree !== false ? "checked" : ""}> ${esc(tr("integree", { n: (d.integree || {})[r.niveau || "cm1"] || 0 }))}</label>
+      <label class="case"><input id="revision" type="checkbox" ${(r.revision ?? (d.revision_defaut || []).includes(r.niveau)) ? "checked" : ""}> ${esc(tr("revision"))}</label>
       <div class="boutons"><button class="principal" data-action="regler" ${off}>${esc(tr("enregistrer"))}</button>
         ${p.reglage ? `<button class="secondaire" data-action="couper" ${off}>${esc(tr("retirer_reglage"))}</button>` : ""}</div>
     </fieldset>`;
@@ -582,7 +645,7 @@ class VisionQuestionsCard extends HTMLElement {
     const off = this._occupe ? "disabled" : "";
     const lignes = liste.map((q) => `<li class="${q.actif === false ? "cote" : ""}">
         <div class="q"><b>${esc(q.question)}</b> → ${esc((q.reponses || []).join(" | "))}
-          <div class="sous">${esc(this._cible(q))}${q.actif === false ? ` · ${esc(tr("mise_de_cote"))}` : ""}</div></div>
+          <div class="sous">${esc(this._cible(q))}${q.theme ? ` · ${esc(q.theme)}` : ""}${(q.faux || []).length ? ` · ${esc(tr("qcm"))} (${esc(q.faux.join(" | "))})` : ""}${q.image ? ` · 🖼 ${esc(q.image)}` : ""}${q.actif === false ? ` · ${esc(tr("mise_de_cote"))}` : ""}</div></div>
         <div class="petits">
           <button class="secondaire" data-modifier="${esc(q.id)}" ${off}>${esc(tr("modifier"))}</button>
           <button class="secondaire" data-activer="${esc(q.id)}" data-etat="${q.actif === false ? "1" : ""}" ${off}>${esc(tr(q.actif === false ? "activer" : "desactiver"))}</button>
@@ -604,6 +667,10 @@ class VisionQuestionsCard extends HTMLElement {
     return `<div class="formulaire">
       <label class="champ"><span>${esc(tr("question"))}</span><input id="q_texte" type="text" maxlength="300" value="${esc(e.question)}"></label>
       <label class="champ"><span>${esc(tr("reponses"))}</span><input id="q_reponses" type="text" maxlength="300" value="${esc((e.reponses || []).join(" | "))}"></label>
+      <label class="champ"><span>${esc(tr("faux"))}</span><input id="q_faux" type="text" maxlength="600" value="${esc((e.faux || []).join(" | "))}"></label>
+      <label class="champ"><span>${esc(tr("theme"))}</span><input id="q_theme" type="text" maxlength="40" value="${esc(e.theme || "")}"></label>
+      <label class="champ"><span>${esc(tr("image"))}${e.image ? ` · ${esc(e.image)}` : ""}</span><input id="q_image" type="file" accept="image/png,image/jpeg"></label>
+      ${e.image ? `<div class="petits"><button class="secondaire" data-action="sans_image" ${off}>${esc(tr("image_retirer"))}</button></div>` : ""}
       <div class="sous">${esc(tr("niveaux"))}</div><div class="cases">${cases("niv", d.niveaux, e.niveaux || [], (n) => tr("niv_" + n))}</div>
       ${(d.personnes || []).length ? `<div class="sous">${esc(tr("personnes"))}</div><div class="cases">${cases("pers", d.personnes.map((p) => p.entite), e.personnes || [], (x) => (d.personnes.find((p) => p.entite === x) || {}).nom || x)}</div>` : ""}
       <div class="boutons"><button class="principal" data-action="question" ${off}>${esc(tr(e.id ? "enregistrer_question" : "ajouter"))}</button>
@@ -631,12 +698,33 @@ class VisionQuestionsCard extends HTMLElement {
     const filtre = r.getElementById("filtre");
     if (filtre) filtre.addEventListener("change", () => { this._filtre = filtre.value; this._rendre(); });
     action("regler", () => this._poster({ op: "regler", personne: this._personne, niveau: val("niveau"), mode: val("mode"),
-      objectif: Number(val("objectif")), minutes: Number(val("minutes")), max: Number(val("max")), tables: r.getElementById("tables").checked }));
+      objectif: Number(val("objectif")), minutes: Number(val("minutes")), max: Number(val("max")), tables: r.getElementById("tables").checked,
+      integree: r.getElementById("integree").checked, revision: r.getElementById("revision").checked }));
     action("couper", () => this._poster({ op: "regler", personne: this._personne, niveau: "" }));
+    // Garde ce qui est tapé dans le formulaire quand l'écran se redessine (envoi d'une image).
+    const saisie = () => (this._edition = Object.assign(this._edition || { id: "" }, { question: val("q_texte"),
+      reponses: val("q_reponses").split("|").map((x) => x.trim()).filter(Boolean),
+      faux: val("q_faux").split("|").map((x) => x.trim()).filter(Boolean), theme: val("q_theme"),
+      niveaux: [...r.querySelectorAll("[data-niv]")].filter((x) => x.checked).map((x) => x.dataset.niv),
+      personnes: [...r.querySelectorAll("[data-pers]")].filter((x) => x.checked).map((x) => x.dataset.pers) }));
+    const fichier = r.getElementById("q_image");
+    if (fichier) fichier.addEventListener("change", () => {
+      const f = fichier.files && fichier.files[0];
+      if (!f) return;
+      const lecteur = new FileReader();
+      lecteur.onload = async () => {
+        const e = saisie();
+        const res = await this._poster({ op: "image", donnees: String(lecteur.result || "") }, () => tr("image_ok"));
+        if (res && res.nom) { e.image = res.nom; this._edition = e; }
+        this._rendre();
+      };
+      lecteur.readAsDataURL(f);
+    });
+    action("sans_image", () => { const e = saisie(); e.image = ""; this._edition = e; this._rendre(); });
     action("question", async () => {
-      const corps = { op: "ajouter", question: val("q_texte"), reponses: val("q_reponses").split("|").map((x) => x.trim()).filter(Boolean),
-        niveaux: [...r.querySelectorAll("[data-niv]")].filter((x) => x.checked).map((x) => x.dataset.niv),
-        personnes: [...r.querySelectorAll("[data-pers]")].filter((x) => x.checked).map((x) => x.dataset.pers) };
+      const e = saisie();
+      const corps = { op: "ajouter", question: e.question, reponses: e.reponses, faux: e.faux, theme: e.theme, image: e.image || "",
+        niveaux: e.niveaux, personnes: e.personnes };
       if (this._edition && this._edition.id) corps.id = this._edition.id;
       if (await this._poster(corps)) this._edition = null;
       this._rendre();
