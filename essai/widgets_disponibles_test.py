@@ -60,7 +60,7 @@ def test_questions_dès_qu_une_personne_a_répondu():
 
 
 def test_agenda_et_taches():
-    # 2.5.12.63 : « Agenda et tâches » : un rendez-vous, ou une liste de tâches réglée (même vide : « rien à faire »).
+    # 2.5.12.65 : « Agenda et tâches » : un rendez-vous, ou une liste de tâches réglée (même vide : « rien à faire »).
     assert "agenda" not in V.widgets_disponibles({"agenda": [], "taches": None})
     assert "agenda" in V.widgets_disponibles({"agenda": [{"titre": "Dentiste", "heure": "10:00"}]})
     assert "agenda" in V.widgets_disponibles({"agenda": [], "taches": {"nom": "Tâches", "taches": []}})
