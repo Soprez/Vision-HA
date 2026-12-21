@@ -18,4 +18,9 @@
     <string name="accueil_camera_une">Une caméra à la fois</string>
     <string name="accueil_tuile_ouvrir">Ouvrir</string>
     <string name="accueil_camera_suivante">Caméra suivante</string>
+    <string name="accueil_cameras_affichees">Caméras affichées</string>
+    <string name="accueil_forme_vision_barres">Barres</string>
+    <string name="accueil_forme_vision_courbe">Courbe</string>
+    <string name="accueil_camera_choix_une">Choix de la caméra : ◀ ▶, OK pour sortir</string>
+    <string name="accueil_camera_choix_mosaique">Choisissez une caméra avec les flèches, OK pour le plein écran</string>
 </resources>
