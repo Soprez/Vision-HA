@@ -1234,6 +1234,30 @@ widget_regler:
     icone:
       selector:
         icon: {}
+widgets_partager:
+  fields:
+    entites:
+      required: true
+      selector:
+        entity:
+          multiple: true
+    role:
+      selector:
+        select:
+          options: ["lecture", "interrupteur", "bouton", "reglage"]
+    qui:
+      selector:
+        select:
+          options: ["decideurs", "tous"]
+    confirmer:
+      selector:
+        boolean: {}
+widgets_tout_voir:
+  fields:
+    actif:
+      required: true
+      selector:
+        boolean: {}
 son_regler:
   fields:
     pc:

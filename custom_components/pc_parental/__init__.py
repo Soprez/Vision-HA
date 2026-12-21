@@ -1444,6 +1444,35 @@ def _async_register_services(hass: HomeAssistant) -> None:
         r = _w.reglage(coord.store, eid)
         return {"entite": eid, "ligne": r["texte"], "nom": r["nom"], "icone": r["icone"], "change": change}
 
+    async def _widgets_partager(call: ServiceCall) -> dict:
+        """2.5.12.71 (l'auteur : « crée un bouton boost que tu partages avec notre truc ») : partage des entités avec tous
+        les appareils (liste « pour tout le monde ») et, si demandé, leur rôle, qui peut agir et la confirmation."""
+        from . import widgets as _w
+
+        coord = _coordinator()
+        store = coord.store
+        entites = [e for e in call.data["entites"] if e]
+        change = _w.regler_tous(hass, store, list(store.entites_tous or []) + entites, "service")
+        voulu: dict = {k: call.data[k] for k in ("role", "qui", "confirmer") if k in call.data}
+        try:
+            for eid in entites:
+                if voulu:
+                    change = _w.regler_entite(hass, store, eid, voulu, "service") or change
+        except textes.Erreur as exc:
+            raise HomeAssistantError(textes.erreur(exc, textes.ha(hass))) from exc
+        if change:
+            await store.async_save()
+            coord.async_update_listeners()
+        return {"tous": list(store.entites_tous), "reglages": {e: _w.reglage(store, e) for e in entites}, "change": change}
+
+    async def _widgets_tout_voir(call: ServiceCall) -> dict:
+        """2.5.12.71 (l'auteur : « accéder à toutes les entités par défaut ») : toutes les entités visibles en lecture."""
+        coord = _coordinator()
+        coord.store.entites_tout_voir = bool(call.data["actif"])
+        await coord.store.async_save()
+        coord.async_update_listeners()
+        return {"actif": coord.store.entites_tout_voir}
+
     async def _son_regler(call: ServiceCall) -> dict:
         """Niveau sonore : les réglages d'un appareil (administrateurs et automatisations). Module coupé : erreur."""
         from . import son as _son
@@ -1503,6 +1532,17 @@ def _async_register_services(hass: HomeAssistant) -> None:
         vol.Optional("ligne"): vol.Any(None, "", cv.entity_id),
         vol.Optional("nom"): vol.Any(None, cv.string),
         vol.Optional("icone"): vol.Any(None, cv.string),
+    }), supports_response=SupportsResponse.OPTIONAL)
+
+    service_admin(hass, "widgets_partager", _widgets_partager, schema=vol.Schema({
+        vol.Required("entites"): cv.entity_ids,
+        vol.Optional("role"): cv.string,
+        vol.Optional("qui"): vol.In(["decideurs", "tous"]),
+        vol.Optional("confirmer"): cv.boolean,
+    }), supports_response=SupportsResponse.OPTIONAL)
+
+    service_admin(hass, "widgets_tout_voir", _widgets_tout_voir, schema=vol.Schema({
+        vol.Required("actif"): cv.boolean,
     }), supports_response=SupportsResponse.OPTIONAL)
 
     service_admin(hass, "son_regler", _son_regler, schema=vol.Schema({

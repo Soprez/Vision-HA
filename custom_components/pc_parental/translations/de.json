@@ -2512,6 +2512,38 @@
           "description": "Kalender, dessen laufender Termin „in den Ferien“ bedeutet; leer zum Entfernen."
         }
       }
+    },
+    "widgets_partager": {
+      "name": "Widgets — Entitäten teilen",
+      "description": "Zeigt diese Entitäten auf allen Geräten (Liste „für alle“); legt auch Rolle, Berechtigte und Bestätigung fest, wenn angegeben.",
+      "fields": {
+        "entites": {
+          "name": "Entitäten",
+          "description": "Die zu teilenden Entitäten."
+        },
+        "role": {
+          "name": "Rolle",
+          "description": "lecture, interrupteur, bouton oder reglage."
+        },
+        "qui": {
+          "name": "Wer darf handeln",
+          "description": "decideurs oder tous."
+        },
+        "confirmer": {
+          "name": "Bestätigung",
+          "description": "Vor dem Handeln ein Ja verlangen."
+        }
+      }
+    },
+    "widgets_tout_voir": {
+      "name": "Widgets — alles sehen",
+      "description": "Alle Home-Assistant-Entitäten in Widgets lesbar (Steuern bleibt pro Entität geregelt).",
+      "fields": {
+        "actif": {
+          "name": "Aktiv",
+          "description": "Alles sehen oder nur geteilte Entitäten."
+        }
+      }
     }
   },
   "entity": {

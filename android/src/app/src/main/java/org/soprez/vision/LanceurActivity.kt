@@ -441,11 +441,37 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
         val bloc = blocDe(f) ?: return false
         val suivant = android.view.FocusFinder.getInstance().findNextFocus(racine, f, dir)
         val autre = suivant?.let { blocDe(it) }
+        if (dir == View.FOCUS_UP || dir == View.FOCUS_DOWN) {
+            if (autre === bloc && suivant != null) return false
+            // 1.109.0 (l'auteur : « je peux pas descendre quand il y a un espace trop important ») : Android ne trouve rien
+            // (ou trouve l'autre bloc) ; on cherche nous-mêmes la tuile la plus proche dans ce sens, dans le même bloc.
+            prochainDansBloc(bloc, f, dir == View.FOCUS_DOWN)?.let { it.requestFocus(); return true }
+            return autre != null
+        }
         if (autre == null || autre === bloc) return false
-        if (dir == View.FOCUS_UP || dir == View.FOCUS_DOWN) return true
         val retour = dernierFocusBloc[autre]?.get()
         if (retour != null && retour !== suivant && retour.isShown && retour.isFocusable && blocDe(retour) === autre) { retour.requestFocus(); return true }
         return false
+    }
+
+    /** La vue focalisable du [bloc] la plus proche sous (ou sur) [depuis], d'après les positions à l'écran. */
+    private fun prochainDansBloc(bloc: View, depuis: View, bas: Boolean): View? {
+        val tous = ArrayList<View>(); bloc.addFocusables(tous, if (bas) View.FOCUS_DOWN else View.FOCUS_UP)
+        val a = IntArray(2); depuis.getLocationOnScreen(a)
+        val ah = depuis.height * depuis.scaleY; val ax = a[0] + depuis.width * depuis.scaleX / 2f
+        var meilleur: View? = null; var dist = Float.MAX_VALUE
+        for (v in tous) {
+            if (v === depuis || !v.isShown) continue
+            if (v is ViewGroup && estDans(depuis, v)) continue
+            if (depuis is ViewGroup && estDans(v, depuis)) continue
+            val b = IntArray(2); v.getLocationOnScreen(b)
+            val dy = if (bas) b[1] - (a[1] + ah) else a[1] - (b[1] + v.height * v.scaleY)
+            if (dy < -2f) continue
+            val dx = kotlin.math.abs(b[0] + v.width * v.scaleX / 2f - ax)
+            val d = dy + dx * 0.5f
+            if (d < dist) { dist = d; meilleur = v }
+        }
+        return meilleur
     }
 
     private fun blocDe(v: View): View? {
@@ -1052,7 +1078,11 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
             souple = z !in DispositionAccueil.RANGEES)
     }
 
-    /** 1.106.0 : un contenu montré à sa taille naturelle, ou réduit d'un bloc (centré, sans déformer) s'il manque de place. */
+    /**
+     * 1.106.0 : un contenu mis à l'échelle d'un bloc (centré, sans déformer) pour remplir la largeur de sa tuile, sans
+     * dépasser la hauteur donnée. 1.109.0 (l'auteur : « une horloge étroite doit quand même prendre la largeur ») : il
+     * grandit aussi, pas seulement rapetisse.
+     */
     private class Reduit(ctx: android.content.Context) : FrameLayout(ctx) {
         private var f = 1f
         override fun onMeasure(l: Int, h: Int) {
@@ -1061,7 +1091,7 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
             val cw = c.measuredWidth.coerceAtLeast(1); val ch = c.measuredHeight.coerceAtLeast(1)
             val aw = if (MeasureSpec.getMode(l) == MeasureSpec.UNSPECIFIED) Int.MAX_VALUE else MeasureSpec.getSize(l)
             val ah = if (MeasureSpec.getMode(h) == MeasureSpec.UNSPECIFIED) Int.MAX_VALUE else MeasureSpec.getSize(h)
-            f = minOf(1f, aw.toFloat() / cw, ah.toFloat() / ch)
+            f = minOf(aw.toFloat() / cw, ah.toFloat() / ch).let { if (it.isInfinite() || it > 4f) minOf(4f, if (aw == Int.MAX_VALUE) 1f else it) else it }
             val w = if (MeasureSpec.getMode(l) == MeasureSpec.EXACTLY) MeasureSpec.getSize(l) else (cw * f).toInt()
             val ht = if (MeasureSpec.getMode(h) == MeasureSpec.EXACTLY) MeasureSpec.getSize(h) else (ch * f).toInt()
             setMeasuredDimension(w, ht)
@@ -3587,7 +3617,10 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
         val voulu = !boostActif
         boostActif = voulu; appliquerDonnees()
         Thread {
-            val r = WidgetsHaStock.agir(this, entite, if (voulu) "turn_on" else "turn_off")
+            val service = if (voulu) "turn_on" else "turn_off"
+            var r = WidgetsHaStock.agir(this, entite, service)
+            // Une entité réglée « avec confirmation » : l'appareil a déjà dit oui en choisissant Lancer / Arrêter au menu.
+            if (r.question != null && r.message == null) r = WidgetsHaStock.agir(this, entite, service, confirme = true)
             main.post { r.message?.let { m -> boostActif = !voulu; appliquerDonnees(); Toast.makeText(this, m, Toast.LENGTH_LONG).show() } }
         }.start()
     }
@@ -4385,7 +4418,9 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
         val propre = contenu.isFocusable
         val carte = FrameLayout(this).apply {
             isFocusable = !propre; isClickable = !propre; tag = "carte_zone_${z}_$code"; contentDescription = ZoneHaut.nom(this@LanceurActivity, code)
-            background = fondCarteZone(focus = false); setPadding(px(18f), px(16f), px(18f), px(16f)); clipChildren = false
+            background = fondCarteZone(focus = false); clipChildren = false
+            // 1.109.0 (l'auteur : « les marges de l'horloge sont bien trop importantes ») : l'horloge va presque au bord.
+            if (code == ZoneHaut.HORLOGE) setPadding(px(6f), px(6f), px(6f), px(6f)) else setPadding(px(18f), px(16f), px(18f), px(16f))
             setTag(R.id.cadre_tele, CadreTele(code, CadreTele.Sorte.ZONE, z))
         }
         val lpC = contenu.layoutParams

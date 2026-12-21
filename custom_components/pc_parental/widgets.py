@@ -408,6 +408,23 @@ def _propre(liste: Any) -> list[str]:
     return vus
 
 
+# 2.5.12.71 (l'auteur : « notre outil doit être capable d'accéder à toutes les entités par défaut ») : avec le réglage
+# « tout voir » de l'administrateur, toutes les entités de Home Assistant sont visibles (en LECTURE : piloter demande
+# toujours un réglage explicite de l'entité), sauf ces domaines (vie privée, sans intérêt à l'écran) et les interdites.
+SANS_TOUT_VOIR = frozenset({"camera", "image", "device_tracker", "person", "zone", "update", "event", "tts", "stt",
+                            "conversation", "wake_word", "assist_satellite", "notify"})
+TOUT_VOIR_MAX = 1500
+_HASS: HomeAssistant | None = None
+
+
+def toutes_entites() -> list[str]:
+    """Les entités montrées par « tout voir » (triées, bornées)."""
+    if _HASS is None:
+        return []
+    ids = sorted(e for e in _HASS.states.async_entity_ids() if domaine(e) not in SANS_TOUT_VOIR and domaine(e) not in INTERDITS)
+    return ids[:TOUT_VOIR_MAX]
+
+
 def visibles(store, pc: dict[str, Any] | None) -> list[str]:
     """Les entités que cet appareil peut voir : (sa personne ∪ plus) − moins. Sans le rôle : voir `peut_voir`."""
     if pc is None:
@@ -417,7 +434,8 @@ def visibles(store, pc: dict[str, Any] | None) -> list[str]:
     base += list(store.entites_personnes.get(personne) or []) if personne else []
     exc = store.entites_appareils.get(str(pc.get("id") or "")) or {}
     moins = set(exc.get("moins") or [])
-    return [e for e in _propre(base + list(exc.get("plus") or [])) if e not in moins]
+    tout = toutes_entites() if getattr(store, "entites_tout_voir", False) else []
+    return [e for e in _propre(base + list(exc.get("plus") or []) + tout) if e not in moins]
 
 
 def peut_voir(store, pc: dict[str, Any] | None) -> bool:
@@ -1185,6 +1203,8 @@ class PcParentalWidgetsMiseEnPageView(_Porte):
 
 
 def enregistrer_vues(hass: HomeAssistant) -> None:
+    global _HASS
+    _HASS = hass
     for vue in (PcParentalWidgetsEntitesView, PcParentalWidgetsEtatsView, PcParentalWidgetsHistoriqueView,
                 PcParentalWidgetsActionView, PcParentalWidgetsFluxView, PcParentalWidgetsMiseEnPageView):
         hass.http.register_view(vue(hass))

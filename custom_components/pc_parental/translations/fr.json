@@ -2512,6 +2512,38 @@
           "description": "Calendrier dont un événement en cours signifie « en vacances » ; vide pour le retirer."
         }
       }
+    },
+    "widgets_partager": {
+      "name": "Widgets — partager des entités",
+      "description": "Montre ces entités sur tous les appareils (liste « pour tout le monde ») ; règle aussi leur rôle, qui peut agir et la confirmation si on les donne.",
+      "fields": {
+        "entites": {
+          "name": "Entités",
+          "description": "Les entités à partager."
+        },
+        "role": {
+          "name": "Rôle",
+          "description": "lecture, interrupteur, bouton ou réglage."
+        },
+        "qui": {
+          "name": "Qui peut agir",
+          "description": "decideurs ou tous."
+        },
+        "confirmer": {
+          "name": "Confirmation",
+          "description": "Demander un oui avant d'agir."
+        }
+      }
+    },
+    "widgets_tout_voir": {
+      "name": "Widgets — tout voir",
+      "description": "Toutes les entités de Home Assistant visibles en lecture dans les widgets (piloter reste réglé entité par entité).",
+      "fields": {
+        "actif": {
+          "name": "Actif",
+          "description": "Tout voir, ou seulement les entités partagées."
+        }
+      }
     }
   },
   "entity": {

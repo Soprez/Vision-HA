@@ -456,6 +456,8 @@ class PcStore:
         # (vues par tous les profils, en plus de la liste de chaque personne) et le réglage de chaque entité
         # (rôle, qui peut agir, confirmation, nom et icône, affichage) — voir widgets.py et docs/widgets-ha.md.
         self.entites_tous: list[str] = []
+        # 2.5.12.71 : toutes les entités visibles en lecture (widgets.toutes_entites), réglé par widgets_tout_voir.
+        self.entites_tout_voir: bool = False
         self.entites_reglages: dict[str, dict[str, Any]] = {}
         # 2.0.0 (notifications v2) : types de messages de l'utilisateur, et les derniers envois (suivi).
         self.types_messages: list[dict[str, Any]] = []
@@ -648,6 +650,7 @@ class PcStore:
         self.entites_actions = {str(k): [str(e) for e in (v or [])]
                                 for k, v in dict(data.get("entites_actions") or {}).items()}
         self.entites_tous = [str(e) for e in (data.get("entites_tous") or []) if isinstance(e, str)]
+        self.entites_tout_voir = bool(data.get("entites_tout_voir", False))
         self.entites_reglages = {str(k): dict(v) for k, v in dict(data.get("entites_reglages") or {}).items()
                                  if isinstance(v, dict)}
         self.types_messages = [dict(t) for t in (data.get("types_messages") or []) if isinstance(t, dict)]
@@ -969,6 +972,7 @@ class PcStore:
                 "entites_appareils": self.entites_appareils,
                 "entites_actions": self.entites_actions,
                 "entites_tous": self.entites_tous,
+                "entites_tout_voir": bool(getattr(self, "entites_tout_voir", False)),
                 "entites_reglages": self.entites_reglages,
                 "types_messages": self.types_messages,
                 "envois_messages": self.envois_messages,
