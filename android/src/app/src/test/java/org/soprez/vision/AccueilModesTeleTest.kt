@@ -38,6 +38,9 @@ class AccueilModesTeleTest {
         assertNull("pas de bandeau hors Modification", bandeau(a))
     }
 
+    // 1.106.0 : les widgets se dessinent à la vraie taille de leur tuile : l'écran est celui d'une télé (sur le petit écran
+    // par défaut de Robolectric, la tuile n'a que quelques pixels et la commande, sans taille, ne peut pas prendre le focus).
+    @Config(qualifiers = "w960dp-h540dp-land")
     @Test fun utilisation_le_cadre_d_un_widget_a_commandes_ne_prend_pas_le_focus() {
         ctx.getSharedPreferences("lanceur", android.content.Context.MODE_PRIVATE).edit()
             .putString("tele_disposition", "vertical").putString("tele_colonne", "centre")
