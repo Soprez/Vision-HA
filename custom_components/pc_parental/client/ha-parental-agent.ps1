@@ -24,7 +24,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-$script:Version           = '1.106.0'
+$script:Version           = '1.107.0'
 $script:Racine            = Split-Path -Parent $ConfigPath
 $script:JournalPath       = Join-Path $script:Racine 'agent.log'
 $script:EtatPath          = Join-Path $script:Racine 'etat.json'
@@ -3521,6 +3521,9 @@ function QTour {
         else { $texte = Txt 'verrou_ecran.questions_faux' @{ reponse = [string](Prop $x 'attendu' '') }; $couleur = 'Rouge' }
     }
     if ([string](Prop $x 'retour' '')) { $texte = [string]$x.retour }
+    # 1.107.0 (retour de l'auteur) : la correction dit pourquoi (champ « explication » de la question, s'il existe).
+    $explication = ([string](Prop $x 'explication' '')).Trim()
+    if ($explication) { $texte = $(if ($texte) { $texte + "`n" + $explication } else { $explication }) }
     $s = Prop $x 'serie' $null
     $q = Prop $s 'question' $null
     if ($null -ne $q -and -not [string](Prop $x 'fin' '') -and -not $erreur) {

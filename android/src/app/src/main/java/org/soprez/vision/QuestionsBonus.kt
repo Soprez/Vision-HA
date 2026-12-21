@@ -78,6 +78,12 @@ object QuestionsBonus {
         } catch (e: Exception) { null }
     }
 
+    /** La phrase de correction, suivie de l'explication de la question quand Home Assistant en donne une. */
+    fun avecExplication(phrase: String, explication: String?): String {
+        val x = explication?.trim().orEmpty()
+        return when { x.isEmpty() -> phrase; phrase.isEmpty() -> x; else -> "$phrase\n$x" }
+    }
+
     /** Les premiers octets d'un PNG ou d'un JPEG. */
     fun estImage(o: ByteArray?): Boolean {
         if (o == null) return false

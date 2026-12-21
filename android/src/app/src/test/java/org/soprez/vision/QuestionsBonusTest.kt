@@ -94,6 +94,8 @@ class QuestionsBonusTest {
         assertTrue(QuestionsBonus.estImage(byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0)))
         assertTrue(QuestionsBonus.estImage(byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte())))
         assertTrue(!QuestionsBonus.estImage("<svg".toByteArray()))
+        assertEquals("Faux : 10 cm.\nLe diamètre vaut 2 fois le rayon.", QuestionsBonus.avecExplication("Faux : 10 cm.", " Le diamètre vaut 2 fois le rayon. "))
+        assertEquals("Juste !", QuestionsBonus.avecExplication("Juste !", ""))
         // Sans choix : réponse à taper (tables).
         val t = QuestionsBonus.serie(JSONObject().put("question", JSONObject().put("jeton", "j").put("texte", "6 × 7")))!!
         assertTrue(t.question!!.choix.isEmpty())

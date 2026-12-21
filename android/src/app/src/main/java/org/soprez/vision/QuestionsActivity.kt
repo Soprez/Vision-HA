@@ -232,7 +232,9 @@ class QuestionsActivity : Activity() {
                 val s = QuestionsBonus.serie(r.optJSONObject("serie"))
                 if (s?.question == null) { commencer(); return }
                 // Mode « par_bonne » : une bonne réponse avance la réouverture ; la phrase de Home Assistant le dit.
-                poser(s, if (juste && texte.isNotEmpty()) texte else note, couleur)
+                // 1.102.0 (retour de l'auteur) : la correction dit pourquoi (« explication » de la question, si elle existe).
+                val base = if (juste && texte.isNotEmpty()) texte else note
+                poser(s, QuestionsBonus.avecExplication(base, r.optString("explication")), couleur)
             }
         }
     }
