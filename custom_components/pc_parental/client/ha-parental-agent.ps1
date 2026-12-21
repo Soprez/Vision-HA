@@ -24,7 +24,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-$script:Version           = '1.111.0'
+$script:Version           = '1.112.0'
 $script:Racine            = Split-Path -Parent $ConfigPath
 $script:JournalPath       = Join-Path $script:Racine 'agent.log'
 $script:EtatPath          = Join-Path $script:Racine 'etat.json'
@@ -9203,6 +9203,43 @@ function Read-Etat {
     return $null
 }
 
+# 1.112.0 : les autres adresses de Home Assistant (externe, interne, IP locale), reçues à chaque relevé et gardées
+# dans etat.json. L'agent n'en connaissait qu'une, celle de l'installation : un portable installé avec l'adresse
+# de la maison ne joignait plus rien en voyage.
+$script:AdressesHa     = @()
+$script:UrlInstallee   = ''
+$script:BasculeEssai   = [datetime]::MinValue
+
+function Find-AdresseHa {
+    <#
+        Home Assistant ne répond plus à l'adresse courante : on essaie les autres (celle de l'installation, puis
+        celles que Home Assistant a données). La première qui répond comme Vision (/api/pc_parental/client/version)
+        devient l'adresse courante, en mémoire seulement : config.json garde l'adresse de l'installation, qui
+        repasse en tête au prochain démarrage. Une tentative par minute au plus.
+    #>
+    param($Config)
+    if (((Get-Date) - $script:BasculeEssai).TotalSeconds -lt 60) { return $false }
+    $script:BasculeEssai = Get-Date
+    $actuelle = ([string]$Config.url).TrimEnd('/')
+    $vues = @{}
+    foreach ($a in @(@($script:UrlInstallee) + @($script:AdressesHa))) {
+        $a = ([string]$a).TrimEnd('/')
+        if (-not $a -or $a -eq $actuelle -or $vues.ContainsKey($a) -or $a -notmatch '^https?://') { continue }
+        $vues[$a] = $true
+        try {
+            $r = Invoke-WebRequest -Uri ($a + '/api/pc_parental/client/version') -Method Get -UseBasicParsing -TimeoutSec 8
+            $v = $null
+            try { $v = ([Text.Encoding]::UTF8.GetString($r.RawContentStream.ToArray()) | ConvertFrom-Json) } catch { }
+            if ($null -ne $v -and (Get-PropOrDefault $v 'version' '')) {
+                $Config.url = $a
+                Write-Journal "Home Assistant injoignable à $actuelle : bascule sur $a."
+                return $true
+            }
+        } catch { }
+    }
+    return $false
+}
+
 function Save-Etat {
     param($Decision)
     try {
@@ -9219,6 +9256,7 @@ function Save-Etat {
             exceptions = @(Get-PropOrDefault $Decision 'exceptions' @())
             modules    = $script:Modules
             dns_pose   = $script:DnsPose
+            adresses   = @($script:AdressesHa)
             quand      = (Get-Date).ToString('o')
         } | ConvertTo-Json -Depth 6 | Set-Content -Path $script:EtatPath -Encoding UTF8
     } catch { }
@@ -10540,9 +10578,11 @@ function Start-Agent {
         }
     }
 
+    $script:UrlInstallee = ([string]$config.url).TrimEnd('/')
     # Les modules et le filtre DNS du dernier tour, avant même d'avoir parlé à Home Assistant.
     $garde = Read-Etat
     if ($null -ne $garde) {
+        $script:AdressesHa = @(Get-PropOrDefault $garde 'adresses' @() | Where-Object { $_ })
         Read-Modules -Decision $garde
         $script:DnsAncien = [string](Get-PropOrDefault $garde 'dns_pose' '')
     }
@@ -10583,6 +10623,8 @@ function Start-Agent {
             if ($decision.PSObject.Properties['poll']) { $attente = [int]$decision.poll }
             $script:AttenteDispo = [bool](Get-PropOrDefault $decision 'attente' $false)
             Read-Modules -Decision $decision
+            $adr = @(Get-PropOrDefault $decision 'adresses' @() | Where-Object { $_ })
+            if ($adr.Count) { $script:AdressesHa = $adr }
             try { Sync-Depannage -Decision $decision } catch { Write-Journal "Dépannage : $_" 'WARN' }
             Save-Etat -Decision $decision
             Read-Raisons -Decision $decision
@@ -10651,6 +10693,13 @@ function Start-Agent {
                 continue
             }
             Write-Journal "Home Assistant injoignable : $_" 'WARN'
+            # 1.112.0 : hors de la maison, l'adresse locale ne répond plus ; une autre adresse connue peut répondre.
+            # Le tour suivant repart aussitôt sur elle, sans attendre ni appliquer la décision gardée.
+            if ((Get-CodeHttp $_) -eq 0) {
+                $bascule = $false
+                try { $bascule = Find-AdresseHa -Config $config } catch { }
+                if ($bascule) { continue }
+            }
             $minutes = ((Get-Date) - $dernierContact).TotalMinutes
             if ($minutes -le $grace) {
                 $decision = Read-Etat

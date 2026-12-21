@@ -45,6 +45,32 @@ from .const import (
 from .coordinator import PcParentalCoordinator
 from .planner import next_lock
 
+
+def adresses_ha(hass: HomeAssistant) -> list[str]:
+    """Les adresses de Home Assistant que connaît la configuration : externe, interne, puis locale (IP).
+
+    Sans doublon, sans « / » final. Une adresse qui ne se calcule pas est simplement omise.
+    """
+    adresses: list[str] = []
+    for cle in ("external_url", "internal_url"):
+        valeur = getattr(hass.config, cle, None)
+        if valeur:
+            adresses.append(str(valeur).rstrip("/"))
+    try:
+        from homeassistant.helpers.network import NoURLAvailableError, get_url
+
+        try:
+            adresses.append(get_url(hass, allow_external=False, allow_cloud=False, allow_ip=True).rstrip("/"))
+        except NoURLAvailableError:
+            pass
+    except Exception:  # noqa: BLE001 - un confort : jamais au prix de la décision
+        pass
+    vues: list[str] = []
+    for a in adresses:
+        if a and a not in vues:
+            vues.append(a)
+    return vues
+
 _LOGGER = logging.getLogger(__name__)
 
 URL_POLL = "/api/pc_parental/poll"
@@ -497,6 +523,9 @@ class PcParentalPollView(HomeAssistantView):
             "fonctions": modules.fonctions_effectives(coord.store, roles.fonctions(coord.store, pc)),
             # FAILLE (l'auteur, 16/10) : le code de déverrouillage de ce Décideur est-il déjà dans HA ? (octroi.py)
             "code_deverrouillage": _code_deverrouillage(coord.store, pc),
+            # 2.5.12.62 : les adresses où joindre Home Assistant. L'agent n'en connaît qu'une (celle de
+            # l'installation) ; hors de la maison, l'adresse locale ne répond plus et il bascule sur une autre.
+            "adresses": adresses_ha(self.hass),
         }
         # 1.93.2 (l'auteur, perte d'images par seconde chez un Demandeur) : Home Assistant décide quand l'agent PC
         # reconstruit son fichier hosts. Tant que cette version ne bouge pas, l'agent n'a rien à refaire.
