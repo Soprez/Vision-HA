@@ -135,6 +135,7 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
         profilConnu = getSharedPreferences(PREFS, MODE_PRIVATE).getString("profil", "") ?: ""
         barres()
         racine = FrameLayout(this)
+        racine.viewTreeObserver.addOnGlobalFocusChangeListener(suiviFocusBlocs)
         // 1.90.1 (l'auteur, Pixel en paysage) : Android 15+ dessine l'appli sous les barres du système (bord à bord imposé).
         // La barre de navigation à gauche ou à droite en paysage et l'encoche sont laissées libres ; l'accueil se
         // rebâtit quand elles changent (rotation).
@@ -411,13 +412,52 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (event.action == KeyEvent.ACTION_DOWN) { armerVeille(); Flux.mainHumaine() }
+        if (tele && toucheCamera(event)) return true
         if (tele && toucheEdition(event)) return true
         if (event.action == KeyEvent.ACTION_DOWN && !toucheEnfoncee) toucheDepuis = SystemClock.uptimeMillis()
         toucheEnfoncee = event.action == KeyEvent.ACTION_DOWN
         if (event.action == KeyEvent.ACTION_UP && reconstructionEnAttente) { reconstructionEnAttente = false; main.postDelayed({ construire() }, 150) }
         if (tele && gardeOk(event)) return true
         if (tele && toucheModes(event)) return true
+        if (tele && toucheBlocs(event)) return true
         return super.dispatchKeyEvent(event)
+    }
+
+    /**
+     * 1.106.0 (l'auteur : « quand je suis dans la zone widget, je monte, je descends dans cette zone ; si je vais à droite,
+     * je vais dans le menu, quand je reviens à gauche, je reviens dans la zone widget ») : haut et bas restent dans le bloc
+     * (zone de widgets ou colonne des applis) : au bout, on s'arrête au lieu de passer dans l'autre. Gauche et droite
+     * changent de bloc et retrouvent l'élément où l'on était dans celui-ci.
+     */
+    private fun toucheBlocs(e: KeyEvent): Boolean {
+        val k = e.keyCode
+        val dir = when (k) {
+            KeyEvent.KEYCODE_DPAD_UP -> View.FOCUS_UP; KeyEvent.KEYCODE_DPAD_DOWN -> View.FOCUS_DOWN
+            KeyEvent.KEYCODE_DPAD_LEFT -> View.FOCUS_LEFT; KeyEvent.KEYCODE_DPAD_RIGHT -> View.FOCUS_RIGHT
+            else -> return false
+        }
+        if (e.action != KeyEvent.ACTION_DOWN) return false
+        val f = currentFocus ?: return false
+        val bloc = blocDe(f) ?: return false
+        val suivant = android.view.FocusFinder.getInstance().findNextFocus(racine, f, dir)
+        val autre = suivant?.let { blocDe(it) }
+        if (autre == null || autre === bloc) return false
+        if (dir == View.FOCUS_UP || dir == View.FOCUS_DOWN) return true
+        val retour = dernierFocusBloc[autre]?.get()
+        if (retour != null && retour !== suivant && retour.isShown && retour.isFocusable && blocDe(retour) === autre) { retour.requestFocus(); return true }
+        return false
+    }
+
+    private fun blocDe(v: View): View? {
+        var x: View? = v
+        while (x != null && x !== racine) { if (x.getTag(R.id.bloc_tele) == true) return x; x = x.parent as? View }
+        return null
+    }
+
+    /** Le dernier élément pris dans chaque bloc, pour y revenir. */
+    private val dernierFocusBloc = java.util.WeakHashMap<View, java.lang.ref.WeakReference<View>>()
+    private val suiviFocusBlocs = android.view.ViewTreeObserver.OnGlobalFocusChangeListener { _, nouveau ->
+        if (nouveau != null) blocDe(nouveau)?.let { dernierFocusBloc[it] = java.lang.ref.WeakReference(nouveau) }
     }
 
     // ------------------------------------------------------------ 1.93.06.1 : journal et garde des appuis OK (télé)
@@ -2407,7 +2447,7 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
             val choix = ArrayList<Pair<String, () -> Unit>>()
             // 1.106.0 : dans une zone (grille), OK ouvre ce menu ; l'action du widget en est le premier choix.
             val action = base.getChildAt(0)?.takeIf { it.hasOnClickListeners() }
-            if (action != null && grilleDe(cadre) != null) choix.add(getString(if (code == "camera" && (donnees?.optJSONArray("cameras")?.length() ?: 0) > 1) R.string.accueil_camera_suivante else R.string.accueil_tuile_ouvrir) to { action.performClick() })
+            if (action != null && grilleDe(cadre) != null && code != "camera") choix.add(getString(R.string.accueil_tuile_ouvrir) to { action.performClick() })
             // 1.106.0 : la forme du widget Caméra : une caméra à la fois, ou toutes en mosaïque.
             if (code == "camera" && (donnees?.optJSONArray("cameras")?.length() ?: 0) > 1) choix.add(getString(R.string.accueil_forme) to {
                 val formes = arrayOf(getString(R.string.accueil_camera_mosaique), getString(R.string.accueil_camera_une))
@@ -2418,13 +2458,31 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
                     construire()
                 }.show()
             })
+            if (code == "camera" && (donnees?.optJSONArray("cameras")?.length() ?: 0) > 1) choix.add(getString(R.string.accueil_cameras_affichees) to { choisirCamerasTele { construire() } })
+            // 1.106.0 (l'auteur : « je peux toujours pas choisir le type de graphique ») : la forme d'un widget de Vision.
+            FormesVision.formes(code).takeIf { it.size > 1 }?.let { formes -> choix.add(getString(R.string.accueil_forme) to {
+                val actuelle = formes.indexOf(FormesVision.forme(this, code))
+                Ui.dialogue(this).setTitle(getString(R.string.accueil_forme)).setSingleChoiceItems(formes.map { FormesVision.nom(this, it) }.toTypedArray(), actuelle) { d, k ->
+                    d.dismiss(); FormesVision.poser(this, code, formes[k])
+                    grilleDe(cadre)?.let { (_, tuile) -> (tuile.getTag(R.id.cadre_tele) as? CadreTele)?.let { c ->
+                        DispositionAccueil.tailleWidget(this, c.zone, c.cle)?.let { t -> DispositionAccueil.poserTailleWidget(this, c.zone, c.cle, t.copy(rangees = 0)) } } }
+                    construire()
+                }.show()
+            }) }
             choixGrille(cadre, choix)
             choix.add(getString(R.string.lanceur_retirer_accueil) to { autoriserWidget(retirer) })
             Ui.dialogue(this).setTitle(Accueil.widget(code)?.nom ?: code).setItems(choix.map { it.first }.toTypedArray()) { _, k -> choix[k].second() }.show()
         }
         // 1.106.0 (l'auteur : l'appui long sur OK fait changer la télé de source) : dans une zone de côté, OK ouvre le menu de la
         // tuile (son action d'abord, puis forme, déplacer, redimensionner) ; ailleurs, OK agit comme avant.
-        cadre.setOnClickListener { val c = base.getChildAt(0); if (grilleDe(cadre) == null && c != null && c.hasOnClickListeners()) c.performClick() else menu() }
+        cadre.setOnClickListener {
+            val c = base.getChildAt(0)
+            // 1.106.0 (l'auteur : « je clique sur OK, et après avec droite-gauche je dois pouvoir choisir quelle caméra j'affiche ») :
+            // OK sur le widget Caméra passe au choix de la caméra ; le menu de la tuile s'ouvre de là par la flèche du bas.
+            val pilote = piloteCamera
+            if (code == "camera" && pilote != null && pilote.vue.isAttachedToWindow && pilote.choixPossible) pilote.entrer(menu)
+            else if (grilleDe(cadre) == null && c != null && c.hasOnClickListeners()) c.performClick() else menu()
+        }
         // 1.106.0 : sans touche Menu sur la télécommande, OK appuyé longtemps ouvre le menu (déplacer, redimensionner, retirer).
         cadre.isLongClickable = true
         cadre.setOnLongClickListener { menu(); true }
@@ -3137,6 +3195,12 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
         for (i in 0 until n) { val v = js!!.getJSONObject(i).optDouble("litres", 0.0); somme += v; max = maxOf(max, v) }
         c.addView(texte(String.format(Locale.getDefault(), "%.1f L", somme / n), 30f, theme.encre, Polices.outfitLeger(this)).apply { includeFontPadding = false })
         c.addView(texte(resources.getQuantityString(R.plurals.lanceur_par_jour, n, n), 11.5f, theme.encre2))
+        // 1.106.0 : en courbe si on l'a choisi (Menu › Forme), sinon en barres.
+        if (FormesVision.forme(this, "fioul") == FormesVision.COURBE) {
+            val valeurs = (maxOf(0, n - 10) until n).map { js!!.getJSONObject(it).optDouble("litres", 0.0).toFloat() }
+            c.addView(CourbeMini(this, valeurs, theme.or, theme.pourpre), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(34f)).apply { topMargin = px(8f) })
+            return c
+        }
         val barres = LinearLayout(this).apply { gravity = Gravity.BOTTOM; setPadding(0, px(8f), 0, 0) }
         val pousses = ArrayList<View>()
         for (i in maxOf(0, n - 7) until n) {
@@ -3189,70 +3253,72 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
         // 1.106.0 (l'auteur, photo : « les arrondis sont trop gros ») : sur la télé, une carte fine (arrondi et marge réduits,
         // l'image va presque au bord) ; le nom passe sur l'image.
         c.background = fondCarte(8f); c.setPadding(px(3f), px(3f), px(3f), px(3f))
-        img.outlineProvider = object : android.view.ViewOutlineProvider() { override fun getOutline(v: View, o: android.graphics.Outline) { o.setRoundRect(0, 0, v.width, v.height, px(5f).toFloat()) } }
-        val n = cams.length()
+        val coins = object : android.view.ViewOutlineProvider() { override fun getOutline(v: View, o: android.graphics.Outline) { o.setRoundRect(0, 0, v.width, v.height, px(5f).toFloat()) } }
+        // 1.106.0 (l'auteur : « j'ai toujours le radar dans mes caméras ») : seulement les caméras choisies (Menu › Caméras affichées).
+        val toutes = (0 until cams.length()).map { cams.getJSONObject(it) }
+        val choisies = toutes.filter { DispositionAccueil.cameraAffichee(this, it.optString("id"), it.optString("nom")) }.ifEmpty { toutes }
+        val n = choisies.size
         val mosaique = n > 1 && DispositionAccueil.camerasMosaique(this)
-        val ids = (0 until n).map { cams.getJSONObject(it).optString("id") }
-        val noms = (0 until n).map { cams.getJSONObject(it).optString("nom") }
+        val ids = choisies.map { it.optString("id") }
+        val noms = choisies.map { it.optString("nom") }
         val direct = CameraDirecte(this, px(5f).toFloat()).apply { tag = "cam_direct" }
         val images = ArrayList<ImageView>()
         val cases = ArrayList<FrameLayout>()
+        // Les cases, chacune au format de sa caméra (portrait ou paysage), dans une mosaïque ou seule.
+        val mos = MosaiqueCameras(this, px(4f))
         fun caseCamera(k: Int): FrameLayout {
-            val im = if (k == 0) img else ImageView(this).apply { scaleType = ImageView.ScaleType.CENTER_CROP; clipToOutline = true; outlineProvider = img.outlineProvider }
+            val im = ImageView(this).apply { scaleType = ImageView.ScaleType.FIT_XY; clipToOutline = true; outlineProvider = coins; tag = if (k == 0) "cam_img" else null }
             images.add(im)
-            // L'image a le format 16:9 quand la hauteur est libre (grille au contenu : aucune bande vide autour).
-            val ecran = object : FrameLayout(this) {
-                override fun onMeasure(l: Int, h: Int) {
-                    // Hauteur imposée (poids d'une case seule) : on la prend ; sinon (libre, ou « au plus ») : 16:9.
-                    if (MeasureSpec.getMode(h) == MeasureSpec.EXACTLY) { super.onMeasure(l, h); return }
-                    val voulue = MeasureSpec.getSize(l) * 9 / 16
-                    val ht = if (MeasureSpec.getMode(h) == MeasureSpec.AT_MOST) minOf(voulue, MeasureSpec.getSize(h)) else voulue
-                    super.onMeasure(l, MeasureSpec.makeMeasureSpec(ht, MeasureSpec.EXACTLY))
-                }
-            }
+            val ecran = FrameLayout(this)
             ecran.addView(im, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
             ecran.addView(texte(if (mosaique) noms[k] else "", 9.5f, 0xFFFFFFFF.toInt(), Polices.demiGras(this)).apply {
                 setPadding(px(6f), px(2f), px(6f), px(2f)); tag = "cam_nom"
-                background = GradientDrawable().apply { cornerRadius = px(8f).toFloat(); setColor(0x99000000.toInt()) }
-            }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.START).apply { setMargins(px(5f), 0, 0, px(5f)) })
+                background = GradientDrawable().apply { cornerRadius = px(6f).toFloat(); setColor(0x99000000.toInt()) }
+            }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.START).apply { setMargins(px(4f), 0, 0, px(4f)) })
             cases.add(ecran)
             return ecran
         }
-        if (mosaique) {
-            for (ligne in 0 until (n + 1) / 2) {
-                val r = LinearLayout(this)
-                for (k in ligne * 2 until minOf(n, ligne * 2 + 2)) r.addView(caseCamera(k), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { if (k % 2 == 0 && k + 1 < n) rightMargin = px(5f) else if (k % 2 == 1) leftMargin = px(0f) })
-                // Une caméra seule sur sa ligne garde la largeur d'une demi-ligne.
-                if (r.childCount == 1) r.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f).apply { leftMargin = px(5f) })
-                c.addView(r, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { if (ligne > 0) topMargin = px(5f) })
-            }
-        } else c.addView(caseCamera(0), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        fun charger(k: Int, id: String, fini: () -> Unit = {}) = chargerImageCamera(id, images[k], fini) { bm ->
+            if (bm.height > 0) { val f = bm.width.toFloat() / bm.height; formatsCameras[id] = f; mos.poserFormat(k, f) }
+        }
+        val visibles = if (mosaique) n else 1
+        for (k in 0 until visibles) { mos.addView(caseCamera(k)); formatsCameras[ids[k]]?.let { mos.poserFormat(k, it) } }
+        // L'aide du choix de caméra, posée sur l'image tant qu'on choisit.
+        val boite = FrameLayout(this)
+        boite.addView(mos, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        val aide = texte(getString(if (mosaique) R.string.accueil_camera_choix_mosaique else R.string.accueil_camera_choix_une), 9.5f, 0xFFFFFFFF.toInt(), Polices.demiGras(this)).apply {
+            setPadding(px(8f), px(3f), px(8f), px(3f)); visibility = View.GONE; gravity = Gravity.CENTER
+            background = GradientDrawable().apply { cornerRadius = px(8f).toFloat(); setColor(0xCC000000.toInt()); setStroke(px(1f), theme.or) }
+        }
+        boite.addView(aide, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = px(5f) })
+        c.addView(boite, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         val pastille = LinearLayout(this).apply {
             gravity = Gravity.CENTER_VERTICAL; setPadding(px(7f), px(3f), px(8f), px(3f)); visibility = View.INVISIBLE; tag = "cam_en_direct"
-            background = GradientDrawable().apply { cornerRadius = px(10f).toFloat(); setColor(0xAA000000.toInt()) }
+            background = GradientDrawable().apply { cornerRadius = px(8f).toFloat(); setColor(0xAA000000.toInt()) }
             val point = View(context).apply { background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0xFFE5484D.toInt()) } }
             addView(point, LinearLayout.LayoutParams(px(7f), px(7f)).apply { rightMargin = px(5f) })
             addView(texte(getString(R.string.accueil_camera_direct), 10f, 0xFFFFFFFF.toInt(), Polices.demiGras(this@LanceurActivity)))
             Vivant.pulser(point, 1.35f, 900L)
         }
-        val nom = texte("", 11.5f, theme.encre2).apply { setPadding(px(4f), px(4f), 0, 0) }
-        val cadreOr = GradientDrawable().apply { cornerRadius = px(14f).toFloat(); setStroke(px(2.5f), theme.or) }
+        val cadreOr = GradientDrawable().apply { cornerRadius = px(6f).toFloat(); setStroke(px(2.5f), theme.or) }
         fun montrer() {
             val k = Math.floorMod(cameraTele, n)
             // La vidéo et la pastille passent dans la case de la caméra choisie.
             (direct.parent as? ViewGroup)?.removeView(direct); (pastille.parent as? ViewGroup)?.removeView(pastille)
             val ecran = cases[if (mosaique) k else 0]
             ecran.addView(direct, 1, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-            ecran.addView(pastille, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.START).apply { setMargins(px(6f), px(6f), 0, 0) })
+            ecran.addView(pastille, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.START).apply { setMargins(px(5f), px(5f), 0, 0) })
             cases.forEachIndexed { i, e -> e.foreground = if (mosaique && i == k) cadreOr else null }
-            nom.text = if (n > 1) noms[k] + "  ·  " + (k + 1) + "/" + n else noms[k]
-            if (!mosaique) cases[0].findViewWithTag<TextView>("cam_nom")?.text = nom.text
-            if (!mosaique) { img.setImageDrawable(null); chargerImageCamera(ids[k], img) }
+            if (!mosaique) {
+                cases[0].findViewWithTag<TextView>("cam_nom")?.text = if (n > 1) noms[k] + "  ·  " + (k + 1) + "/" + n else noms[k]
+                images[0].setImageDrawable(null); formatsCameras[ids[k]]?.let { mos.poserFormat(0, it) }
+                charger(0, ids[k])
+            }
             direct.camera = ids[k]
         }
-        if (mosaique) ids.forEachIndexed { k, id -> chargerImageCamera(id, images[k]) }
+        if (mosaique) ids.forEachIndexed { k, id -> charger(k, id) }
         montrer()
-        camerasTeleSig = signatureCameras() + "|" + mosaique
+        camerasTeleSig = signatureCameras() + "|" + mosaique + "|" + DispositionAccueil.signatureCamerasCachees(this)
         // La pastille suit le flux (visible seulement quand la vidéo passe). Les images se renouvellent : en mosaïque, celles
         // des autres caméras toutes les 1,5 s ; sans vidéo, celle de la caméra choisie toutes les 15 s.
         var tours = 0
@@ -3265,9 +3331,9 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
                 val visible = c.windowVisibility == View.VISIBLE && !Veille.ouverte()
                 val k = Math.floorMod(cameraTele, n)
                 if (visible && mosaique && tours % 2 == 0) ids.forEachIndexed { i, id ->
-                    if ((i != k || !enDirect) && enCours.add(i)) chargerImageCamera(id, images[i]) { enCours.remove(i) }
+                    if ((i != k || !enDirect) && enCours.add(i)) charger(i, id) { enCours.remove(i) }
                 }
-                if (visible && !mosaique && !enDirect && tours % 21 == 0) chargerImageCamera(ids[k], img)
+                if (visible && !mosaique && !enDirect && tours % 21 == 0) charger(0, ids[k])
                 if (c.isAttachedToWindow) c.postDelayed(this, 750)
             }
         }
@@ -3276,7 +3342,142 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
             override fun onViewDetachedFromWindow(v: View) { c.removeCallbacks(suivi) }
         })
         c.setOnClickListener { if (n > 1) { cameraTele++; montrer() } else ouvrirDansHA("/lovelace?more-info-entity-id=" + ids[0]) }
+        // 1.106.0 : le choix de la caméra à la télécommande (voir [toucheCamera]).
+        piloteCamera = PiloteCamera(c, n > 1,
+            demarrer = { aide.visibility = View.VISIBLE; cases.forEachIndexed { i, e -> e.foreground = if (i == (if (mosaique) Math.floorMod(cameraTele, n) else 0)) cadreOr else null } },
+            finir = { aide.visibility = View.GONE; cases.forEachIndexed { i, e -> e.foreground = if (mosaique && i == Math.floorMod(cameraTele, n)) cadreOr else null } },
+            touche = touche@{ k ->
+                val actuelle = Math.floorMod(cameraTele, n)
+                if (!mosaique) return@touche when (k) {
+                    KeyEvent.KEYCODE_DPAD_LEFT -> { cameraTele--; montrer(); cases[0].foreground = cadreOr; PiloteCamera.Effet.RIEN }
+                    KeyEvent.KEYCODE_DPAD_RIGHT -> { cameraTele++; montrer(); cases[0].foreground = cadreOr; PiloteCamera.Effet.RIEN }
+                    KeyEvent.KEYCODE_DPAD_DOWN -> PiloteCamera.Effet.MENU
+                    KeyEvent.KEYCODE_DPAD_UP -> PiloteCamera.Effet.RIEN
+                    else -> PiloteCamera.Effet.SORTIR
+                }
+                when (k) {
+                    KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN -> {
+                        val cible = MosaiqueCameras.Voisin.trouver(cases.map { intArrayOf(it.left, it.top, it.width, it.height) }, actuelle, when (k) {
+                            KeyEvent.KEYCODE_DPAD_LEFT -> MosaiqueCameras.Voisin.GAUCHE; KeyEvent.KEYCODE_DPAD_RIGHT -> MosaiqueCameras.Voisin.DROITE
+                            KeyEvent.KEYCODE_DPAD_UP -> MosaiqueCameras.Voisin.HAUT; else -> MosaiqueCameras.Voisin.BAS })
+                        when {
+                            cible >= 0 -> { cameraTele = cible; montrer(); PiloteCamera.Effet.RIEN }
+                            k == KeyEvent.KEYCODE_DPAD_DOWN -> PiloteCamera.Effet.MENU
+                            else -> PiloteCamera.Effet.RIEN
+                        }
+                    }
+                    KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> { cameraPleinEcran(ids, noms, actuelle) { i -> cameraTele = i; montrer() }; PiloteCamera.Effet.RIEN }
+                    else -> PiloteCamera.Effet.SORTIR
+                }
+            },
+            arreterDirect = { direct.camera = "" },
+            reprendreDirect = { direct.camera = ids[Math.floorMod(cameraTele, n)] })
         return c
+    }
+
+    /**
+     * 1.106.0 : le choix de caméra en cours sur le widget de la télé. OK sur la tuile y entre ; les touches vont alors à
+     * [touche] ; Retour ou OK (une caméra) en sortent, la flèche du bas sans case dessous ouvre le menu de la tuile.
+     */
+    private class PiloteCamera(val vue: View, val choixPossible: Boolean, val demarrer: () -> Unit, val finir: () -> Unit,
+                               val touche: (Int) -> Effet, val arreterDirect: () -> Unit, val reprendreDirect: () -> Unit) {
+        enum class Effet { RIEN, SORTIR, MENU }
+        var actif = false
+        var menu: (() -> Unit)? = null
+        fun entrer(m: () -> Unit) { menu = m; actif = true; demarrer() }
+        fun sortir() { actif = false; finir() }
+    }
+    private var piloteCamera: PiloteCamera? = null
+    /** Les touches dont l'appui a été pris par le choix de caméra (leur relâché l'est aussi). */
+    private val touchesCamera = HashSet<Int>()
+    /** La caméra en plein écran (OK sur une case de la mosaïque), ou null. */
+    private var pleinEcranCamera: FrameLayout? = null
+    private var toucheCameraPleinEcran: ((Int) -> Boolean)? = null
+
+    private fun toucheCamera(e: KeyEvent): Boolean {
+        val k = e.keyCode
+        if (e.action == KeyEvent.ACTION_UP) return touchesCamera.remove(k)
+        if (e.action != KeyEvent.ACTION_DOWN) return false
+        pleinEcranCamera?.let { _ ->
+            touchesCamera.add(k)
+            if (e.repeatCount == 0) toucheCameraPleinEcran?.invoke(k)
+            return true
+        }
+        val p = piloteCamera ?: return false
+        if (!p.actif) return false
+        if (!p.vue.isAttachedToWindow) { p.sortir(); return false }
+        if (k == KeyEvent.KEYCODE_HOME) { p.sortir(); return false }
+        touchesCamera.add(k)
+        if (e.repeatCount > 0 && k !in setOf(KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN)) return true
+        when (p.touche(k)) {
+            PiloteCamera.Effet.RIEN -> {}
+            PiloteCamera.Effet.SORTIR -> p.sortir()
+            PiloteCamera.Effet.MENU -> { p.sortir(); p.menu?.invoke() }
+        }
+        return true
+    }
+
+    /**
+     * 1.106.0 (l'auteur : « en multicaméra, je sélectionne une caméra et elle doit se mettre en plein écran quand j'appuie
+     * sur OK ») : la caméra choisie en direct sur tout l'écran ; gauche / droite passent aux autres, OK ou Retour reviennent
+     * à la mosaïque. La télé n'a qu'un décodeur : la vidéo de la tuile s'arrête le temps du plein écran.
+     */
+    private fun cameraPleinEcran(ids: List<String>, noms: List<String>, depart: Int, retour: (Int) -> Unit) {
+        if (pleinEcranCamera != null || ids.isEmpty()) return
+        piloteCamera?.arreterDirect?.invoke()
+        var i = depart
+        val ecran = FrameLayout(this).apply { setBackgroundColor(0xFF000000.toInt()); isClickable = true }
+        val img = ImageView(this).apply { scaleType = ImageView.ScaleType.FIT_CENTER }
+        ecran.addView(img, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        val direct = CameraDirecte(this, 0f)
+        ecran.addView(direct, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        val nom = texte("", 16f, 0xFFFFFFFF.toInt(), Polices.demiGras(this)).apply {
+            setPadding(px(12f), px(5f), px(12f), px(5f))
+            background = GradientDrawable().apply { cornerRadius = px(10f).toFloat(); setColor(0x99000000.toInt()) }
+        }
+        ecran.addView(nom, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.START).apply { setMargins(px(24f), 0, 0, px(20f)) })
+        fun poser() {
+            nom.text = if (ids.size > 1) noms[i] + "   ◀ " + (i + 1) + "/" + ids.size + " ▶" else noms[i]
+            img.setImageDrawable(null)
+            chargerImageCamera(ids[i], img)
+            direct.camera = ids[i]
+        }
+        fun fermer() {
+            direct.camera = ""
+            racine.removeView(ecran)
+            pleinEcranCamera = null; toucheCameraPleinEcran = null
+            retour(i)
+            piloteCamera?.reprendreDirect?.invoke()
+        }
+        racine.addView(ecran, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        if (Anim.actif(this)) { ecran.alpha = 0f; ecran.animate().alpha(1f).setDuration(180).start() }
+        pleinEcranCamera = ecran
+        toucheCameraPleinEcran = { k ->
+            when (k) {
+                KeyEvent.KEYCODE_DPAD_LEFT -> { i = Math.floorMod(i - 1, ids.size); poser() }
+                KeyEvent.KEYCODE_DPAD_RIGHT -> { i = Math.floorMod(i + 1, ids.size); poser() }
+                KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN -> {}
+                else -> fermer()
+            }
+            true
+        }
+        poser()
+    }
+
+    /** 1.106.0 : le format (largeur / hauteur) de chaque caméra, appris de ses images ; gardé d'un affichage à l'autre. */
+    private val formatsCameras = HashMap<String, Float>()
+
+    /** 1.106.0 : « Caméras affichées » : cocher les caméras que montre le widget de la télé. */
+    private fun choisirCamerasTele(apres: () -> Unit) {
+        val a = donnees?.optJSONArray("cameras") ?: return
+        val l = (0 until a.length()).map { a.getJSONObject(it) }
+        val coches = l.map { DispositionAccueil.cameraAffichee(this, it.optString("id"), it.optString("nom")) }.toBooleanArray()
+        Ui.dialogue(this).setTitle(getString(R.string.accueil_cameras_affichees))
+            .setMultiChoiceItems(l.map { it.optString("nom") }.toTypedArray(), coches) { _, k, oui -> coches[k] = oui }
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                DispositionAccueil.poserCamerasCachees(this, l.filterIndexed { k, _ -> !coches[k] }.map { it.optString("id") }.toSet())
+                apres()
+            }.setNegativeButton(android.R.string.cancel, null).show()
     }
 
     private fun ouvrirDansHA(chemin: String) {
@@ -3398,12 +3599,12 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
         return c
     }
 
-    private fun chargerImageCamera(entite: String, img: ImageView, fini: () -> Unit = {}) {
+    private fun chargerImageCamera(entite: String, img: ImageView, fini: () -> Unit = {}, image: (Bitmap) -> Unit = {}) {
         Thread {
             try {
                 val octets = Net.postBytes(this, cfg, "/api/pc_parental/veille/image", JSONObject().put("id", cfg.id).put("secret", cfg.secret).put("entite", entite), 15_000)
                 val bm: Bitmap? = octets?.let { BitmapFactory.decodeByteArray(it, 0, it.size) }
-                if (bm != null) main.post { img.setImageBitmap(bm) }
+                if (bm != null) main.post { img.setImageBitmap(bm); image(bm) }
             } catch (_: Exception) {}
             main.post { fini() }
         }.also { it.isDaemon = true }.start()
@@ -3549,7 +3750,7 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
             val ancien = hote.getChildAt(0)
             // 1.106.0 : la caméra en direct n'est pas reconstruite à chaque relevé (le flux repartirait) : seulement si la
             // liste des caméras change.
-            if (code == "camera" && ancien?.findViewWithTag<View>("cam_direct") != null && signatureCameras() + "|" + DispositionAccueil.camerasMosaique(this) == camerasTeleSig) continue
+            if (code == "camera" && ancien?.findViewWithTag<View>("cam_direct") != null && signatureCameras() + "|" + DispositionAccueil.camerasMosaique(this) + "|" + DispositionAccueil.signatureCamerasCachees(this) == camerasTeleSig) continue
             val n = contenuWidget(code)
             if (ancien != null && Ui.empreinteVue(n) == Ui.empreinteVue(ancien)) continue
             remplacementsWidgets++
@@ -3866,6 +4067,8 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
         val lpRangee = { LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT) }
         cadreTele.addView(haut, lpRangee())
         cadreTele.addView(ligne, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        // 1.106.0 : la colonne des applis et chaque zone de côté sont des blocs cloisonnés (voir [toucheBlocs]).
+        for (i in 0 until ligne.childCount) ligne.getChildAt(i).setTag(R.id.bloc_tele, true)
         cadreTele.addView(bas, lpRangee())
         zonesTele = zones
         if (bandeau != null) col.removeView(demandes)

@@ -35,7 +35,7 @@ object DispositionAccueil {
     const val ZONE_B = "b"
     val RANGEES = listOf(ZONE_H, ZONE_B)
 
-    private fun p(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    internal fun p(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     private fun lire(ctx: Context, cle: String, defaut: String, permis: List<String>): String =
         (p(ctx).getString(cle, defaut) ?: defaut).takeIf { it in permis } ?: defaut
     private fun ecrire(ctx: Context, cle: String, v: String) { p(ctx).edit().putString(cle, v).apply(); Local.toucher() }
@@ -148,6 +148,18 @@ object DispositionAccueil {
     /** 1.106.0 : le widget Caméra de la télé montre toutes les caméras en mosaïque (vrai par défaut) ou une seule à la fois. */
     fun camerasMosaique(ctx: Context): Boolean = p(ctx).getBoolean("tele_cameras_mosaique", true)
     fun poserCamerasMosaique(ctx: Context, oui: Boolean) { p(ctx).edit().putBoolean("tele_cameras_mosaique", oui).apply(); Local.toucher() }
+
+    /**
+     * 1.106.0 : les caméras montrées par le widget caméra de la télé. Tant que rien n'est choisi, tout est montré sauf
+     * les « caméras » dont l'identifiant ou le nom parle de radar (le radar de pluie n'est pas une caméra).
+     */
+    fun cameraAffichee(ctx: Context, id: String, nom: String): Boolean {
+        val choix = p(ctx).getStringSet("tele_cameras_cachees", null)
+        if (choix != null) return id !in choix
+        return !(id.contains("radar", true) || nom.contains("radar", true))
+    }
+    fun poserCamerasCachees(ctx: Context, ids: Set<String>) { p(ctx).edit().putStringSet("tele_cameras_cachees", HashSet(ids)).apply(); Local.toucher() }
+    fun signatureCamerasCachees(ctx: Context): String = p(ctx).getStringSet("tele_cameras_cachees", null)?.sorted()?.joinToString(",") ?: "-"
 
     /** Vrai la première fois qu'on la demande pour [cle] (une correction faite une seule fois), puis toujours faux. */
     fun premiereFois(ctx: Context, cle: String): Boolean {

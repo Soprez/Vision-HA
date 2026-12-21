@@ -17,4 +17,9 @@
     <string name="accueil_camera_une">Eine Kamera nach der anderen</string>
     <string name="accueil_tuile_ouvrir">Öffnen</string>
     <string name="accueil_camera_suivante">Nächste Kamera</string>
+    <string name="accueil_cameras_affichees">Angezeigte Kameras</string>
+    <string name="accueil_forme_vision_barres">Balken</string>
+    <string name="accueil_forme_vision_courbe">Kurve</string>
+    <string name="accueil_camera_choix_une">Kamera wählen: ◀ ▶, OK zum Beenden</string>
+    <string name="accueil_camera_choix_mosaique">Kamera mit den Pfeilen wählen, OK für Vollbild</string>
 </resources>

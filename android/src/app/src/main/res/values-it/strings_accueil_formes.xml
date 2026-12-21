@@ -18,4 +18,9 @@
     <string name="accueil_camera_une">Una telecamera alla volta</string>
     <string name="accueil_tuile_ouvrir">Apri</string>
     <string name="accueil_camera_suivante">Telecamera successiva</string>
+    <string name="accueil_cameras_affichees">Telecamere mostrate</string>
+    <string name="accueil_forme_vision_barres">Barre</string>
+    <string name="accueil_forme_vision_courbe">Curva</string>
+    <string name="accueil_camera_choix_une">Scegli la telecamera: ◀ ▶, OK per uscire</string>
+    <string name="accueil_camera_choix_mosaique">Scegli una telecamera con le frecce, OK per lo schermo intero</string>
 </resources>

@@ -17,4 +17,9 @@
     <string name="accueil_camera_une">Eén camera tegelijk</string>
     <string name="accueil_tuile_ouvrir">Openen</string>
     <string name="accueil_camera_suivante">Volgende camera</string>
+    <string name="accueil_cameras_affichees">Getoonde camera\'s</string>
+    <string name="accueil_forme_vision_barres">Staven</string>
+    <string name="accueil_forme_vision_courbe">Lijn</string>
+    <string name="accueil_camera_choix_une">Camera kiezen: ◀ ▶, OK om te stoppen</string>
+    <string name="accueil_camera_choix_mosaique">Kies een camera met de pijlen, OK voor volledig scherm</string>
 </resources>
