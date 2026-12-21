@@ -423,7 +423,7 @@ def widgets_disponibles(d: dict[str, Any]) -> list[str]:
     # 2.5.12.60 : les résultats aux questions bonus, dès qu'une personne a répondu.
     if d.get("questions"):
         disponibles.append("questions")
-    # 2.5.12.63 : « Agenda et tâches » : un rendez-vous aujourd'hui ou demain, ou une liste de tâches réglée (taches_regler).
+    # 2.5.12.65 : « Agenda et tâches » : un rendez-vous aujourd'hui ou demain, ou une liste de tâches réglée (taches_regler).
     if d.get("agenda") or d.get("taches"):
         disponibles.append("agenda")
     # Les personnes (et celles qui sont là) : des appareils inscrits, rangés par personne.
@@ -484,7 +484,7 @@ _dernieres_erreurs: list[str] = []
 
 
 def _taches_accueil(hass: HomeAssistant, coord: PcParentalCoordinator) -> dict[str, Any] | None:
-    """2.5.12.63 : la liste de tâches de la maison (celle des écrans de blocage, `taches_regler`) pour le widget « Agenda et
+    """2.5.12.65 : la liste de tâches de la maison (celle des écrans de blocage, `taches_regler`) pour le widget « Agenda et
     tâches » de l'accueil : son nom et ses tâches encore à faire, en lecture seule. Rien si aucune liste n'est réglée."""
     from . import taches
 
