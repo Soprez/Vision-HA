@@ -3176,8 +3176,11 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
             // L'image a le format 16:9 quand la hauteur est libre (grille au contenu : aucune bande vide autour).
             val ecran = object : FrameLayout(this) {
                 override fun onMeasure(l: Int, h: Int) {
-                    if (MeasureSpec.getMode(h) == MeasureSpec.UNSPECIFIED) super.onMeasure(l, MeasureSpec.makeMeasureSpec(MeasureSpec.getSize(l) * 9 / 16, MeasureSpec.EXACTLY))
-                    else super.onMeasure(l, h)
+                    // Hauteur imposée (poids d'une case seule) : on la prend ; sinon (libre, ou « au plus ») : 16:9.
+                    if (MeasureSpec.getMode(h) == MeasureSpec.EXACTLY) { super.onMeasure(l, h); return }
+                    val voulue = MeasureSpec.getSize(l) * 9 / 16
+                    val ht = if (MeasureSpec.getMode(h) == MeasureSpec.AT_MOST) minOf(voulue, MeasureSpec.getSize(h)) else voulue
+                    super.onMeasure(l, MeasureSpec.makeMeasureSpec(ht, MeasureSpec.EXACTLY))
                 }
             }
             ecran.addView(im, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
