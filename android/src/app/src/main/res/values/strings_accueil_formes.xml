@@ -22,4 +22,19 @@
     <string name="accueil_forme_vision_courbe">Line</string>
     <string name="accueil_camera_choix_une">Choose a camera: ◀ ▶, OK to leave</string>
     <string name="accueil_camera_choix_mosaique">Choose a camera with the arrows, OK for full screen</string>
+    <string name="accueil_boost">Boost</string>
+    <string name="accueil_boost_actif">Boost on</string>
+    <string name="accueil_boost_lancer">Start boost</string>
+    <string name="accueil_boost_couper">Stop boost</string>
+    <string name="accueil_boost_choisir">Boost button…</string>
+    <string name="accueil_boost_aucun">No switch is shared with Vision. Share the boost switch in Home Assistant (Vision widgets), then choose it here.</string>
+    <string name="accueil_boost_sans">None</string>
+    <string name="accueil_taille_texte">Text size</string>
+    <string name="accueil_texte_petit">Small</string>
+    <string name="accueil_texte_normal">Normal</string>
+    <string name="accueil_texte_grand">Large</string>
+    <string name="accueil_texte_tres_grand">Very large</string>
+    <string name="accueil_tout_faire_tenir">Fit everything on screen</string>
+    <string name="accueil_tout_faire_tenir_non">Not everything fits: shrink or remove a tile, or choose more columns.</string>
+    <string name="accueil_horloge_personnaliser">Customise the clock</string>
 </resources>
