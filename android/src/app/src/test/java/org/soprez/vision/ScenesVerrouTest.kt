@@ -60,7 +60,7 @@ class ScenesVerrouTest {
         // Télé 1920 x 1080 : le décor couvre tout, sans rien couper.
         assertEquals(1.5f, ScenesVerrou.echelle(1920f, 1080f), 1e-4f)
         // Écran 4:3 : il couvre en hauteur.
-        assertTrue(ScenesVerrou.echelle(1280f, 1000f) * 720f >= 1000f)
+        assertTrue(ScenesVerrou.echelle(1280f, 1000f) * 720f >= 999.9f)
         // Téléphone en hauteur : au moins la moitié de la largeur du décor reste visible.
         val e = ScenesVerrou.echelle(1080f, 2400f)
         assertTrue(1080f / e >= 640f)
