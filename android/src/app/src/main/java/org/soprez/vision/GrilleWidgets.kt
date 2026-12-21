@@ -112,6 +112,13 @@ class GrilleWidgets(ctx: Context, var pistes: Int, val pas: Int, val ecart: Int)
     class Lp(var pistesW: Int, var rangeesH: Int = 0, var x: Int = -1, var y: Int = -1) : ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT) {
         /** La hauteur du contenu, en rangées (mesurée). */
         var minimum = 1
+        /** La hauteur naturelle du contenu, en rangées (mesurée). */
+        var naturel = 1
+        /**
+         * 1.106.0 (l'auteur : « le widget caméra doit pouvoir être plus petit aussi ») : le contenu sait se réduire (images),
+         * on peut donc descendre sous sa hauteur naturelle, jusqu'à [MINIMUM_COMPRESSIBLE] rangées.
+         */
+        var compressible = false
         /** La place du widget après placement. */
         var case = GrilleCalcul.Case(0, 0, 1, 1)
     }
@@ -133,6 +140,8 @@ class GrilleWidgets(ctx: Context, var pistes: Int, val pas: Int, val ecart: Int)
 
     fun lp(v: View): Lp? = v.layoutParams as? Lp
 
+    companion object { const val MINIMUM_COMPRESSIBLE = 3 }
+
     override fun onMeasure(largeurSpec: Int, hauteurSpec: Int) {
         val largeur = MeasureSpec.getSize(largeurSpec) - paddingLeft - paddingRight
         val voulus = ArrayList<GrilleCalcul.Voulu>()
@@ -141,8 +150,10 @@ class GrilleWidgets(ctx: Context, var pistes: Int, val pas: Int, val ecart: Int)
             val l = lp(c) ?: continue
             val cw = GrilleCalcul.largeurPx(l.pistesW, largeur, pistes, ecart)
             c.measure(MeasureSpec.makeMeasureSpec(cw, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
-            l.minimum = GrilleCalcul.rangees(c.measuredHeight, pas, ecart)
-            voulus.add(GrilleCalcul.Voulu(l.pistesW.coerceIn(1, pistes), GrilleCalcul.hauteurGardee(l.rangeesH, l.minimum), l.x, l.y))
+            l.naturel = GrilleCalcul.rangees(c.measuredHeight, pas, ecart)
+            l.minimum = if (l.compressible) minOf(l.naturel, MINIMUM_COMPRESSIBLE) else l.naturel
+            val h = if (l.rangeesH <= 0) l.naturel else GrilleCalcul.hauteurGardee(l.rangeesH, l.minimum)
+            voulus.add(GrilleCalcul.Voulu(l.pistesW.coerceIn(1, pistes), h, l.x, l.y))
         }
         val cases = GrilleCalcul.placer(voulus, pistes, enRedim?.let { enfants.indexOf(it) } ?: -1)
         enfants.forEachIndexed { i, c ->

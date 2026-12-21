@@ -4069,7 +4069,8 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
                         t = t.copy(pistes = 2, x = minOf(t.x, pistes - 2)).also { DispositionAccueil.poserTailleWidget(this, z, code, it) }
                     }
                     val carte = carteZoneTele(z, code, v)
-                    grille.addView(carte, GrilleWidgets.Lp(t?.pistes ?: GrilleCalcul.largeurDefaut(widgetLarge(code), pistes), t?.rangees ?: 0, t?.x ?: -1, t?.y ?: -1))
+                    grille.addView(carte, GrilleWidgets.Lp(t?.pistes ?: GrilleCalcul.largeurDefaut(widgetLarge(code), pistes), t?.rangees ?: 0, t?.x ?: -1, t?.y ?: -1).apply {
+                        compressible = DispositionAccueil.estWidgetVision(code) && DispositionAccueil.codeWidgetVision(code) == "camera" })
                     if (entreeAccueil) Vivant.entree(carte, rangEntree++)
                 }
                 zones[z] = grille
@@ -4489,7 +4490,7 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
             val c = g.getChildAt(i); val l = g.lp(c) ?: continue
             val cadre = c.getTag(R.id.cadre_tele) as? CadreTele ?: continue
             DispositionAccueil.poserTailleWidget(this, ed.zone, cadre.cle,
-                DispositionAccueil.TailleWidget(l.case.w, if (l.case.h <= l.minimum) 0 else l.case.h, l.case.x, l.case.y))
+                DispositionAccueil.TailleWidget(l.case.w, if (l.case.h == l.naturel) 0 else l.case.h, l.case.x, l.case.y))
         } else for ((c, a) in ed.avant) g.lp(c)?.let { it.pistesW = a[0]; it.rangeesH = a[1]; it.x = a[2]; it.y = a[3] }
         g.deplacement = false
         g.enRedim = null

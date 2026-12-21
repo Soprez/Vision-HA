@@ -60,9 +60,6 @@ class CamerasCouche(ctx: Context) : FrameLayout(ctx) {
     private var cfg: Config? = null
 
     /** Vrai si cette caméra affiche de la vidéo : le dessin peut alors cacher son instantané. */
-    /** 1.106.0 : le format (largeur / hauteur) de la vidéo de [id], une fois connu. */
-    fun format(id: String): Float? = lecteurs[id]?.takeIf { it.vw > 0 && it.vh > 0 }?.let { it.vw.toFloat() / it.vh }
-
     fun enDirect(id: String): Boolean = lecteurs[id]?.let { it.rendu && !it.echec } ?: false
 
     /** Le format (largeur / hauteur) de la vidéo, connu une fois le flux ouvert. */
