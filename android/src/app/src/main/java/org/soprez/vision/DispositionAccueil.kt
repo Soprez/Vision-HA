@@ -145,6 +145,18 @@ object DispositionAccueil {
         p(ctx).edit().putString("tele_taille_${zone}_$code", ecrireTaille(t)).apply(); Local.toucher()
     }
 
+    /** 1.106.0 : le widget Caméra de la télé montre toutes les caméras en mosaïque (vrai par défaut) ou une seule à la fois. */
+    fun camerasMosaique(ctx: Context): Boolean = p(ctx).getBoolean("tele_cameras_mosaique", true)
+    fun poserCamerasMosaique(ctx: Context, oui: Boolean) { p(ctx).edit().putBoolean("tele_cameras_mosaique", oui).apply(); Local.toucher() }
+
+    /** Vrai la première fois qu'on la demande pour [cle] (une correction faite une seule fois), puis toujours faux. */
+    fun premiereFois(ctx: Context, cle: String): Boolean {
+        val k = "fait_$cle"
+        if (p(ctx).getBoolean(k, false)) return false
+        p(ctx).edit().putBoolean(k, true).apply()
+        return true
+    }
+
     fun ecrireTaille(t: TailleWidget): String = "${t.pistes},${t.rangees},${t.x},${t.y}"
 
     /** « 4,11,0,7 » : 4 pistes, 11 rangées, piste 0, rangée 7 ; « 4,11 » : sans place ; tout autre texte : null. */

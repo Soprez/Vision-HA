@@ -13,4 +13,6 @@
         <item quantity="one">+ %1$d andere</item>
         <item quantity="other">+ %1$d andere</item>
     </plurals>
+    <string name="accueil_camera_mosaique">Alle camera\'s (mozaïek)</string>
+    <string name="accueil_camera_une">Eén camera tegelijk</string>
 </resources>

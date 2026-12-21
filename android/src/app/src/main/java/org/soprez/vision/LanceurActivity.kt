@@ -991,11 +991,11 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
         ZoneHaut.estHa(code) -> widgetHaZone(code, z)?.also { if (grille) it.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, it.layoutParams?.height ?: ViewGroup.LayoutParams.WRAP_CONTENT) }
         // 16-10 (parité) : un widget de Vision du téléphone (chauffage, école…), à sa taille, agrandi pour la télé.
         DispositionAccueil.estWidgetVision(code) -> Accueil.widget(DispositionAccueil.codeWidgetVision(code))?.let { w ->
-            widgetIntegreTele(w.code, w.w, w.h, auContenu = grille && w.code != "camera") { DispositionAccueil.poserWidgetsZone(this, z, DispositionAccueil.widgetsZone(this, z) - code); construire() }
+            widgetIntegreTele(w.code, w.w, w.h, auContenu = grille) { DispositionAccueil.poserWidgetsZone(this, z, DispositionAccueil.widgetsZone(this, z) - code); construire() }
                 // 1.93.06 (recette) : dans une zone de côté, le widget prend la largeur de la zone (il s'y réduit sans se
                 // déformer) ; avant, un widget de 4 cases (Temps d'écran) gardait sa largeur de rangée et débordait.
                 .apply { layoutParams = LinearLayout.LayoutParams(if (z in DispositionAccueil.RANGEES) px(tv(200f)) * w.w else ViewGroup.LayoutParams.MATCH_PARENT,
-                    if (grille && w.code != "camera") ViewGroup.LayoutParams.WRAP_CONTENT else px(tv(124f)) * w.h) }
+                    if (grille) ViewGroup.LayoutParams.WRAP_CONTENT else px(tv(124f)) * w.h) }
         }
         else -> widgetZone(code, tele = true, tailleTexte = tailleTexte, coteOeil = coteOeil, lierDate = lierDate, rangee = z in DispositionAccueil.RANGEES,
             souple = z !in DispositionAccueil.RANGEES)
@@ -2331,6 +2331,10 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
         // (détail, vue de Home Assistant, ou rien) ; avant, toujours le menu. Le menu : touche Menu, ou appui long en
         // Modification.
         cadre.setOnClickListener { v.performClick() }
+        // 1.106.0 (l'auteur : « je peux pas redimensionner les widgets ») : la télécommande n'a pas toujours de touche Menu ;
+        // un appui long sur OK ouvre aussi le menu (forme, déplacer, redimensionner…).
+        cadre.isLongClickable = true
+        cadre.setOnLongClickListener { menu(); true }
         // 1.91.2 : le focus est sur le cadre ; haut / bas vont au widget (son contenu défile), puis le focus repart.
         cadre.setOnKeyListener { _, code, ev ->
             if (code == KeyEvent.KEYCODE_MENU) { if (ev.action == KeyEvent.ACTION_UP) menu(); return@setOnKeyListener true }
@@ -2392,11 +2396,24 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
         }
         val menu = {
             val choix = ArrayList<Pair<String, () -> Unit>>()
+            // 1.106.0 : la forme du widget Caméra : une caméra à la fois, ou toutes en mosaïque.
+            if (code == "camera" && (donnees?.optJSONArray("cameras")?.length() ?: 0) > 1) choix.add(getString(R.string.accueil_forme) to {
+                val formes = arrayOf(getString(R.string.accueil_camera_mosaique), getString(R.string.accueil_camera_une))
+                Ui.dialogue(this).setTitle(getString(R.string.accueil_forme)).setSingleChoiceItems(formes, if (DispositionAccueil.camerasMosaique(this)) 0 else 1) { d, k ->
+                    d.dismiss(); DispositionAccueil.poserCamerasMosaique(this, k == 0)
+                    grilleDe(cadre)?.let { (_, tuile) -> (tuile.getTag(R.id.cadre_tele) as? CadreTele)?.let { c ->
+                        DispositionAccueil.tailleWidget(this, c.zone, c.cle)?.let { t -> DispositionAccueil.poserTailleWidget(this, c.zone, c.cle, t.copy(rangees = 0)) } } }
+                    construire()
+                }.show()
+            })
             choixGrille(cadre, choix)
             choix.add(getString(R.string.lanceur_retirer_accueil) to { autoriserWidget(retirer) })
             Ui.dialogue(this).setTitle(Accueil.widget(code)?.nom ?: code).setItems(choix.map { it.first }.toTypedArray()) { _, k -> choix[k].second() }.show()
         }
         cadre.setOnClickListener { val c = base.getChildAt(0); if (c != null && c.hasOnClickListeners()) c.performClick() else menu() }
+        // 1.106.0 : sans touche Menu sur la télécommande, OK appuyé longtemps ouvre le menu (déplacer, redimensionner, retirer).
+        cadre.isLongClickable = true
+        cadre.setOnLongClickListener { menu(); true }
         cadre.setOnKeyListener { _, code2, ev -> if (code2 == KeyEvent.KEYCODE_MENU) { if (ev.action == KeyEvent.ACTION_UP) menu(); true } else false }
         return cadre
     }
@@ -3142,12 +3159,44 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
             c.setOnClickListener { ouvrirDansHA("/lovelace?more-info-entity-id=" + cam.optString("id")) }
             return c
         }
-        // 1.106.0 (l'auteur : « les caméras, il faut les voir en direct ») : sur la télé, la vidéo par-dessus l'image du
-        // moment, la pastille « En direct » quand elle passe, le nom et la place (2/4) ; OK passe à la caméra suivante.
-        val ecran = FrameLayout(this)
-        ecran.addView(img, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        val direct = CameraDirecte(this, px(16f).toFloat()).apply { tag = "cam_direct" }
-        ecran.addView(direct, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        // 1.106.0 (l'auteur : « les caméras, il faut les voir en direct » ; « j'ai 4 caméras, je dois pouvoir les afficher
+        // les 4 ») : sur la télé, une caméra seule, ou toutes en mosaïque (deux par ligne). Une seule joue la vidéo en direct
+        // (la télé n'a qu'un décodeur : l'écran de veille fait de même), marquée d'or et de la pastille « En direct » ; les
+        // autres montrent leur image, renouvelée chaque seconde et demie. OK passe la vidéo à la caméra suivante.
+        val n = cams.length()
+        val mosaique = n > 1 && DispositionAccueil.camerasMosaique(this)
+        val ids = (0 until n).map { cams.getJSONObject(it).optString("id") }
+        val noms = (0 until n).map { cams.getJSONObject(it).optString("nom") }
+        val direct = CameraDirecte(this, px(12f).toFloat()).apply { tag = "cam_direct" }
+        val images = ArrayList<ImageView>()
+        val cases = ArrayList<FrameLayout>()
+        fun caseCamera(k: Int): FrameLayout {
+            val im = if (k == 0) img else ImageView(this).apply { scaleType = ImageView.ScaleType.CENTER_CROP; clipToOutline = true; outlineProvider = img.outlineProvider }
+            images.add(im)
+            // L'image a le format 16:9 quand la hauteur est libre (grille au contenu : aucune bande vide autour).
+            val ecran = object : FrameLayout(this) {
+                override fun onMeasure(l: Int, h: Int) {
+                    if (MeasureSpec.getMode(h) == MeasureSpec.UNSPECIFIED) super.onMeasure(l, MeasureSpec.makeMeasureSpec(MeasureSpec.getSize(l) * 9 / 16, MeasureSpec.EXACTLY))
+                    else super.onMeasure(l, h)
+                }
+            }
+            ecran.addView(im, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            if (mosaique) ecran.addView(texte(noms[k], 9.5f, 0xFFFFFFFF.toInt(), Polices.demiGras(this)).apply {
+                setPadding(px(6f), px(2f), px(6f), px(2f)); tag = "cam_nom"
+                background = GradientDrawable().apply { cornerRadius = px(8f).toFloat(); setColor(0x99000000.toInt()) }
+            }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.START).apply { setMargins(px(5f), 0, 0, px(5f)) })
+            cases.add(ecran)
+            return ecran
+        }
+        if (mosaique) {
+            for (ligne in 0 until (n + 1) / 2) {
+                val r = LinearLayout(this)
+                for (k in ligne * 2 until minOf(n, ligne * 2 + 2)) r.addView(caseCamera(k), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { if (k % 2 == 0 && k + 1 < n) rightMargin = px(5f) else if (k % 2 == 1) leftMargin = px(0f) })
+                // Une caméra seule sur sa ligne garde la largeur d'une demi-ligne.
+                if (r.childCount == 1) r.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f).apply { leftMargin = px(5f) })
+                c.addView(r, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { if (ligne > 0) topMargin = px(5f) })
+            }
+        } else c.addView(caseCamera(0), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         val pastille = LinearLayout(this).apply {
             gravity = Gravity.CENTER_VERTICAL; setPadding(px(7f), px(3f), px(8f), px(3f)); visibility = View.INVISIBLE; tag = "cam_en_direct"
             background = GradientDrawable().apply { cornerRadius = px(10f).toFloat(); setColor(0xAA000000.toInt()) }
@@ -3156,36 +3205,47 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
             addView(texte(getString(R.string.accueil_camera_direct), 10f, 0xFFFFFFFF.toInt(), Polices.demiGras(this@LanceurActivity)))
             Vivant.pulser(point, 1.35f, 900L)
         }
-        ecran.addView(pastille, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.START).apply { setMargins(px(8f), px(8f), 0, 0) })
-        c.addView(ecran, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         val nom = texte("", 11.5f, theme.encre2).apply { setPadding(px(4f), px(4f), 0, 0) }
-        c.addView(nom)
+        if (!mosaique) c.addView(nom)
+        val cadreOr = GradientDrawable().apply { cornerRadius = px(14f).toFloat(); setStroke(px(2.5f), theme.or) }
         fun montrer() {
-            val n = cams.length()
             val k = Math.floorMod(cameraTele, n)
-            val cam = cams.getJSONObject(k)
-            nom.text = if (n > 1) cam.optString("nom") + "  ·  " + (k + 1) + "/" + n else cam.optString("nom")
-            img.setImageDrawable(null)
-            chargerImageCamera(cam.optString("id"), img)
-            direct.camera = cam.optString("id")
+            // La vidéo et la pastille passent dans la case de la caméra choisie.
+            (direct.parent as? ViewGroup)?.removeView(direct); (pastille.parent as? ViewGroup)?.removeView(pastille)
+            val ecran = cases[if (mosaique) k else 0]
+            ecran.addView(direct, 1, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            ecran.addView(pastille, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.START).apply { setMargins(px(6f), px(6f), 0, 0) })
+            cases.forEachIndexed { i, e -> e.foreground = if (mosaique && i == k) cadreOr else null }
+            nom.text = if (n > 1) noms[k] + "  ·  " + (k + 1) + "/" + n else noms[k]
+            if (!mosaique) { img.setImageDrawable(null); chargerImageCamera(ids[k], img) }
+            direct.camera = ids[k]
         }
+        if (mosaique) ids.forEachIndexed { k, id -> chargerImageCamera(id, images[k]) }
         montrer()
-        camerasTeleSig = signatureCameras()
-        // La pastille suit le flux : visible seulement quand la vidéo passe vraiment ; sans vidéo, l'image se renouvelle (15 s).
+        camerasTeleSig = signatureCameras() + "|" + mosaique
+        // La pastille suit le flux (visible seulement quand la vidéo passe). Les images se renouvellent : en mosaïque, celles
+        // des autres caméras toutes les 1,5 s ; sans vidéo, celle de la caméra choisie toutes les 15 s.
         var tours = 0
+        val enCours = HashSet<Int>()
         val suivi = object : Runnable {
             override fun run() {
                 val enDirect = direct.enDirect()
                 pastille.visibility = if (enDirect) View.VISIBLE else View.INVISIBLE
-                if (!enDirect && ++tours % 21 == 0 && direct.camera.isNotEmpty()) chargerImageCamera(direct.camera, img)
-                if (c.isAttachedToWindow) c.postDelayed(this, 700)
+                tours++
+                val visible = c.windowVisibility == View.VISIBLE && !Veille.ouverte()
+                val k = Math.floorMod(cameraTele, n)
+                if (visible && mosaique && tours % 2 == 0) ids.forEachIndexed { i, id ->
+                    if ((i != k || !enDirect) && enCours.add(i)) chargerImageCamera(id, images[i]) { enCours.remove(i) }
+                }
+                if (visible && !mosaique && !enDirect && tours % 21 == 0) chargerImageCamera(ids[k], img)
+                if (c.isAttachedToWindow) c.postDelayed(this, 750)
             }
         }
         c.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
             override fun onViewAttachedToWindow(v: View) { c.removeCallbacks(suivi); c.post(suivi) }
             override fun onViewDetachedFromWindow(v: View) { c.removeCallbacks(suivi) }
         })
-        c.setOnClickListener { if (cams.length() > 1) { cameraTele++; montrer() } else ouvrirDansHA("/lovelace?more-info-entity-id=" + cams.getJSONObject(0).optString("id")) }
+        c.setOnClickListener { if (n > 1) { cameraTele++; montrer() } else ouvrirDansHA("/lovelace?more-info-entity-id=" + ids[0]) }
         return c
     }
 
@@ -3308,13 +3368,14 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
         return c
     }
 
-    private fun chargerImageCamera(entite: String, img: ImageView) {
+    private fun chargerImageCamera(entite: String, img: ImageView, fini: () -> Unit = {}) {
         Thread {
             try {
                 val octets = Net.postBytes(this, cfg, "/api/pc_parental/veille/image", JSONObject().put("id", cfg.id).put("secret", cfg.secret).put("entite", entite), 15_000)
                 val bm: Bitmap? = octets?.let { BitmapFactory.decodeByteArray(it, 0, it.size) }
                 if (bm != null) main.post { img.setImageBitmap(bm) }
             } catch (_: Exception) {}
+            main.post { fini() }
         }.also { it.isDaemon = true }.start()
     }
 
@@ -3458,7 +3519,7 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
             val ancien = hote.getChildAt(0)
             // 1.106.0 : la caméra en direct n'est pas reconstruite à chaque relevé (le flux repartirait) : seulement si la
             // liste des caméras change.
-            if (code == "camera" && ancien?.findViewWithTag<View>("cam_direct") != null && signatureCameras() == camerasTeleSig) continue
+            if (code == "camera" && ancien?.findViewWithTag<View>("cam_direct") != null && signatureCameras() + "|" + DispositionAccueil.camerasMosaique(this) == camerasTeleSig) continue
             val n = contenuWidget(code)
             if (ancien != null && Ui.empreinteVue(n) == Ui.empreinteVue(ancien)) continue
             remplacementsWidgets++
@@ -3719,7 +3780,11 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
                 w.forEach { code ->
                     val v = widgetZoneTele(z, code, tailleTexte = tv(40f), coteOeil = px(tv(110f)), lierDate = code == ZoneHaut.HORLOGE && !dateLiee, grille = true) ?: return@forEach
                     if (code == ZoneHaut.HORLOGE) dateLiee = true
-                    val t = DispositionAccueil.tailleWidget(this, z, code)
+                    var t = DispositionAccueil.tailleWidget(this, z, code)
+                    // 1.106.0 : une horloge déjà posée sur deux colonnes revient une fois à une colonne (elle s'élargit ensuite à volonté).
+                    if (t != null && t.pistes > 2 && estHorloge(code) && DispositionAccueil.premiereFois(this, "horloge_etroite_${z}_$code")) {
+                        t = t.copy(pistes = 2, x = minOf(t.x, pistes - 2)).also { DispositionAccueil.poserTailleWidget(this, z, code, it) }
+                    }
                     val carte = carteZoneTele(z, code, v)
                     grille.addView(carte, GrilleWidgets.Lp(t?.pistes ?: GrilleCalcul.largeurDefaut(widgetLarge(code), pistes), t?.rangees ?: 0, t?.x ?: -1, t?.y ?: -1))
                     if (entreeAccueil) Vivant.entree(carte, rangEntree++)
@@ -3945,6 +4010,8 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
             else false
         }
         carte.setOnClickListener { v -> if (grilleDe(v) != null) menuCarteZone(z, v) else personnaliserZoneTele(z) }
+        carte.isLongClickable = true
+        carte.setOnLongClickListener { v -> menuCarteZone(z, v); true }
         return carte
     }
 
@@ -4041,9 +4108,15 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
         choix.add(getString(R.string.accueil_redimensionner) to { modifierTuile(v, false) })
     }
 
+    /** L'horloge de la zone du haut, ou un widget d'horloge de Vision. */
+    private fun estHorloge(code: String): Boolean = code == ZoneHaut.HORLOGE ||
+        (DispositionAccueil.estWidgetVision(code) && DispositionAccueil.codeWidgetVision(code).let { it == "horloge" || it == ZoneHaut.HORLOGE })
+
     /** Une largeur de deux colonnes par défaut pour l'horloge, le lecteur, les messages et les grands widgets. */
     private fun widgetLarge(code: String): Boolean = when {
-        code == ZoneHaut.HORLOGE || code == ZoneHaut.LECTEUR || code == ZoneHaut.REMERCIEMENT || code == ZoneHaut.MESSAGE -> true
+        // 1.106.0 (l'auteur : « les horloges prennent trop de largeur ») : une horloge tient dans une colonne.
+        estHorloge(code) -> false
+        code == ZoneHaut.LECTEUR || code == ZoneHaut.REMERCIEMENT || code == ZoneHaut.MESSAGE -> true
         DispositionAccueil.estWidgetVision(code) -> (Accueil.widget(DispositionAccueil.codeWidgetVision(code))?.w ?: 2) >= 3
         ZoneHaut.estHa(code) -> (WidgetsHaStock.reglage(this, "zone-" + ZoneHaut.entiteHa(code))?.w ?: 2) >= 3
         else -> false

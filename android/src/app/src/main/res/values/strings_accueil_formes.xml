@@ -13,4 +13,6 @@
         <item quantity="one">+ %1$d more</item>
         <item quantity="other">+ %1$d more</item>
     </plurals>
+    <string name="accueil_camera_mosaique">All cameras (mosaic)</string>
+    <string name="accueil_camera_une">One camera at a time</string>
 </resources>
