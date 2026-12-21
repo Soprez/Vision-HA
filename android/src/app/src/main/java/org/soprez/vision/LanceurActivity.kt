@@ -3826,7 +3826,7 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
         b.addView(rond, LinearLayout.LayoutParams(cote, cote))
         Vivant.pulser(rond)
         val textes = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(px(tv(16f)), 0, 0, 0) }
-        textes.addView(texte("", tv(30f), theme.encre, Polices.gras(this)).apply { tag = "demandes_texte"; includeFontPadding = false; maxLines = 1 })
+        textes.addView(texte("", tv(30f), theme.encre, Polices.gras(this)).apply { tag = "demandes_texte"; includeFontPadding = false })
         textes.addView(texte(getString(R.string.accueil_demandes_ok), tv(18f), theme.or, Polices.demiGras(this)).apply { setPadding(0, px(tv(2f)), 0, 0) })
         b.addView(textes, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         b.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
@@ -3851,7 +3851,7 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
             gravity = Gravity.CENTER; background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(theme.pourpre) }
         }, LinearLayout.LayoutParams(cote, cote))
         l.addView(texte(getString(R.string.lanceur_demande_quoi, prenom, Demandes.quoi(d)), tv(18f), theme.encre, Polices.demiGras(this)).apply {
-            maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END; maxWidth = px(tv(300f)); setPadding(px(tv(10f)), 0, 0, 0)
+            maxWidth = px(tv(300f)); setPadding(px(tv(10f)), 0, 0, 0)  // trop long : passe à la ligne, jamais coupé
         })
         return l
     }
