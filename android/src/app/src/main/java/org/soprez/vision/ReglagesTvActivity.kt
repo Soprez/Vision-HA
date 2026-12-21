@@ -631,6 +631,11 @@ class ReglagesTvActivity : Activity(), ZoneSure.Geree {
             contenu.addView(ligne(getString(R.string.lanceur_cadre_widgets), getString(if (cadre) R.string.lanceur_avec else R.string.lanceur_sans), "tele_cadre_widgets") {
                 DispositionAccueil.poserCadreWidgets(this, !cadre); repeindre()
             })
+            // 1.105.0 (l'auteur : « 2 ou 3 colonnes de widgets ») : les zones de côté en 2 ou 3 colonnes (chacune coupée en deux).
+            val colonnes = DispositionAccueil.colonnesWidgets(this)
+            contenu.addView(ligne(getString(R.string.accueil_colonnes_widgets), colonnes.toString(), "tele_colonnes_widgets") {
+                DispositionAccueil.poserColonnesWidgets(this, if (colonnes == 3) 2 else 3); repeindre()
+            })
             note(getString(R.string.lanceur_zones_note))
         }
     }

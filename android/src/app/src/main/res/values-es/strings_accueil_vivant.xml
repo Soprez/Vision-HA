@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 1.105.0 : accueil de la télé vivant (grille des zones, demandes en bandeau). -->
+<resources>
+    <string name="accueil_colonnes_widgets">Columnas de widgets</string>
+    <string name="accueil_deplacer">Mover</string>
+    <string name="accueil_redimensionner">Cambiar tamaño</string>
+    <string name="accueil_deplacer_aide">Flechas: mover · OK: confirmar · Atrás: cancelar</string>
+    <string name="accueil_redim_aide">Flechas: tamaño · OK: confirmar · Atrás: cancelar</string>
+    <string name="accueil_demandes_ok">OK para responder</string>
+    <string name="accueil_tout_voir">Ver todo</string>
+</resources>

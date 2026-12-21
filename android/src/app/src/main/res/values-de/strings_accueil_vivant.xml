@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 1.105.0 : accueil de la télé vivant (grille des zones, demandes en bandeau). -->
+<resources>
+    <string name="accueil_colonnes_widgets">Widget-Spalten</string>
+    <string name="accueil_deplacer">Verschieben</string>
+    <string name="accueil_redimensionner">Größe ändern</string>
+    <string name="accueil_deplacer_aide">Pfeile: verschieben · OK: bestätigen · Zurück: abbrechen</string>
+    <string name="accueil_redim_aide">Pfeile: Größe · OK: bestätigen · Zurück: abbrechen</string>
+    <string name="accueil_demandes_ok">OK zum Antworten</string>
+    <string name="accueil_tout_voir">Alle anzeigen</string>
+</resources>

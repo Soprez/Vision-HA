@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 1.105.0 : accueil de la télé vivant (grille des zones, demandes en bandeau). -->
+<resources>
+    <string name="accueil_colonnes_widgets">Widgetkolommen</string>
+    <string name="accueil_deplacer">Verplaatsen</string>
+    <string name="accueil_redimensionner">Formaat wijzigen</string>
+    <string name="accueil_deplacer_aide">Pijlen: verplaatsen · OK: bevestigen · Terug: annuleren</string>
+    <string name="accueil_redim_aide">Pijlen: formaat · OK: bevestigen · Terug: annuleren</string>
+    <string name="accueil_demandes_ok">OK om te antwoorden</string>
+    <string name="accueil_tout_voir">Alles bekijken</string>
+</resources>

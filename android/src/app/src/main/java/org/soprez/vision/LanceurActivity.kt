@@ -289,6 +289,7 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
         Garde.exigerCodeDecideur(this)  // faille du 16-10 : un Décideur a toujours un code
         NiveauSonore.assurer(this)  // le micro ne se lance qu'au premier plan (Android)
         auPremierPlan = true; devant = true
+        entreeAccueil = true  // 1.105.0 : les tuiles de la télé arrivent en douceur à chaque retour sur l'accueil
         // 17-10 (retour d'essai) : « garder l'écran allumé » réglé dans Home Assistant pour cet appareil — l'accueil empêche la mise en
         // veille de l'écran Android tant qu'il est devant ; sinon, comme avant (rien d'imposé).
         if (EcranAppareil.garderAllume(this)) window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -410,6 +411,7 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (event.action == KeyEvent.ACTION_DOWN) { armerVeille(); Flux.mainHumaine() }
+        if (tele && toucheEdition(event)) return true
         if (event.action == KeyEvent.ACTION_DOWN && !toucheEnfoncee) toucheDepuis = SystemClock.uptimeMillis()
         toucheEnfoncee = event.action == KeyEvent.ACTION_DOWN
         if (event.action == KeyEvent.ACTION_UP && reconstructionEnAttente) { reconstructionEnAttente = false; main.postDelayed({ construire() }, 150) }
@@ -962,7 +964,8 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
             val cote = px(if (tele) tv(56f) else 22f)
             // 16-10 (recette) : la ligne garde la hauteur de l'icône même sans température (avant l'arrivée des données).
             val ligne = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; minimumHeight = cote }
-            ligne.addView(IconeMeteo(this, theme.encre2).apply { tag = "icone_meteo" }, LinearLayout.LayoutParams(cote, cote))
+            // 1.105.0 : sur la télé, la météo vit (rayons qui tournent, nuage qui dérive, pluie qui tombe).
+            ligne.addView(IconeMeteo(this, theme.encre2).apply { tag = "icone_meteo"; vivante = tele && Anim.actif(this@LanceurActivity) }, LinearLayout.LayoutParams(cote, cote))
             ligne.addView(texte("", if (tele) tv(60f) else 20f, theme.encre, Polices.outfitLeger(this)).apply { tag = "temp"; setPadding(px(6f), 0, 0, 0); includeFontPadding = false })
             col.addView(ligne)
             col.addView(texte("", if (tele) tv(22f) else 12f, theme.encre2).apply { tag = "cond"; gravity = Gravity.CENTER })
@@ -982,14 +985,17 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
     private var fondPochetteAccueil: ImageView? = null
 
     /** Un widget dans une zone de la colonne de la télé (gauche, droite, rangée du haut ou du bas). */
-    private fun widgetZoneTele(z: String, code: String, tailleTexte: Float, coteOeil: Int, lierDate: Boolean): View? = when {
-        ZoneHaut.estHa(code) -> widgetHaZone(code, z)
+    private fun widgetZoneTele(z: String, code: String, tailleTexte: Float, coteOeil: Int, lierDate: Boolean,
+                               /** 1.105.0 : dans la grille d'une zone de côté, le widget prend la largeur de sa case et la hauteur de son contenu. */
+                               grille: Boolean = false): View? = when {
+        ZoneHaut.estHa(code) -> widgetHaZone(code, z)?.also { if (grille) it.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, it.layoutParams?.height ?: ViewGroup.LayoutParams.WRAP_CONTENT) }
         // 16-10 (parité) : un widget de Vision du téléphone (chauffage, école…), à sa taille, agrandi pour la télé.
         DispositionAccueil.estWidgetVision(code) -> Accueil.widget(DispositionAccueil.codeWidgetVision(code))?.let { w ->
-            widgetIntegreTele(w.code, w.w, w.h) { DispositionAccueil.poserWidgetsZone(this, z, DispositionAccueil.widgetsZone(this, z) - code); construire() }
+            widgetIntegreTele(w.code, w.w, w.h, auContenu = grille && w.code != "camera") { DispositionAccueil.poserWidgetsZone(this, z, DispositionAccueil.widgetsZone(this, z) - code); construire() }
                 // 1.93.06 (recette) : dans une zone de côté, le widget prend la largeur de la zone (il s'y réduit sans se
                 // déformer) ; avant, un widget de 4 cases (Temps d'écran) gardait sa largeur de rangée et débordait.
-                .apply { layoutParams = LinearLayout.LayoutParams(if (z in DispositionAccueil.RANGEES) px(tv(200f)) * w.w else ViewGroup.LayoutParams.MATCH_PARENT, px(tv(124f)) * w.h) }
+                .apply { layoutParams = LinearLayout.LayoutParams(if (z in DispositionAccueil.RANGEES) px(tv(200f)) * w.w else ViewGroup.LayoutParams.MATCH_PARENT,
+                    if (grille && w.code != "camera") ViewGroup.LayoutParams.WRAP_CONTENT else px(tv(124f)) * w.h) }
         }
         else -> widgetZone(code, tele = true, tailleTexte = tailleTexte, coteOeil = coteOeil, lierDate = lierDate, rangee = z in DispositionAccueil.RANGEES,
             souple = z !in DispositionAccueil.RANGEES)
@@ -1100,6 +1106,7 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
         empreinteApps = nouvelle
         panneau = null
         vuesHa.clear(); cadreRedim = null
+        edition?.let { it.grille.enRedim = null }; edition = null
         racine.removeAllViews()
         racine.setBackgroundColor(theme.fond)
         // 1.91.x (retour d'essai) : l'arrière-plan choisi pour cet appareil (FondAccueil), avec son voile de lisibilité.
@@ -2305,15 +2312,14 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
             x.animate().scaleX(if (a) 1.05f else 1f).scaleY(if (a) 1.05f else 1f).setDuration(Anim.duree(140, Anim.actif(this))).setInterpolator(Anim.interpolateurEntree).start()
         }
         val menu = {
-            val choix = arrayOf(getString(R.string.lanceur_voir_detail), getString(R.string.lanceur_modifier_points), getString(R.string.lanceur_retirer_accueil), getString(R.string.accueil_modifier))
-            Ui.dialogue(this).setTitle(titreHa(r)).setItems(choix) { _, k ->
-                when (k) {
-                    0 -> v.voirDetails()
-                    1 -> autoriserWidget { (modifier ?: { ouvrirEditeurHa(r.id) })() }
-                    2 -> autoriserWidget { (retirer ?: { Accueil.retirerDeLaGrille(this, pl.cle); construire() })() }
-                    else -> entrerModification(pl.cle)
-                }
-            }.show()
+            val choix = ArrayList<Pair<String, () -> Unit>>()
+            choix.add(getString(R.string.lanceur_voir_detail) to { v.voirDetails() })
+            choix.add(getString(R.string.lanceur_modifier_points) to { autoriserWidget { (modifier ?: { ouvrirEditeurHa(r.id) })() } })
+            // 1.105.0 : dans une zone de côté de la télé (grille), on déplace et on redimensionne la tuile à la télécommande.
+            choixGrille(cadre, choix)
+            choix.add(getString(R.string.lanceur_retirer_accueil) to { autoriserWidget { (retirer ?: { Accueil.retirerDeLaGrille(this, pl.cle); construire() })() } })
+            if (grilleDe(cadre) == null) choix.add(getString(R.string.accueil_modifier) to { entrerModification(pl.cle) })
+            Ui.dialogue(this).setTitle(titreHa(r)).setItems(choix.map { it.first }.toTypedArray()) { _, k -> choix[k].second() }.show()
         }
         menuWidget = { menu() }
         // OK : comme un toucher sur le téléphone. 1.93.06 (parité) : il agit s'il le peut, sinon il suit « Au toucher »
@@ -2340,8 +2346,8 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
      * demandes…) sur la télé, dessiné EXACTEMENT comme sur le téléphone (même contenu, mêmes styles), agrandi pour la
      * télé ; [lp] sa place. OK : son action (caméra : la vue en direct), sinon le menu ; Menu ou appui long : retirer.
      */
-    private fun widgetIntegreTele(code: String, w: Int, h: Int, retirer: () -> Unit): View {
-        val base = Agrandi(this, px(92f) * w, px(84f) * h).apply { tag = "widget_tele:$code"; addView(contenuWidget(code)) }
+    private fun widgetIntegreTele(code: String, w: Int, h: Int, auContenu: Boolean = false, retirer: () -> Unit): View {
+        val base = Agrandi(this, px(92f) * w, px(84f) * h, auContenu).apply { tag = "widget_tele:$code"; addView(contenuWidget(code)) }
         val cadre = FrameLayout(this).apply {
             setPadding(px(6f), px(6f), px(6f), px(6f)); isFocusable = true; isClickable = true; clipChildren = false
             contentDescription = Accueil.widget(code)?.nom ?: code; tag = "carte_widget_$code"
@@ -2353,7 +2359,10 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
             x.animate().scaleX(if (a) 1.05f else 1f).scaleY(if (a) 1.05f else 1f).setDuration(Anim.duree(140, Anim.actif(this))).setInterpolator(Anim.interpolateurEntree).start()
         }
         val menu = {
-            Ui.dialogue(this).setTitle(Accueil.widget(code)?.nom ?: code).setItems(arrayOf(getString(R.string.lanceur_retirer_accueil))) { _, _ -> autoriserWidget(retirer) }.show()
+            val choix = ArrayList<Pair<String, () -> Unit>>()
+            choixGrille(cadre, choix)
+            choix.add(getString(R.string.lanceur_retirer_accueil) to { autoriserWidget(retirer) })
+            Ui.dialogue(this).setTitle(Accueil.widget(code)?.nom ?: code).setItems(choix.map { it.first }.toTypedArray()) { _, k -> choix[k].second() }.show()
         }
         cadre.setOnClickListener { val c = base.getChildAt(0); if (c != null && c.hasOnClickListeners()) c.performClick() else menu() }
         cadre.setOnKeyListener { _, code2, ev -> if (code2 == KeyEvent.KEYCODE_MENU) { if (ev.action == KeyEvent.ACTION_UP) menu(); true } else false }
@@ -2364,19 +2373,38 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
      * Un contenu dessiné à la taille du téléphone ([largeur] × [hauteur] px), agrandi d'un bloc pour remplir sa place
      * (sans déformer : même facteur en largeur et en hauteur, centré) — les widgets de Vision gardent leurs proportions.
      */
-    private class Agrandi(ctx: android.content.Context, private val largeur: Int, private val hauteur: Int) : FrameLayout(ctx) {
+    private class Agrandi(ctx: android.content.Context, private val largeur: Int, private val hauteur: Int,
+                          /**
+                           * 1.105.0 (l'auteur : « sous le 19,6, j'ai une zone libre que je dois pas avoir ») : la hauteur est celle du
+                           * contenu (mesuré à la largeur du téléphone), agrandi à la largeur de la case ; plus de bande vide dessous.
+                           */
+                          private val auContenu: Boolean = false) : FrameLayout(ctx) {
+        private var hauteurContenu = hauteur
         override fun onMeasure(l: Int, h: Int) {
-            getChildAt(0)?.measure(MeasureSpec.makeMeasureSpec(largeur, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(hauteur, MeasureSpec.EXACTLY))
+            val c = getChildAt(0)
+            if (auContenu && c != null) {
+                c.measure(MeasureSpec.makeMeasureSpec(largeur, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
+                hauteurContenu = c.measuredHeight.takeIf { it > 0 } ?: hauteur
+                c.measure(MeasureSpec.makeMeasureSpec(largeur, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(hauteurContenu, MeasureSpec.EXACTLY))
+            } else {
+                hauteurContenu = hauteur
+                c?.measure(MeasureSpec.makeMeasureSpec(largeur, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(hauteur, MeasureSpec.EXACTLY))
+            }
             val w = if (MeasureSpec.getMode(l) == MeasureSpec.UNSPECIFIED) largeur else MeasureSpec.getSize(l)
-            val ht = if (MeasureSpec.getMode(h) == MeasureSpec.UNSPECIFIED) hauteur else MeasureSpec.getSize(h)
+            val naturelle = if (auContenu) (hauteurContenu * w.toFloat() / largeur).toInt() else hauteur
+            val ht = when (MeasureSpec.getMode(h)) {
+                MeasureSpec.EXACTLY -> MeasureSpec.getSize(h)
+                MeasureSpec.AT_MOST -> if (auContenu) minOf(naturelle, MeasureSpec.getSize(h)) else MeasureSpec.getSize(h)
+                else -> naturelle
+            }
             setMeasuredDimension(w, ht)
         }
         override fun onLayout(changed: Boolean, g: Int, t: Int, d: Int, b: Int) {
             val c = getChildAt(0) ?: return
-            c.layout(0, 0, largeur, hauteur)
-            val f = minOf((d - g).toFloat() / largeur, (b - t).toFloat() / hauteur).coerceAtLeast(0.1f)
+            c.layout(0, 0, largeur, hauteurContenu)
+            val f = minOf((d - g).toFloat() / largeur, (b - t).toFloat() / hauteurContenu).coerceAtLeast(0.1f)
             c.pivotX = 0f; c.pivotY = 0f; c.scaleX = f; c.scaleY = f
-            c.translationX = ((d - g) - largeur * f) / 2f; c.translationY = ((b - t) - hauteur * f) / 2f
+            c.translationX = ((d - g) - largeur * f) / 2f; c.translationY = ((b - t) - hauteurContenu * f) / 2f
         }
     }
 
@@ -3018,7 +3046,10 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
         if (!ch.isNull("dehors")) dets.add(getString(R.string.lanceur_dehors, String.format(Locale.getDefault(), "%.0f°", ch.optDouble("dehors"))))
         c.addView(texte(dets.joinToString(" · "), 11.5f, theme.encre2))
         val l = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(0, px(6f), 0, 0) }
-        l.addView(pastille(if (ch.optBoolean("bruleur_on")) theme.pourpre else theme.encre3), LinearLayout.LayoutParams(px(8f), px(8f)).apply { rightMargin = px(8f) })
+        // 1.105.0 (l'auteur : « vivant ») : quand le brûleur tourne, une flamme qui danse à la place de la pastille.
+        if (ch.optBoolean("bruleur_on")) l.addView(FlammeVue(this, Palette.melanger(theme.pourpre, 0xFFFF8A3D.toInt(), 0.6f), Palette.melanger(theme.or, 0xFFFFE08A.toInt(), 0.5f)),
+            LinearLayout.LayoutParams(px(12f), px(16f)).apply { rightMargin = px(6f) })
+        else l.addView(pastille(theme.encre3), LinearLayout.LayoutParams(px(8f), px(8f)).apply { rightMargin = px(8f) })
         l.addView(texte(if (ch.optBoolean("bruleur_on")) getString(R.string.lanceur_bruleur_marche) else getString(R.string.lanceur_bruleur_repos), 11.5f, theme.encre2))
         c.addView(l)
         return c
@@ -3034,10 +3065,12 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
         c.addView(texte(String.format(Locale.getDefault(), "%.1f L", somme / n), 30f, theme.encre, Polices.outfitLeger(this)).apply { includeFontPadding = false })
         c.addView(texte(resources.getQuantityString(R.plurals.lanceur_par_jour, n, n), 11.5f, theme.encre2))
         val barres = LinearLayout(this).apply { gravity = Gravity.BOTTOM; setPadding(0, px(8f), 0, 0) }
+        val pousses = ArrayList<View>()
         for (i in maxOf(0, n - 7) until n) {
             val h = (px(26f) * js!!.getJSONObject(i).optDouble("litres", 0.0) / max).toInt().coerceAtLeast(px(3f))
-            barres.addView(View(this).apply { background = GradientDrawable().apply { cornerRadius = px(3f).toFloat(); setColor(if (i == n - 1) theme.pourpre else theme.or) } }, LinearLayout.LayoutParams(0, h, 1f).apply { setMargins(px(2f), 0, px(2f), 0) })
+            barres.addView(View(this).apply { background = GradientDrawable().apply { cornerRadius = px(3f).toFloat(); setColor(if (i == n - 1) theme.pourpre else theme.or) } }.also { pousses.add(it) }, LinearLayout.LayoutParams(0, h, 1f).apply { setMargins(px(2f), 0, px(2f), 0) })
         }
+        Vivant.pousser(pousses)  // 1.105.0 : les barres poussent depuis leur pied à l'arrivée
         c.addView(barres, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(26f)))
         return c
     }
@@ -3248,6 +3281,14 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
             // demande (avant : dem!!.getJSONObject(0) sur une liste vide arrêtait l'accueil).
             val premiere = dem?.optJSONObject(0)
             racine.findViewWithTag<TextView>("demandes_texte")?.text = if (n == 1 && premiere != null) getString(R.string.lanceur_demande_quoi, premiere.optString("prenom"), Demandes.quoi(premiere)) else resources.getQuantityString(R.plurals.lanceur_demandes_attente, n, n)
+            // 1.105.0 : le bandeau de la télé dit le compte en grand et montre les premières demandes (qui, quoi).
+            racine.findViewWithTag<LinearLayout>("demandes_puces")?.let { puces ->
+                racine.findViewWithTag<TextView>("demandes_texte")?.text = resources.getQuantityString(R.plurals.lanceur_demandes_attente, n, n)
+                puces.removeAllViews()
+                for (i in 0 until minOf(2, dem?.length() ?: 0)) dem?.optJSONObject(i)?.let { x ->
+                    puces.addView(puceDemande(x), LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = px(tv(12f)) })
+                }
+            }
         }
         // Sur le téléphone, les widgets portent des données : on les rafraîchit sans toucher au reste.
         // 1.80.1 : sur TOUTES les pages (avant : la première seulement ; un widget « Demandes » posé en page 2
@@ -3459,7 +3500,7 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
 
     private var derniereLigneTele: View? = null
     private val dernieresCartes = HashMap<String, View>()
-    private var zonesTele: Map<String, LinearLayout> = emptyMap()
+    private var zonesTele: Map<String, ViewGroup> = emptyMap()
     private fun teleVerticale() = tele && DispositionAccueil.disposTele(this) == DispositionAccueil.TELE_VERTICAL
 
     /**
@@ -3516,8 +3557,10 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
         col.addView(pied)
 
         // Les zones de widgets possibles, selon la place de la colonne ; une zone vide ou non activée ne montre rien.
-        val zones = HashMap<String, LinearLayout>()
+        val zones = HashMap<String, ViewGroup>()
         var dateLiee = false
+        var rangEntree = 0
+        var bandeau: View? = null
         fun zone(z: String): View {
             val w = DispositionAccueil.widgetsZone(this, z)
             // 1.93.02 (télé du salon de l'auteur, 17-10) : une rangée du haut ou du bas vide doit être GONE. Une simple View en
@@ -3526,6 +3569,32 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
             if (!DispositionAccueil.zoneVisible(w, DispositionAccueil.zoneActivee(this, z)))
                 return View(this).apply { tag = "zone_tele_$z"; if (z in DispositionAccueil.RANGEES) visibility = View.GONE }
             val rangee = z in DispositionAccueil.RANGEES
+            // 1.105.0 (l'auteur, maquette validée le 21-12) : une zone de côté est une grille de 2 ou 3 colonnes (chacune
+            // coupée en deux) ; chaque tuile a la hauteur de son contenu, arrondie à la rangée, ou la taille et la place
+            // qu'on lui a données à la télécommande (Menu › Déplacer, Redimensionner).
+            if (!rangee) {
+                val pistes = DispositionAccueil.colonnesWidgets(this) * 2
+                val ecart = px(tv(16f))
+                val grille = GrilleWidgets(this, pistes, px(tv(12f)) + ecart, ecart).apply { tag = "zone_tele_$z"; setPadding(px(10f), px(10f), px(10f), px(10f)) }
+                w.forEach { code ->
+                    val v = widgetZoneTele(z, code, tailleTexte = tv(40f), coteOeil = px(tv(110f)), lierDate = code == ZoneHaut.HORLOGE && !dateLiee, grille = true) ?: return@forEach
+                    if (code == ZoneHaut.HORLOGE) dateLiee = true
+                    val t = DispositionAccueil.tailleWidget(this, z, code)
+                    val carte = carteZoneTele(z, code, v)
+                    grille.addView(carte, GrilleWidgets.Lp(t?.pistes ?: GrilleCalcul.largeurDefaut(widgetLarge(code), pistes), t?.rangees ?: 0, t?.x ?: -1, t?.y ?: -1))
+                    if (entreeAccueil) Vivant.entree(carte, rangEntree++)
+                }
+                zones[z] = grille
+                val za = ZoneAjustee(this).apply { tag = "zone_ajustee_$z"; addView(grille, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)) }
+                if (bandeau != null) return za
+                // Les demandes en attente : un bandeau d'or en tête de la première zone de côté (avant : une pastille en haut
+                // de la colonne des applis, trop discrète).
+                val boite = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; clipChildren = false; clipToPadding = false }
+                val b = bandeauDemandesTele().also { bandeau = it }
+                boite.addView(b, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { setMargins(px(10f), px(4f), px(10f), px(tv(6f))) })
+                boite.addView(za, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+                return boite
+            }
             val conteneur = LinearLayout(this).apply {
                 orientation = if (rangee) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL; gravity = Gravity.CENTER
                 clipChildren = false; clipToPadding = false; tag = "zone_tele_$z"; setPadding(px(18f), px(10f), px(18f), px(10f))
@@ -3564,6 +3633,8 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
         cadreTele.addView(ligne, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         cadreTele.addView(bas, lpRangee())
         zonesTele = zones
+        if (bandeau != null) col.removeView(demandes)
+        entreeAccueil = false
         dernieresCartes.clear()
         remplirColonneTele()
         // Sans colonne, le focus part sur la première carte d'une zone (sinon il n'y aurait rien de pris).
@@ -3721,12 +3792,190 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
         // La colonne est à gauche de la zone de droite, et à droite de la zone de gauche.
         // Les rangées du haut et du bas : la recherche de focus d'Android (haut / bas) suffit.
         val versColonne = when (z) { DispositionAccueil.ZONE_D -> KeyEvent.KEYCODE_DPAD_LEFT; DispositionAccueil.ZONE_G -> KeyEvent.KEYCODE_DPAD_RIGHT; else -> -1 }
-        carte.setOnKeyListener { _, k, ev ->
-            if (ev.action == KeyEvent.ACTION_DOWN && k == versColonne) (derniereLigneTele?.takeIf { it.isAttachedToWindow } ?: rangeeApps?.getChildAt(0))?.requestFocus() ?: false
+        carte.setOnKeyListener { v, k, ev ->
+            if (k == KeyEvent.KEYCODE_MENU) { if (ev.action == KeyEvent.ACTION_UP) menuCarteZone(z, v); return@setOnKeyListener true }
+            // 1.105.0 : dans la grille, gauche / droite vont d'abord à la tuile voisine ; la colonne, seulement au bord.
+            if (ev.action == KeyEvent.ACTION_DOWN && k == versColonne) {
+                val sens = if (k == KeyEvent.KEYCODE_DPAD_LEFT) View.FOCUS_LEFT else View.FOCUS_RIGHT
+                val zone = zonesTele[z]
+                val voisine = zone?.let { android.view.FocusFinder.getInstance().findNextFocus(it, v.findFocus() ?: v, sens) }
+                if (voisine != null) return@setOnKeyListener false
+                (derniereLigneTele?.takeIf { it.isAttachedToWindow } ?: rangeeApps?.getChildAt(0))?.requestFocus() ?: false
+            }
             else false
         }
-        carte.setOnClickListener { personnaliserZoneTele(z) }
+        carte.setOnClickListener { v -> if (grilleDe(v) != null) menuCarteZone(z, v) else personnaliserZoneTele(z) }
         return carte
+    }
+
+    /**
+     * 1.105.0 (l'auteur : « les demandes sont en haut, c'est pas foufou ») : les demandes en attente, en bandeau d'or en tête
+     * des widgets de la télé : une cloche qui bat, le compte en grand, les premières demandes. OK : répondre à la première
+     * (repondreDemande garde l'accès des Décideurs), ou tout voir. Caché sans demande (appliquerDonnees).
+     */
+    private fun bandeauDemandesTele(): View {
+        val b = LinearLayout(this).apply {
+            tag = "demandes"; orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; visibility = View.GONE
+            isFocusable = true; isClickable = true; clipChildren = false; clipToPadding = false
+            setPadding(px(tv(16f)), px(tv(10f)), px(tv(16f)), px(tv(10f)))
+            background = fondCarte(26f, couleur = Palette.melanger(theme.carte, theme.or, 0.20f), bord = theme.or, epaisseurDp = 2f)
+        }
+        val cote = px(tv(60f))
+        val rond = FrameLayout(this).apply { background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(theme.or) } }
+        rond.addView(icone(R.drawable.ic_alerte, tv(30f), theme.fond), FrameLayout.LayoutParams(px(tv(30f)), px(tv(30f)), Gravity.CENTER))
+        b.addView(rond, LinearLayout.LayoutParams(cote, cote))
+        Vivant.pulser(rond)
+        val textes = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(px(tv(16f)), 0, 0, 0) }
+        textes.addView(texte("", tv(30f), theme.encre, Polices.gras(this)).apply { tag = "demandes_texte"; includeFontPadding = false; maxLines = 1 })
+        textes.addView(texte(getString(R.string.accueil_demandes_ok), tv(18f), theme.or, Polices.demiGras(this)).apply { setPadding(0, px(tv(2f)), 0, 0) })
+        b.addView(textes, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        b.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
+        b.addView(LinearLayout(this).apply { tag = "demandes_puces"; gravity = Gravity.CENTER_VERTICAL }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        b.setOnFocusChangeListener { v, a ->
+            v.background = fondCarte(26f, couleur = Palette.melanger(theme.carte, theme.or, if (a) 0.32f else 0.20f), bord = theme.or, epaisseurDp = if (a) 4f else 2f)
+            v.animate().scaleX(if (a) 1.02f else 1f).scaleY(if (a) 1.02f else 1f).setDuration(Anim.duree(140, Anim.actif(this))).setInterpolator(Anim.interpolateurEntree).start()
+        }
+        b.setOnClickListener { repondreDemandesTele() }
+        return b
+    }
+
+    /** Une demande du bandeau : l'initiale de la personne et « Prénom : ce qui est demandé ». */
+    private fun puceDemande(d: JSONObject): View {
+        val l = LinearLayout(this).apply {
+            gravity = Gravity.CENTER_VERTICAL; setPadding(px(tv(10f)), px(tv(8f)), px(tv(16f)), px(tv(8f)))
+            background = fondCarte(18f, couleur = Palette.melanger(theme.fond, theme.carte, 0.5f), bord = 0, epaisseurDp = 0f)
+        }
+        val prenom = d.optString("prenom")
+        val cote = px(tv(40f))
+        l.addView(texte(prenom.take(1).uppercase(Locale.getDefault()), tv(18f), theme.fond, Polices.gras(this)).apply {
+            gravity = Gravity.CENTER; background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(theme.pourpre) }
+        }, LinearLayout.LayoutParams(cote, cote))
+        l.addView(texte(getString(R.string.lanceur_demande_quoi, prenom, Demandes.quoi(d)), tv(18f), theme.encre, Polices.demiGras(this)).apply {
+            maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END; maxWidth = px(tv(300f)); setPadding(px(tv(10f)), 0, 0, 0)
+        })
+        return l
+    }
+
+    /** OK sur le bandeau : la première demande (accepter, refuser) ou toutes, dans l'espace des Décideurs. */
+    private fun repondreDemandesTele() {
+        val l = donnees?.optJSONArray("demandes")
+        val dem = l?.optJSONObject(0)
+        if (dem == null) { startActivity(Intent(this, ParentsActivity::class.java)); return }
+        val dlg = Ui.dialogue(this).setTitle(getString(R.string.lanceur_demande_quoi, dem.optString("prenom"), Demandes.quoi(dem)))
+        if (dem.optString("genre") == "sites") dlg.setMessage(Demandes.description(dem))
+        dlg.setPositiveButton(getString(R.string.lanceur_accepter)) { _, _ -> repondreDemande(dem, true) }
+            .setNegativeButton(getString(R.string.lanceur_refuser)) { _, _ -> repondreDemande(dem, false) }
+            .setNeutralButton(getString(R.string.accueil_tout_voir)) { _, _ -> startActivity(Intent(this, ParentsActivity::class.java)) }
+            .show()
+    }
+
+    /** 1.105.0 : le menu d'une tuile de zone (OK ou Menu) : la déplacer, la redimensionner, ou choisir les widgets de la zone. */
+    private fun menuCarteZone(z: String, v: View) {
+        val choix = ArrayList<Pair<String, () -> Unit>>()
+        choixGrille(v, choix)
+        choix.add(getString(R.string.lanceur_zone_widgets) to { personnaliserZoneTele(z) })
+        Ui.dialogue(this).setTitle(ZoneHaut.nom(this, (v.getTag(R.id.cadre_tele) as? CadreTele)?.cle ?: "")).setItems(choix.map { it.first }.toTypedArray()) { _, k -> choix[k].second() }.show()
+    }
+
+    // ------------------------------------------------------------------ 1.105.0 : la grille des zones (déplacer, redimensionner)
+
+    /** Une tuile qu'on déplace ou qu'on redimensionne, et la taille et la place de chaque tuile avant (pour Retour). */
+    private class EditionTuile(val grille: GrilleWidgets, val tuile: View, val zone: String, val deplacer: Boolean, val avant: Map<View, IntArray>)
+    private var edition: EditionTuile? = null
+    /** La touche qui a fini une édition : son relâchement ne doit rien ouvrir d'autre. */
+    private var avalerHaut = -1
+    /** Les tuiles des zones arrivent en douceur une fois par retour sur l'accueil (pas à chaque reconstruction). */
+    private var entreeAccueil = true
+
+    /** La grille qui contient [v], et la tuile (enfant direct de la grille) qui le porte. */
+    private fun grilleDe(v: View): Pair<GrilleWidgets, View>? {
+        var x: View = v; var p = x.parent
+        while (p is View) { if (p is GrilleWidgets) return p to x; x = p; p = p.parent }
+        return null
+    }
+
+    /** Les choix « Déplacer » et « Redimensionner » d'une tuile, si elle est dans une grille. */
+    private fun choixGrille(v: View, choix: MutableList<Pair<String, () -> Unit>>) {
+        if (grilleDe(v) == null) return
+        choix.add(getString(R.string.accueil_deplacer) to { modifierTuile(v, true) })
+        choix.add(getString(R.string.accueil_redimensionner) to { modifierTuile(v, false) })
+    }
+
+    /** Une largeur de deux colonnes par défaut pour l'horloge, le lecteur, les messages et les grands widgets. */
+    private fun widgetLarge(code: String): Boolean = when {
+        code == ZoneHaut.HORLOGE || code == ZoneHaut.LECTEUR || code == ZoneHaut.REMERCIEMENT || code == ZoneHaut.MESSAGE -> true
+        DispositionAccueil.estWidgetVision(code) -> (Accueil.widget(DispositionAccueil.codeWidgetVision(code))?.w ?: 2) >= 3
+        ZoneHaut.estHa(code) -> (WidgetsHaStock.reglage(this, "zone-" + ZoneHaut.entiteHa(code))?.w ?: 2) >= 3
+        else -> false
+    }
+
+    /**
+     * Déplacer ([deplacer]) ou redimensionner la tuile de [v] : chaque tuile garde sa place actuelle (celle qu'on bouge
+     * pousse les autres vers le bas, rien ne saute ailleurs) ; les flèches agissent, OK garde, Retour annule.
+     */
+    private fun modifierTuile(v: View, deplacer: Boolean) {
+        val (g, tuile) = grilleDe(v) ?: return
+        val cadre = tuile.getTag(R.id.cadre_tele) as? CadreTele ?: return
+        val avant = HashMap<View, IntArray>()
+        for (i in 0 until g.childCount) {
+            val c = g.getChildAt(i); val l = g.lp(c) ?: continue
+            avant[c] = intArrayOf(l.pistesW, l.rangeesH, l.x, l.y)
+            l.x = l.case.x; l.y = l.case.y
+        }
+        g.lp(tuile)?.let { it.pistesW = it.case.w; it.rangeesH = it.case.h }
+        g.deplacement = deplacer
+        g.enRedim = tuile
+        edition = EditionTuile(g, tuile, cadre.zone, deplacer, avant)
+        Ui.toast(this, getString(if (deplacer) R.string.accueil_deplacer_aide else R.string.accueil_redim_aide))
+    }
+
+    /** Les touches pendant un déplacement ou un redimensionnement (toutes sont prises : le focus ne bouge pas). */
+    private fun toucheEdition(e: KeyEvent): Boolean {
+        if (e.action == KeyEvent.ACTION_UP && e.keyCode == avalerHaut) { avalerHaut = -1; return true }
+        val ed = edition ?: return false
+        if (e.action != KeyEvent.ACTION_DOWN) return true
+        val g = ed.grille; val l = g.lp(ed.tuile) ?: return true
+        val za = g.parent as? View
+        // Le bord de la zone, en rangées : on peut aller jusqu'à lui, pas au-delà.
+        val maxBas = if (za != null && za.height > 0) (za.height - g.paddingTop - g.paddingBottom + g.ecart) / g.pas else 1000
+        val dx = when (e.keyCode) { KeyEvent.KEYCODE_DPAD_LEFT -> -1; KeyEvent.KEYCODE_DPAD_RIGHT -> 1; else -> 0 }
+        val dy = when (e.keyCode) { KeyEvent.KEYCODE_DPAD_UP -> -1; KeyEvent.KEYCODE_DPAD_DOWN -> 1; else -> 0 }
+        when {
+            dx != 0 || dy != 0 -> {
+                if (ed.deplacer) {
+                    val (x, y) = GrilleCalcul.bornerPlace(l.x + dx, l.y + dy, l.case.w, l.case.h, g.pistes, maxBas)
+                    l.x = x; l.y = y
+                } else {
+                    val (w, h) = GrilleCalcul.borner(l.pistesW + dx, l.rangeesH + dy, g.pistes, l.minimum, l.case.y, maxBas)
+                    l.pistesW = w; l.rangeesH = h
+                    if (l.x + w > g.pistes) l.x = maxOf(0, g.pistes - w)
+                }
+                g.requestLayout(); g.invalidate()
+            }
+            e.keyCode == KeyEvent.KEYCODE_DPAD_CENTER || e.keyCode == KeyEvent.KEYCODE_ENTER || e.keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER || e.keyCode == KeyEvent.KEYCODE_BUTTON_A -> {
+                finirEdition(true); avalerHaut = e.keyCode
+            }
+            e.keyCode == KeyEvent.KEYCODE_BACK || e.keyCode == KeyEvent.KEYCODE_ESCAPE || e.keyCode == KeyEvent.KEYCODE_BUTTON_B -> {
+                finirEdition(false); avalerHaut = e.keyCode
+            }
+        }
+        return true
+    }
+
+    /** Fin de l'édition : OK garde la taille et la place de chaque tuile de la zone ; Retour remet tout comme avant. */
+    private fun finirEdition(garder: Boolean) {
+        val ed = edition ?: return
+        edition = null
+        val g = ed.grille
+        if (garder) for (i in 0 until g.childCount) {
+            val c = g.getChildAt(i); val l = g.lp(c) ?: continue
+            val cadre = c.getTag(R.id.cadre_tele) as? CadreTele ?: continue
+            DispositionAccueil.poserTailleWidget(this, ed.zone, cadre.cle,
+                DispositionAccueil.TailleWidget(l.case.w, if (l.case.h <= l.minimum) 0 else l.case.h, l.case.x, l.case.y))
+        } else for ((c, a) in ed.avant) g.lp(c)?.let { it.pistesW = a[0]; it.rangeesH = a[1]; it.x = a[2]; it.y = a[3] }
+        g.deplacement = false
+        g.enRedim = null
+        ed.tuile.requestFocus()
     }
 
     /** L'éditeur d'une zone de widgets de la télé (code des Décideurs) : les widgets, leur ordre, et l'activation. */

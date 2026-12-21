@@ -19,6 +19,13 @@ class IconeMeteo(ctx: Context, private val couleur: Int) : View(ctx) {
     var etat: String = ""
         set(v) { if (field != v) { field = v; contentDescription = Meteo.libelle(v); invalidate() } }
 
+    /** 1.105.0 (accueil de la télé) : l'icône vit — rayons qui tournent, nuages qui dérivent, pluie et neige qui tombent. */
+    var vivante = false
+        set(v) { field = v; invalidate() }
+    private val depart = android.os.SystemClock.uptimeMillis()
+    /** Le temps de l'animation, en secondes (0 : immobile). */
+    private var t = 0f
+
     private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = couleur }
     private val chemin = Path()
 
@@ -27,6 +34,8 @@ class IconeMeteo(ctx: Context, private val couleur: Int) : View(ctx) {
         val r = minOf(w, h) * 0.42f
         val x = w / 2f; val y = h / 2f
         p.color = couleur; p.alpha = 255; p.style = Paint.Style.FILL
+        t = if (vivante) (android.os.SystemClock.uptimeMillis() - depart) / 1000f else 0f
+        if (vivante && isAttachedToWindow) postInvalidateDelayed(50L)
         when (etat) {
             "sunny" -> soleil(c, x, y, r)
             "clear-night" -> lune(c, x, y, r)
@@ -47,11 +56,11 @@ class IconeMeteo(ctx: Context, private val couleur: Int) : View(ctx) {
         c.drawCircle(x, y, r * 0.45f, p)
         p.style = Paint.Style.STROKE; p.strokeWidth = r * 0.11f; p.strokeCap = Paint.Cap.ROUND
         for (i in 0 until 8) {
-            val a = Math.PI * i / 4
+            val a = Math.PI * i / 4 + t * 0.35
             c.drawLine(x + (r * 0.65f * cos(a)).toFloat(), y + (r * 0.65f * sin(a)).toFloat(),
                 x + (r * 0.92f * cos(a)).toFloat(), y + (r * 0.92f * sin(a)).toFloat(), p)
         }
-        p.style = Paint.Style.FILL
+        p.style = Paint.Style.FILL; p.alpha = 255
     }
 
     private fun lune(c: Canvas, x: Float, y: Float, r: Float) {
@@ -62,7 +71,8 @@ class IconeMeteo(ctx: Context, private val couleur: Int) : View(ctx) {
         c.drawPath(chemin, p)
     }
 
-    private fun nuage(c: Canvas, x: Float, y: Float, r: Float, alpha: Int) {
+    private fun nuage(c: Canvas, x0: Float, y: Float, r: Float, alpha: Int) {
+        val x = x0 + r * 0.09f * sin(t * 0.9 + alpha / 60.0).toFloat()
         p.alpha = alpha
         c.drawRoundRect(RectF(x - r * 0.9f, y - r * 0.05f, x + r * 0.9f, y + r * 0.45f), r * 0.25f, r * 0.25f, p)
         c.drawCircle(x - r * 0.35f, y, r * 0.38f, p)
@@ -74,13 +84,18 @@ class IconeMeteo(ctx: Context, private val couleur: Int) : View(ctx) {
         p.style = Paint.Style.STROKE; p.strokeWidth = r * 0.12f; p.strokeCap = Paint.Cap.ROUND
         for (i in 0 until n) {
             val dx = x - r * 0.55f + i * (r * 1.1f / (n - 1).coerceAtLeast(1))
-            c.drawLine(dx, y + r * 0.65f, dx - r * 0.12f, y + r * 0.95f, p)
+            val chute = if (t > 0f) ((t * 1.6f + i * 0.37f) % 1f) * r * 0.3f else 0f
+            p.alpha = if (t > 0f) (255 * (1f - chute / (r * 0.35f))).toInt().coerceIn(60, 255) else 255
+            c.drawLine(dx, y + r * 0.65f + chute, dx - r * 0.12f, y + r * 0.95f + chute, p)
         }
-        p.style = Paint.Style.FILL
+        p.style = Paint.Style.FILL; p.alpha = 255
     }
 
     private fun flocons(c: Canvas, x: Float, y: Float, r: Float) {
-        for (i in 0 until 3) c.drawCircle(x - r * 0.5f + i * r * 0.5f, y + r * 0.8f + (i % 2) * r * 0.15f, r * 0.1f, p)
+        for (i in 0 until 3) {
+            val chute = if (t > 0f) ((t * 0.6f + i * 0.33f) % 1f) * r * 0.25f else 0f
+            c.drawCircle(x - r * 0.5f + i * r * 0.5f + r * 0.06f * sin(t * 2.0 + i).toFloat(), y + r * 0.8f + (i % 2) * r * 0.15f + chute, r * 0.1f, p)
+        }
     }
 
     private fun eclair(c: Canvas, x: Float, y: Float, r: Float) {

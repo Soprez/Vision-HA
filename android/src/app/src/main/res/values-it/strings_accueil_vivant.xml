@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 1.105.0 : accueil de la télé vivant (grille des zones, demandes en bandeau). -->
+<resources>
+    <string name="accueil_colonnes_widgets">Colonne di widget</string>
+    <string name="accueil_deplacer">Sposta</string>
+    <string name="accueil_redimensionner">Ridimensiona</string>
+    <string name="accueil_deplacer_aide">Frecce: sposta · OK: conferma · Indietro: annulla</string>
+    <string name="accueil_redim_aide">Frecce: dimensione · OK: conferma · Indietro: annulla</string>
+    <string name="accueil_demandes_ok">OK per rispondere</string>
+    <string name="accueil_tout_voir">Vedi tutto</string>
+</resources>

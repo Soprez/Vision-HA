@@ -129,6 +129,32 @@ object DispositionAccueil {
     fun poserCadreWidgets(ctx: Context, v: Boolean) { p(ctx).edit().putBoolean("tele_cadre_widgets", v).apply(); Local.toucher() }
     fun poserZoneActivee(ctx: Context, zone: String, v: Boolean) { p(ctx).edit().putBoolean("tele_zone_${zone}_active", v).apply(); Local.toucher() }
 
+    /**
+     * 1.105.0 (l'auteur : « on pourrait imaginer avoir 2 ou 3 colonnes de widgets ») : le nombre de colonnes de widgets d'une
+     * zone de côté de la télé. Chaque colonne se coupe en deux pistes ([GrilleWidgets]) : un widget fait ½, 1, 1½… colonne.
+     */
+    fun colonnesWidgets(ctx: Context): Int = p(ctx).getInt("tele_colonnes_widgets", 3).takeIf { it == 2 || it == 3 } ?: 3
+    fun poserColonnesWidgets(ctx: Context, n: Int) { p(ctx).edit().putInt("tele_colonnes_widgets", if (n == 2) 2 else 3).apply(); Local.toucher() }
+
+    /** La taille et la place choisies d'un widget de zone (1.105.0). x et y à -1 : il se range seul. */
+    data class TailleWidget(val pistes: Int, val rangees: Int, val x: Int = -1, val y: Int = -1)
+
+    /** La taille choisie d'un widget de zone : largeur en pistes, hauteur en rangées (0 = au contenu), place ; null = par défaut. */
+    fun tailleWidget(ctx: Context, zone: String, code: String): TailleWidget? = lireTaille(p(ctx).getString("tele_taille_${zone}_$code", null))
+    fun poserTailleWidget(ctx: Context, zone: String, code: String, t: TailleWidget) {
+        p(ctx).edit().putString("tele_taille_${zone}_$code", ecrireTaille(t)).apply(); Local.toucher()
+    }
+
+    fun ecrireTaille(t: TailleWidget): String = "${t.pistes},${t.rangees},${t.x},${t.y}"
+
+    /** « 4,11,0,7 » : 4 pistes, 11 rangées, piste 0, rangée 7 ; « 4,11 » : sans place ; tout autre texte : null. */
+    fun lireTaille(t: String?): TailleWidget? {
+        val m = t?.split(",")?.map { it.trim().toIntOrNull() ?: return null } ?: return null
+        if (m.size != 2 && m.size != 4) return null
+        if (m[0] < 1 || m[1] < 0) return null
+        return if (m.size == 4 && m[2] >= 0 && m[3] >= 0) TailleWidget(m[0], m[1], m[2], m[3]) else TailleWidget(m[0], m[1])
+    }
+
     /** Une zone se montre seulement si elle a des widgets ET si le Décideur l'a activée. */
     fun zoneVisible(widgets: List<String>, activee: Boolean): Boolean = activee && widgets.isNotEmpty()
 
@@ -136,7 +162,7 @@ object DispositionAccueil {
     fun empreinte(ctx: Context): String = listOf(positionZone(ctx), coteIndex(ctx), favorisEnHaut(ctx), disposTele(ctx), colonne(ctx),
         widgetsZone(ctx, ZONE_G), zoneActivee(ctx, ZONE_G), widgetsZone(ctx, ZONE_D), zoneActivee(ctx, ZONE_D),
         widgetsZone(ctx, ZONE_H), zoneActivee(ctx, ZONE_H), widgetsZone(ctx, ZONE_B), zoneActivee(ctx, ZONE_B),
-        fondApplis(ctx), cadreWidgets(ctx), ZoneHaut.widgets(ctx),
+        fondApplis(ctx), cadreWidgets(ctx), ZoneHaut.widgets(ctx), colonnesWidgets(ctx),
         // 17-10 (point 12) : la zone sûre réglée (« Ajuster l'écran ») rebâtit l'accueil.
         ZoneSure.pourcentX(ctx), ZoneSure.pourcentY(ctx)).joinToString("|")
 }

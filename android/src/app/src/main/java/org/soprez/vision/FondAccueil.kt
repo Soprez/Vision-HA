@@ -119,7 +119,9 @@ object FondAccueil {
         val s = sorte(ctx)
         var dessous: List<Int> = listOf(th.fond)
         when (s) {
-            Sorte.DEFAUT -> boite.addView(FondAnime(ctx) { th }, lp)
+            // 1.105.0 (l'auteur : « penser aux différents thèmes ») : un thème à scène (jeux, sports, sciences, Code et sa pluie de
+            // chiffres) anime aussi le fond de l'accueil, comme l'écran de blocage ; la scène porte déjà son voile.
+            Sorte.DEFAUT -> ScenesVerrou.sceneDe(th.nom)?.let { boite.addView(SceneVerrou(ctx, th, it, tele), lp) } ?: boite.addView(FondAnime(ctx) { th }, lp)
             Sorte.UNI -> {
                 val c = teintes(th).getOrElse(teinte(ctx)) { th.fond }
                 boite.addView(View(ctx).apply { setBackgroundColor(c) }, lp); dessous = listOf(c)
