@@ -3284,9 +3284,10 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
         // Les cases, chacune au format de sa caméra (portrait ou paysage), dans une mosaïque ou seule.
         val mos = MosaiqueCameras(this, px(4f))
         fun caseCamera(k: Int): FrameLayout {
-            val im = ImageView(this).apply { scaleType = ImageView.ScaleType.FIT_XY; clipToOutline = true; outlineProvider = coins; tag = if (k == 0) "cam_img" else null }
+            // L'image n'est jamais étirée (l'auteur, photo : « des fois elle est même étirée ») : entière, centrée.
+            val im = ImageView(this).apply { scaleType = ImageView.ScaleType.FIT_CENTER; clipToOutline = true; outlineProvider = coins; tag = if (k == 0) "cam_img" else null }
             images.add(im)
-            val ecran = FrameLayout(this)
+            val ecran = FrameLayout(this).apply { background = GradientDrawable().apply { cornerRadius = px(5f).toFloat(); setColor(0xFF000000.toInt()) } }
             ecran.addView(im, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
             ecran.addView(texte(if (mosaique) noms[k] else "", tv(17f), 0xFFFFFFFF.toInt(), Polices.demiGras(this)).apply {
                 setPadding(px(tv(8f)), px(tv(2f)), px(tv(8f)), px(tv(2f))); tag = "cam_nom"
@@ -3345,6 +3346,10 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
             override fun run() {
                 val enDirect = direct.enDirect()
                 pastille.visibility = if (enDirect) View.VISIBLE else View.INVISIBLE
+                // Un seul rendu à la fois : la vidéo remplace l'image dès qu'elle joue ; la case prend le format de la vidéo.
+                val ici = if (mosaique) Math.floorMod(cameraTele, n) else 0
+                images.forEachIndexed { i, im -> im.alpha = if (enDirect && i == ici) 0f else 1f }
+                if (enDirect) direct.format()?.let { f -> formatsCameras[ids[Math.floorMod(cameraTele, n)]] = f; mos.poserFormat(ici, f) }
                 tours++
                 val visible = c.windowVisibility == View.VISIBLE && !Veille.ouverte()
                 val k = Math.floorMod(cameraTele, n)
@@ -3476,6 +3481,17 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
             retour(i)
             piloteCamera?.reprendreDirect?.invoke()
         }
+        // La vidéo remplace l'image dès qu'elle joue, au format de la vidéo.
+        val suiviPlein = object : Runnable {
+            override fun run() {
+                if (!ecran.isAttachedToWindow) return
+                val joue = direct.enDirect()
+                img.alpha = if (joue) 0f else 1f
+                if (joue) direct.format()?.let { f -> if (formatsCameras[ids[i]] != f) { formatsCameras[ids[i]] = f; cadrer(f) } }
+                ecran.postDelayed(this, 400)
+            }
+        }
+        ecran.post(suiviPlein)
         racine.addView(ecran, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         if (Anim.actif(this)) { ecran.alpha = 0f; ecran.animate().alpha(1f).setDuration(180).start() }
         pleinEcranCamera = ecran
@@ -4366,6 +4382,13 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
         if (grilleDe(v) == null) return
         choix.add(getString(R.string.accueil_deplacer) to { modifierTuile(v, true) })
         choix.add(getString(R.string.accueil_redimensionner) to { modifierTuile(v, false) })
+        // 1.106.0 (l'auteur : « c'est la taille de la grille qu'il faut pouvoir gérer ») : la finesse de la grille, d'ici aussi.
+        choix.add(getString(R.string.accueil_colonnes_widgets) to {
+            val l = DispositionAccueil.CHOIX_COLONNES
+            Ui.dialogue(this).setTitle(getString(R.string.accueil_colonnes_widgets)).setSingleChoiceItems(l.map { it.toString() }.toTypedArray(), l.indexOf(DispositionAccueil.colonnesWidgets(this))) { d, k ->
+                d.dismiss(); DispositionAccueil.poserColonnesWidgets(this, l[k]); construire()
+            }.show()
+        })
     }
 
     /** L'horloge de la zone du haut, ou un widget d'horloge de Vision. */
