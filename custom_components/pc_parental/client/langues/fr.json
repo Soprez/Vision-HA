@@ -507,5 +507,10 @@
   "verrou_ecran.questions_faux": "Faux : la réponse était {reponse}.",
   "verrou_ecran.questions_attente": "Un instant…",
   "verrou_ecran.questions_injoignable": "Home Assistant ne répond pas : réessaie dans un instant.",
-  "verrou_ecran.questions_indice": "Ta réponse"
+  "verrou_ecran.questions_indice": "Ta réponse",
+  "reglages.widgets": "Widgets de l'écran de blocage",
+  "reglages.widgets_aide": "Cochez ce qui paraît sur l'écran de blocage de ce PC, et rangez-le avec la flèche. Les widgets de Home Assistant s'ajoutent ici dès qu'ils ont été montrés une fois.",
+  "reglages.widget_taches": "À faire (liste des tâches)",
+  "reglages.widget_heure": "Heure et date",
+  "reglages.widget_monter": "Monter"
 }

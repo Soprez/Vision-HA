@@ -507,5 +507,10 @@
   "verrou_ecran.questions_faux": "Incorrecto: la respuesta era {reponse}.",
   "verrou_ecran.questions_attente": "Un momento…",
   "verrou_ecran.questions_injoignable": "Home Assistant no responde: inténtalo en un momento.",
-  "verrou_ecran.questions_indice": "Tu respuesta"
+  "verrou_ecran.questions_indice": "Tu respuesta",
+  "reglages.widgets": "Widgets de la pantalla de bloqueo",
+  "reglages.widgets_aide": "Marca lo que aparece en la pantalla de bloqueo de este PC y ordénalo con la flecha. Los widgets de Home Assistant aparecen aquí en cuanto se han mostrado una vez.",
+  "reglages.widget_taches": "Por hacer (lista de tareas)",
+  "reglages.widget_heure": "Hora y fecha",
+  "reglages.widget_monter": "Subir"
 }

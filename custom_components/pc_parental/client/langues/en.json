@@ -507,5 +507,10 @@
   "verrou_ecran.questions_faux": "Wrong: the answer was {reponse}.",
   "verrou_ecran.questions_attente": "One moment…",
   "verrou_ecran.questions_injoignable": "Home Assistant isn't answering: try again in a moment.",
-  "verrou_ecran.questions_indice": "Your answer"
+  "verrou_ecran.questions_indice": "Your answer",
+  "reglages.widgets": "Lock screen widgets",
+  "reglages.widgets_aide": "Tick what shows on this PC's lock screen and reorder it with the arrow. Home Assistant widgets appear here once they have been shown.",
+  "reglages.widget_taches": "To do (task list)",
+  "reglages.widget_heure": "Time and date",
+  "reglages.widget_monter": "Move up"
 }

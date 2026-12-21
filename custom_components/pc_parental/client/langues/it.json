@@ -507,5 +507,10 @@
   "verrou_ecran.questions_faux": "Sbagliato: la risposta era {reponse}.",
   "verrou_ecran.questions_attente": "Un attimo…",
   "verrou_ecran.questions_injoignable": "Home Assistant non risponde: riprova tra un attimo.",
-  "verrou_ecran.questions_indice": "La tua risposta"
+  "verrou_ecran.questions_indice": "La tua risposta",
+  "reglages.widgets": "Widget della schermata di blocco",
+  "reglages.widgets_aide": "Spunta ciò che appare sulla schermata di blocco di questo PC e ordinalo con la freccia. I widget di Home Assistant compaiono qui appena sono stati mostrati una volta.",
+  "reglages.widget_taches": "Da fare (elenco delle attività)",
+  "reglages.widget_heure": "Ora e data",
+  "reglages.widget_monter": "Sposta su"
 }
