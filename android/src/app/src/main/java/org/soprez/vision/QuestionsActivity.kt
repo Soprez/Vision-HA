@@ -215,7 +215,7 @@ class QuestionsActivity : Activity() {
             addView(Ui.texte(this@QuestionsActivity, "\uD83D\uDCA1 " + q.aide, 16f, Ui.TEXTE_2).apply { contentDescription = q.aide })
             QuestionsBonus.image(q.aideImage)?.let { bmp ->
                 addView(android.widget.ImageView(this@QuestionsActivity).apply {
-                    setImageBitmap(bmp); adjustViewBounds = true; scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+                    setImageBitmap(bmp); adjustViewBounds = true; maxHeight = Ui.dp(this@QuestionsActivity, 180f); scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
                     setBackgroundColor(0xFFFAF8F2.toInt()); importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO
                 }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
                     .apply { topMargin = Ui.dp(this@QuestionsActivity, 12f) })

@@ -133,6 +133,12 @@ Une question peut porter une aide : une règle ou une formule, comme les termina
 - L'aide est générale. Elle ne contient jamais la réponse écrite de la question. Le générateur refuse une aide qui la contiendrait (clé `a` des JSON, 240 caractères au plus). Le mémo d'analyse de phrase est le même pour toutes les questions d'un niveau.
 - Les calculs par paliers ont une aide par palier (catalogue serveur `questions.aide_x_*` et `questions.aide_p_*`).
 
+### La leçon à droite de la question (2.5.12.81)
+
+- L'aide s'affiche à droite de la question, dans un cadre discret : sur le PC (agent 1.116.0) et sur Android 1.112.0 quand l'écran fait au moins 720 dp de large (télé, tablette, téléphone couché). Sur un téléphone debout, elle passe sous l'énoncé.
+- Une figure peut l'accompagner (clé `ai` des JSON, nom d'un fichier `l-*.png` de `questions_banque/images`). Elle est dessinée par le générateur (`outils/banque/lecons.py`) : rectangle, carré, triangle (aire et angles), pavé, Pythagore, nombres relatifs et phrase découpée en sujet, verbe et complément. La figure montre la notion sur un exemple neutre, jamais les nombres de la question.
+- `question.aide_image` (base64) et `question.aide_image_type` ne partent qu'avec `question.aide` : une notion acquise n'envoie ni texte ni figure.
+
 ## Analyse de phrase (2.5.12.79)
 
 Thème `Grammaire` du français : sur des phrases annotées, trouver le sujet et le verbe (CM1, CM2), puis la fonction d'un groupe. Les fonctions s'ajoutent selon le niveau : COD et compléments circonstanciels de lieu et de temps en CM2, COI et manière en 6e, attribut du sujet dès la 5e.

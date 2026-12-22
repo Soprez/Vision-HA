@@ -40,10 +40,10 @@ def _angle_droit(d, x, y, sx=1, sy=-1, c=16):
 
 def rectangle():
     img, d = _toile()
-    x0, y0, x1, y1 = 110, 50, 370, 220
+    x0, y0, x1, y1 = 60, 50, 320, 220
     d.rectangle([x0, y0, x1, y1], fill=CLAIR, outline=TRAIT, width=4)
     _texte(d, ((x0 + x1) / 2, y1 + 22), "L (longueur)", 20, ACCENT, gras=True)
-    _texte(d, (x0 - 18, (y0 + y1) / 2), "l", 24, ACCENT, gras=True)
+    _texte(d, (x1 + 75, (y0 + y1) / 2), "l (largeur)", 20, ACCENT, gras=True)
     _texte(d, ((x0 + x1) / 2, (y0 + y1) / 2 - 16), "Aire = L × l", 22, gras=True)
     _texte(d, ((x0 + x1) / 2, (y0 + y1) / 2 + 18), "Périmètre = 2 × (L + l)", 18)
     return _sauver(img, "l-rectangle.png")

@@ -1,0 +1,50 @@
+{
+  "version": "2.5.12.81",
+  "date": "2026-12-22",
+  "points": [
+    {
+      "cibles": [
+        "pc",
+        "telephone",
+        "tele"
+      ],
+      "public": "tous",
+      "texte": {
+        "fr": "Questions bonus : la leçon s'affiche à droite de la question, avec une figure quand elle aide (aire, angles…).",
+        "en": "Bonus questions: the lesson shows to the right of the question, with a figure when it helps (area, angles…).",
+        "de": "Bonusfragen: Die Lektion steht rechts neben der Frage, mit einer Abbildung, wenn sie hilft (Fläche, Winkel…).",
+        "es": "Preguntas extra: la lección aparece a la derecha de la pregunta, con una figura si ayuda (área, ángulos…).",
+        "it": "Domande bonus: la lezione appare a destra della domanda, con una figura quando aiuta (area, angoli…).",
+        "nl": "Bonusvragen: de les staat rechts van de vraag, met een figuur als die helpt (oppervlakte, hoeken…)."
+      }
+    },
+    {
+      "cibles": [
+        "telephone"
+      ],
+      "public": "tous",
+      "texte": {
+        "fr": "Sur un téléphone tenu debout, la leçon passe sous la question ; couché, elle revient à droite.",
+        "en": "On a phone held upright, the lesson moves under the question; turned sideways, it goes back to the right.",
+        "de": "Auf einem hochkant gehaltenen Handy steht die Lektion unter der Frage; quer wieder rechts.",
+        "es": "En un móvil en vertical, la lección pasa debajo de la pregunta; en horizontal, vuelve a la derecha.",
+        "it": "Su un telefono in verticale la lezione va sotto la domanda; in orizzontale torna a destra.",
+        "nl": "Op een rechtop gehouden telefoon staat de les onder de vraag; liggend weer rechts."
+      }
+    },
+    {
+      "cibles": [
+        "ha"
+      ],
+      "public": "decideurs",
+      "texte": {
+        "fr": "La leçon et sa figure disparaissent dès que la notion est acquise (80 % de réussite sur 14 jours).",
+        "en": "The lesson and its figure disappear once the idea is mastered (80% success over 14 days).",
+        "de": "Lektion und Abbildung verschwinden, sobald der Stoff sitzt (80 % Erfolg in 14 Tagen).",
+        "es": "La lección y su figura desaparecen en cuanto se domina la noción (80 % de aciertos en 14 días).",
+        "it": "La lezione e la sua figura spariscono appena il concetto è acquisito (80 % di risposte giuste in 14 giorni).",
+        "nl": "De les en de figuur verdwijnen zodra je het beheerst (80 % goed in 14 dagen)."
+      }
+    }
+  ]
+}
