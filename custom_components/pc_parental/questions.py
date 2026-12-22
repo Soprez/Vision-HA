@@ -54,8 +54,10 @@ ERREURS_MAX = 0  # gardé dans le contrat des appareils (0 : pas de limite)
 DELAI_MIN = 1.0
 DELAI_MAX = 300
 # 2.5.12.67 (demande de l'auteur) : un temps limité par question, de 30 s à 10 s, selon le niveau de la personne et
-# la question. Réglage par personne « chrono » : 0 = selon le niveau et la question, -1 = sans limite, 10 à 30 = fixe.
+# la question. Réglage par personne « chrono » : 0 = selon le niveau et la question, -1 = sans limite, 10 à 60 = fixe.
 CHRONO_MIN, CHRONO_MAX = 10, 30
+# Un temps fixe peut aller jusqu'à 60 s (l'auteur, 22/12 : « règle le temps des questions à 1 min ») ; le calcul auto reste à 30 s au plus.
+CHRONO_FIXE_MAX = 60
 CHRONO_AUTO, CHRONO_AUCUN = 0, -1
 CHRONO_BASE = {"cp": 30, "ce1": 30, "ce2": 30, "cm1": 30, "cm2": 28, "6e": 26, "5e": 24, "4e": 22, "3e": 20,
                "2nde": 18, "1re": 17, "term": 16, "superieur": 15}
@@ -174,7 +176,7 @@ def regler(store, personne: str, niveau: str, mode: str = "immediat", objectif: 
     if not 1 <= minutes <= 240 or not 1 <= plafond <= 720 or plafond < minutes:
         raise ValueError("minutes")
     chrono = int(chrono)
-    if chrono not in (CHRONO_AUTO, CHRONO_AUCUN) and not CHRONO_MIN <= chrono <= CHRONO_MAX:
+    if chrono not in (CHRONO_AUTO, CHRONO_AUCUN) and not CHRONO_MIN <= chrono <= CHRONO_FIXE_MAX:
         raise ValueError("chrono")
     if revision is None:
         revision = niveau in REVISION_DEFAUT
@@ -601,7 +603,7 @@ def limite(r: dict[str, Any] | None, q: dict[str, Any], choix: list[str] | None 
     if fixe == CHRONO_AUCUN:
         return 0
     if fixe:
-        return max(CHRONO_MIN, min(CHRONO_MAX, fixe))
+        return max(CHRONO_MIN, min(CHRONO_FIXE_MAX, fixe))
     niveau = str(r.get("niveau") or "cm1")
     t = float(CHRONO_BASE.get(niveau, CHRONO_MAX))
     choix = list(choix if choix is not None else q.get("choix") or [])

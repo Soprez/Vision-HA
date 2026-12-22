@@ -885,7 +885,7 @@ class VisionQuestionsCard extends HTMLElement {
         <label class="champ"><span>${esc(tr("objectif"))}</span><input id="objectif" type="number" inputmode="numeric" min="1" max="50" value="${esc(r.objectif)}"></label>
         <label class="champ"><span>${esc(tr("minutes"))}</span><input id="minutes" type="number" inputmode="numeric" min="1" max="240" value="${esc(r.minutes)}"></label>
         <label class="champ"><span>${esc(tr("max"))}</span><input id="max" type="number" inputmode="numeric" min="1" max="720" step="5" value="${esc(r.max)}"></label>
-        <label class="champ"><span>${esc(tr("chrono"))}</span><select id="chrono">${this._options(["0", "-1", "10", "15", "20", "25", "30"], String(r.chrono ?? 0),
+        <label class="champ"><span>${esc(tr("chrono"))}</span><select id="chrono">${this._options(["0", "-1", "10", "15", "20", "25", "30", "45", "60"], String(r.chrono ?? 0),
           (v) => (v === "0" ? tr("chrono_auto") : v === "-1" ? tr("chrono_aucun") : tr("chrono_s", { n: v })))}</select></label>
       </div>
       ${r.mode === "par_bonne" ? `<div class="sous">${esc(tr("par_bonne_aide"))}</div>` : ""}

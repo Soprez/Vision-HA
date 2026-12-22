@@ -705,9 +705,10 @@ def test_temps_limite_selon_niveau_et_question():
             assert 10 <= qz.limite({"niveau": niveau}, q) <= 30
     assert qz.limite({"niveau": "cm1", "chrono": -1}, courte) == 0
     assert qz.limite({"niveau": "cm1", "chrono": 12}, longue) == 12
+    assert qz.limite({"niveau": "3e", "chrono": 60}, courte) == 60
     store = SimpleNamespace()
     with pytest.raises(ValueError):
-        qz.regler(store, "person.demandeur_1", "cm1", "immediat", chrono=45)
+        qz.regler(store, "person.demandeur_1", "cm1", "immediat", chrono=61)
     qz.regler(store, "person.demandeur_1", "cm1", "immediat", objectif=5, chrono=10)
     t = 1000.0
     serie = qz.commencer(store, "person.demandeur_1", t, JOUR, None)

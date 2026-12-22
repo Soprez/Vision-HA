@@ -2083,7 +2083,7 @@
         },
         "chrono": {
           "name": "Time per question",
-          "description": "Time per question: 0 = based on level and question (30 s to 10 s), -1 = no limit, 10 to 30 = fixed."
+          "description": "Time per question: 0 = based on level and question (30 s to 10 s), -1 = no limit, 10 to 60 = fixed."
         },
         "adaptatif": {
           "name": "Adaptive draw",

@@ -2083,7 +2083,7 @@
         },
         "chrono": {
           "name": "Tempo per domanda",
-          "description": "Tempo per domanda: 0 = in base al livello e alla domanda (da 30 s a 10 s), -1 = senza limite, da 10 a 30 = fisso."
+          "description": "Tempo per domanda: 0 = in base al livello e alla domanda (da 30 s a 10 s), -1 = senza limite, da 10 a 60 = fisso."
         },
         "adaptatif": {
           "name": "Estrazione adattiva",

@@ -2083,7 +2083,7 @@
         },
         "chrono": {
           "name": "Zeit pro Frage",
-          "description": "Zeit pro Frage: 0 = je nach Stufe und Frage (30 s bis 10 s), -1 = ohne Limit, 10 bis 30 = fest."
+          "description": "Zeit pro Frage: 0 = je nach Stufe und Frage (30 s bis 10 s), -1 = ohne Limit, 10 bis 60 = fest."
         },
         "adaptatif": {
           "name": "Adaptive Auswahl",

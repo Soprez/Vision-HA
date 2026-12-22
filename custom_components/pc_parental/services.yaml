@@ -1102,7 +1102,7 @@ questions_regler:
         boolean: null
     chrono:
       selector:
-        number: {min: -1, max: 30, mode: box}
+        number: {min: -1, max: 60, mode: box}
     adaptatif:
       selector:
         boolean:

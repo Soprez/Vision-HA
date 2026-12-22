@@ -2083,7 +2083,7 @@
         },
         "chrono": {
           "name": "Tijd per vraag",
-          "description": "Tijd per vraag: 0 = volgens niveau en vraag (30 s tot 10 s), -1 = zonder limiet, 10 tot 30 = vast."
+          "description": "Tijd per vraag: 0 = volgens niveau en vraag (30 s tot 10 s), -1 = zonder limiet, 10 tot 60 = vast."
         },
         "adaptatif": {
           "name": "Adaptieve selectie",

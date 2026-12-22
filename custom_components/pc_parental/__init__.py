@@ -1310,7 +1310,7 @@ def _async_register_services(hass: HomeAssistant) -> None:
         vol.Optional("tables"): cv.boolean,
         vol.Optional("integree"): cv.boolean,
         vol.Optional("revision"): cv.boolean,
-        vol.Optional("chrono"): vol.All(vol.Coerce(int), vol.Range(min=-1, max=30)),
+        vol.Optional("chrono"): vol.All(vol.Coerce(int), vol.Range(min=-1, max=60)),
         vol.Optional("adaptatif"): cv.boolean,
     }), supports_response=SupportsResponse.OPTIONAL)
 
