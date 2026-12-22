@@ -52,12 +52,13 @@ object QuestionsBonus {
      * bouton, pratique à la télécommande), [image] (PNG ou JPEG en base64) et [theme] (« Maths »).
      */
     class Question(val jeton: String, val texte: String, val choix: List<String> = emptyList(), val image: String = "",
-                   val theme: String = "", val limite: Int = 0, val lecture: Int = 0, val aide: String = "")
+                   val theme: String = "", val limite: Int = 0, val lecture: Int = 0, val aide: String = "",
+                   val aideImage: String = "")
     /** [objectif] 0 : mode « par_bonne », pas de nombre à atteindre ; [progres] : la ligne de Home Assistant, déjà traduite. */
     class Serie(val bonnes: Int, val erreurs: Int, val objectif: Int, val erreursMax: Int, val question: Question?,
                 val progres: String = "")
 
-    /** 1.110.0 : l'aide (une règle, une formule) montrée sous la question tant que Home Assistant l'envoie. */
+    /** 1.110.0 : l'aide (une règle, une formule) tant que Home Assistant l'envoie ; 1.112.0 : à droite, illustrée. */
     const val AIDE_MAX = 240
 
     fun serie(o: JSONObject?): Serie? {
@@ -66,7 +67,7 @@ object QuestionsBonus {
             val choix = j.optJSONArray("choix")?.let { a -> (0 until a.length()).map { a.optString(it) }.filter { it.isNotEmpty() } } ?: emptyList()
             Question(j.optString("jeton"), j.optString("texte"), choix, j.optString("image"), j.optString("theme"),
                 j.optInt("limite", 0).coerceIn(0, 300), j.optInt("lecture", 0).coerceIn(0, 60),
-                j.optString("aide").trim().take(AIDE_MAX))
+                j.optString("aide").trim().take(AIDE_MAX), j.optString("aide_image"))
         }?.takeIf { it.jeton.isNotEmpty() && it.texte.isNotEmpty() }
         return Serie(o.optInt("bonnes", 0), o.optInt("erreurs", 0), o.optInt("objectif", 10).coerceAtLeast(0),
             o.optInt("erreurs_max", 3).coerceAtLeast(1), q, o.optString("progres"))

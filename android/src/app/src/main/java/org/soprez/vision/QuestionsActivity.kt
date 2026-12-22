@@ -26,6 +26,8 @@ import org.json.JSONObject
  */
 class QuestionsActivity : Activity() {
     companion object {
+        /** 1.112.0 : à partir de cette largeur (dp), la leçon passe à droite de la question. */
+        const val LARGE_DP = 720
         fun ouvrir(ctx: Context) {
             ctx.startActivity(Intent(ctx, QuestionsActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP))
@@ -41,6 +43,8 @@ class QuestionsActivity : Activity() {
     private var retour: TextView? = null
     // 1.108.0 (demande de l'auteur) : le temps limité de la question (« limite » de Home Assistant, 30 à 10 s).
     private var chronoTour = 0
+    // 1.112.0 : sur un écran large, la question va dans une colonne à gauche de la leçon.
+    private var cible: LinearLayout? = null
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
@@ -57,6 +61,7 @@ class QuestionsActivity : Activity() {
 
     private fun entete(sous: String) {
         racine.removeAllViews()
+        cible = null
         racine.gravity = Gravity.CENTER_HORIZONTAL
         val d = Ui.dp(this, if (ReglagesTvActivity.estTele(this)) 48f else 72f)
         racine.addView(android.widget.ImageView(this).apply { setImageResource(R.drawable.ic_vision); contentDescription = "Vision" },
@@ -66,7 +71,7 @@ class QuestionsActivity : Activity() {
     }
 
     private fun pleine(v: android.view.View, haut: Float) {
-        racine.addView(Ui.marge(this, v, haut = haut), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        (cible ?: racine).addView(Ui.marge(this, v, haut = haut), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             .apply { topMargin = Ui.dp(this@QuestionsActivity, haut) })
     }
 
@@ -130,12 +135,21 @@ class QuestionsActivity : Activity() {
         question = q
         entete(s.progres.ifEmpty { getString(R.string.qz_progression, s.bonnes, s.objectif, s.erreurs, s.erreursMax) })
         chrono(q)
+        val lecon = lecon(q)
+        if (lecon != null && resources.configuration.screenWidthDp >= LARGE_DP) {
+            // 1.112.0 (demande de l'auteur) : la leçon à droite de la question (télé, tablette, téléphone couché).
+            val gauche = Ui.colonne(this, 0)
+            val rangee = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.TOP }
+            rangee.addView(gauche, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            rangee.addView(lecon, LinearLayout.LayoutParams(Ui.dp(this, 320f), ViewGroup.LayoutParams.WRAP_CONTENT)
+                .apply { marginStart = Ui.dp(this@QuestionsActivity, 24f); topMargin = Ui.dp(this@QuestionsActivity, 18f) })
+            racine.addView(rangee, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            cible = gauche
+        }
         if (q.theme.isNotEmpty()) pleine(Ui.texte(this, q.theme, 14f, Ui.TEXTE_3, centre = true), 18f)
         pleine(Ui.texte(this, q.texte, QuestionsBonus.tailleTexte(q.texte), Ui.TEXTE, gras = true, centre = true).apply { contentDescription = q.texte }, if (q.theme.isNotEmpty()) 6f else 26f)
-        if (q.aide.isNotEmpty()) {
-            // 1.110.0 (demande de l'auteur) : la notion à côté de la question, jamais la réponse.
-            pleine(Ui.texte(this, "\uD83D\uDCA1 " + q.aide, 15f, Ui.TEXTE_3, centre = true).apply { contentDescription = q.aide }, 8f)
-        }
+        // Écran étroit (téléphone debout) : la leçon sous l'énoncé, faute de place à droite.
+        if (lecon != null && cible == null) pleine(lecon, 12f)
         QuestionsBonus.image(q.image)?.let { bmp ->
             // Une figure (manuel) : sur fond clair, à la largeur de l'écran, au plus 40 % de sa hauteur.
             val haut = (resources.displayMetrics.heightPixels * 0.4f).toInt()
@@ -186,6 +200,27 @@ class QuestionsActivity : Activity() {
         if (!ReglagesTvActivity.estTele(this)) principal.postDelayed({
             if (!fini) (getSystemService(Context.INPUT_METHOD_SERVICE) as? android.view.inputmethod.InputMethodManager)?.showSoftInput(c, 0)
         }, 200)
+    }
+
+    /** La leçon (règle, formule, illustration) : jamais la réponse ; null si Home Assistant n'en envoie pas. */
+    private fun lecon(q: QuestionsBonus.Question): android.view.View? {
+        if (q.aide.isEmpty()) return null
+        val p = Ui.dp(this, 14f)
+        return Ui.colonne(this, 0).apply {
+            tag = "lecon"
+            setPadding(p, p, p, p)
+            background = android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = Ui.dp(this@QuestionsActivity, 12f).toFloat(); setStroke(Ui.dp(this@QuestionsActivity, 1f), Ui.LIGNE)
+            }
+            addView(Ui.texte(this@QuestionsActivity, "\uD83D\uDCA1 " + q.aide, 16f, Ui.TEXTE_2).apply { contentDescription = q.aide })
+            QuestionsBonus.image(q.aideImage)?.let { bmp ->
+                addView(android.widget.ImageView(this@QuestionsActivity).apply {
+                    setImageBitmap(bmp); adjustViewBounds = true; scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+                    setBackgroundColor(0xFFFAF8F2.toInt()); importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                    .apply { topMargin = Ui.dp(this@QuestionsActivity, 12f) })
+            }
+        }
     }
 
     /** Le compte à rebours : une barre et les secondes ; à zéro, la question part vide (comptée fausse par Home Assistant). */
