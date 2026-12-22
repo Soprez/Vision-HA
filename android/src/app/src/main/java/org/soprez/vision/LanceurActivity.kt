@@ -443,7 +443,7 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
         val autre = suivant?.let { blocDe(it) }
         if (dir == View.FOCUS_UP || dir == View.FOCUS_DOWN) {
             if (autre === bloc && suivant != null) return false
-            // 1.111.0 (l'auteur : « je peux pas descendre quand il y a un espace trop important ») : Android ne trouve rien
+            // 1.113.0 (l'auteur : « je peux pas descendre quand il y a un espace trop important ») : Android ne trouve rien
             // (ou trouve l'autre bloc) ; on cherche nous-mêmes la tuile la plus proche dans ce sens, dans le même bloc.
             prochainDansBloc(bloc, f, dir == View.FOCUS_DOWN)?.let { it.requestFocus(); return true }
             return autre != null
@@ -1080,7 +1080,7 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
 
     /**
      * 1.106.0 : un contenu mis à l'échelle d'un bloc (centré, sans déformer) pour remplir la largeur de sa tuile, sans
-     * dépasser la hauteur donnée. 1.111.0 (l'auteur : « une horloge étroite doit quand même prendre la largeur ») : il
+     * dépasser la hauteur donnée. 1.113.0 (l'auteur : « une horloge étroite doit quand même prendre la largeur ») : il
      * grandit aussi, pas seulement rapetisse.
      */
     private class Reduit(ctx: android.content.Context) : FrameLayout(ctx) {
@@ -4419,7 +4419,7 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
         val carte = FrameLayout(this).apply {
             isFocusable = !propre; isClickable = !propre; tag = "carte_zone_${z}_$code"; contentDescription = ZoneHaut.nom(this@LanceurActivity, code)
             background = fondCarteZone(focus = false); clipChildren = false
-            // 1.111.0 (l'auteur : « les marges de l'horloge sont bien trop importantes ») : l'horloge va presque au bord.
+            // 1.113.0 (l'auteur : « les marges de l'horloge sont bien trop importantes ») : l'horloge va presque au bord.
             if (code == ZoneHaut.HORLOGE) setPadding(px(6f), px(6f), px(6f), px(6f)) else setPadding(px(18f), px(16f), px(18f), px(16f))
             setTag(R.id.cadre_tele, CadreTele(code, CadreTele.Sorte.ZONE, z))
         }
