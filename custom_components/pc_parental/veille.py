@@ -469,7 +469,7 @@ async def etat_veille(hass: HomeAssistant, coord: PcParentalCoordinator, moi: di
         "photos": await plus.photos(hass),
         "batteries": await _sans_erreur(plus.batteries(hass), []),
         "questions": _questions_sans_erreur(hass, coord),
-        "taches": _taches_accueil(hass, coord),
+        "taches": _taches_accueil(hass, coord, moi),
         "tableaux": await _sans_erreur(tableaux.pour_appareil(hass, coord, moi, ecran), None),
         "moi": _moi(hass, coord, moi),
         "musique_ma": await _sans_erreur(_ma(hass, coord, moi), None),
@@ -483,9 +483,11 @@ async def etat_veille(hass: HomeAssistant, coord: PcParentalCoordinator, moi: di
 _dernieres_erreurs: list[str] = []
 
 
-def _taches_accueil(hass: HomeAssistant, coord: PcParentalCoordinator) -> dict[str, Any] | None:
+def _taches_accueil(hass: HomeAssistant, coord: PcParentalCoordinator,
+                    moi: dict[str, Any] | None = None) -> dict[str, Any] | None:
     """2.5.12.65 : la liste de tâches de la maison (celle des écrans de blocage, `taches_regler`) pour le widget « Agenda et
-    tâches » de l'accueil : son nom et ses tâches encore à faire, en lecture seule. Rien si aucune liste n'est réglée."""
+    tâches » de l'accueil : son nom et ses tâches encore à faire, en lecture seule. Rien si aucune liste n'est réglée.
+    2.5.12.72 : plus les tâches des personnes de l'appareil (sources.py), comme l'écran de blocage."""
     from . import taches
 
     liste = str(getattr(coord.store, "taches_liste", "") or "")
@@ -493,7 +495,7 @@ def _taches_accueil(hass: HomeAssistant, coord: PcParentalCoordinator) -> dict[s
         return None
     try:
         etat = hass.states.get(liste)
-        return {"nom": str(etat.name) if etat is not None else liste, "taches": taches.ouvertes(hass, coord.store)}
+        return {"nom": str(etat.name) if etat is not None else liste, "taches": taches.ouvertes(hass, coord.store, moi)}
     except Exception:  # noqa: BLE001
         _LOGGER.exception("Vision : tâches du widget « Agenda et tâches »")
         return None
