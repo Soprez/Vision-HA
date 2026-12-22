@@ -2080,6 +2080,10 @@
         "revision": {
           "name": "Ripasso dei livelli precedenti",
           "description": "Porre anche le domande dei livelli precedenti dello stesso ciclo (di default in 3e e term)."
+        },
+        "chrono": {
+          "name": "Tempo per domanda",
+          "description": "Tempo per domanda: 0 = in base al livello e alla domanda (da 30 s a 10 s), -1 = senza limite, da 10 a 30 = fisso."
         }
       }
     },

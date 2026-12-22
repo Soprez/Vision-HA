@@ -2080,6 +2080,10 @@
         "revision": {
           "name": "Eerdere niveaus herhalen",
           "description": "Ook de vragen van eerdere niveaus van dezelfde cyclus stellen (standaard in 3e en term)."
+        },
+        "chrono": {
+          "name": "Tijd per vraag",
+          "description": "Tijd per vraag: 0 = volgens niveau en vraag (30 s tot 10 s), -1 = zonder limiet, 10 tot 30 = vast."
         }
       }
     },

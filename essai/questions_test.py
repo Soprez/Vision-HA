@@ -54,7 +54,7 @@ def test_serie_gagnee_sans_reponse_envoyee():
     t = 1000.0
     serie = qz.commencer(store, "person.demandeur_1", t, JOUR, None)
     vue = qz.public(serie, 10)
-    assert set(vue["question"]) == {"jeton", "texte"}  # jamais la réponse
+    assert set(vue["question"]) == {"jeton", "texte", "limite", "lecture"}  # jamais la réponse (2.5.12.67 : + le temps)
     for i in range(10):
         jeton = qz.donnees(store)["suivi"]["person.demandeur_1"]["serie"]["question"]["jeton"]
         t += 3
@@ -548,3 +548,50 @@ def test_widget_questions_de_l_accueil():
     # Personne sans réponse et écran commun : absents ; jamais de texte de question.
     assert sortie == [{"prenom": "Lou", "jour": {"justes": 3, "total": 4, "taux": 75},
                        "semaine": {"justes": 3, "total": 4, "taux": 75}}]
+
+
+def test_temps_limite_selon_niveau_et_question():
+    """2.5.12.67 : de 30 s à 10 s selon le niveau et la question ; réglable par personne ; hors temps = fausse."""
+    from custom_components.pc_parental import questions as qz
+
+    table = {"groupe": "tables", "texte": "7 × 8"}
+    courte = {"groupe": "integree", "texte": "Capitale de l'Italie ?", "choix": ["Rome", "Milan", "Naples", "Turin"],
+              "niveau": "cm1"}
+    longue = {"groupe": "integree", "texte": "x" * 200, "choix": ["a" * 40] * 4, "image": "g.png", "niveau": "3e"}
+    assert qz.limite({"niveau": "cm1"}, table) == 15 and qz.limite({"niveau": "3e"}, table) == 10
+    assert qz.limite({"niveau": "cm1"}, courte) > qz.limite({"niveau": "3e"}, courte) >= 10
+    assert qz.limite({"niveau": "3e"}, longue) == 30  # long à lire, avec une figure : plafonné à 30 s
+    for niveau in qz.NIVEAUX:
+        for q in (table, courte, longue, {"groupe": "perso", "texte": "?"}):
+            assert 10 <= qz.limite({"niveau": niveau}, q) <= 30
+    assert qz.limite({"niveau": "cm1", "chrono": -1}, courte) == 0
+    assert qz.limite({"niveau": "cm1", "chrono": 12}, longue) == 12
+    store = SimpleNamespace()
+    with pytest.raises(ValueError):
+        qz.regler(store, "person.demandeur_1", "cm1", "immediat", chrono=45)
+    qz.regler(store, "person.demandeur_1", "cm1", "immediat", objectif=5, chrono=10)
+    t = 1000.0
+    serie = qz.commencer(store, "person.demandeur_1", t, JOUR, None)
+    q = serie["question"]
+    vue = qz.public(serie, 5)["question"]
+    assert vue["limite"] == 10 and vue["lecture"] == 0 and "attendu" not in vue
+    # Juste mais trop tard (10 s + 3 s de marge dépassées) : fausse, et la suivante laisse le temps de lire.
+    res = qz.repondre(store, "person.demandeur_1", q["jeton"], q["attendu"][0], t + 14, JOUR)
+    assert res["juste"] is False and res["hors_temps"] is True
+    q2 = res["serie"]["question"]
+    assert q2["lecture"] == qz.LECTURE_APRES_ERREUR
+    # Dans le temps de lecture + limite : comptée.
+    res = qz.repondre(store, "person.demandeur_1", q2["jeton"], q2["attendu"][0], t + 14 + 6 + 10, JOUR)
+    assert res["juste"] is True and res["hors_temps"] is False
+    # Réponse vide envoyée à la fin du compte à rebours : hors temps.
+    q3 = res["serie"]["question"]
+    assert q3["lecture"] == 0
+    res = qz.repondre(store, "person.demandeur_1", q3["jeton"], "", t + 40, JOUR)
+    assert res["hors_temps"] is True and res["juste"] is False
+    # Sans limite : jamais hors temps.
+    qz.regler(store, "person.demandeur_1", "cm1", "immediat", objectif=5, chrono=-1)
+    serie = qz.commencer(store, "person.demandeur_1", 5000.0, JOUR, None)
+    q = serie["question"]
+    assert "limite" not in qz.public(serie, 5)["question"]
+    res = qz.repondre(store, "person.demandeur_1", q["jeton"], q["attendu"][0], 5000.0 + 200, JOUR)
+    assert res["juste"] is True and res["hors_temps"] is False

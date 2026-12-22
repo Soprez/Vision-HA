@@ -2080,6 +2080,10 @@
         "revision": {
           "name": "Review earlier levels",
           "description": "Also ask the questions of the earlier levels of the same cycle (on by default in 3e and term)."
+        },
+        "chrono": {
+          "name": "Time per question",
+          "description": "Time per question: 0 = based on level and question (30 s to 10 s), -1 = no limit, 10 to 30 = fixed."
         }
       }
     },

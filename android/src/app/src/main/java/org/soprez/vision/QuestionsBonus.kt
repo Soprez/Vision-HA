@@ -52,7 +52,7 @@ object QuestionsBonus {
      * bouton, pratique à la télécommande), [image] (PNG ou JPEG en base64) et [theme] (« Maths »).
      */
     class Question(val jeton: String, val texte: String, val choix: List<String> = emptyList(), val image: String = "",
-                   val theme: String = "")
+                   val theme: String = "", val limite: Int = 0, val lecture: Int = 0)
     /** [objectif] 0 : mode « par_bonne », pas de nombre à atteindre ; [progres] : la ligne de Home Assistant, déjà traduite. */
     class Serie(val bonnes: Int, val erreurs: Int, val objectif: Int, val erreursMax: Int, val question: Question?,
                 val progres: String = "")
@@ -61,7 +61,8 @@ object QuestionsBonus {
         if (o == null) return null
         val q = o.optJSONObject("question")?.let { j ->
             val choix = j.optJSONArray("choix")?.let { a -> (0 until a.length()).map { a.optString(it) }.filter { it.isNotEmpty() } } ?: emptyList()
-            Question(j.optString("jeton"), j.optString("texte"), choix, j.optString("image"), j.optString("theme"))
+            Question(j.optString("jeton"), j.optString("texte"), choix, j.optString("image"), j.optString("theme"),
+                j.optInt("limite", 0).coerceIn(0, 300), j.optInt("lecture", 0).coerceIn(0, 60))
         }?.takeIf { it.jeton.isNotEmpty() && it.texte.isNotEmpty() }
         return Serie(o.optInt("bonnes", 0), o.optInt("erreurs", 0), o.optInt("objectif", 10).coerceAtLeast(0),
             o.optInt("erreurs_max", 3).coerceAtLeast(1), q, o.optString("progres"))
@@ -76,6 +77,16 @@ object QuestionsBonus {
             if (!estImage(octets)) return null
             android.graphics.BitmapFactory.decodeByteArray(octets, 0, octets.size)
         } catch (e: Exception) { null }
+    }
+
+    /**
+     * 1.108.0 : les secondes qui restent pour répondre, [ecouleMs] après l'affichage de la question. Pendant les
+     * [lecture] premières secondes (lire la correction d'avant), le compte à rebours ne part pas.
+     */
+    fun reste(limite: Int, lecture: Int, ecouleMs: Long): Double {
+        if (limite <= 0) return 0.0
+        val parti = ecouleMs / 1000.0 - lecture
+        return if (parti <= 0) limite.toDouble() else (limite - parti).coerceAtLeast(0.0)
     }
 
     /** La phrase de correction, suivie de l'explication de la question quand Home Assistant en donne une. */

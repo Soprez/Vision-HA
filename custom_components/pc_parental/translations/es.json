@@ -2080,6 +2080,10 @@
         "revision": {
           "name": "Repaso de niveles anteriores",
           "description": "Preguntar también los niveles anteriores del mismo ciclo (por defecto en 3e y term)."
+        },
+        "chrono": {
+          "name": "Tiempo por pregunta",
+          "description": "Tiempo por pregunta: 0 = según el nivel y la pregunta (de 30 s a 10 s), -1 = sin límite, 10 a 30 = fijo."
         }
       }
     },

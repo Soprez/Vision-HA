@@ -1078,6 +1078,8 @@
   "qz.admin_mode": "Unbekannter Modus.",
   "qz.admin_objectif": "Die Zahl der richtigen Antworten liegt zwischen 1 und 50.",
   "qz.admin_minutes": "Gewonnene Minuten 1 bis 240, Tagesmaximum 1 bis 720 und mindestens gleich viel.",
+  "qz.admin_chrono": "Die Zeit pro Frage liegt zwischen 10 und 30 s (oder automatisch, oder ohne Limit).",
+  "qz.temps_ecoule": "Die Zeit ist um: Die Antwort war {reponse}.",
   "qz.admin_question": "Die Frage ist leer.",
   "qz.admin_reponses": "Geben Sie mindestens eine akzeptierte Antwort an.",
   "qz.admin_cible": "Wählen Sie mindestens ein Niveau oder eine Person.",

@@ -1100,6 +1100,9 @@ questions_regler:
     revision:
       selector:
         boolean: null
+    chrono:
+      selector:
+        number: {min: -1, max: 30, mode: box}
 taches_regler:
   fields:
     liste:

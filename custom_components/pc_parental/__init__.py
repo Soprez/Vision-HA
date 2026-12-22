@@ -1265,7 +1265,7 @@ def _async_register_services(hass: HomeAssistant) -> None:
             _qz.regler(coord.store, personne, str(call.data.get("niveau") or ""), call.data.get("mode", "immediat"),
                        call.data.get("objectif", _qz.OBJECTIF_DEFAUT), call.data.get("minutes", _qz.MINUTES_DEFAUT),
                        call.data.get("max", _qz.MAX_DEFAUT), call.data.get("tables", True),
-                       call.data.get("integree", True), call.data.get("revision"))
+                       call.data.get("integree", True), call.data.get("revision"), call.data.get("chrono", 0))
         except ValueError as err:
             raise HomeAssistantError(textes.t(f"qz.admin_{err}", textes.ha(hass))) from err
         await coord.store.async_save()
@@ -1282,6 +1282,7 @@ def _async_register_services(hass: HomeAssistant) -> None:
         vol.Optional("tables"): cv.boolean,
         vol.Optional("integree"): cv.boolean,
         vol.Optional("revision"): cv.boolean,
+        vol.Optional("chrono"): vol.All(vol.Coerce(int), vol.Range(min=-1, max=30)),
     }), supports_response=SupportsResponse.OPTIONAL)
 
     async def _veille_regler(call: ServiceCall) -> dict:

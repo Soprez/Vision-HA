@@ -43,6 +43,10 @@ const TEXTES = /*i18n-json*/{
     "mode_par_bonne": "Chaque bonne réponse avance la réouverture",
     "integree": "Questions intégrées du niveau ({n})",
     "revision": "Réviser aussi les niveaux d'avant du même cycle",
+    "chrono": "Temps par question",
+    "chrono_auto": "Selon le niveau et la question (30 à 10 s)",
+    "chrono_aucun": "Sans limite",
+    "chrono_s": "{n} s",
     "par_bonne_aide": "Mode « par bonne réponse » : « Minutes gagnées » = minutes par bonne réponse ; seulement pendant une coupure dont l'heure de fin est connue.",
     "faux": "Mauvais choix pour un QCM (séparés par |, vide : réponse à taper)",
     "theme": "Thème (ex. Maths)",
@@ -135,6 +139,10 @@ const TEXTES = /*i18n-json*/{
     "mode_par_bonne": "Each correct answer brings reopening forward",
     "integree": "Built-in questions for the level ({n})",
     "revision": "Also review earlier levels of the same cycle",
+    "chrono": "Time per question",
+    "chrono_auto": "Based on level and question (30 to 10 s)",
+    "chrono_aucun": "No limit",
+    "chrono_s": "{n} s",
     "par_bonne_aide": "“Per correct answer” mode: “Minutes earned” = minutes per correct answer; only during a block whose end time is known.",
     "faux": "Wrong choices for a multiple-choice question (separated by |, empty: typed answer)",
     "theme": "Topic (e.g. Maths)",
@@ -227,6 +235,10 @@ const TEXTES = /*i18n-json*/{
     "mode_par_bonne": "Jede richtige Antwort zieht die Öffnung vor",
     "integree": "Eingebaute Fragen der Stufe ({n})",
     "revision": "Auch frühere Stufen desselben Zyklus wiederholen",
+    "chrono": "Zeit pro Frage",
+    "chrono_auto": "Je nach Stufe und Frage (30 bis 10 s)",
+    "chrono_aucun": "Ohne Limit",
+    "chrono_s": "{n} s",
     "par_bonne_aide": "Modus „pro richtiger Antwort“: „Gewonnene Minuten“ = Minuten pro richtiger Antwort; nur während einer Sperre mit bekanntem Ende.",
     "faux": "Falsche Antworten für Multiple Choice (getrennt durch |, leer: Antwort eintippen)",
     "theme": "Thema (z. B. Mathe)",
@@ -319,6 +331,10 @@ const TEXTES = /*i18n-json*/{
     "mode_par_bonne": "Cada respuesta correcta adelanta la reapertura",
     "integree": "Preguntas integradas del nivel ({n})",
     "revision": "Repasar también los niveles anteriores del mismo ciclo",
+    "chrono": "Tiempo por pregunta",
+    "chrono_auto": "Según el nivel y la pregunta (de 30 a 10 s)",
+    "chrono_aucun": "Sin límite",
+    "chrono_s": "{n} s",
     "par_bonne_aide": "Modo «por respuesta correcta»: «Minutos ganados» = minutos por acierto; solo durante un corte con hora de fin conocida.",
     "faux": "Opciones incorrectas para un test (separadas por |, vacío: respuesta escrita)",
     "theme": "Tema (p. ej. Mates)",
@@ -411,6 +427,10 @@ const TEXTES = /*i18n-json*/{
     "mode_par_bonne": "Ogni risposta giusta anticipa la riapertura",
     "integree": "Domande integrate del livello ({n})",
     "revision": "Ripassare anche i livelli precedenti dello stesso ciclo",
+    "chrono": "Tempo per domanda",
+    "chrono_auto": "In base al livello e alla domanda (da 30 a 10 s)",
+    "chrono_aucun": "Senza limite",
+    "chrono_s": "{n} s",
     "par_bonne_aide": "Modalità «per risposta giusta»: «Minuti guadagnati» = minuti per risposta giusta; solo durante un blocco con ora di fine nota.",
     "faux": "Scelte sbagliate per un quiz (separate da |, vuoto: risposta da scrivere)",
     "theme": "Tema (es. Matematica)",
@@ -503,6 +523,10 @@ const TEXTES = /*i18n-json*/{
     "mode_par_bonne": "Elk goed antwoord haalt de heropening naar voren",
     "integree": "Ingebouwde vragen van het niveau ({n})",
     "revision": "Ook eerdere niveaus van dezelfde cyclus herhalen",
+    "chrono": "Tijd per vraag",
+    "chrono_auto": "Volgens niveau en vraag (30 tot 10 s)",
+    "chrono_aucun": "Zonder limiet",
+    "chrono_s": "{n} s",
     "par_bonne_aide": "Modus „per goed antwoord”: „Verdiende minuten” = minuten per goed antwoord; alleen tijdens een blokkering met bekend einde.",
     "faux": "Foute keuzes voor meerkeuze (gescheiden door |, leeg: antwoord typen)",
     "theme": "Onderwerp (bijv. Wiskunde)",
@@ -741,6 +765,8 @@ class VisionQuestionsCard extends HTMLElement {
         <label class="champ"><span>${esc(tr("objectif"))}</span><input id="objectif" type="number" inputmode="numeric" min="1" max="50" value="${esc(r.objectif)}"></label>
         <label class="champ"><span>${esc(tr("minutes"))}</span><input id="minutes" type="number" inputmode="numeric" min="1" max="240" value="${esc(r.minutes)}"></label>
         <label class="champ"><span>${esc(tr("max"))}</span><input id="max" type="number" inputmode="numeric" min="1" max="720" step="5" value="${esc(r.max)}"></label>
+        <label class="champ"><span>${esc(tr("chrono"))}</span><select id="chrono">${this._options(["0", "-1", "10", "15", "20", "25", "30"], String(r.chrono ?? 0),
+          (v) => (v === "0" ? tr("chrono_auto") : v === "-1" ? tr("chrono_aucun") : tr("chrono_s", { n: v })))}</select></label>
       </div>
       ${r.mode === "par_bonne" ? `<div class="sous">${esc(tr("par_bonne_aide"))}</div>` : ""}
       <label class="case"><input id="tables" type="checkbox" ${r.tables !== false ? "checked" : ""}> ${esc(tr("tables"))}</label>
@@ -855,7 +881,7 @@ class VisionQuestionsCard extends HTMLElement {
     if (filtre) filtre.addEventListener("change", () => { this._filtre = filtre.value; this._rendre(); });
     action("regler", () => this._poster({ op: "regler", personne: this._personne, niveau: val("niveau"), mode: val("mode"),
       objectif: Number(val("objectif")), minutes: Number(val("minutes")), max: Number(val("max")), tables: r.getElementById("tables").checked,
-      integree: r.getElementById("integree").checked, revision: r.getElementById("revision").checked }));
+      integree: r.getElementById("integree").checked, revision: r.getElementById("revision").checked, chrono: Number(val("chrono") || 0) }));
     action("couper", () => this._poster({ op: "regler", personne: this._personne, niveau: "" }));
     // Garde ce qui est tapé dans le formulaire quand l'écran se redessine (envoi d'une image).
     const saisie = () => (this._edition = Object.assign(this._edition || { id: "" }, { question: val("q_texte"),

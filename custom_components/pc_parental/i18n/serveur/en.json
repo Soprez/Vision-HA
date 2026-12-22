@@ -1078,6 +1078,8 @@
   "qz.admin_mode": "Unknown mode.",
   "qz.admin_objectif": "The number of correct answers is from 1 to 50.",
   "qz.admin_minutes": "Minutes earned from 1 to 240, daily maximum from 1 to 720 and at least as much.",
+  "qz.admin_chrono": "Time per question is 10 to 30 s (or automatic, or no limit).",
+  "qz.temps_ecoule": "Time's up: the answer was {reponse}.",
   "qz.admin_question": "The question is empty.",
   "qz.admin_reponses": "Give at least one accepted answer.",
   "qz.admin_cible": "Choose at least one level or one person.",

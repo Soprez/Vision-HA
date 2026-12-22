@@ -2080,6 +2080,10 @@
         "revision": {
           "name": "Révision des niveaux d'avant",
           "description": "Poser aussi les questions des niveaux d'avant du même cycle (par défaut en 3e et en terminale)."
+        },
+        "chrono": {
+          "name": "Temps par question",
+          "description": "Temps par question : 0 = selon le niveau et la question (30 s à 10 s), -1 = sans limite, 10 à 30 = fixe."
         }
       }
     },

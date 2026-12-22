@@ -9,7 +9,7 @@ Appareil (secret de l'appareil, comme les autres vues d'agent) :
 Administrateur (compte Home Assistant administrateur) :
     GET  /api/pc_parental/questions/admin                    → banque, réglages, compte du jour, niveaux, statistiques
     POST /api/pc_parental/questions/admin  {"op": "regler", "personne", "niveau", "mode", "objectif", "minutes", "max", "tables",
-                                            "integree", "revision"}
+                                            "integree", "revision", "chrono"}
                                            {"op": "ajouter", "question", "reponses", "niveaux", "personnes", "id"?,
                                             "faux", "image", "theme"}
                                            {"op": "image", "nom", "donnees" (base64 PNG ou JPEG)} → {"nom"}
@@ -278,6 +278,10 @@ class PcParentalQuestionsView(HomeAssistantView):
                                   "attendu": "" if res["juste"] else res["attendu"], "fin": res["fin"] or ""}
         if res.get("explication"):
             sortie["explication"] = res["explication"]  # le « pourquoi », seulement après la réponse
+        if res.get("hors_temps"):
+            # 2.5.12.67 : temps écoulé ; la phrase remplace « Faux » sur les appareils (le « pourquoi » suit).
+            sortie["hors_temps"] = True
+            sortie["retour"] = textes.t("qz.temps_ecoule", langue, reponse=res["attendu"])
         if res["fin"] == "gagne":
             minutes, fin, raison = await donner(self.hass, coord, personne)
             sortie["minutes"] = minutes
@@ -407,7 +411,7 @@ class PcParentalQuestionsAdminView(HomeAssistantView):
 
 
 ADMIN_ERREURS = ("personne", "niveau", "mode", "objectif", "minutes", "question", "reponses", "cible", "trop", "id", "op",
-                 "image")
+                 "image", "chrono")
 
 
 def gerer(store, corps: dict[str, Any]) -> dict[str, Any]:
@@ -418,7 +422,8 @@ def gerer(store, corps: dict[str, Any]) -> dict[str, Any]:
                   str(corps.get("mode") or "immediat"), int(corps.get("objectif") or qz.OBJECTIF_DEFAUT),
                   int(corps.get("minutes") or qz.MINUTES_DEFAUT), int(corps.get("max") or qz.MAX_DEFAUT),
                   corps.get("tables", True) is not False, corps.get("integree", True) is not False,
-                  None if corps.get("revision") is None else bool(corps.get("revision")))
+                  None if corps.get("revision") is None else bool(corps.get("revision")),
+                  int(corps.get("chrono") or 0))
         return {}
     if op == "ajouter":
         return {"id": qz.ajouter(store, corps.get("question") or "", corps.get("reponses") or [],

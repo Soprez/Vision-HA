@@ -1078,6 +1078,8 @@
   "qz.admin_mode": "Onbekende modus.",
   "qz.admin_objectif": "Het aantal goede antwoorden ligt tussen 1 en 50.",
   "qz.admin_minutes": "Verdiende minuten 1 tot 240, dagmaximum 1 tot 720 en minstens even veel.",
+  "qz.admin_chrono": "De tijd per vraag is 10 tot 30 s (of automatisch, of zonder limiet).",
+  "qz.temps_ecoule": "De tijd is om: het antwoord was {reponse}.",
   "qz.admin_question": "De vraag is leeg.",
   "qz.admin_reponses": "Geef minstens één geaccepteerd antwoord.",
   "qz.admin_cible": "Kies minstens één niveau of één persoon.",

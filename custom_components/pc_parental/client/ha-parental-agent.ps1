@@ -24,7 +24,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-$script:Version           = '1.113.0'
+$script:Version           = '1.114.0'
 $script:Racine            = Split-Path -Parent $ConfigPath
 $script:JournalPath       = Join-Path $script:Racine 'agent.log'
 $script:EtatPath          = Join-Path $script:Racine 'etat.json'
@@ -3140,6 +3140,11 @@ $xamlPrincipale = @"
             <TextBlock x:Name="QuestionsTitre" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" VerticalAlignment="Center"/>
           </DockPanel>
           <TextBlock x:Name="QProgres" FontSize="18" Foreground="{DynamicResource Texte2}"/>
+          <Grid x:Name="QChronoCadre" Visibility="Collapsed" Margin="0,12,0,0">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <ProgressBar x:Name="QChronoBarre" Height="8" Minimum="0" Maximum="1000" Value="1000" BorderThickness="0" VerticalAlignment="Center" Foreground="{DynamicResource Or}" Background="{DynamicResource Ligne}"/>
+            <TextBlock x:Name="QChrono" Grid.Column="1" FontSize="20" FontWeight="SemiBold" Margin="14,0,0,0" MinWidth="56" TextAlignment="Right" Foreground="{DynamicResource Texte2}"/>
+          </Grid>
           <TextBlock x:Name="QTheme" FontSize="16" Foreground="{DynamicResource Texte3}" HorizontalAlignment="Center" Margin="0,18,0,0" Visibility="Collapsed"/>
           <TextBlock x:Name="QTexte" FontSize="54" FontWeight="SemiBold" Foreground="{DynamicResource Or}" TextAlignment="Center" TextWrapping="Wrap" Margin="0,18,0,18"/>
           <Border x:Name="QCadreImage" Visibility="Collapsed" CornerRadius="12" Background="#FFFAF8F2" HorizontalAlignment="Center" Margin="0,0,0,18" Padding="6">
@@ -3478,6 +3483,40 @@ function OuvrirCode {
 # tire les questions et corrige ; la bonne réponse n'arrive ici qu'après correction).
 $script:QChemin = Join-Path $Dossier 'questions-retour.json'
 $script:QAttendu = ''; $script:QJeton = ''; $script:QDepuis = [datetime]::MinValue; $script:QFini = $false
+# 1.114.0 (demande de l'auteur) : un temps limité par question (« limite », 30 à 10 s, donné par Home Assistant). Le
+# compte à rebours part après « lecture » s (le temps de lire la correction d'avant) ; à zéro, la question part vide et
+# compte comme fausse. Home Assistant vérifie lui-même le temps (avec une marge) : l'heure du PC n'y change rien.
+$script:QChronoDebut = $null; $script:QChronoFin = $null; $script:QChronoLimite = 0
+function QChronoPoser($q) {
+    $f = $script:Principale
+    $limite = [int](Prop $q 'limite' 0)
+    if ($limite -le 0) { QChronoArreter; return }
+    $script:QChronoLimite = $limite
+    $script:QChronoDebut = (Get-Date).AddSeconds([int](Prop $q 'lecture' 0))
+    $script:QChronoFin = $script:QChronoDebut.AddSeconds($limite)
+    $f.FindName('QChronoCadre').Visibility = 'Visible'
+    QChronoTour
+}
+function QChronoArreter {
+    $script:QChronoDebut = $null; $script:QChronoFin = $null
+    try { $script:Principale.FindName('QChronoCadre').Visibility = 'Collapsed' } catch { }
+}
+function QChronoTour {
+    if ($null -eq $script:QChronoFin -or -not $script:QJeton -or $script:QAttendu) { return }
+    $f = $script:Principale
+    $maintenant = Get-Date
+    $reste = [Math]::Max(0.0, ($script:QChronoFin - $maintenant).TotalSeconds)
+    if ($maintenant -lt $script:QChronoDebut) { $reste = [double]$script:QChronoLimite }
+    $f.FindName('QChronoBarre').Value = [int](1000 * $reste / [Math]::Max(1, $script:QChronoLimite))
+    $f.FindName('QChrono').Text = ('{0} s' -f [int][Math]::Ceiling($reste))
+    $f.FindName('QChrono').Foreground = $f.Resources[$(if ($reste -le 5) { 'Rouge' } else { 'Texte2' })]
+    $f.FindName('QChronoBarre').Foreground = $f.Resources[$(if ($reste -le 5) { 'Rouge' } else { 'Or' })]
+    if ($reste -le 0) {
+        $jeton = $script:QJeton
+        QChronoArreter
+        QDeposer @{ op = 'repondre'; jeton = $jeton; reponse = '' }
+    }
+}
 function QDeposer([hashtable]$corps) {
     $t = [string][DateTime]::UtcNow.Ticks
     $corps['t'] = $t
@@ -3588,11 +3627,13 @@ function QTour {
         QMontrer $q
         $f.FindName('QReponse').Text = ''; $f.FindName('QReponse').IsEnabled = $true; $f.FindName('QValider').IsEnabled = $true
         if ($f.FindName('QSaisie').Visibility -eq 'Visible') { [void]$f.FindName('QReponse').Focus() }
+        QChronoPoser $q
     } elseif ($erreur -eq 'trop_vite') {
         $f.FindName('QValider').IsEnabled = $true; $f.FindName('QChoix').IsEnabled = $true
     } else {
         # Série finie (gagnée, perdue) ou refusée : plus de question.
         $script:QJeton = ''; $script:QFini = $true
+        QChronoArreter
         QMontrer $null; $f.FindName('QChoix').Visibility = 'Collapsed'
         $f.FindName('QTexte').Text = ''; $f.FindName('QReponse').IsEnabled = $false; $f.FindName('QValider').IsEnabled = $false
         if ([string](Prop $x 'fin' '') -eq 'gagne') { $couleur = 'Vert' }
@@ -3924,7 +3965,7 @@ $f.FindName('FermerThemes').Add_Click({ $script:Principale.FindName('Themes').Vi
 $f.FindName('BoutonDemander').Add_Click({ $script:Principale.FindName('Demande').Visibility = 'Visible'; [void]$script:Principale.FindName('MotifDemande').Focus() })
 $f.FindName('FermerDemande').Add_Click({ $script:Principale.FindName('Demande').Visibility = 'Collapsed' })
 $f.FindName('BoutonQuestions').Add_Click({ QOuvrir })
-$f.FindName('FermerQuestions').Add_Click({ $script:Principale.FindName('Questions').Visibility = 'Collapsed' })
+$f.FindName('FermerQuestions').Add_Click({ QChronoArreter; $script:Principale.FindName('Questions').Visibility = 'Collapsed' })
 $f.FindName('QValider').Add_Click({ QValider })
 $f.FindName('QReponse').Add_KeyDown({ param($s, $e) if ($e.Key -eq 'Return') { QValider } })
 $f.FindName('QReponse').Add_TextChanged({ param($s, $e) $script:Principale.FindName('QIndice').Visibility = $(if ($s.Text) { 'Collapsed' } else { 'Visible' }) })
@@ -3949,7 +3990,7 @@ $minuterie.Start()
 # 1.106.0 : une réponse aux questions attendue est relue toutes les 150 ms (avant : au tour suivant, chaque seconde).
 $script:QTic = New-Object System.Windows.Threading.DispatcherTimer
 $script:QTic.Interval = [TimeSpan]::FromMilliseconds(150)
-$script:QTic.Add_Tick({ if ($script:QAttendu) { try { QTour } catch { } } })
+$script:QTic.Add_Tick({ if ($script:QAttendu) { try { QTour } catch { } } elseif ($script:QChronoFin) { try { QChronoTour } catch { } } })
 $script:QTic.Start()
 try { Tour } catch { }
 [System.Windows.Threading.Dispatcher]::Run()

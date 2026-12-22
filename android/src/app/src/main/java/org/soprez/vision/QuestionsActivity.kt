@@ -39,6 +39,8 @@ class QuestionsActivity : Activity() {
     private var question: QuestionsBonus.Question? = null
     private var champ: EditText? = null
     private var retour: TextView? = null
+    // 1.108.0 (demande de l'auteur) : le temps limité de la question (« limite » de Home Assistant, 30 à 10 s).
+    private var chronoTour = 0
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
@@ -127,6 +129,7 @@ class QuestionsActivity : Activity() {
         val q = s.question ?: return
         question = q
         entete(s.progres.ifEmpty { getString(R.string.qz_progression, s.bonnes, s.objectif, s.erreurs, s.erreursMax) })
+        chrono(q)
         if (q.theme.isNotEmpty()) pleine(Ui.texte(this, q.theme, 14f, Ui.TEXTE_3, centre = true), 18f)
         pleine(Ui.texte(this, q.texte, QuestionsBonus.tailleTexte(q.texte), Ui.TEXTE, gras = true, centre = true).apply { contentDescription = q.texte }, if (q.theme.isNotEmpty()) 6f else 26f)
         QuestionsBonus.image(q.image)?.let { bmp ->
@@ -181,6 +184,38 @@ class QuestionsActivity : Activity() {
         }, 200)
     }
 
+    /** Le compte à rebours : une barre et les secondes ; à zéro, la question part vide (comptée fausse par Home Assistant). */
+    private fun chrono(q: QuestionsBonus.Question) {
+        val tour = ++chronoTour
+        if (q.limite <= 0) return
+        val barre = android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+            max = 1000; progress = 1000; isIndeterminate = false
+            if (Build.VERSION.SDK_INT >= 21) progressTintList = android.content.res.ColorStateList.valueOf(Ui.OR)
+        }
+        val secondes = Ui.texte(this, "${q.limite} s", 18f, Ui.TEXTE_2, gras = true, centre = true)
+        pleine(barre, 14f)
+        pleine(secondes, 4f)
+        val depart = android.os.SystemClock.elapsedRealtime()
+        val tic = object : Runnable {
+            override fun run() {
+                if (fini || tour != chronoTour || question !== q || envoi) return
+                val reste = QuestionsBonus.reste(q.limite, q.lecture, android.os.SystemClock.elapsedRealtime() - depart)
+                val rouge = reste <= 5
+                barre.progress = (1000 * reste / q.limite).toInt()
+                if (Build.VERSION.SDK_INT >= 21) barre.progressTintList = android.content.res.ColorStateList.valueOf(if (rouge) Ui.ROUGE else Ui.OR)
+                secondes.text = "${kotlin.math.ceil(reste).toInt()} s"
+                secondes.setTextColor(if (rouge) Ui.ROUGE else Ui.TEXTE_2)
+                if (reste <= 0) {
+                    envoi = true
+                    appel("repondre", extra = { put("jeton", q.jeton); put("reponse", "") }, encore = { envoi = false; principal.post(this) }) { r -> corrige(r) }
+                    return
+                }
+                principal.postDelayed(this, 200)
+            }
+        }
+        principal.post(tic)
+    }
+
     private fun choisir(choix: String) {
         val q = question ?: return
         if (envoi) return
@@ -233,7 +268,8 @@ class QuestionsActivity : Activity() {
                 if (s?.question == null) { commencer(); return }
                 // Mode « par_bonne » : une bonne réponse avance la réouverture ; la phrase de Home Assistant le dit.
                 // 1.102.0 (retour de l'auteur) : la correction dit pourquoi (« explication » de la question, si elle existe).
-                val base = if (juste && texte.isNotEmpty()) texte else note
+                // 1.108.0 : temps écoulé, la phrase de Home Assistant (« Temps écoulé : la réponse était… ») remplace « Faux ».
+                val base = if ((juste || r.optBoolean("hors_temps", false)) && texte.isNotEmpty()) texte else note
                 poser(s, QuestionsBonus.avecExplication(base, r.optString("explication")), couleur)
             }
         }

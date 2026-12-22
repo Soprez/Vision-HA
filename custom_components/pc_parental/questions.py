@@ -53,6 +53,14 @@ MAX_DEFAUT = 30
 ERREURS_MAX = 0  # gardé dans le contrat des appareils (0 : pas de limite)
 DELAI_MIN = 1.0
 DELAI_MAX = 300
+# 2.5.12.67 (demande de l'auteur) : un temps limité par question, de 30 s à 10 s, selon le niveau de la personne et
+# la question. Réglage par personne « chrono » : 0 = selon le niveau et la question, -1 = sans limite, 10 à 30 = fixe.
+CHRONO_MIN, CHRONO_MAX = 10, 30
+CHRONO_AUTO, CHRONO_AUCUN = 0, -1
+CHRONO_BASE = {"cp": 30, "ce1": 30, "ce2": 30, "cm1": 30, "cm2": 28, "6e": 26, "5e": 24, "4e": 22, "3e": 20,
+               "2nde": 18, "1re": 17, "term": 16, "superieur": 15}
+LECTURE_APRES_ERREUR = 6  # s pour lire la correction et son « pourquoi » avant que le temps de la suivante parte
+CHRONO_MARGE = 3          # s de tolérance (réseau, affichage) avant qu'une réponse soit « hors temps »
 BANQUE_MAX = 2000
 TEXTE_MAX = 300
 CHOIX_MAX = 5           # mauvais choix d'un QCM (plus la bonne réponse)
@@ -119,7 +127,7 @@ def reglage(store, personne: str) -> dict[str, Any] | None:
 
 def regler(store, personne: str, niveau: str, mode: str = "immediat", objectif: int = OBJECTIF_DEFAUT,
            minutes: int = MINUTES_DEFAUT, plafond: int = MAX_DEFAUT, tables: bool = True,
-           integree: bool = True, revision: bool | None = None) -> None:
+           integree: bool = True, revision: bool | None = None, chrono: int = CHRONO_AUTO) -> None:
     """Pose (ou retire, niveau vide) le réglage d'une personne. ValueError(champ) si refusé."""
     personne = str(personne or "").strip()
     if not personne.startswith("person."):
@@ -139,11 +147,14 @@ def regler(store, personne: str, niveau: str, mode: str = "immediat", objectif: 
         raise ValueError("objectif")
     if not 1 <= minutes <= 240 or not 1 <= plafond <= 720 or plafond < minutes:
         raise ValueError("minutes")
+    chrono = int(chrono)
+    if chrono not in (CHRONO_AUTO, CHRONO_AUCUN) and not CHRONO_MIN <= chrono <= CHRONO_MAX:
+        raise ValueError("chrono")
     if revision is None:
         revision = niveau in REVISION_DEFAUT
     d["reglages"][personne] = {"niveau": niveau, "mode": mode, "objectif": objectif, "minutes": minutes,
                                "max": plafond, "tables": bool(tables), "integree": bool(integree),
-                               "revision": bool(revision)}
+                               "revision": bool(revision), "chrono": chrono}
     # Un réglage changé annule la série en cours et l'avance acquise (pas le compte du jour).
     (d["suivi"].get(personne) or {}).pop("serie", None)
     (d["suivi"].get(personne) or {}).pop("credit", None)
@@ -419,7 +430,37 @@ def reste(store, personne: str, jour: str) -> int:
     return max(0, int(r["max"]) - int(_suivi(store, personne, jour).get("accorde") or 0))
 
 
-def _tirer(store, personne: str, serie: dict[str, Any], maintenant: float) -> dict[str, Any]:
+def limite(r: dict[str, Any] | None, q: dict[str, Any], choix: list[str] | None = None) -> int:
+    """Le temps (s) pour répondre à une question : 0 = sans limite.
+
+    Auto : la base du niveau de la personne (30 s en CM1, 20 s en 3e), divisée par deux pour une table (un réflexe),
+    plus le temps de lire un long énoncé ou de longs choix, d'écrire une réponse ou de regarder une figure, moins un
+    peu pour une question d'un niveau plus jeune (révision). Toujours entre 10 et 30 s."""
+    r = r or {}
+    fixe = int(r.get("chrono", CHRONO_AUTO) or 0)
+    if fixe == CHRONO_AUCUN:
+        return 0
+    if fixe:
+        return max(CHRONO_MIN, min(CHRONO_MAX, fixe))
+    niveau = str(r.get("niveau") or "cm1")
+    t = float(CHRONO_BASE.get(niveau, CHRONO_MAX))
+    choix = list(choix if choix is not None else q.get("choix") or [])
+    if q.get("groupe") == "tables":
+        t *= 0.5
+    else:
+        lu = len(str(q.get("texte") or "")) + sum(len(str(c)) for c in choix)
+        t += min(10.0, max(0, lu - 40) / 15)
+        if not choix:
+            t += 4  # taper la réponse
+        if q.get("image"):
+            t += 5
+        nq = str(q.get("niveau") or "")
+        if nq in NIVEAUX and niveau in NIVEAUX:
+            t -= min(4, 2 * max(0, NIVEAUX.index(niveau) - NIVEAUX.index(nq)))
+    return int(round(max(CHRONO_MIN, min(CHRONO_MAX, t))))
+
+
+def _tirer(store, personne: str, serie: dict[str, Any], maintenant: float, lecture: int = 0) -> dict[str, Any]:
     pool = reserve(store, personne)
     tables = [q for q in pool if q["groupe"] == "tables"]
     autres = [q for q in pool if q["groupe"] != "tables"]
@@ -447,6 +488,8 @@ def _tirer(store, personne: str, serie: dict[str, Any], maintenant: float) -> di
     serie["question"] = {"jeton": secrets.token_urlsafe(12), "id": q["id"], "texte": q["texte"], "attendu": q["reponses"],
                          "pose": maintenant, "choix": choix, "image": q["image"], "theme": q["theme"],
                           "niveau": q.get("niveau") or "", "groupe": q["groupe"], "explication": q.get("explication") or ""}
+    serie["question"]["limite"] = limite(reglage(store, personne), serie["question"], choix)
+    serie["question"]["lecture"] = int(lecture) if serie["question"]["limite"] else 0
     return serie["question"]
 
 
@@ -462,6 +505,10 @@ def public(serie: dict[str, Any] | None, objectif: int) -> dict[str, Any] | None
             vue["choix"] = list(q["choix"])
         if q.get("theme"):
             vue["theme"] = q["theme"]
+        if q.get("limite"):
+            # 2.5.12.67 : le compte à rebours de l'appareil part après « lecture » s (la correction d'avant à lire).
+            vue["limite"] = int(q["limite"])
+            vue["lecture"] = int(q.get("lecture") or 0)
         if q.get("image") and (donnees_image := image(q["image"])):
             vue["image"] = donnees_image
             vue["image_type"] = "jpg" if q["image"].endswith(".jpg") else "png"
@@ -477,6 +524,8 @@ def commencer(store, personne: str, maintenant: float, jour: str, possible: str 
     s = _suivi(store, personne, jour)
     serie = s.get("serie")
     if serie and serie.get("question"):
+        # 2.5.12.67 : une série reprise (écran rouvert) redonne tout son temps à la question en cours.
+        serie["question"]["pose"], serie["question"]["lecture"] = maintenant, 0
         return serie
     s.pop("pause", None)  # 2.5.12.50 : plus de pause après des erreurs (une pause d'avant est levée)
     if reste(store, personne, jour) <= 0:
@@ -504,7 +553,10 @@ def repondre(store, personne: str, jeton: str, reponse: Any, maintenant: float, 
     if ecoule < DELAI_MIN:
         raise Refus("trop_vite")
     attendu = list(q.get("attendu") or [])
-    if ecoule > DELAI_MAX:
+    lim = int(q.get("limite") or 0)
+    # 2.5.12.67 : hors temps (ou réponse vide envoyée par l'appareil à la fin du compte à rebours) = fausse.
+    hors_temps = bool(lim) and (ecoule > lim + int(q.get("lecture") or 0) + CHRONO_MARGE or not str(reponse or "").strip())
+    if ecoule > DELAI_MAX or hors_temps:
         juste = False
     else:
         juste = normaliser(reponse) in {normaliser(a) for a in attendu}
@@ -527,9 +579,9 @@ def repondre(store, personne: str, jeton: str, reponse: Any, maintenant: float, 
         if fin == "gagne":
             s["gagnees"] = int(s.get("gagnees") or 0) + 1
     else:
-        _tirer(store, personne, serie, maintenant)
+        _tirer(store, personne, serie, maintenant, 0 if juste else LECTURE_APRES_ERREUR)
     return {"juste": juste, "attendu": attendu[0] if attendu else "", "explication": q.get("explication") or "",
-            "expiree": ecoule > DELAI_MAX,
+            "expiree": ecoule > DELAI_MAX, "hors_temps": hors_temps,
             "fin": fin, "serie": serie if not fin else {"bonnes": serie["bonnes"], "erreurs": serie["erreurs"]}}
 
 

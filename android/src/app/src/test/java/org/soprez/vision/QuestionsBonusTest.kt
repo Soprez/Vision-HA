@@ -103,4 +103,19 @@ class QuestionsBonusTest {
         val b = QuestionsBonus.lire(JSONObject().put("mode", "par_bonne").put("minutes", 1).put("possible", true).put("reouverture", 1_766_321_400.0))!!
         assertEquals(1_766_321_400L, b.reouverture)
     }
+
+    @Test
+    fun temps_limite_et_compte_a_rebours() {
+        // 1.108.0 : « limite » et « lecture » viennent de Home Assistant ; le compte à rebours part après la lecture.
+        val s = QuestionsBonus.serie(JSONObject().put("question", JSONObject().put("jeton", "j").put("texte", "6 × 7")
+            .put("limite", 15).put("lecture", 6)))!!
+        assertEquals(15, s.question!!.limite)
+        assertEquals(6, s.question!!.lecture)
+        assertEquals(15.0, QuestionsBonus.reste(15, 6, 5_000), 0.001)
+        assertEquals(10.0, QuestionsBonus.reste(15, 6, 11_000), 0.001)
+        assertEquals(0.0, QuestionsBonus.reste(15, 6, 60_000), 0.001)
+        assertEquals(0.0, QuestionsBonus.reste(0, 0, 1_000), 0.001)
+        val sans = QuestionsBonus.serie(JSONObject().put("question", JSONObject().put("jeton", "j").put("texte", "6 × 7")))!!
+        assertEquals(0, sans.question!!.limite)
+    }
 }

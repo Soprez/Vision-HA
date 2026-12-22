@@ -1078,6 +1078,8 @@
   "qz.admin_mode": "Modalità sconosciuta.",
   "qz.admin_objectif": "Il numero di risposte giuste va da 1 a 50.",
   "qz.admin_minutes": "Minuti guadagnati da 1 a 240, massimo giornaliero da 1 a 720 e almeno uguale.",
+  "qz.admin_chrono": "Il tempo per domanda va da 10 a 30 s (oppure automatico, o senza limite).",
+  "qz.temps_ecoule": "Tempo scaduto: la risposta era {reponse}.",
   "qz.admin_question": "La domanda è vuota.",
   "qz.admin_reponses": "Indica almeno una risposta accettata.",
   "qz.admin_cible": "Scegli almeno un livello o una persona.",
