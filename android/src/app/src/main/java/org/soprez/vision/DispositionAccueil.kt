@@ -53,8 +53,35 @@ object DispositionAccueil {
 
     // ------------------------------------------------------------------ télé
 
-    fun disposTele(ctx: Context): String = lire(ctx, "tele_disposition", TELE_RANGEES, listOf(TELE_RANGEES, TELE_VERTICAL))
+    // 1.109.0 (l'auteur : « sur l'autre télé, je peux pas redimensionner ni positionner mes widgets ») : la grille
+    // (déplacer, redimensionner, colonnes, formes, caméras) n'existe qu'en « Vertical » ; une télé qui n'avait jamais choisi
+    // restait en « Rangées ». « Vertical » devient la disposition par défaut ; « Rangées » reste au choix dans les réglages.
+    fun disposTele(ctx: Context): String = lire(ctx, "tele_disposition", TELE_VERTICAL, listOf(TELE_RANGEES, TELE_VERTICAL))
     fun poserDisposTele(ctx: Context, v: String) = ecrire(ctx, "tele_disposition", v)
+
+    /**
+     * 1.109.0 : une télé qui n'a jamais choisi sa disposition passe une fois en « Vertical » en gardant ses widgets : ceux de
+     * la rangée du haut ([ZoneHaut]) puis ceux posés sur l'accueil (Vision, et Home Assistant à une entité) vont dans la zone
+     * de côté, qui est activée. Une zone déjà composée n'est pas touchée.
+     */
+    fun passerEnVertical(ctx: Context) {
+        if (p(ctx).contains("tele_disposition")) return
+        val zone = zonesPossibles(colonne(ctx)).first()
+        if (widgetsZone(ctx, zone).isEmpty()) {
+            val poses = Accueil.disposition(ctx).filter { it.estWidget && !WidgetsAndroid.estAndroid(it.code) }
+                .sortedWith(compareBy({ it.row }, { it.col }))
+                .mapNotNull { pl ->
+                    if (WidgetsHa.estHa(pl.code)) WidgetsHaStock.reglage(ctx, WidgetsHa.id(pl.code))?.entites?.singleOrNull()?.let { ZoneHaut.PREFIXE_HA + it }
+                    else pl.cle
+                }
+            poserWidgetsZone(ctx, zone, versVertical(ZoneHaut.widgets(ctx), poses))
+        }
+        poserZoneActivee(ctx, zone, true)
+        poserDisposTele(ctx, TELE_VERTICAL)
+    }
+
+    /** Pur (essais) : les widgets de la rangée du haut puis ceux de l'accueil, en codes de zone, sans doublon ni inconnu. */
+    fun versVertical(zoneHaut: List<String>, poses: List<String>): List<String> = nettoyerZone(zoneHaut + poses)
 
     fun colonne(ctx: Context): String = lire(ctx, "tele_colonne", COLONNE_GAUCHE, listOf(COLONNE_GAUCHE, COLONNE_CENTRE, COLONNE_DROITE))
     fun poserColonne(ctx: Context, v: String) = ecrire(ctx, "tele_colonne", v)

@@ -1218,7 +1218,7 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
         heure = null; date = null  // reposées par la disposition (zone du haut, horloge) ; sinon d'anciennes vues
         masqueApplis = false
         when {
-            tele -> if (teleVerticale()) construireTeleVertical() else construireTele()
+            tele -> { DispositionAccueil.passerEnVertical(this); if (teleVerticale()) construireTeleVertical() else construireTele() }
             Accueil.mode(this) == Accueil.MODE_ALPHA -> { indexAlpha = null; construireAlpha() }
             else -> { construireTelephone(); poserTiroir() }
         }
