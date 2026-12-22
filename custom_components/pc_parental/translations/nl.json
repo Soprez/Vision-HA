@@ -1024,6 +1024,18 @@
         "periode": {
           "name": "Periode",
           "description": "Wanneer het tijdvak geldt: altijd, buiten de vakanties of alleen in de vakanties (agenda gekozen met „Vakanties — agenda”)."
+        },
+        "fixe": {
+          "name": "Vast (vragen zonder effect)",
+          "description": "Bonusvragen verkorten dit blok niet: niets te verdienen tijdens het blok, en een met vragen verdiende opening wacht tot het einde."
+        },
+        "avance_max": {
+          "name": "Eerder open hoogstens",
+          "description": "Bonusvragen halen het einde van dit blok hoogstens zoveel minuten naar voren (0 = geen grens)."
+        },
+        "report_max": {
+          "name": "Later begin hoogstens",
+          "description": "Bonusvragen schuiven het begin van dit blok hoogstens zoveel minuten op (0 = nooit), bijvoorbeeld 's avonds langer spelen."
         }
       }
     },
@@ -1100,6 +1112,18 @@
         "periode": {
           "name": "Periode",
           "description": "Wanneer het tijdvak geldt: altijd, buiten de vakanties of alleen in de vakanties (agenda gekozen met „Vakanties — agenda”)."
+        },
+        "fixe": {
+          "name": "Vast (vragen zonder effect)",
+          "description": "Bonusvragen verkorten dit blok niet: niets te verdienen tijdens het blok, en een met vragen verdiende opening wacht tot het einde."
+        },
+        "avance_max": {
+          "name": "Eerder open hoogstens",
+          "description": "Bonusvragen halen het einde van dit blok hoogstens zoveel minuten naar voren (0 = geen grens)."
+        },
+        "report_max": {
+          "name": "Later begin hoogstens",
+          "description": "Bonusvragen schuiven het begin van dit blok hoogstens zoveel minuten op (0 = nooit), bijvoorbeeld 's avonds langer spelen."
         }
       }
     },

@@ -1108,5 +1108,8 @@
   "questions.aide_p_1": "Bei der größeren Zahl anfangen und weiterzählen.",
   "questions.aide_p_2": "Erst bis 10 ergänzen, dann den Rest dazuzählen.",
   "questions.aide_p_3": "Die Einer addieren; über 9 gibt es einen Zehner mehr.",
-  "questions.aide_p_4": "Zehner mit Zehnern, Einer mit Einern, dann beide Ergebnisse addieren."
+  "questions.aide_p_4": "Zehner mit Zehnern, Einer mit Einern, dann beide Ergebnisse addieren.",
+  "qz.invite_plus_tard": "Pause: Jede richtige Antwort gibt dir {minutes} Min. mehr für später.",
+  "qz.progres_plus_tard": "{bonnes} richtige Antworten · {total} Min. für später gewonnen",
+  "qz.avance_plus_tard": "Richtig! +{minutes} Min.: {total} Min. für später gewonnen."
 }

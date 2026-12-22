@@ -1024,6 +1024,18 @@
         "periode": {
           "name": "Periodo",
           "description": "Cuándo vale la franja: siempre, fuera de vacaciones o solo en vacaciones (calendario elegido con «Vacaciones — calendario»)."
+        },
+        "fixe": {
+          "name": "Fija (preguntas sin efecto)",
+          "description": "Las preguntas extra no acortan esta franja: nada que ganar durante ella, y una reapertura ganada con preguntas espera a su fin."
+        },
+        "avance_max": {
+          "name": "Reapertura adelantada como máximo",
+          "description": "Las preguntas extra adelantan el fin de esta franja como máximo estos minutos (0 = sin límite)."
+        },
+        "report_max": {
+          "name": "Inicio retrasado como máximo",
+          "description": "Las preguntas extra retrasan el inicio de esta franja como máximo estos minutos (0 = nunca), por ejemplo jugar más tarde por la noche."
         }
       }
     },
@@ -1100,6 +1112,18 @@
         "periode": {
           "name": "Periodo",
           "description": "Cuándo vale la franja: siempre, fuera de vacaciones o solo en vacaciones (calendario elegido con «Vacaciones — calendario»)."
+        },
+        "fixe": {
+          "name": "Fija (preguntas sin efecto)",
+          "description": "Las preguntas extra no acortan esta franja: nada que ganar durante ella, y una reapertura ganada con preguntas espera a su fin."
+        },
+        "avance_max": {
+          "name": "Reapertura adelantada como máximo",
+          "description": "Las preguntas extra adelantan el fin de esta franja como máximo estos minutos (0 = sin límite)."
+        },
+        "report_max": {
+          "name": "Inicio retrasado como máximo",
+          "description": "Las preguntas extra retrasan el inicio de esta franja como máximo estos minutos (0 = nunca), por ejemplo jugar más tarde por la noche."
         }
       }
     },

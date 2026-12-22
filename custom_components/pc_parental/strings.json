@@ -1024,6 +1024,18 @@
         "periode": {
           "name": "Period",
           "description": "When the schedule applies: always, outside holidays, or during holidays only (calendar set with “Holidays — calendar”)."
+        },
+        "fixe": {
+          "name": "Fixed (questions have no effect)",
+          "description": "Bonus questions cannot shorten this block: no time earned during it, and a reopening won by the questions waits for its end."
+        },
+        "avance_max": {
+          "name": "Earlier reopening at most",
+          "description": "Bonus questions can bring forward the end of this block by at most this many minutes (0 = no limit)."
+        },
+        "report_max": {
+          "name": "Later start at most",
+          "description": "Bonus questions can push back the start of this block by at most this many minutes (0 = never), e.g. play later in the evening."
         }
       }
     },
@@ -1100,6 +1112,18 @@
         "periode": {
           "name": "Period",
           "description": "When the schedule applies: always, outside holidays, or during holidays only (calendar set with “Holidays — calendar”)."
+        },
+        "fixe": {
+          "name": "Fixed (questions have no effect)",
+          "description": "Bonus questions cannot shorten this block: no time earned during it, and a reopening won by the questions waits for its end."
+        },
+        "avance_max": {
+          "name": "Earlier reopening at most",
+          "description": "Bonus questions can bring forward the end of this block by at most this many minutes (0 = no limit)."
+        },
+        "report_max": {
+          "name": "Later start at most",
+          "description": "Bonus questions can push back the start of this block by at most this many minutes (0 = never), e.g. play later in the evening."
         }
       }
     },

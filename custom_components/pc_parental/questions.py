@@ -854,10 +854,17 @@ def solder(store, personne: str) -> None:
 # ------------------------------------------------------------------ appareils
 
 
+def _fixe(store, pc: dict[str, Any], moment: datetime) -> bool:
+    f = getattr(store, "fixe_en_cours", None)
+    return bool(f and f(pc, moment))
+
+
 def fin_coupure(store, pc: dict[str, Any], moment: datetime, maintenant: float) -> float | None:
     """L'heure (horodatage) à laquelle cet appareil fermé rouvrira : None s'il est ouvert ou si on ne la connaît pas."""
     from .const import MODE_LOCKED
 
+    if _fixe(store, pc, moment):
+        return None  # 2.5.12.83 : plage « fixe », les questions ne la raccourcissent pas
     o = pc.get("override") or {}
     fin = float(o.get("until") or 0)
     if o.get("mode") == MODE_LOCKED and (not fin or fin > maintenant):
@@ -891,7 +898,8 @@ def possible(store, appareils: list[dict[str, Any]], mode: str, minutes: int,
 
     if mode == "par_bonne":
         # Toute coupure dont on connaît la fin, aussi loin soit-elle.
-        cibles = [pc for pc in appareils if fin_coupure(store, pc, moment, maintenant)]
+        # 2.5.12.83 : pendant une plage « fixe », on répond aussi ; l'avance attend la suite (soirée prolongée).
+        cibles = [pc for pc in appareils if fin_coupure(store, pc, moment, maintenant) or _fixe(store, pc, moment)]
         return (None, cibles) if cibles else ("hors_creneau_par_bonne", [])
     if mode != "avance":
         if any(ferme_a_la_main(pc) is not None for pc in appareils):

@@ -1024,6 +1024,18 @@
         "periode": {
           "name": "Periodo",
           "description": "Quando vale la fascia: sempre, fuori dalle vacanze o solo in vacanza (calendario scelto con «Vacanze — calendario»)."
+        },
+        "fixe": {
+          "name": "Fissa (domande senza effetto)",
+          "description": "Le domande bonus non accorciano questa fascia: niente da guadagnare durante, e una riapertura vinta con le domande aspetta la sua fine."
+        },
+        "avance_max": {
+          "name": "Riapertura anticipata al massimo",
+          "description": "Le domande bonus anticipano la fine di questa fascia al massimo di questi minuti (0 = senza limite)."
+        },
+        "report_max": {
+          "name": "Inizio posticipato al massimo",
+          "description": "Le domande bonus posticipano l'inizio di questa fascia al massimo di questi minuti (0 = mai), per esempio giocare più tardi la sera."
         }
       }
     },
@@ -1100,6 +1112,18 @@
         "periode": {
           "name": "Periodo",
           "description": "Quando vale la fascia: sempre, fuori dalle vacanze o solo in vacanza (calendario scelto con «Vacanze — calendario»)."
+        },
+        "fixe": {
+          "name": "Fissa (domande senza effetto)",
+          "description": "Le domande bonus non accorciano questa fascia: niente da guadagnare durante, e una riapertura vinta con le domande aspetta la sua fine."
+        },
+        "avance_max": {
+          "name": "Riapertura anticipata al massimo",
+          "description": "Le domande bonus anticipano la fine di questa fascia al massimo di questi minuti (0 = senza limite)."
+        },
+        "report_max": {
+          "name": "Inizio posticipato al massimo",
+          "description": "Le domande bonus posticipano l'inizio di questa fascia al massimo di questi minuti (0 = mai), per esempio giocare più tardi la sera."
         }
       }
     },

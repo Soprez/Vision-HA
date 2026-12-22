@@ -1108,5 +1108,8 @@
   "questions.aide_p_1": "Start from the bigger number and count on.",
   "questions.aide_p_2": "First make 10, then add what is left.",
   "questions.aide_p_3": "Add the ones; if that goes past 9, you get one more ten.",
-  "questions.aide_p_4": "Tens with tens, ones with ones, then add the two results."
+  "questions.aide_p_4": "Tens with tens, ones with ones, then add the two results.",
+  "qz.invite_plus_tard": "Break: each correct answer gives you {minutes} more min for later.",
+  "qz.progres_plus_tard": "{bonnes} correct answers · {total} min earned for later",
+  "qz.avance_plus_tard": "Correct! +{minutes} min: {total} min earned for later."
 }

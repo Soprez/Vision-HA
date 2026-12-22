@@ -1024,6 +1024,18 @@
         "periode": {
           "name": "Zeitraum",
           "description": "Wann das Zeitfenster gilt: immer, außerhalb der Ferien oder nur in den Ferien (Kalender über „Ferien — Kalender“)."
+        },
+        "fixe": {
+          "name": "Fest (Fragen ohne Wirkung)",
+          "description": "Bonusfragen verkürzen diesen Zeitraum nicht: währenddessen nichts zu gewinnen, eine durch Fragen gewonnene Öffnung wartet bis zu seinem Ende."
+        },
+        "avance_max": {
+          "name": "Frühere Öffnung höchstens",
+          "description": "Bonusfragen ziehen das Ende dieses Zeitraums um höchstens so viele Minuten vor (0 = ohne Grenze)."
+        },
+        "report_max": {
+          "name": "Späterer Beginn höchstens",
+          "description": "Bonusfragen schieben den Beginn dieses Zeitraums um höchstens so viele Minuten hinaus (0 = nie), z. B. abends länger spielen."
         }
       }
     },
@@ -1100,6 +1112,18 @@
         "periode": {
           "name": "Zeitraum",
           "description": "Wann das Zeitfenster gilt: immer, außerhalb der Ferien oder nur in den Ferien (Kalender über „Ferien — Kalender“)."
+        },
+        "fixe": {
+          "name": "Fest (Fragen ohne Wirkung)",
+          "description": "Bonusfragen verkürzen diesen Zeitraum nicht: währenddessen nichts zu gewinnen, eine durch Fragen gewonnene Öffnung wartet bis zu seinem Ende."
+        },
+        "avance_max": {
+          "name": "Frühere Öffnung höchstens",
+          "description": "Bonusfragen ziehen das Ende dieses Zeitraums um höchstens so viele Minuten vor (0 = ohne Grenze)."
+        },
+        "report_max": {
+          "name": "Späterer Beginn höchstens",
+          "description": "Bonusfragen schieben den Beginn dieses Zeitraums um höchstens so viele Minuten hinaus (0 = nie), z. B. abends länger spielen."
         }
       }
     },

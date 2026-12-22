@@ -101,6 +101,13 @@ def normalise_rule(rule: dict[str, Any]) -> dict[str, Any]:
         # Le planning est celui de la personne ; une plage peut épargner certains de ses appareils.
         "sauf": list(dict.fromkeys(str(i) for i in (rule.get("sauf") or []) if str(i).strip())),
         "periode": periode,
+        # 2.5.12.83 (l'auteur : « une coupure, au minimum, de 18 h à 20 h ») : une plage « fixe » ne se raccourcit
+        # pas avec les questions bonus (ni avance gagnée, ni réouverture par les questions pendant la plage).
+        "fixe": bool(rule.get("fixe", False)),
+        # 2.5.12.83 : les questions avancent la fin de cette plage d'au plus N minutes (0 = sans borne), et peuvent
+        # repousser son début d'au plus N minutes (0 = jamais) : « rouvrir à 13 h au plus tôt », « jouer jusqu'à 1 h 30 ».
+        "avance_max": max(0, int(rule.get("avance_max") or 0)),
+        "report_max": max(0, int(rule.get("report_max") or 0)),
     }
 
 
@@ -198,6 +205,32 @@ def is_locked(rules: Iterable[dict[str, Any]], moment: datetime) -> bool:
         rule_covers(rule, moment)
         for rule in _actives(de_portee(rules, PORTEE_SESSION))
     )
+
+
+def fixe_en_cours(rules: Iterable[dict[str, Any]], moment: datetime) -> bool:
+    """2.5.12.83 : une plage de session « fixe » (que les questions ne raccourcissent pas) couvre-t-elle cet instant ?"""
+    return any(r["fixe"] and rule_covers(r, moment) for r in _actives(de_portee(rules, PORTEE_SESSION)))
+
+
+def avance_max(rules: Iterable[dict[str, Any]], moment: datetime) -> int:
+    """2.5.12.83 : l'avance la plus courte permise par les plages de session qui ferment maintenant (0 = sans borne)."""
+    bornes = [r["avance_max"] for r in _actives(de_portee(rules, PORTEE_SESSION))
+              if r["avance_max"] and rule_covers(r, moment)]
+    return min(bornes) if bornes else 0
+
+
+def report_en_cours(rules: Iterable[dict[str, Any]], moment: datetime) -> tuple[datetime, int] | None:
+    """2.5.12.83 : une plage de session « à report » qui vient de commencer : (son début, report permis en minutes)."""
+    for r in _actives(de_portee(rules, PORTEE_SESSION)):
+        if not r["report_max"] or not rule_covers(r, moment):
+            continue
+        jour = moment.date()
+        debut = datetime.combine(jour, datetime.min.time()) + timedelta(seconds=r["start"])
+        if debut > moment:
+            debut -= timedelta(days=1)
+        if moment - debut < timedelta(minutes=r["report_max"]):
+            return debut, r["report_max"]
+    return None
 
 
 def plage_en_cours(rules: Iterable[dict[str, Any]], moment: datetime) -> dict[str, Any] | None:

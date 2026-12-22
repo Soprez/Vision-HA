@@ -1024,6 +1024,18 @@
         "periode": {
           "name": "Période",
           "description": "Quand la plage vaut : toujours, hors vacances, ou pendant les vacances seulement (calendrier choisi par « Vacances — calendrier »)."
+        },
+        "fixe": {
+          "name": "Fixe (questions sans effet)",
+          "description": "Les questions bonus ne raccourcissent pas cette plage : rien à gagner pendant, et une réouverture gagnée par les questions attend sa fin."
+        },
+        "avance_max": {
+          "name": "Réouverture avancée au plus",
+          "description": "Les questions bonus avancent la fin de cette plage d'au plus ces minutes (0 = sans limite)."
+        },
+        "report_max": {
+          "name": "Début repoussé au plus",
+          "description": "Les questions bonus repoussent le début de cette plage d'au plus ces minutes (0 = jamais), par exemple jouer plus tard le soir."
         }
       }
     },
@@ -1100,6 +1112,18 @@
         "periode": {
           "name": "Période",
           "description": "Quand la plage vaut : toujours, hors vacances, ou pendant les vacances seulement (calendrier choisi par « Vacances — calendrier »)."
+        },
+        "fixe": {
+          "name": "Fixe (questions sans effet)",
+          "description": "Les questions bonus ne raccourcissent pas cette plage : rien à gagner pendant, et une réouverture gagnée par les questions attend sa fin."
+        },
+        "avance_max": {
+          "name": "Réouverture avancée au plus",
+          "description": "Les questions bonus avancent la fin de cette plage d'au plus ces minutes (0 = sans limite)."
+        },
+        "report_max": {
+          "name": "Début repoussé au plus",
+          "description": "Les questions bonus repoussent le début de cette plage d'au plus ces minutes (0 = jamais), par exemple jouer plus tard le soir."
         }
       }
     },

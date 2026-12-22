@@ -1108,5 +1108,8 @@
   "questions.aide_p_1": "On part du plus grand nombre et on avance en comptant.",
   "questions.aide_p_2": "On complète d'abord jusqu'à 10, puis on ajoute ce qui reste.",
   "questions.aide_p_3": "On ajoute les unités ; si cela dépasse 9, on gagne une dizaine.",
-  "questions.aide_p_4": "Dizaines avec dizaines, unités avec unités, puis on ajoute les deux résultats."
+  "questions.aide_p_4": "Dizaines avec dizaines, unités avec unités, puis on ajoute les deux résultats.",
+  "qz.invite_plus_tard": "Pause : chaque bonne réponse te donne {minutes} min de plus pour plus tard.",
+  "qz.progres_plus_tard": "{bonnes} bonnes réponses · {total} min gagnées pour plus tard",
+  "qz.avance_plus_tard": "Juste ! +{minutes} min : {total} min gagnées pour plus tard."
 }

@@ -4891,6 +4891,24 @@ class PcStore:
             return None
         return next_change(self.regles_pour(pc), moment)
 
+    def avance_max(self, pc: dict[str, Any], moment: datetime) -> int:
+        """2.5.12.83 : l'avance par les questions permise sur la coupure en cours (minutes, 0 = sans borne)."""
+        from .planner import avance_max
+
+        return avance_max(self.regles_pour(pc), moment) if pc.get("enabled", True) else 0
+
+    def report_en_cours(self, pc: dict[str, Any], moment: datetime):
+        """2.5.12.83 : (début, minutes) d'une plage que les questions peuvent repousser, si elle vient de commencer."""
+        from .planner import report_en_cours
+
+        return report_en_cours(self.regles_pour(pc), moment) if pc.get("enabled", True) else None
+
+    def fixe_en_cours(self, pc: dict[str, Any], moment: datetime) -> bool:
+        """2.5.12.83 : une plage « fixe » ferme l'appareil maintenant (les questions bonus n'y peuvent rien)."""
+        from .planner import fixe_en_cours
+
+        return bool(pc.get("enabled", True)) and fixe_en_cours(self.regles_pour(pc), moment)
+
     def evaluate(self, pc: dict[str, Any]) -> dict[str, Any]:
         """État complet d'un PC à cet instant."""
         moment = dt_util.now().replace(tzinfo=None)
@@ -4903,7 +4921,10 @@ class PcStore:
             if fin and fin <= maintenant:
                 override = None
                 pc["override"] = None
-        if override:
+        if override and override.get("mode") != MODE_LOCKED and override.get("questions") and self.fixe_en_cours(pc, moment):
+            # 2.5.12.83 : une réouverture gagnée par les questions ne passe pas une plage « fixe » ; elle revaut après.
+            ferme, source = True, SOURCE_PLANNING
+        elif override:
             ferme = override.get("mode") == MODE_LOCKED
             source = SOURCE_OVERRIDE
         else:

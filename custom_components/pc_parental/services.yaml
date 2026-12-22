@@ -160,6 +160,16 @@ add_schedule:
           - hors_vacances
           - vacances
           translation_key: periode
+    fixe:
+      default: false
+      selector:
+        boolean: null
+    avance_max:
+      selector:
+        number: {min: 0, max: 1440, mode: box, unit_of_measurement: min}
+    report_max:
+      selector:
+        number: {min: 0, max: 1440, mode: box, unit_of_measurement: min}
 remove_schedule:
   fields:
     pc:
@@ -243,6 +253,15 @@ update_schedule:
           - hors_vacances
           - vacances
           translation_key: periode
+    fixe:
+      selector:
+        boolean: null
+    avance_max:
+      selector:
+        number: {min: 0, max: 1440, mode: box, unit_of_measurement: min}
+    report_max:
+      selector:
+        number: {min: 0, max: 1440, mode: box, unit_of_measurement: min}
 set_apps:
   fields:
     pc:

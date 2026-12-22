@@ -1108,5 +1108,8 @@
   "questions.aide_p_1": "Begin bij het grootste getal en tel verder.",
   "questions.aide_p_2": "Maak eerst 10 vol, tel dan de rest erbij.",
   "questions.aide_p_3": "Tel de eenheden op; boven 9 komt er een tiental bij.",
-  "questions.aide_p_4": "Tientallen bij tientallen, eenheden bij eenheden, tel dan beide uitkomsten op."
+  "questions.aide_p_4": "Tientallen bij tientallen, eenheden bij eenheden, tel dan beide uitkomsten op.",
+  "qz.invite_plus_tard": "Pauze: elk goed antwoord geeft je {minutes} min extra voor later.",
+  "qz.progres_plus_tard": "{bonnes} goede antwoorden · {total} min verdiend voor later",
+  "qz.avance_plus_tard": "Goed! +{minutes} min: {total} min verdiend voor later."
 }

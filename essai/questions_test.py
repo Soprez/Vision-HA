@@ -820,3 +820,81 @@ def test_tirage_adaptatif_suit_les_points_faibles():
     assert maths(True) > 1.8 * maths(False)
     # Hors de la fenêtre de 14 jours, les vieilles erreurs ne comptent plus.
     assert qz.facteurs_adaptatifs(store, "person.demandeur_1", "2027-01-10") == {}
+
+
+def test_pause_fixe_midi_borne_et_soiree_prolongee(monkeypatch):
+    """2.5.12.83 (l'auteur) : pause fixe de 18 h à 21 h (on y répond, le temps sert plus tard), réouverture de midi
+    au plus 1 h avant 14 h, et la nuit (minuit) repoussée d'au plus 1 h 30 par les bonnes réponses."""
+    from custom_components.pc_parental import planner, questions as qz, questions_http as qh
+
+    tous = [True] * 7
+    regles = [
+        {"id": 1, "name": "Matin", "start": 0, "end": 14 * 3600, "weekdays": tous, "portee": "session",
+         "avance_max": 60, "report_max": 90},
+        {"id": 2, "name": "Pause", "start": 18 * 3600, "end": 21 * 3600, "weekdays": tous, "portee": "session",
+         "fixe": True},
+    ]
+    horloge = {"t": datetime(2026, 12, 23, 19, 0)}
+    base = 1_800_000_000.0
+
+    def ts(m):
+        return base + (m - datetime(2026, 12, 23)).total_seconds()
+
+    class Magasin:
+        def __init__(self):
+            self.pcs = {"a": {"id": "a", "person": "person.demandeur_1", "override": None}}
+
+        def planning_locked(self, pc, m):
+            return planner.is_locked(regles, m)
+
+        def next_change(self, pc, m):
+            return planner.next_change(regles, m)
+
+        def fixe_en_cours(self, pc, m):
+            return planner.fixe_en_cours(regles, m)
+
+        def avance_max(self, pc, m):
+            return planner.avance_max(regles, m)
+
+        def report_en_cours(self, pc, m):
+            return planner.report_en_cours(regles, m)
+
+        def ajouter_temps(self, pc, minutes):
+            fin = ts(horloge["t"]) + float(minutes) * 60
+            pc["override"] = {"mode": "unlocked", "until": fin}
+            return fin
+
+    monkeypatch.setattr(qz, "maintenant", lambda: ts(horloge["t"]))
+    monkeypatch.setattr(qh.dt_util, "now", lambda: horloge["t"])
+    store = Magasin()
+    qz.regler(store, "person.demandeur_1", "3e", "par_bonne", minutes=1, plafond=240)
+    pc = store.pcs["a"]
+    moment = horloge["t"]
+    # Pendant la pause fixe : on peut répondre, mais rien ne raccourcit la pause.
+    assert qz.fin_coupure(store, pc, moment, ts(moment)) is None
+    assert qz.possible(store, [pc], "par_bonne", 1, moment, ts(moment)) == (None, [pc])
+    for _ in range(100):
+        qz.crediter(store, "person.demandeur_1", JOUR, 0)
+    assert qh._rouvrir(store, "person.demandeur_1") == (0.0, [])
+    assert qz.credit(store, "person.demandeur_1") == 100  # gardée pour la nuit
+    # 21 h : la pause finit, l'avance attend minuit.
+    horloge["t"] = datetime(2026, 12, 23, 22, 0)
+    assert qh._rouvrir(store, "person.demandeur_1") == (0.0, [])
+    assert qz.credit(store, "person.demandeur_1") == 100
+    # Minuit : la nuit commence 1 h 30 plus tard au plus (100 min gagnées, 90 permises).
+    horloge["t"] = datetime(2026, 12, 24, 0, 0, 20)
+    fin, rouverts = qh._rouvrir(store, "person.demandeur_1")
+    assert rouverts == ["a"] and fin == ts(datetime(2026, 12, 24, 1, 30))
+    assert qz.credit(store, "person.demandeur_1") == 0  # consommée
+    # Midi : 75 bonnes réponses, la réouverture ne passe pas avant 13 h.
+    pc["override"] = None
+    horloge["t"] = datetime(2026, 12, 24, 12, 50)
+    for _ in range(75):
+        qz.crediter(store, "person.demandeur_1", "2026-12-24", 0)
+    assert qh._rouvrir(store, "person.demandeur_1") == (0.0, [])
+    horloge["t"] = datetime(2026, 12, 24, 13, 0, 5)
+    fin, rouverts = qh._rouvrir(store, "person.demandeur_1")
+    assert rouverts == ["a"] and abs(fin - ts(datetime(2026, 12, 24, 14, 0))) < 60
+    # Une réouverture gagnée par les questions ne passe pas la pause fixe.
+    assert planner.fixe_en_cours(regles, datetime(2026, 12, 24, 18, 30))
+    assert not planner.fixe_en_cours(regles, datetime(2026, 12, 24, 21, 0))

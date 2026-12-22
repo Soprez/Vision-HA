@@ -125,6 +125,9 @@ SCHEMA_ADD = PC.extend(
         vol.Optional("sauf"): vol.All(cv.ensure_list, [cv.string]),
         vol.Optional("couleur"): vol.Any("", vol.Match(r"^#[0-9a-fA-F]{6}$")),
         vol.Optional("periode", default="toujours"): vol.In(["toujours", "hors_vacances", "vacances"]),
+        vol.Optional("fixe", default=False): cv.boolean,
+        vol.Optional("avance_max", default=0): vol.All(vol.Coerce(int), vol.Range(min=0, max=1440)),
+        vol.Optional("report_max", default=0): vol.All(vol.Coerce(int), vol.Range(min=0, max=1440)),
     }
 )
 SCHEMA_REMOVE = PC.extend(
@@ -144,6 +147,9 @@ SCHEMA_UPDATE = PC.extend(
         vol.Optional("sauf"): vol.All(cv.ensure_list, [cv.string]),
         vol.Optional("couleur"): vol.Any("", vol.Match(r"^#[0-9a-fA-F]{6}$")),
         vol.Optional("periode"): vol.In(["toujours", "hors_vacances", "vacances"]),
+        vol.Optional("fixe"): cv.boolean,
+        vol.Optional("avance_max"): vol.All(vol.Coerce(int), vol.Range(min=0, max=1440)),
+        vol.Optional("report_max"): vol.All(vol.Coerce(int), vol.Range(min=0, max=1440)),
     }
 )
 SCHEMA_LISTE = PC.extend(
@@ -781,6 +787,9 @@ def _async_register_services(hass: HomeAssistant) -> None:
                     coord.store.update_rule(pc["id"], nouvelle["id"], sauf=_epargnes(coord, pc, data["sauf"]))
                 if data.get("periode", "toujours") != "toujours":
                     coord.store.update_rule(pc["id"], nouvelle["id"], periode=data["periode"])
+                for champ in ("fixe", "avance_max", "report_max"):
+                    if data.get(champ):
+                        coord.store.update_rule(pc["id"], nouvelle["id"], **{champ: data[champ]})
             elif service == SERVICE_REMOVE_SCHEDULE:
                 pc = _pc(coord, data["pc"])
                 if data.get("id") is not None:
@@ -820,6 +829,11 @@ def _async_register_services(hass: HomeAssistant) -> None:
                     champs["sauf"] = _epargnes(coord, pc, data["sauf"])
                 if "periode" in data:
                     champs["periode"] = data["periode"]
+                if "fixe" in data:
+                    champs["fixe"] = bool(data["fixe"])
+                for champ in ("avance_max", "report_max"):
+                    if champ in data:
+                        champs[champ] = int(data[champ])
                 if champs:
                     coord.store.update_rule(pc["id"], int(data["id"]), **champs)
                 if "couleur" in data:

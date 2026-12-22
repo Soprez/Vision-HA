@@ -97,6 +97,17 @@ def _fin_par_bonne(store, cibles: list[dict[str, Any]], pc: dict[str, Any] | Non
     return min(fins) if fins else 0.0
 
 
+def _vise(store, personne: str, cibles: list[dict[str, Any]], pc: dict[str, Any] | None = None) -> float:
+    """La réouverture visée (fin moins l'avance, bornée par la plage en cours) ; 0 pendant une plage « fixe »."""
+    fin_ref = _fin_par_bonne(store, cibles, pc)
+    if not fin_ref:
+        return 0.0
+    avance = qz.credit(store, personne)
+    cible = pc if pc is not None and qz.fin_coupure(store, pc, dt_util.now().replace(tzinfo=None), qz.maintenant()) else (cibles[0] if cibles else None)
+    borne = store.avance_max(cible, dt_util.now().replace(tzinfo=None)) if cible is not None and hasattr(store, "avance_max") else 0
+    return fin_ref - (min(avance, borne) if borne else avance) * 60
+
+
 def _rouvrir(store, personne: str) -> tuple[float, list[str]]:
     """2.5.12.70 : rouvre chaque appareil fermé de la personne dont la fin, moins l'avance gagnée, est passée.
 
@@ -108,18 +119,38 @@ def _rouvrir(store, personne: str) -> tuple[float, list[str]]:
         return 0.0, []
     maintenant = qz.maintenant()
     moment = dt_util.now().replace(tzinfo=None)
-    fin, rouverts, restants = 0.0, [], 0
+    fin, rouverts, restants, reporte = 0.0, [], 0, False
     for pc in _appareils(store, personne):
+        if store.fixe_en_cours(pc, moment):
+            restants += 1  # 2.5.12.83 : plage « fixe » en cours, l'avance attend sa fin
+            continue
+        # 2.5.12.83 : une plage « à report » qui commence (la nuit) : l'avance repousse son début (jouer plus tard).
+        rep = store.report_en_cours(pc, moment)
+        o = pc.get("override") or {}
+        if rep and not o.get("mode"):
+            debut, permis = rep
+            jusqua = maintenant + ((debut - moment).total_seconds() + min(avance, permis) * 60)
+            if jusqua > maintenant + 30:
+                fin = max(fin, store.ajouter_temps(pc, (jusqua - maintenant) / 60))
+                pc["override"]["questions"] = jusqua
+                rouverts.append(str(pc.get("id") or ""))
+                reporte = True
+            continue
         f = qz.fin_coupure(store, pc, moment, maintenant)
         if not f:
             continue
-        if f - avance * 60 <= maintenant:
+        # 2.5.12.83 : une plage peut borner l'avance (rouvrir à 13 h au plus tôt pour une fin à 14 h).
+        borne = store.avance_max(pc, moment)
+        utile = min(avance, borne) if borne else avance
+        if f - utile * 60 <= maintenant:
             fin = max(fin, store.ajouter_temps(pc, max(1, math.ceil((f - maintenant) / 60))))
             pc["override"]["questions"] = f
             rouverts.append(str(pc.get("id") or ""))
         else:
             restants += 1
-    if not restants:
+    # L'avance est consommée par une réouverture (ou un report) ; sinon elle attend la coupure suivante (au plus un
+    # jour, voir questions.CREDIT_DUREE) : gagnée pendant la pause du soir, elle sert la nuit.
+    if rouverts and not restants:
         qz.solder(store, personne)
     return fin, rouverts
 
@@ -159,7 +190,7 @@ async def avancer(hass: HomeAssistant, coord, personne: str, pc: dict[str, Any] 
         return {"raison": "plafond"}
     fin_ref = _fin_par_bonne(store, cibles, pc)
     avance = qz.crediter(store, personne, _jour(), fin_ref)
-    reouverture = fin_ref - avance * 60
+    reouverture = _vise(store, personne, cibles, pc)
     sortie: dict[str, Any] = {"avance": avance, "reouverture": reouverture, "minutes": 0, "fin": 0.0}
     fin, rouverts = _rouvrir(store, personne)
     if rouverts:
@@ -202,8 +233,8 @@ def pour_releve(store, pc: dict[str, Any]) -> dict[str, Any] | None:
     bloc = {"mode": r["mode"], "objectif": r["objectif"], "minutes": r["minutes"], "reste": reste,
             "possible": raison is None and reste > 0, "raison": raison or ("plafond" if reste <= 0 else "")}
     if r["mode"] == "par_bonne" and not raison:
-        fin_ref = _fin_par_bonne(store, cibles, pc)
-        bloc["reouverture"] = fin_ref - qz.credit(store, personne) * 60
+        if v := _vise(store, personne, cibles, pc):
+            bloc["reouverture"] = v
     return bloc
 
 
@@ -230,9 +261,10 @@ class PcParentalQuestionsView(HomeAssistantView):
         if not raison:
             heure = ""
             if r["mode"] == "par_bonne":
-                fin_ref = _fin_par_bonne(store, _possible(store, personne)[1], pc)
-                heure = textes.heure(fin_ref - qz.credit(store, personne) * 60, langue) if fin_ref else ""
-            invite = textes.t(f"qz.invite_{r['mode']}", langue, bonnes=r["objectif"], minutes=r["minutes"], heure=heure)
+                v = _vise(store, personne, _possible(store, personne)[1], pc)
+                heure = textes.heure(v, langue) if v else ""
+            cle = "qz.invite_plus_tard" if r["mode"] == "par_bonne" and not heure else f"qz.invite_{r['mode']}"
+            invite = textes.t(cle, langue, bonnes=r["objectif"], minutes=r["minutes"], heure=heure)
         return {"ok": True, "actif": True, "mode": r["mode"], "objectif": r["objectif"], "minutes": r["minutes"],
                 "max": r["max"], "reste": reste, "possible": raison is None, "raison": raison or "",
                 "retour": _refus(raison, langue, minutes=r["minutes"] if raison != "pause" else max(1, int((pause + 59) // 60)),
@@ -246,10 +278,13 @@ class PcParentalQuestionsView(HomeAssistantView):
             # 2.5.12.50 : plus de limite d'erreurs ; la ligne de progression vient d'ici (les appareils l'affichent).
             vue["progres"] = textes.t("qz.progres_serie", langue, bonnes=vue["bonnes"], objectif=r["objectif"])
         if vue is not None and r["mode"] == "par_bonne":
-            fin_ref = _fin_par_bonne(store, _possible(store, personne)[1], pc)
-            if fin_ref:
+            v = _vise(store, personne, _possible(store, personne)[1], pc)
+            if v:
                 vue["progres"] = textes.t("qz.progres_par_bonne", langue, bonnes=vue["bonnes"], minutes=r["minutes"],
-                                          heure=textes.heure(fin_ref - qz.credit(store, personne) * 60, langue))
+                                          heure=textes.heure(v, langue))
+            else:  # 2.5.12.83 : plage « fixe », le temps gagné sert plus tard (soirée prolongée)
+                vue["progres"] = textes.t("qz.progres_plus_tard", langue, bonnes=vue["bonnes"],
+                                          total=qz.credit(store, personne))
         return vue
 
     async def post(self, request: web.Request) -> web.Response:
@@ -328,8 +363,9 @@ class PcParentalQuestionsView(HomeAssistantView):
                 if a.get("raison"):
                     sortie["retour"] = _refus(a["raison"], langue, minutes=r["minutes"], max=r["max"])
                 else:
-                    sortie["retour"] = textes.t("qz.avance", langue, minutes=r["minutes"],
-                                                heure=textes.heure(a["reouverture"], langue))
+                    sortie["retour"] = (textes.t("qz.avance", langue, minutes=r["minutes"],
+                                                 heure=textes.heure(a["reouverture"], langue)) if a["reouverture"] > 0 else
+                                        textes.t("qz.avance_plus_tard", langue, minutes=r["minutes"], total=a["avance"]))
                 sortie["serie"] = self._serie(store, personne, res["serie"], r, langue, pc)
         else:
             sortie["serie"] = self._serie(store, personne, res["serie"], r, langue, pc)

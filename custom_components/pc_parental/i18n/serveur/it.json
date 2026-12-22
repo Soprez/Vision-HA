@@ -1108,5 +1108,8 @@
   "questions.aide_p_1": "Si parte dal numero più grande e si conta avanti.",
   "questions.aide_p_2": "Prima si arriva a 10, poi si aggiunge il resto.",
   "questions.aide_p_3": "Si sommano le unità; se superano 9, c'è una decina in più.",
-  "questions.aide_p_4": "Decine con decine, unità con unità, poi si sommano i due risultati."
+  "questions.aide_p_4": "Decine con decine, unità con unità, poi si sommano i due risultati.",
+  "qz.invite_plus_tard": "Pausa: ogni risposta giusta ti dà {minutes} min in più per dopo.",
+  "qz.progres_plus_tard": "{bonnes} risposte giuste · {total} min guadagnati per dopo",
+  "qz.avance_plus_tard": "Giusto! +{minutes} min: {total} min guadagnati per dopo."
 }
