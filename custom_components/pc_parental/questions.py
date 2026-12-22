@@ -61,8 +61,8 @@ CHRONO_BASE = {"cp": 30, "ce1": 30, "ce2": 30, "cm1": 30, "cm2": 28, "6e": 26, "
                "2nde": 18, "1re": 17, "term": 16, "superieur": 15}
 LECTURE_APRES_ERREUR = 6  # s pour lire la correction et son « pourquoi » avant que le temps de la suivante parte
 CHRONO_SAISIE = 4         # s pour taper une réponse (table, question sans choix)
-CHRONO_CHIFFRE = 4        # s par chiffre au-delà de deux dans un calcul de tête (voir effort_calcul)
-CHRONO_CALCUL_MAX = 12    # s de calcul en plus, au plus
+CHRONO_CHIFFRE = 5        # s par chiffre au-delà de deux dans un calcul de tête (voir effort_calcul)
+CHRONO_CALCUL_MAX = 15    # s de calcul en plus, au plus
 CHRONO_MARGE = 3          # s de tolérance (réseau, affichage) avant qu'une réponse soit « hors temps »
 BANQUE_MAX = 2000
 TEXTE_MAX = 300
@@ -443,7 +443,7 @@ def effort_calcul(texte: str) -> float:
 
     Compte les chiffres utiles des deux nombres (sans la virgule ni les zéros de fin : 35 × 30 se fait comme
     35 × 3) : jusqu'à 2 chiffres (7 × 8), c'est un réflexe ; chaque chiffre de plus coûte CHRONO_CHIFFRE s
-    (12 × 3 : +4 s, 11 × 12 ou 22 × 13 : +8 s). Plafonné à CHRONO_CALCUL_MAX."""
+    (12 × 3 ou 150 × 30 : +5 s, 11 × 12 ou 61 × 48 : +10 s). Plafonné à CHRONO_CALCUL_MAX."""
     total = 0.0
     for a, b in _CALCUL.findall(texte or ""):
         utiles = [re.sub(r"\D", "", n).rstrip("0") or "0" for n in (a, b)]
