@@ -16,6 +16,14 @@ intégrées du niveau (oui), révision des niveaux d'avant du même cycle (oui p
   par exemple 1). Quand l'avance rejoint l'heure actuelle, l'appareil rouvre. Pas d'objectif de série : on répond
   tant qu'on veut, dans la limite du plafond du jour ; 3 erreurs donnent la pause habituelle, l'avance est gardée.
   Une fermeture sans heure de fin ne peut pas être raccourcie ; une autre coupure repart de zéro.
+- Plages et questions (2.5.12.83), champs de `add_schedule` / `update_schedule` :
+  - `fixe` : la plage ne se raccourcit pas. On peut y répondre ; l'avance gagnée attend la coupure suivante.
+  - `avance_max` : l'avance sur la fin de la plage est bornée à N minutes (ex. fin 14 h, 60 : 13 h au plus tôt).
+  - `report_max` : au début de la plage, l'avance repousse ce début d'au plus N minutes (ex. minuit, 90 : 1 h 30),
+    puis elle est consommée.
+  L'avance n'est soldée qu'après une réouverture ou un report ; sinon elle reste au plus 24 h.
+- Temps par question (`chrono`, 2.5.12.83) : 0 = selon le niveau et la question (10 à 30 s), -1 = sans limite,
+  10 à 60 s = fixe.
 
 ## Banque
 
