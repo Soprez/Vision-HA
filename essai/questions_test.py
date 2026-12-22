@@ -590,7 +590,15 @@ def test_temps_limite_selon_niveau_et_question():
     courte = {"groupe": "integree", "texte": "Capitale de l'Italie ?", "choix": ["Rome", "Milan", "Naples", "Turin"],
               "niveau": "cm1"}
     longue = {"groupe": "integree", "texte": "x" * 200, "choix": ["a" * 40] * 4, "image": "g.png", "niveau": "3e"}
-    assert qz.limite({"niveau": "cm1"}, table) == 15 and qz.limite({"niveau": "3e"}, table) == 10
+    assert qz.limite({"niveau": "cm1"}, table) == 19 and qz.limite({"niveau": "3e"}, table) == 14
+    # 2.5.12.76 : le temps suit la difficulté du calcul (11 × 12 en 3e n'est pas un réflexe de 10 s).
+    assert qz.effort_calcul("7 × 8") == 0 and qz.effort_calcul("4,6 × 10") == 0
+    assert qz.effort_calcul("12 × 3") == 4 and qz.effort_calcul("11 × 12") == 8 == qz.effort_calcul("22 × 13 = ?")
+    assert qz.effort_calcul("123 × 456 et 789 ÷ 12") == qz.CHRONO_CALCUL_MAX
+    grande = {"groupe": "tables", "texte": "11 × 12"}
+    assert qz.limite({"niveau": "3e"}, grande) == 22 > qz.limite({"niveau": "3e"}, table)
+    calcul = {"groupe": "integree", "texte": "22 × 13 = ?", "choix": ["286", "276", "296", "266"], "niveau": "3e"}
+    assert qz.limite({"niveau": "3e"}, calcul) == qz.limite({"niveau": "3e"}, {**calcul, "texte": "2 × 3 = ?"}) + 8
     assert qz.limite({"niveau": "cm1"}, courte) > qz.limite({"niveau": "3e"}, courte) >= 10
     assert qz.limite({"niveau": "3e"}, longue) == 30  # long à lire, avec une figure : plafonné à 30 s
     for niveau in qz.NIVEAUX:

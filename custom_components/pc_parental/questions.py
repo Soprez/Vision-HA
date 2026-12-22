@@ -60,6 +60,9 @@ CHRONO_AUTO, CHRONO_AUCUN = 0, -1
 CHRONO_BASE = {"cp": 30, "ce1": 30, "ce2": 30, "cm1": 30, "cm2": 28, "6e": 26, "5e": 24, "4e": 22, "3e": 20,
                "2nde": 18, "1re": 17, "term": 16, "superieur": 15}
 LECTURE_APRES_ERREUR = 6  # s pour lire la correction et son « pourquoi » avant que le temps de la suivante parte
+CHRONO_SAISIE = 4         # s pour taper une réponse (table, question sans choix)
+CHRONO_CHIFFRE = 4        # s par chiffre au-delà de deux dans un calcul de tête (voir effort_calcul)
+CHRONO_CALCUL_MAX = 12    # s de calcul en plus, au plus
 CHRONO_MARGE = 3          # s de tolérance (réseau, affichage) avant qu'une réponse soit « hors temps »
 BANQUE_MAX = 2000
 TEXTE_MAX = 300
@@ -432,11 +435,28 @@ def reste(store, personne: str, jour: str) -> int:
     return max(0, int(r["max"]) - int(_suivi(store, personne, jour).get("accorde") or 0))
 
 
+_CALCUL = re.compile(r"(\d[\d\u202f\u00a0 ]*(?:,\d+)?)\s*[×÷*]\s*(\d[\d\u202f\u00a0 ]*(?:,\d+)?)")
+
+
+def effort_calcul(texte: str) -> float:
+    """Le temps (s) en plus pour faire de tête les multiplications et divisions d'un énoncé.
+
+    Compte les chiffres utiles des deux nombres (sans la virgule ni les zéros de fin : 35 × 30 se fait comme
+    35 × 3) : jusqu'à 2 chiffres (7 × 8), c'est un réflexe ; chaque chiffre de plus coûte CHRONO_CHIFFRE s
+    (12 × 3 : +4 s, 11 × 12 ou 22 × 13 : +8 s). Plafonné à CHRONO_CALCUL_MAX."""
+    total = 0.0
+    for a, b in _CALCUL.findall(texte or ""):
+        utiles = [re.sub(r"\D", "", n).rstrip("0") or "0" for n in (a, b)]
+        chiffres = sum(0 if u == "1" else len(u) for u in utiles)  # × 10, × 100 : un décalage, pas un calcul
+        total += max(0, chiffres - 2) * CHRONO_CHIFFRE
+    return min(float(CHRONO_CALCUL_MAX), total)
+
+
 def limite(r: dict[str, Any] | None, q: dict[str, Any], choix: list[str] | None = None) -> int:
     """Le temps (s) pour répondre à une question : 0 = sans limite.
 
     Auto : la base du niveau de la personne (30 s en CM1, 20 s en 3e), divisée par deux pour une table (un réflexe),
-    plus le temps de lire un long énoncé ou de longs choix, d'écrire une réponse ou de regarder une figure, moins un
+    plus le temps de poser un calcul (effort_calcul : 7 × 8 rien, 11 × 12 ou 22 × 13 bien plus), le temps de lire un long énoncé ou de longs choix, d'écrire une réponse ou de regarder une figure, moins un
     peu pour une question d'un niveau plus jeune (révision). Toujours entre 10 et 30 s."""
     r = r or {}
     fixe = int(r.get("chrono", CHRONO_AUTO) or 0)
@@ -447,13 +467,15 @@ def limite(r: dict[str, Any] | None, q: dict[str, Any], choix: list[str] | None 
     niveau = str(r.get("niveau") or "cm1")
     t = float(CHRONO_BASE.get(niveau, CHRONO_MAX))
     choix = list(choix if choix is not None else q.get("choix") or [])
+    calcul = effort_calcul(str(q.get("texte") or ""))
     if q.get("groupe") == "tables":
-        t *= 0.5
+        t = t * 0.5 + CHRONO_SAISIE + calcul
     else:
+        t += calcul
         lu = len(str(q.get("texte") or "")) + sum(len(str(c)) for c in choix)
         t += min(10.0, max(0, lu - 40) / 15)
         if not choix:
-            t += 4  # taper la réponse
+            t += CHRONO_SAISIE
         if q.get("image"):
             t += 5
         nq = str(q.get("niveau") or "")
