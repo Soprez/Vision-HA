@@ -1305,7 +1305,7 @@ def _async_register_services(hass: HomeAssistant) -> None:
         vol.Optional("niveau"): vol.Any(None, "", cv.string),
         vol.Optional("mode"): vol.In(["immediat", "avance", "par_bonne"]),
         vol.Optional("objectif"): vol.All(vol.Coerce(int), vol.Range(min=1, max=50)),
-        vol.Optional("minutes"): vol.All(vol.Coerce(float), vol.Range(min=0.5, max=240)),
+        vol.Optional("minutes"): vol.All(vol.Coerce(int), vol.Range(min=1, max=240)),
         vol.Optional("max"): vol.All(vol.Coerce(int), vol.Range(min=1, max=720)),
         vol.Optional("tables"): cv.boolean,
         vol.Optional("integree"): cv.boolean,

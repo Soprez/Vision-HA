@@ -639,31 +639,6 @@ def test_par_bonne_une_erreur_reprend_une_minute():
     assert qz.debiter(store, "person.demandeur_1", JOUR, fin + 3600) == 0  # rien à reprendre
 
 
-def test_par_bonne_une_demi_minute():
-    """2.5.12.82 (l'auteur : « réduire la durée gagnée à 0,5 ») : 30 s par bonne réponse, une erreur en reprend autant."""
-    from custom_components.pc_parental import questions as qz
-    from custom_components.pc_parental import questions_http as qh
-
-    store = SimpleNamespace()
-    qz.regler(store, "person.demandeur_1", "3e", "par_bonne", minutes=0.5, plafond=240)
-    assert qz.reglage(store, "person.demandeur_1")["minutes"] == 0.5
-    fin = 50_000.0
-    assert qz.crediter(store, "person.demandeur_1", JOUR, fin) == 0.5
-    assert qz.crediter(store, "person.demandeur_1", JOUR, fin) == 1
-    assert qz.crediter(store, "person.demandeur_1", JOUR, fin) == 1.5
-    assert qz.debiter(store, "person.demandeur_1", JOUR, fin) == 1
-    assert qz.reste(store, "person.demandeur_1", JOUR) == 239
-    assert qz.journal(store, "person.demandeur_1")["accorde"] == 1
-    # Les minutes entières restent des entiers (JSON et textes inchangés).
-    qz.regler(store, "person.demandeur_1", "3e", "par_bonne", minutes=1, plafond=240)
-    assert isinstance(qz.reglage(store, "person.demandeur_1")["minutes"], int)
-    for refuse in (0, 0.25, 0.7, 241):
-        with pytest.raises(ValueError):
-            qz.regler(store, "person.demandeur_1", "3e", "par_bonne", minutes=refuse)
-    assert qh._t("qz.invite_par_bonne", "fr", minutes=0.5, heure="21:00").count("0,5") == 1
-    assert qh._t("qz.invite_par_bonne", "en", minutes=0.5, heure="21:00").count("0.5") == 1
-
-
 def test_explication_seulement_apres_la_reponse():
     """2.5.12.56 : chaque question porte un « pourquoi », jamais envoyé avant la réponse, rendu avec la correction."""
     qz, store = _store()

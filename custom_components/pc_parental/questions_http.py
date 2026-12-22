@@ -84,7 +84,7 @@ def _coupe(store) -> bool:
 
 def _possible(store, personne: str) -> tuple[str | None, list[dict[str, Any]]]:
     r = qz.reglage(store, personne) or {}
-    return qz.possible(store, _appareils(store, personne), str(r.get("mode") or "immediat"), float(r.get("minutes") or 0),
+    return qz.possible(store, _appareils(store, personne), str(r.get("mode") or "immediat"), int(r.get("minutes") or 0),
                        dt_util.now().replace(tzinfo=None), qz.maintenant())
 
 
@@ -124,18 +124,8 @@ def _rouvrir(store, personne: str) -> tuple[float, list[str]]:
     return fin, rouverts
 
 
-def _t(cle: str, langue: str, **champs: Any) -> str:
-    """Un texte du catalogue ; des minutes par demi-minute s'écrivent dans la langue (0,5 en français, 0.5 en anglais)."""
-    for k, v in champs.items():
-        if isinstance(v, float) and v != int(v):
-            champs[k] = (f"{v:g}" if str(langue or "").lower().startswith("en") else f"{v:g}".replace(".", ","))
-        elif isinstance(v, float):
-            champs[k] = int(v)
-    return textes.t(cle, langue, **champs)
-
-
 def _refus(cle: str, langue: str, **champs: Any) -> str:
-    return _t(f"qz.{cle}", langue, **champs)
+    return textes.t(f"qz.{cle}", langue, **champs)
 
 
 async def donner(hass: HomeAssistant, coord, personne: str) -> tuple[int, float, str | None]:
@@ -242,7 +232,7 @@ class PcParentalQuestionsView(HomeAssistantView):
             if r["mode"] == "par_bonne":
                 fin_ref = _fin_par_bonne(store, _possible(store, personne)[1], pc)
                 heure = textes.heure(fin_ref - qz.credit(store, personne) * 60, langue) if fin_ref else ""
-            invite = _t(f"qz.invite_{r['mode']}", langue, bonnes=r["objectif"], minutes=r["minutes"], heure=heure)
+            invite = textes.t(f"qz.invite_{r['mode']}", langue, bonnes=r["objectif"], minutes=r["minutes"], heure=heure)
         return {"ok": True, "actif": True, "mode": r["mode"], "objectif": r["objectif"], "minutes": r["minutes"],
                 "max": r["max"], "reste": reste, "possible": raison is None, "raison": raison or "",
                 "retour": _refus(raison, langue, minutes=r["minutes"] if raison != "pause" else max(1, int((pause + 59) // 60)),
@@ -258,7 +248,7 @@ class PcParentalQuestionsView(HomeAssistantView):
         if vue is not None and r["mode"] == "par_bonne":
             fin_ref = _fin_par_bonne(store, _possible(store, personne)[1], pc)
             if fin_ref:
-                vue["progres"] = _t("qz.progres_par_bonne", langue, bonnes=vue["bonnes"], minutes=r["minutes"],
+                vue["progres"] = textes.t("qz.progres_par_bonne", langue, bonnes=vue["bonnes"], minutes=r["minutes"],
                                           heure=textes.heure(fin_ref - qz.credit(store, personne) * 60, langue))
         return vue
 
@@ -315,7 +305,7 @@ class PcParentalQuestionsView(HomeAssistantView):
         if res["fin"] == "gagne":
             minutes, fin, raison = await donner(self.hass, coord, personne)
             sortie["minutes"] = minutes
-            sortie["retour"] = (_t("qz.gagne", langue, bonnes=r["objectif"], minutes=minutes, heure=textes.heure(fin, langue))
+            sortie["retour"] = (textes.t("qz.gagne", langue, bonnes=r["objectif"], minutes=minutes, heure=textes.heure(fin, langue))
                                 if minutes else _refus(f"gagne_sans_{raison}" if raison in ("plafond", "verrou", "hors_creneau")
                                                        else "gagne_sans_plafond", langue, bonnes=r["objectif"], max=r["max"]))
         elif r["mode"] == "par_bonne" and not res["juste"]:
@@ -333,12 +323,12 @@ class PcParentalQuestionsView(HomeAssistantView):
                 qz.donnees(store)["suivi"].get(personne, {}).pop("serie", None)
                 await store.async_save()
                 sortie.update(fin="gagne", minutes=a["minutes"],
-                              retour=_t("qz.gagne_par_bonne", langue, bonnes=res["serie"]["bonnes"], minutes=a["minutes"]))
+                              retour=textes.t("qz.gagne_par_bonne", langue, bonnes=res["serie"]["bonnes"], minutes=a["minutes"]))
             else:
                 if a.get("raison"):
                     sortie["retour"] = _refus(a["raison"], langue, minutes=r["minutes"], max=r["max"])
                 else:
-                    sortie["retour"] = _t("qz.avance", langue, minutes=r["minutes"],
+                    sortie["retour"] = textes.t("qz.avance", langue, minutes=r["minutes"],
                                                 heure=textes.heure(a["reouverture"], langue))
                 sortie["serie"] = self._serie(store, personne, res["serie"], r, langue, pc)
         else:
@@ -450,7 +440,7 @@ def gerer(store, corps: dict[str, Any]) -> dict[str, Any]:
     if op == "regler":
         qz.regler(store, str(corps.get("personne") or ""), str(corps.get("niveau") or ""),
                   str(corps.get("mode") or "immediat"), int(corps.get("objectif") or qz.OBJECTIF_DEFAUT),
-                  float(corps.get("minutes") or qz.MINUTES_DEFAUT), int(corps.get("max") or qz.MAX_DEFAUT),
+                  int(corps.get("minutes") or qz.MINUTES_DEFAUT), int(corps.get("max") or qz.MAX_DEFAUT),
                   corps.get("tables", True) is not False, corps.get("integree", True) is not False,
                   None if corps.get("revision") is None else bool(corps.get("revision")),
                   int(corps.get("chrono") or 0), corps.get("adaptatif", True) is not False)
