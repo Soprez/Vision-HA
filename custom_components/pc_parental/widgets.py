@@ -408,7 +408,7 @@ def _propre(liste: Any) -> list[str]:
     return vus
 
 
-# 2.5.12.73 (l'auteur : « notre outil doit être capable d'accéder à toutes les entités par défaut ») : avec le réglage
+# 2.5.12.79 (l'auteur : « notre outil doit être capable d'accéder à toutes les entités par défaut ») : avec le réglage
 # « tout voir » de l'administrateur, toutes les entités de Home Assistant sont visibles (en LECTURE : piloter demande
 # toujours un réglage explicite de l'entité), sauf ces domaines (vie privée, sans intérêt à l'écran) et les interdites.
 SANS_TOUT_VOIR = frozenset({"camera", "image", "device_tracker", "person", "zone", "update", "event", "tts", "stt",

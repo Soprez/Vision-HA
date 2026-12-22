@@ -4,60 +4,41 @@
   "points": [
     {
       "cibles": [
-        "ha"
-      ],
-      "public": "decideurs",
-      "texte": {
-        "fr": "Questions bonus : additions et tables montent par paliers (1 + 2, tables de 2, 5, 10…) selon la réussite.",
-        "en": "Bonus questions: sums and times tables go up in steps (1 + 2, tables of 2, 5, 10…) as answers improve.",
-        "de": "Bonusfragen: Plus- und Einmaleinsaufgaben steigen stufenweise (1 + 2, Reihen 2, 5, 10…) je nach Erfolg.",
-        "es": "Preguntas extra: sumas y tablas suben por niveles (1 + 2, tablas del 2, 5, 10…) según los aciertos.",
-        "it": "Domande bonus: addizioni e tabelline salgono a livelli (1 + 2, tabelline del 2, 5, 10…) secondo i risultati.",
-        "nl": "Bonusvragen: optellen en tafels gaan in stappen omhoog (1 + 2, tafels van 2, 5, 10…) naargelang de score."
-      }
-    },
-    {
-      "cibles": [
-        "ha"
-      ],
-      "public": "decideurs",
-      "texte": {
-        "fr": "Plus de calculs trop lourds pour de tête (61 × 48) ; paliers visibles et réglables dans l'onglet Questions.",
-        "en": "No more sums too hard to do in your head (61 × 48); steps shown and adjustable in the Questions tab.",
-        "de": "Keine zu schweren Kopfrechnungen mehr (61 × 48); Stufen sichtbar und einstellbar im Reiter Fragen.",
-        "es": "Sin cálculos demasiado difíciles de cabeza (61 × 48); niveles visibles y ajustables en la pestaña Preguntas.",
-        "it": "Niente più calcoli troppo difficili a mente (61 × 48); livelli visibili e regolabili nella scheda Domande.",
-        "nl": "Geen te zware hoofdsommen meer (61 × 48); niveaus zichtbaar en instelbaar in het tabblad Vragen."
-      }
-    },
-    {
-      "cibles": [
-        "ha"
-      ],
-      "public": "decideurs",
-      "texte": {
-        "fr": "Français : trouver le sujet, le verbe et les compléments, selon le niveau.",
-        "en": "French: find the subject, the verb and the complements, by school level.",
-        "de": "Französisch: Subjekt, Verb und Ergänzungen finden, je nach Stufe.",
-        "es": "Francés: encontrar el sujeto, el verbo y los complementos, según el nivel.",
-        "it": "Francese: trovare soggetto, verbo e complementi, secondo il livello.",
-        "nl": "Frans: onderwerp, werkwoord en aanvullingen vinden, per niveau."
-      }
-    },
-    {
-      "cibles": [
-        "pc",
-        "telephone",
         "tele"
       ],
-      "public": "tous",
       "texte": {
-        "fr": "Une règle ou une formule s'affiche sous la question tant que la notion n'est pas acquise.",
-        "en": "A rule or formula is shown under the question until the idea is mastered.",
-        "de": "Eine Regel oder Formel steht unter der Frage, bis sie sitzt.",
-        "es": "Una regla o fórmula aparece bajo la pregunta hasta dominar la noción.",
-        "it": "Una regola o formula appare sotto la domanda finché il concetto non è acquisito.",
-        "nl": "Een regel of formule staat onder de vraag tot je het onder de knie hebt."
+        "fr": "Accueil télé : « Vertical » par défaut ; une télé restée sur l'ancien accueil y passe avec ses widgets.",
+        "en": "TV start screen: “Vertical” by default; a TV still on the old one switches over with its widgets.",
+        "de": "TV-Startseite: „Vertikal“ als Standard; ein TV mit alter Startseite wechselt mit seinen Widgets.",
+        "es": "Inicio de TV: «Vertical» por defecto; una TV con el inicio antiguo cambia con sus widgets.",
+        "it": "Schermata TV: «Verticale» predefinito; una TV con la vecchia schermata passa con i suoi widget.",
+        "nl": "Tv-start: ‘Verticaal’ standaard; een tv met de oude start schakelt over met zijn widgets."
+      }
+    },
+    {
+      "cibles": [
+        "tele"
+      ],
+      "texte": {
+        "fr": "Horloge qui remplit sa tuile, flèches haut et bas qui trouvent la tuile suivante, Boost sur la tuile chauffage.",
+        "en": "Clock fills its tile, up and down arrows find the next tile, Boost on the heating tile.",
+        "de": "Uhr füllt ihre Kachel, Pfeile hoch und runter finden die nächste Kachel, Boost auf der Heizungskachel.",
+        "es": "El reloj llena su mosaico, las flechas arriba y abajo hallan el siguiente, Boost en el de calefacción.",
+        "it": "L'orologio riempie il riquadro, le frecce su e giù trovano il successivo, Boost sul riquadro riscaldamento.",
+        "nl": "Klok vult zijn tegel, pijlen omhoog en omlaag vinden de volgende tegel, Boost op de verwarmingstegel."
+      }
+    },
+    {
+      "cibles": [
+        "ha"
+      ],
+      "texte": {
+        "fr": "Widgets : un administrateur partage une entité avec tous et peut rendre toutes les entités visibles en lecture.",
+        "en": "Widgets: an administrator shares an entity with everyone and can make all entities visible read-only.",
+        "de": "Widgets: ein Administrator teilt eine Entität mit allen und kann alle Entitäten lesbar sichtbar machen.",
+        "es": "Widgets: un administrador comparte una entidad con todos y puede hacer visibles todas en solo lectura.",
+        "it": "Widget: un amministratore condivide un'entità con tutti e può rendere visibili tutte in sola lettura.",
+        "nl": "Widgets: een beheerder deelt een entiteit met iedereen en kan alle entiteiten alleen-lezen tonen."
       }
     }
   ]
