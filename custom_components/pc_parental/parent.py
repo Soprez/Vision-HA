@@ -545,7 +545,7 @@ def _personnes(hass: HomeAssistant, coord: PcParentalCoordinator, parents: list[
                 "photo": str((etat.attributes or {}).get("entity_picture") or "") if etat is not None else "",
                 "appareils": [a["id"] for a in siens],
                 "principal": propres[0]["id"] if propres else "",
-                # 2.5.12.75 : « appareil » : chaque appareil a ses propres règles ; « personne » : elles sont communes.
+                # 2.5.12.78 : « appareil » : chaque appareil a ses propres règles ; « personne » : elles sont communes.
                 "regles_mode": "appareil" if personne in store.regles_par_appareil else "personne",
                 "parent": any(a["id"] in parents for a in propres),
                 "temps": temps_personne(store, personne) if not modules.coupe(store, "temps")

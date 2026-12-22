@@ -1,4 +1,4 @@
-"""2.5.12.75 : les règles d'une personne sont communes à tous ses appareils (défaut) ou propres à chacun.
+"""2.5.12.78 : les règles d'une personne sont communes à tous ses appareils (défaut) ou propres à chacun.
 
 Séparer garde les règles en cours sur chaque appareil ; réunir recopie celles de l'appareil choisi, et demande le
 code (c'est un octroi). Un appareil qui arrive chez une personne « par appareil » ne part jamais sans règle.
