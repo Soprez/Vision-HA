@@ -87,11 +87,40 @@ def _possible(store, personne: str) -> tuple[str | None, list[dict[str, Any]]]:
                        dt_util.now().replace(tzinfo=None), qz.maintenant())
 
 
-def _fin_par_bonne(store, cibles: list[dict[str, Any]]) -> float:
-    """La réouverture la plus proche parmi les appareils fermés de la personne (mode « par_bonne »)."""
+def _fin_par_bonne(store, cibles: list[dict[str, Any]], pc: dict[str, Any] | None = None) -> float:
+    """La réouverture de cet appareil s'il est fermé (2.5.12.70), sinon la plus proche parmi ceux de la personne."""
     moment, maintenant = dt_util.now().replace(tzinfo=None), qz.maintenant()
-    fins = [f for pc in cibles if (f := qz.fin_coupure(store, pc, moment, maintenant))]
+    if pc is not None and (f := qz.fin_coupure(store, pc, moment, maintenant)):
+        return f
+    fins = [f for x in cibles if (f := qz.fin_coupure(store, x, moment, maintenant))]
     return min(fins) if fins else 0.0
+
+
+def _rouvrir(store, personne: str) -> tuple[float, list[str]]:
+    """2.5.12.70 : rouvre chaque appareil fermé de la personne dont la fin, moins l'avance gagnée, est passée.
+
+    L'ouverture est marquée « questions » (heure de fin de la coupure rattrapée) : la règle qui repose le même verrou
+    chaque heure ne l'efface pas (voir __init__, service lock). Rend (heure de fin la plus tardive, ids rouverts) ;
+    l'avance est soldée quand plus aucun appareil de la personne n'est fermé avec une fin connue."""
+    avance = qz.credit(store, personne)
+    if not avance:
+        return 0.0, []
+    maintenant = qz.maintenant()
+    moment = dt_util.now().replace(tzinfo=None)
+    fin, rouverts, restants = 0.0, [], 0
+    for pc in _appareils(store, personne):
+        f = qz.fin_coupure(store, pc, moment, maintenant)
+        if not f:
+            continue
+        if f - avance * 60 <= maintenant:
+            fin = max(fin, store.ajouter_temps(pc, max(1, math.ceil((f - maintenant) / 60))))
+            pc["override"]["questions"] = f
+            rouverts.append(str(pc.get("id") or ""))
+        else:
+            restants += 1
+    if not restants:
+        qz.solder(store, personne)
+    return fin, rouverts
 
 
 def _refus(cle: str, langue: str, **champs: Any) -> str:
@@ -116,7 +145,7 @@ async def donner(hass: HomeAssistant, coord, personne: str) -> tuple[int, float,
     return minutes, fin, None
 
 
-async def avancer(hass: HomeAssistant, coord, personne: str) -> dict[str, Any]:
+async def avancer(hass: HomeAssistant, coord, personne: str, pc: dict[str, Any] | None = None) -> dict[str, Any]:
     """Mode « par_bonne » : une bonne réponse avance la réouverture ; rouvre les appareils rattrapés.
 
     Rend {"raison"} (rien avancé), ou {"avance", "reouverture", "minutes", "fin"} (minutes > 0 : appareil rouvert).
@@ -127,22 +156,17 @@ async def avancer(hass: HomeAssistant, coord, personne: str) -> dict[str, Any]:
         return {"raison": raison}
     if qz.reste(store, personne, _jour()) <= 0:
         return {"raison": "plafond"}
-    fin_ref = _fin_par_bonne(store, cibles)
+    fin_ref = _fin_par_bonne(store, cibles, pc)
     avance = qz.crediter(store, personne, _jour(), fin_ref)
-    maintenant = qz.maintenant()
     reouverture = fin_ref - avance * 60
     sortie: dict[str, Any] = {"avance": avance, "reouverture": reouverture, "minutes": 0, "fin": 0.0}
-    if reouverture <= maintenant:
-        moment = dt_util.now().replace(tzinfo=None)
-        fin = 0.0
-        for pc in cibles:
-            f = qz.fin_coupure(store, pc, moment, maintenant)
-            if f and f - avance * 60 <= maintenant:
-                fin = max(fin, store.ajouter_temps(pc, max(1, math.ceil((f - maintenant) / 60))))
-        qz.solder(store, personne)
-        sortie.update(minutes=avance, fin=fin)
+    fin, rouverts = _rouvrir(store, personne)
+    if rouverts:
         hass.bus.async_fire(EVENEMENT, {"personne": personne, "minutes": avance, "fin": fin, "mode": "par_bonne"})
         _LOGGER.info("Vision (questions) : %s rouvre en avance (%s min gagnées).", personne, avance)
+        # « Rouvert » pour l'appareil qui répond seulement s'il est lui-même rouvert (sinon la série continue).
+        if pc is None or str(pc.get("id") or "") in rouverts:
+            sortie.update(minutes=avance, fin=fin)
         await coord.async_ecrire(structurel=False)
     else:
         await store.async_save()
@@ -152,21 +176,16 @@ async def avancer(hass: HomeAssistant, coord, personne: str) -> dict[str, Any]:
 def rattraper(hass: HomeAssistant, store) -> bool:
     """2.5.12.54 : rouvre, à l'heure dite, les appareils dont l'avance gagnée (« par_bonne ») a rattrapé la réouverture.
 
-    Appelé à chaque tour du coordinateur (15 s). Rend True si un appareil a été rouvert (à sauver)."""
-    maintenant = qz.maintenant()
-    moment = dt_util.now().replace(tzinfo=None)
+    2.5.12.70 : chaque appareil à sa propre fin. Appelé à chaque tour du coordinateur (15 s). Rend True s'il y a à
+    sauver."""
     change = False
-    for personne, fin_credit in qz.a_rattraper(store, maintenant):
-        avance = qz.credit(store, personne, fin_credit)
-        rouvert = 0.0
-        for pc in _appareils(store, personne):
-            f = qz.fin_coupure(store, pc, moment, maintenant)
-            if f and abs(f - fin_credit) <= 60:
-                rouvert = max(rouvert, store.ajouter_temps(pc, max(1, math.ceil((f - maintenant) / 60))))
-        qz.solder(store, personne)
-        change = True
-        if rouvert:
-            hass.bus.async_fire(EVENEMENT, {"personne": personne, "minutes": avance, "fin": rouvert, "mode": "par_bonne"})
+    for personne in qz.avec_credit(store):
+        avance = qz.credit(store, personne)
+        fin, rouverts = _rouvrir(store, personne)
+        if rouverts or not qz.credit(store, personne):
+            change = True
+        if rouverts:
+            hass.bus.async_fire(EVENEMENT, {"personne": personne, "minutes": avance, "fin": fin, "mode": "par_bonne"})
             _LOGGER.info("Vision (questions) : %s rouvre à l'heure gagnée (%s min).", personne, avance)
     return change
 
@@ -182,8 +201,8 @@ def pour_releve(store, pc: dict[str, Any]) -> dict[str, Any] | None:
     bloc = {"mode": r["mode"], "objectif": r["objectif"], "minutes": r["minutes"], "reste": reste,
             "possible": raison is None and reste > 0, "raison": raison or ("plafond" if reste <= 0 else "")}
     if r["mode"] == "par_bonne" and not raison:
-        fin_ref = _fin_par_bonne(store, cibles)
-        bloc["reouverture"] = fin_ref - qz.credit(store, personne, fin_ref) * 60
+        fin_ref = _fin_par_bonne(store, cibles, pc)
+        bloc["reouverture"] = fin_ref - qz.credit(store, personne) * 60
     return bloc
 
 
@@ -195,7 +214,7 @@ class PcParentalQuestionsView(HomeAssistantView):
     def __init__(self, hass: HomeAssistant) -> None:
         self.hass = hass
 
-    def _etat(self, store, personne: str, langue: str) -> dict[str, Any]:
+    def _etat(self, store, personne: str, langue: str, pc: dict[str, Any] | None = None) -> dict[str, Any]:
         r = qz.reglage(store, personne)
         if not r:
             return {"ok": True, "actif": False, "retour": _refus("inactif", langue)}
@@ -210,26 +229,26 @@ class PcParentalQuestionsView(HomeAssistantView):
         if not raison:
             heure = ""
             if r["mode"] == "par_bonne":
-                fin_ref = _fin_par_bonne(store, _possible(store, personne)[1])
-                heure = textes.heure(fin_ref - qz.credit(store, personne, fin_ref) * 60, langue) if fin_ref else ""
+                fin_ref = _fin_par_bonne(store, _possible(store, personne)[1], pc)
+                heure = textes.heure(fin_ref - qz.credit(store, personne) * 60, langue) if fin_ref else ""
             invite = textes.t(f"qz.invite_{r['mode']}", langue, bonnes=r["objectif"], minutes=r["minutes"], heure=heure)
         return {"ok": True, "actif": True, "mode": r["mode"], "objectif": r["objectif"], "minutes": r["minutes"],
                 "max": r["max"], "reste": reste, "possible": raison is None, "raison": raison or "",
                 "retour": _refus(raison, langue, minutes=r["minutes"] if raison != "pause" else max(1, int((pause + 59) // 60)),
                                  max=r["max"]) if raison else invite,
-                "serie": self._serie(store, personne, suivi.get("serie"), r, langue)}
+                "serie": self._serie(store, personne, suivi.get("serie"), r, langue, pc)}
 
-    def _serie(self, store, personne: str, serie, r: dict[str, Any], langue: str) -> dict[str, Any] | None:
+    def _serie(self, store, personne: str, serie, r: dict[str, Any], langue: str, pc: dict[str, Any] | None = None) -> dict[str, Any] | None:
         """La série vue par l'appareil ; en mode « par_bonne », la ligne de progression (réouverture visée)."""
         vue = qz.public(serie, r["objectif"] if r["mode"] != "par_bonne" else 0)
         if vue is not None and r["mode"] != "par_bonne":
             # 2.5.12.50 : plus de limite d'erreurs ; la ligne de progression vient d'ici (les appareils l'affichent).
             vue["progres"] = textes.t("qz.progres_serie", langue, bonnes=vue["bonnes"], objectif=r["objectif"])
         if vue is not None and r["mode"] == "par_bonne":
-            fin_ref = _fin_par_bonne(store, _possible(store, personne)[1])
+            fin_ref = _fin_par_bonne(store, _possible(store, personne)[1], pc)
             if fin_ref:
                 vue["progres"] = textes.t("qz.progres_par_bonne", langue, bonnes=vue["bonnes"], minutes=r["minutes"],
-                                          heure=textes.heure(fin_ref - qz.credit(store, personne, fin_ref) * 60, langue))
+                                          heure=textes.heure(fin_ref - qz.credit(store, personne) * 60, langue))
         return vue
 
     async def post(self, request: web.Request) -> web.Response:
@@ -257,14 +276,14 @@ class PcParentalQuestionsView(HomeAssistantView):
             return self.json({"ok": True, "actif": False, "retour": _refus("sans_personne", langue)})
         r = qz.reglage(store, personne)
         if op == "etat" or not r:
-            return self.json(self._etat(store, personne, langue))
+            return self.json(self._etat(store, personne, langue, pc))
         jour, maintenant = _jour(), qz.maintenant()
         try:
             if op == "commencer":
                 raison, _ = _possible(store, personne)
                 serie = qz.commencer(store, personne, maintenant, jour, raison)
                 await store.async_save()
-                return self.json({"ok": True, "serie": self._serie(store, personne, serie, r, langue)})
+                return self.json({"ok": True, "serie": self._serie(store, personne, serie, r, langue, pc)})
             if op == "repondre":
                 rep = str(corps.get("reponse") or "")[:qz.TEXTE_MAX]
                 res = qz.repondre(store, personne, str(corps.get("jeton") or ""), rep, maintenant, jour)
@@ -292,12 +311,12 @@ class PcParentalQuestionsView(HomeAssistantView):
             # 2.5.12.50 : une erreur reprend les minutes d'une bonne réponse (le hasard ne rapporte rien).
             raison, cibles = _possible(store, personne)
             if not raison:
-                fin_ref = _fin_par_bonne(store, cibles)
+                fin_ref = _fin_par_bonne(store, cibles, pc)
                 qz.debiter(store, personne, jour, fin_ref)
-            sortie["serie"] = self._serie(store, personne, res["serie"], r, langue)
+            sortie["serie"] = self._serie(store, personne, res["serie"], r, langue, pc)
             await store.async_save()
         elif r["mode"] == "par_bonne" and res["juste"]:
-            a = await avancer(self.hass, coord, personne)
+            a = await avancer(self.hass, coord, personne, pc)
             if a.get("minutes"):
                 # Rattrapé : l'appareil rouvre, la série s'arrête là.
                 qz.donnees(store)["suivi"].get(personne, {}).pop("serie", None)
@@ -310,9 +329,9 @@ class PcParentalQuestionsView(HomeAssistantView):
                 else:
                     sortie["retour"] = textes.t("qz.avance", langue, minutes=r["minutes"],
                                                 heure=textes.heure(a["reouverture"], langue))
-                sortie["serie"] = self._serie(store, personne, res["serie"], r, langue)
+                sortie["serie"] = self._serie(store, personne, res["serie"], r, langue, pc)
         else:
-            sortie["serie"] = self._serie(store, personne, res["serie"], r, langue)
+            sortie["serie"] = self._serie(store, personne, res["serie"], r, langue, pc)
             await store.async_save()
         return self.json(sortie)
 

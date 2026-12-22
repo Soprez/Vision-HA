@@ -702,6 +702,20 @@ def _async_register_services(hass: HomeAssistant) -> None:
             pcs = [a for a in coord.store.pcs.values() if str(a.get("person") or "") == personne]
         return [a for a in pcs if not types or str(a.get("type") or "") in types]
 
+    def _ouvert_par_questions(pc: dict, minutes) -> bool:
+        """2.5.12.70 : l'appareil a été rouvert en avance par les questions bonus (« par_bonne ») pour une coupure qui
+        finit à l'heure H ; une règle qui repose chaque heure le même verrou (fin à H, à une ou deux minutes près) ne
+        le referme pas. Un verrou plus long, sans fin ou après H, s'applique comme avant."""
+        import time as _time
+
+        o = pc.get("override") or {}
+        fin_rattrapee = float(o.get("questions") or 0)
+        if o.get("mode") != MODE_OPEN or not fin_rattrapee or float(o.get("until") or 0) <= _time.time():
+            return False
+        if not minutes:
+            return False
+        return _time.time() + float(minutes) * 60 <= fin_rattrapee + 180
+
     async def _run(call: ServiceCall) -> None:
         coord = _coordinator()
         service = call.service
@@ -711,6 +725,8 @@ def _async_register_services(hass: HomeAssistant) -> None:
                 # 2.5.12.31 : le motif s'affiche sur l'écran de blocage du PC ; sans motif, « une règle automatique ».
                 _motif = str(data.get("motif") or "").strip()[:200]
                 for cible in _cibles(coord, data):
+                    if _ouvert_par_questions(cible, data.get("minutes", 0)):
+                        continue
                     coord.store.set_override(
                         cible, MODE_LOCKED, data.get("minutes", 0),
                         raison={"texte": _motif} if _motif else {"cle": "ecran_verrou.raison_automatisation"},

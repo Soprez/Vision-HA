@@ -367,7 +367,7 @@ def test_mode_par_bonne():
     assert qz.crediter(store, "person.demandeur_1", JOUR, fin) == 2
     assert qz.crediter(store, "person.demandeur_1", JOUR, fin + 30) == 4  # même coupure (à la minute près)
     assert qz.credit(store, "person.demandeur_1", fin) == 4
-    assert qz.crediter(store, "person.demandeur_1", JOUR, fin + 3600) == 2  # autre coupure : on repart de zéro
+    assert qz.crediter(store, "person.demandeur_1", JOUR, fin + 3600) == 6  # 2.5.12.70 : l'avance vaut pour la personne (chaque appareil), quelle que soit la fin
     assert qz.reste(store, "person.demandeur_1", JOUR) == 54
     # Pas d'objectif en mode « par_bonne » : la série continue tant qu'on répond juste.
     t = 1000.0
@@ -506,7 +506,7 @@ def test_par_bonne_une_erreur_reprend_une_minute():
     assert qz.debiter(store, "person.demandeur_1", JOUR, fin) == 0
     assert qz.debiter(store, "person.demandeur_1", JOUR, fin) == 0
     assert qz.reste(store, "person.demandeur_1", JOUR) == 60
-    assert qz.debiter(store, "person.demandeur_1", JOUR, fin + 3600) == 0  # autre coupure : rien à reprendre
+    assert qz.debiter(store, "person.demandeur_1", JOUR, fin + 3600) == 0  # rien à reprendre
 
 
 def test_explication_seulement_apres_la_reponse():
@@ -595,3 +595,55 @@ def test_temps_limite_selon_niveau_et_question():
     assert "limite" not in qz.public(serie, 5)["question"]
     res = qz.repondre(store, "person.demandeur_1", q["jeton"], q["attendu"][0], 5000.0 + 200, JOUR)
     assert res["juste"] is True and res["hors_temps"] is False
+
+
+async def test_avance_par_appareil_et_verrou_repose_chaque_heure(hass, hass_storage, hass_client, monkeypatch):
+    """2.5.12.70 : l'avance vaut pour chaque appareil fermé (sa propre fin) ; la règle qui repose le même verrou
+    chaque heure (fin décalée d'une minute) ne l'efface pas et ne referme pas un appareil rouvert par les questions."""
+    from custom_components.pc_parental import questions as qz
+    from custom_components.pc_parental import questions_http as qzh
+
+    hass_storage[DOMAIN] = {"version": 1, "minor_version": 1, "key": DOMAIN, "data": {
+        "enroll_key": "x" * 16, "enroll_key_v": 2, "roles_migres": True, "pcs": {
+            "e1": _fiche("e1", "PC-LOU", ENFANT["secret"], person="person.lou", platform="windows", type="pc"),
+            "e2": _fiche("e2", "TEL-LOU", "s" * 32, person="person.lou", platform="android", type="telephone"),
+        }}}
+    hass.states.async_set("person.lou", "home", {"friendly_name": "Lou"})
+    entree = MockConfigEntry(domain=DOMAIN, data={"tableau_voulu": True}, unique_id=DOMAIN, title="Vision")
+    entree.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entree.entry_id)
+    await hass.async_block_till_done()
+    coord = hass.data[DOMAIN][entree.entry_id]
+    client = await hass_client()
+    url = "/api/pc_parental/questions"
+    auth = {"id": "e1", "secret": ENFANT["secret"]}
+    debut = time.time()
+    horloge = [debut]
+    monkeypatch.setattr(qz, "maintenant", lambda: horloge[0])
+    qz.regler(coord.store, "person.lou", "6e", "par_bonne", minutes=5, plafond=240)
+    pc, tel = coord.store.pcs["e1"], coord.store.pcs["e2"]
+    pc["override"] = {"mode": "locked", "until": debut + 120 * 60}
+    tel["override"] = {"mode": "locked", "until": debut + 10 * 60}
+    d = await (await client.post(url, json={**auth, "op": "commencer"})).json()
+    for _ in range(3):
+        horloge[0] += 3
+        q = qz.donnees(coord.store)["suivi"]["person.lou"]["serie"]["question"]
+        d = await (await client.post(url, json={**auth, "op": "repondre", "jeton": q["jeton"], "reponse": q["attendu"][0]})).json()
+        assert d["juste"], d
+    # 15 min d'avance : le téléphone (fin dans 10 min) rouvre, le PC (fin dans 2 h) non ; la série du PC continue.
+    assert tel["override"]["mode"] == "unlocked" and pc["override"]["mode"] == "locked"
+    assert d["fin"] == "" and d["serie"]["question"]
+    assert qz.credit(coord.store, "person.lou") == 15
+    # La règle repose le verrou du PC à l'heure suivante avec une fin décalée de 50 s : l'avance reste.
+    await hass.services.async_call(DOMAIN, "lock", {"pc": "PC-LOU", "minutes": 119}, blocking=True)
+    assert qz.credit(coord.store, "person.lou") == 15
+    # L'heure gagnée du PC arrive : il rouvre au tour du coordinateur, l'avance est soldée.
+    horloge[0] = pc["override"]["until"] - 15 * 60 + 5
+    assert qzh.rattraper(hass, coord.store)
+    assert pc["override"]["mode"] == "unlocked" and pc["override"]["questions"]
+    assert qz.credit(coord.store, "person.lou") == 0
+    # La règle de l'heure ne le referme pas (même coupure) ; un verrou plus long, si.
+    await hass.services.async_call(DOMAIN, "lock", {"pc": "PC-LOU", "minutes": 110}, blocking=True)
+    assert pc["override"]["mode"] == "unlocked"
+    await hass.services.async_call(DOMAIN, "lock", {"pc": "PC-LOU", "minutes": 600}, blocking=True)
+    assert pc["override"]["mode"] == "locked"

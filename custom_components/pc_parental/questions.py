@@ -596,32 +596,49 @@ def accorder(store, personne: str, jour: str) -> int:
     return donne
 
 
-def crediter(store, personne: str, jour: str, fin_coupure: float) -> int:
-    """Mode « par_bonne » : une bonne réponse avance la réouverture (heure `fin_coupure`) de N minutes.
+# 2.5.12.70 : l'avance gagnée (« par_bonne ») vaut pour la personne, pas pour une heure de fin : chaque appareil
+# fermé rouvre N minutes avant SA fin. Avant, elle était liée à la fin la plus proche de ses appareils (la télé de la
+# chambre à 8 h, pas le PC à 14 h) et repartait de zéro dès que la règle de l'heure reposait le verrou avec une fin
+# décalée d'une minute : des minutes comptées au plafond sans rien rouvrir.
+CREDIT_DUREE = 24 * 3600  # une avance non utilisée tombe au bout d'un jour
 
-    Rend les minutes d'avance acquises pour cette coupure (rognées au maximum du jour). Une autre coupure (heure de
-    fin différente) repart de zéro.
+
+def _credit_vivant(s: dict[str, Any]) -> dict[str, Any] | None:
+    c = s.get("credit") or None
+    if not c:
+        return None
+    t = maintenant()
+    if float(c.get("depuis") or t) + CREDIT_DUREE < t:
+        s.pop("credit", None)
+        return None
+    return c
+
+
+def crediter(store, personne: str, jour: str, fin_coupure: float = 0.0) -> int:
+    """Mode « par_bonne » : une bonne réponse avance de N minutes la réouverture de chaque appareil fermé.
+
+    Rend les minutes d'avance acquises (rognées au maximum du jour). `fin_coupure` n'est plus qu'indicatif.
     """
     r = reglage(store, personne)
     if not r:
         return 0
     s = _suivi(store, personne, jour)
-    c = s.get("credit") or {}
-    if abs(float(c.get("fin") or 0) - fin_coupure) > 60:
-        c = {"fin": fin_coupure, "min": 0}
+    c = _credit_vivant(s) or {"min": 0, "depuis": maintenant()}
     donne = min(int(r["minutes"]), reste(store, personne, jour))
     s["accorde"] = int(s.get("accorde") or 0) + donne
     c["min"] = int(c.get("min") or 0) + donne
+    c.setdefault("depuis", maintenant())
+    c.pop("fin", None)
     s["credit"] = c
     return int(c["min"])
 
 
-def debiter(store, personne: str, jour: str, fin_coupure: float) -> int:
+def debiter(store, personne: str, jour: str, fin_coupure: float = 0.0) -> int:
     """Mode « par_bonne » : une erreur reprend les minutes d'une bonne réponse (jamais sous zéro). Rend l'avance."""
     r = reglage(store, personne)
     s = _suivi(store, personne, jour)
-    c = s.get("credit") or {}
-    if not r or abs(float(c.get("fin") or 0) - fin_coupure) > 60:
+    c = _credit_vivant(s)
+    if not r or not c:
         return 0
     repris = min(int(r["minutes"]), int(c.get("min") or 0))
     c["min"] = int(c.get("min") or 0) - repris
@@ -629,25 +646,16 @@ def debiter(store, personne: str, jour: str, fin_coupure: float) -> int:
     return int(c["min"])
 
 
-def credit(store, personne: str, fin_coupure: float) -> int:
-    """Les minutes d'avance déjà acquises pour cette coupure."""
-    c = (donnees(store)["suivi"].get(personne) or {}).get("credit") or {}
-    return int(c.get("min") or 0) if abs(float(c.get("fin") or 0) - fin_coupure) <= 60 else 0
+def credit(store, personne: str, fin_coupure: float = 0.0) -> int:
+    """Les minutes d'avance acquises par la personne (pour chacun de ses appareils fermés)."""
+    s = donnees(store)["suivi"].get(personne) or {}
+    c = _credit_vivant(s)
+    return int(c.get("min") or 0) if c else 0
 
 
-def a_rattraper(store, maintenant: float) -> list[tuple[str, float]]:
-    """Les personnes dont l'avance gagnée a rattrapé l'heure de réouverture : [(personne, fin de la coupure)].
-
-    2.5.12.54 : sans cela, l'appareil ne rouvrait qu'à la bonne réponse suivante (une avance qui tombait à 14 h 33
-    attendait encore à 14 h 37).
-    """
-    sortie = []
-    for personne, s in (donnees(store)["suivi"] or {}).items():
-        c = s.get("credit") or {}
-        fin, minutes = float(c.get("fin") or 0), int(c.get("min") or 0)
-        if fin and minutes and fin - minutes * 60 <= maintenant:
-            sortie.append((personne, fin))
-    return sortie
+def avec_credit(store) -> list[str]:
+    """Les personnes qui ont une avance en cours."""
+    return [p for p, s in (donnees(store)["suivi"] or {}).items() if credit(store, p)]
 
 
 def solder(store, personne: str) -> None:
