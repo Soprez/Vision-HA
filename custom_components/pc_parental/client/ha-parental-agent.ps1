@@ -24,7 +24,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-$script:Version           = '1.114.0'
+$script:Version           = '1.115.0'
 $script:Racine            = Split-Path -Parent $ConfigPath
 $script:JournalPath       = Join-Path $script:Racine 'agent.log'
 $script:EtatPath          = Join-Path $script:Racine 'etat.json'
@@ -3147,6 +3147,9 @@ $xamlPrincipale = @"
           </Grid>
           <TextBlock x:Name="QTheme" FontSize="16" Foreground="{DynamicResource Texte3}" HorizontalAlignment="Center" Margin="0,18,0,0" Visibility="Collapsed"/>
           <TextBlock x:Name="QTexte" FontSize="54" FontWeight="SemiBold" Foreground="{DynamicResource Or}" TextAlignment="Center" TextWrapping="Wrap" Margin="0,18,0,18"/>
+          <Border x:Name="QCadreAide" Visibility="Collapsed" CornerRadius="10" BorderThickness="1" BorderBrush="{DynamicResource Ligne}" HorizontalAlignment="Center" MaxWidth="620" Margin="0,0,0,18" Padding="14,8">
+            <TextBlock x:Name="QAide" FontSize="17" Foreground="{DynamicResource Texte2}" TextWrapping="Wrap" TextAlignment="Center"/>
+          </Border>
           <Border x:Name="QCadreImage" Visibility="Collapsed" CornerRadius="12" Background="#FFFAF8F2" HorizontalAlignment="Center" Margin="0,0,0,18" Padding="6">
             <Image x:Name="QImage" MaxHeight="260" MaxWidth="560" Stretch="Uniform"/>
           </Border>
@@ -3547,6 +3550,11 @@ function QMontrer($q) {
     $theme = [string](Prop $q 'theme' '')
     $f.FindName('QTheme').Text = $theme
     $f.FindName('QTheme').Visibility = $(if ($theme) { 'Visible' } else { 'Collapsed' })
+    # 1.115.0 (demande de l'auteur) : la notion à côté de la question (une règle, une formule), tant que Home
+    # Assistant juge qu'elle n'est pas acquise ; jamais la réponse.
+    $aide = ([string](Prop $q 'aide' '')).Trim()
+    $f.FindName('QAide').Text = $(if ($aide) { [char]::ConvertFromUtf32(0x1F4A1) + ' ' + $aide } else { '' })
+    $f.FindName('QCadreAide').Visibility = $(if ($aide) { 'Visible' } else { 'Collapsed' })
     $cadre = $f.FindName('QCadreImage'); $cadre.Visibility = 'Collapsed'; $f.FindName('QImage').Source = $null
     $b64 = [string](Prop $q 'image' '')
     if ($b64) {

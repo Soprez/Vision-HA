@@ -132,6 +132,10 @@ class QuestionsActivity : Activity() {
         chrono(q)
         if (q.theme.isNotEmpty()) pleine(Ui.texte(this, q.theme, 14f, Ui.TEXTE_3, centre = true), 18f)
         pleine(Ui.texte(this, q.texte, QuestionsBonus.tailleTexte(q.texte), Ui.TEXTE, gras = true, centre = true).apply { contentDescription = q.texte }, if (q.theme.isNotEmpty()) 6f else 26f)
+        if (q.aide.isNotEmpty()) {
+            // 1.109.0 (demande de l'auteur) : la notion à côté de la question, jamais la réponse.
+            pleine(Ui.texte(this, "\uD83D\uDCA1 " + q.aide, 15f, Ui.TEXTE_3, centre = true).apply { contentDescription = q.aide }, 8f)
+        }
         QuestionsBonus.image(q.image)?.let { bmp ->
             // Une figure (manuel) : sur fond clair, à la largeur de l'écran, au plus 40 % de sa hauteur.
             val haut = (resources.displayMetrics.heightPixels * 0.4f).toInt()

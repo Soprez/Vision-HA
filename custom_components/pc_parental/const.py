@@ -10,7 +10,7 @@ VERSION = "2.5.12.78"
 
 # Version du client PowerShell hébergé par cette intégration. Les agents
 # installés sur les PC se mettent à jour tout seuls quand elle change.
-CLIENT_VERSION = "1.114.0"
+CLIENT_VERSION = "1.115.0"
 CLIENT_DIR = "client"
 
 # Nom du produit. Le domaine technique reste « pc_parental » : le changer
