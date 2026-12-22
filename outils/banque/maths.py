@@ -22,9 +22,9 @@ def addition(r, a_max, b_max):
              x=f"On additionne colonne par colonne en commençant par les unités, sans oublier les retenues : {nb(a)} + {nb(b)} = {nb(s)}.")
 
 
-def soustraction(r, a_max):
+def soustraction(r, a_max, b_max=None):
     a = r.randint(a_max // 5, a_max)
-    b = r.randint(a // 10, a - 1)
+    b = r.randint(min(a // 10, (b_max or a) // 10), min(a - 1, b_max or a))
     d = a - b
     return Q(f"{nb(a)} − {nb(b)} = ?", nb(d), [nb(x) for x in choix_num(r, d, [d + 10, d - 10, d + 1, d + 100, a + b])],
              x=f"Pour vérifier une soustraction, on fait l'addition inverse : {nb(d)} + {nb(b)} = {nb(a)}.")
@@ -915,18 +915,20 @@ EXPLICATIONS_COURS = {
 
 # Gabarits par niveau : (fonction, combien).
 GABARITS = {
-    "cm1": [(lambda r: addition(r, 9999, 999), 15), (lambda r: soustraction(r, 9999), 15),
+    # 2.5.12.76 (décision de l'auteur) : du calcul de tête seulement. Pas de produit de deux nombres à deux chiffres
+    # (61 × 48) ni de somme à quatre chiffres : au plus trois chiffres ± deux chiffres, deux chiffres × un chiffre.
+    "cm1": [(lambda r: addition(r, 999, 99), 15), (lambda r: soustraction(r, 999, 99), 15),
             (lambda r: multiplication(r, (11, 99), (2, 9)), 15), (lambda r: division_exacte(r, (2, 9), (2, 12)), 15),
             (lambda r: chiffre_rang(r, 5), 12), (double_moitie, 12), (lambda r: comparer_decimaux(r, 1), 8),
             (lambda r: conversion(r, "cm1"), 15), (lambda r: fraction_de(r), 10), (perimetre_rectangle, 8),
             (perimetre_carre, 6), (heures, 10), (quotient_euclide, 8), (multiple, 6)],
-    "cm2": [(lambda r: addition(r, 99999, 9999), 12), (lambda r: soustraction(r, 99999), 12),
-            (lambda r: multiplication(r, (12, 99), (11, 49)), 12), (lambda r: division_exacte(r, (3, 12), (11, 50)), 12),
+    "cm2": [(lambda r: addition(r, 999, 99), 12), (lambda r: soustraction(r, 999, 99), 12),
+            (lambda r: multiplication(r, (12, 99), (2, 9)), 12), (lambda r: division_exacte(r, (2, 9), (11, 30)), 12),
             (lambda r: chiffre_rang(r, 6), 10), (lambda r: comparer_decimaux(r, 2), 10), (addition_decimaux, 10),
             (dixieme, 10), (lambda r: conversion(r, "cm2"), 12), (lambda r: fraction_de(r, True), 10),
             (pourcentage, 8), (proportion, 10), (aire_rectangle, 8), (aire_carre, 6), (heures, 8),
             (division_euclide, 8), (multiple, 6)],
-    "6e": [(lambda r: multiplication(r, (12, 99), (12, 99)), 10), (lambda r: division_exacte(r, (6, 25), (12, 99)), 10),
+    "6e": [(lambda r: multiplication(r, (12, 99), (2, 9)), 10), (lambda r: division_exacte(r, (2, 9), (11, 50)), 10),
            (dixieme, 14), (addition_decimaux, 10), (lambda r: comparer_decimaux(r, 3), 10),
            (lambda r: conversion(r, "6e"), 14), (lambda r: fraction_de(r, True), 12), (pourcentage, 10), (proportion, 10),
            (aire_rectangle, 6), (aire_triangle, 8), (volume_pave, 8), (division_euclide, 8), (multiple, 8),
@@ -944,6 +946,38 @@ GABARITS = {
 }
 
 
+# L'aide (notion) d'un type de question : la règle ou la formule, jamais le résultat.
+AIDES = {
+    "perimetre_rectangle": "Périmètre d'un rectangle = 2 × (longueur + largeur).",
+    "aire_rectangle": "Aire d'un rectangle = longueur × largeur (en unités carrées : cm²).",
+    "aire_carre": "Aire d'un carré = côté × côté.",
+    "perimetre_carre": "Périmètre d'un carré = 4 × côté.",
+    "aire_triangle": "Aire d'un triangle = base × hauteur ÷ 2.",
+    "angles_triangle": "La somme des angles d'un triangle fait 180°.",
+    "volume_pave": "Volume d'un pavé droit = longueur × largeur × hauteur (en cm³).",
+    "pythagore": "Triangle rectangle : hypoténuse² = côté² + autre côté² (l'hypoténuse est face à l'angle droit).",
+    "fraction_de": "Prendre a/b d'un nombre : on le divise par b, puis on multiplie par a.",
+    "pourcentage": "p % d'un nombre = ce nombre × p ÷ 100.",
+    "dixieme": "× 10, × 100, × 1 000 : chaque chiffre devient 10, 100, 1 000 fois plus grand ; ÷ : plus petit.",
+    "division_euclide": "Division euclidienne : dividende = diviseur × quotient + reste, avec reste < diviseur.",
+    "quotient_euclide": "Division euclidienne : dividende = diviseur × quotient + reste, avec reste < diviseur.",
+    "relatifs_add": "Mêmes signes : on additionne et on garde le signe. Signes contraires : on soustrait, signe du plus loin de 0.",
+    "relatifs_sous": "Soustraire un nombre, c'est ajouter son opposé : a − (−b) = a + b.",
+    "relatifs_mul": "Produit : deux signes pareils donnent +, deux signes différents donnent −.",
+    "priorites": "Priorités : d'abord les parenthèses, puis × et ÷, puis + et −, de gauche à droite.",
+    "puissance": "aⁿ = a × a × … × a (n fois).",
+    "puissance_dix": "10ⁿ = 1 suivi de n zéros ; 10⁻ⁿ = 0,0…01 avec le 1 au n-ième rang après la virgule.",
+    "scientifique": "Écriture scientifique : a × 10ⁿ avec 1 ≤ a < 10.",
+    "racine": "√n est le nombre positif qui, multiplié par lui-même, donne n.",
+    "developper": "k × (a + b) = k × a + k × b.",
+    "identite": "(a + b)² = a² + 2ab + b² ; (a − b)² = a² − 2ab + b² ; (a + b)(a − b) = a² − b².",
+    "affine": "f(x) = ax + b : on remplace x par la valeur donnée, puis on calcule.",
+    "proportion": "Proportionnalité : on multiplie toujours par le même nombre (ou on passe par 1).",
+    "moyenne": "Moyenne = somme des valeurs ÷ nombre de valeurs.",
+    "simplifier": "Simplifier a/b : diviser a et b par un même diviseur commun.",
+}
+
+
 def generer(niveau: str) -> list[Q]:
     r = random.Random(f"maths-{niveau}")
     sortie: list[Q] = []
@@ -957,6 +991,8 @@ def generer(niveau: str) -> list[Q]:
             if q is None or q.q in vus or len(set(q.faux)) < 2:
                 continue
             vus.add(q.q)
+            if not q.aide:
+                q.aide = AIDES.get(getattr(fonction, "__name__", ""), "")
             sortie.append(q)
             fait += 1
     for t, bon, faux in COURS[niveau]:

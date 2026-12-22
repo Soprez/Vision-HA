@@ -82,17 +82,29 @@ EXPLICATION_MAX = 300  # le « pourquoi » d'une réponse, montré après la cor
 NOM_IMAGE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,47}\.(png|jpg)$")
 DOSSIER_INTEGREE = Path(__file__).parent / "questions_banque"
 
-# Tables de multiplication par niveau : (tables, plus grand facteur).
-_TABLES: dict[str, tuple[tuple[int, ...], int]] = {
-    "cp": ((1, 2), 5),
-    "ce1": ((2, 3, 4, 5), 10),
-    "ce2": ((2, 3, 4, 5, 6, 10), 10),
-    "cm1": (tuple(range(1, 11)), 10),
-    "cm2": (tuple(range(1, 11)), 10),
-}
-_TABLES_GRANDS = (tuple(range(2, 13)), 12)
 
 _ALEA = random.SystemRandom()
+
+# 2.5.12.76 (demande de l'auteur) : les calculs montent doucement en difficulté. Deux échelles par personne,
+# « + » (additions) et « x » (multiplications), de 1 à 5 ; le palier 5 ouvre les calculs longs de la banque.
+#   + : 1) somme jusqu'à 10  2) jusqu'à 20  3) deux chiffres + un chiffre  4) deux chiffres + deux  5) banque
+#   x : 1) tables de 1, 2, 5, 10  2) + 3 et 4  3) tables de 1 à 10  4) × 10, × 100, deux chiffres × un
+#       5) tout mélangé, plus les calculs de la banque (jamais deux nombres à deux chiffres : décision de l'auteur)
+# Montée : PALIER_MONTEE[1] justes sur les PALIER_MONTEE[0] dernières réponses du palier ; descente : moins de
+# PALIER_DESCENTE[1] justes sur les PALIER_DESCENTE[0] dernières.
+ECHELLES = ("+", "x")
+PALIER_MAX = 5
+PALIER_MONTEE = (20, 17)
+PALIER_DESCENTE = (10, 5)
+THEME_CALCUL = "calcul"
+# 2.5.12.76 : l'aide (une règle, une formule) s'affiche à côté de la question tant que le thème n'est pas acquis :
+# moins de AIDE_REPONSES réponses ou moins de AIDE_ACQUIS de réussite sur les ADAPT_JOURS derniers jours.
+AIDE_MAX = 240
+AIDE_REPONSES = 20
+AIDE_ACQUIS = 0.8  # clé de thème des additions (le libellé est traduit par la carte)
+_TABLES_PALIER = {1: (1, 2, 5, 10), 2: (1, 2, 3, 4, 5, 10), 3: tuple(range(1, 11))}
+# Une opération seule de la banque (« 35 × 30 = ? ») : réservée au palier 5 de son échelle.
+_OPERATION = re.compile(r"^[\d\u00a0\u202f ,]+ ([+\u2212×÷]) [\d\u00a0\u202f ,]+ = \?$")
 
 
 class Refus(Exception):
@@ -115,6 +127,7 @@ def donnees(store) -> dict[str, Any]:
     d.setdefault("reglages", {})
     d.setdefault("suivi", {})
     d.setdefault("stats", {})
+    d.setdefault("paliers", {})
     return d
 
 
@@ -126,6 +139,7 @@ def charger(brut: Any) -> dict[str, Any]:
         "reglages": {str(k): dict(v) for k, v in dict(brut.get("reglages") or {}).items() if isinstance(v, dict)},
         "suivi": {str(k): dict(v) for k, v in dict(brut.get("suivi") or {}).items() if isinstance(v, dict)},
         "stats": {str(k): dict(v) for k, v in dict(brut.get("stats") or {}).items() if isinstance(v, dict)},
+        "paliers": {str(k): dict(v) for k, v in dict(brut.get("paliers") or {}).items() if isinstance(v, dict)},
     }
 
 
@@ -303,12 +317,6 @@ def importer(store, texte: str, remplacer: bool = False) -> tuple[int, list[int]
     return ajoutees, refusees
 
 
-def _generees(niveau: str) -> list[tuple[str, str, list[str]]]:
-    """Les tables de multiplication du niveau : [(id, texte, réponses)]."""
-    tables, plus_grand = _TABLES.get(niveau, _TABLES_GRANDS)
-    return [(f"x{a}x{b}", f"{a} × {b}", [str(a * b)]) for a in tables for b in range(1, plus_grand + 1)]
-
-
 def _x_table(a: int, b: int) -> str:
     """Le « pourquoi » d'un produit des tables : une façon de le retrouver (catalogue serveur, langue de la requête)."""
     from . import textes  # import tardif : questions.py reste chargeable seul (outils, essais)
@@ -355,6 +363,10 @@ def charger_integree(dossier_admin: str | Path | None = None) -> None:
                            "faux": [str(x) for x in q.get("faux") or []][:CHOIX_MAX], "image": str(q.get("img") or ""),
                            "theme": str(q.get("theme") or brut.get("theme") or ""), "groupe": "banque",
                            "niveau": niveau, "explication": str(q.get("x") or "")[:EXPLICATION_MAX]})
+            if q.get("a"):
+                sortie[-1]["aide"] = str(q["a"])[:AIDE_MAX]
+            if m := _OPERATION.match(str(q["q"])):
+                sortie[-1]["echelle"] = "+" if m.group(1) in "+\u2212" else "x"
     for dossier in (DOSSIER_INTEGREE / "images", Path(dossier_admin) if dossier_admin else None):
         if dossier is None or not dossier.is_dir():
             continue
@@ -417,13 +429,128 @@ def reserve(store, personne: str) -> list[dict[str, Any]]:
                      explication=q.get("explication", ""))
               for q in donnees(store)["banque"]
               if q.get("actif", True) and (set(niveaux) & set(q.get("niveaux") or []) or personne in (q.get("personnes") or []))]
+    avec_echelles = bool(r.get("tables", True))
+    ouvertes = {e for e in ECHELLES if not avec_echelles or palier(store, personne, e) >= PALIER_MAX}
     if r.get("integree", True):
         for n in niveaux:
-            sortie += integree(n)  # fiches déjà prêtes (niveau compris, lecture seule) : pas de copie par question
-    if r.get("tables", True):
-        sortie += [_fiche(i, t, reps, groupe="tables", niveau=r["niveau"], explication=_x_table(*map(int, i[1:].split("x"))))
-                   for i, t, reps in _generees(r["niveau"])]
+            # fiches déjà prêtes (niveau compris, lecture seule) : pas de copie par question
+            sortie += [q for q in integree(n) if not q.get("echelle") or q["echelle"] in ouvertes]
+    if avec_echelles:
+        for e in ECHELLES:
+            sortie += calculs(r["niveau"], e, palier(store, personne, e))
     return sortie
+
+
+# ------------------------------------------------------------------ calculs progressifs
+
+
+def palier_depart(niveau: str, echelle: str) -> int:
+    """Le palier d'une personne qui commence : les additions sont acquises à partir de la 6e, pas les tables."""
+    if echelle == "+" and niveau in NIVEAUX and NIVEAUX.index(niveau) >= NIVEAUX.index("6e"):
+        return PALIER_MAX
+    return 1
+
+
+def palier(store, personne: str, echelle: str) -> int:
+    e = (donnees(store)["paliers"].get(personne) or {}).get(echelle)
+    if isinstance(e, dict) and isinstance(e.get("p"), int):
+        return max(1, min(PALIER_MAX, e["p"]))
+    return palier_depart(str((reglage(store, personne) or {}).get("niveau") or ""), echelle)
+
+
+def paliers(store, personne: str) -> dict[str, int]:
+    return {e: palier(store, personne, e) for e in ECHELLES}
+
+
+def forcer_palier(store, personne: str, echelle: str, valeur: int) -> int:
+    """Pose le palier d'une échelle (Décideur). ValueError(champ) si refusé."""
+    if echelle not in ECHELLES:
+        raise ValueError("echelle")
+    valeur = int(valeur)
+    if not 1 <= valeur <= PALIER_MAX:
+        raise ValueError("palier")
+    donnees(store)["paliers"].setdefault(str(personne), {})[echelle] = {"p": valeur, "h": []}
+    return valeur
+
+
+def avancer(store, personne: str, echelle: str, juste: bool) -> int:
+    """Compte une réponse de l'échelle ; monte ou descend d'un palier quand c'est net. Rend le palier."""
+    p = palier(store, personne, echelle)
+    e = donnees(store)["paliers"].setdefault(personne, {}).setdefault(echelle, {"p": p, "h": []})
+    h = [1 if x else 0 for x in (e.get("h") or [])][-(PALIER_MONTEE[0] - 1):] + [1 if juste else 0]
+    n_m, j_m = PALIER_MONTEE
+    n_d, j_d = PALIER_DESCENTE
+    if p < PALIER_MAX and len(h) >= n_m and sum(h[-n_m:]) >= j_m:
+        p, h = p + 1, []
+    elif p > 1 and len(h) >= n_d and sum(h[-n_d:]) < j_d:
+        p, h = p - 1, []
+    e["p"], e["h"] = p, h
+    return p
+
+
+def _calcul(qid: str, texte: str, rep: int, echelle: str, niveau: str, explication: str, aide: str = "") -> dict[str, Any]:
+    q = _fiche(qid, texte, [str(rep)], theme=THEME_TABLES if echelle == "x" else THEME_CALCUL, groupe="tables",
+               niveau=niveau, explication=explication)
+    q["echelle"] = echelle
+    if aide:
+        q["aide"] = aide
+    return q
+
+
+def aide_utile(store, personne: str, theme: str, aujourdhui: str) -> bool:
+    """Vrai tant que la notion n'est pas acquise : peu de réponses récentes, ou trop d'erreurs."""
+    j, f = _recentes(store, personne, aujourdhui, ADAPT_JOURS).get(theme or "autre", (0, 0))
+    return j + f < AIDE_REPONSES or j < AIDE_ACQUIS * (j + f)
+
+
+def calculs(niveau: str, echelle: str, p: int) -> list[dict[str, Any]]:
+    """Les calculs d'un palier (au palier 5, tout mélangé : la banque ajoute ses calculs de tête)."""
+    from . import textes  # import tardif : questions.py reste chargeable seul (outils, essais)
+
+    t = textes.t
+    sortie: list[dict[str, Any]] = []
+    # Une aide par palier, la même pour tous ses calculs : une méthode, jamais un résultat.
+    aide = t(f"questions.aide_{'x' if echelle == 'x' else 'p'}_{p}") if p < PALIER_MAX else ""
+    if echelle == "x":
+        if p in _TABLES_PALIER:
+            faits = [(a, b) for a in _TABLES_PALIER[p] for b in range(1, 11)]
+        else:
+            faits = [(a, b) for a in _TABLES_PALIER[3] for b in range(1, 11)] if p == PALIER_MAX else []
+            for _ in range(40 if p == 4 else 15):
+                a, m = _ALEA.randint(2, 99), _ALEA.choice((10, 100))
+                sortie.append(_calcul(f"x{a}x{m}", f"{a} × {m}", a * m, "x", niveau,
+                                      t("questions.x_fois_10", a=a, m=m, p=a * m), aide))
+                a, b = _ALEA.randint(11, 99), _ALEA.randint(2, 9)
+                d, u = a - a % 10, a % 10
+                sortie.append(_calcul(f"x{a}x{b}", f"{a} × {b}", a * b, "x", niveau,
+                                      t("questions.x_decompose", a=a, b=b, d=d, u=u, pd=d * b, pu=u * b, p=a * b), aide))
+        sortie += [_calcul(f"x{a}x{b}", f"{a} × {b}", a * b, "x", niveau, _x_table(a, b), aide) for a, b in faits]
+        return list({q["id"]: q for q in sortie}.values())
+    if p == 1:
+        faits = [(a, b) for a in range(1, 10) for b in range(1, 10) if a + b <= 10]
+    elif p == 2:
+        faits = [(a, b) for a in range(2, 11) for b in range(2, 11) if 10 < a + b <= 20]
+    elif p == 3:
+        faits = [(_ALEA.randint(11, 89), _ALEA.randint(2, 9)) for _ in range(60)]
+    elif p == 4:
+        faits = [(_ALEA.randint(11, 89), _ALEA.randint(11, 89)) for _ in range(60)]
+    else:
+        return []
+    for a, b in faits:
+        s = a + b
+        if p == 1:
+            g, k = max(a, b), min(a, b)
+            x = t("questions.x_plus_compter", a=a, b=b, g=g, k=k, s=s)
+        elif p == 2:
+            g, k = max(a, b), min(a, b)
+            c = 10 - g
+            x = t("questions.x_plus_dix", a=a, b=b, g=g, c=c, r=k - c, s=s) if g < 10 else \
+                t("questions.x_plus_compter", a=a, b=b, g=g, k=k, s=s)
+        else:
+            x = t("questions.x_plus_dizaines", a=a, b=b, da=a - a % 10, db=b - b % 10, ua=a % 10, ub=b % 10,
+                  dd=a - a % 10 + b - b % 10, uu=a % 10 + b % 10, s=s)
+        sortie.append(_calcul(f"p{a}p{b}", f"{a} + {b}", s, "+", niveau, x, aide))
+    return list({q["id"]: q for q in sortie}.values())
 
 
 # ------------------------------------------------------------------ séries
@@ -530,6 +657,12 @@ def _tirer(store, personne: str, serie: dict[str, Any], maintenant: float, lectu
     serie["question"] = {"jeton": secrets.token_urlsafe(12), "id": q["id"], "texte": q["texte"], "attendu": q["reponses"],
                          "pose": maintenant, "choix": choix, "image": q["image"], "theme": q["theme"],
                           "niveau": q.get("niveau") or "", "groupe": q["groupe"], "explication": q.get("explication") or ""}
+    if q.get("echelle"):
+        serie["question"]["echelle"] = q["echelle"]
+    if q.get("aide"):
+        cle = q["theme"] if q["groupe"] != "tables" else (THEME_CALCUL if q["theme"] == THEME_CALCUL else THEME_TABLES)
+        if aide_utile(store, personne, cle, _jour_de(maintenant)):
+            serie["question"]["aide"] = q["aide"]
     serie["question"]["limite"] = limite(reglage(store, personne), serie["question"], choix)
     serie["question"]["lecture"] = int(lecture) if serie["question"]["limite"] else 0
     return serie["question"]
@@ -545,8 +678,10 @@ def public(serie: dict[str, Any] | None, objectif: int) -> dict[str, Any] | None
         vue = {"jeton": q["jeton"], "texte": q["texte"]}
         if q.get("choix"):
             vue["choix"] = list(q["choix"])
-        if q.get("theme"):
+        if q.get("theme") and q.get("groupe") != "tables":  # « tables », « calcul » : des clés, pas des libellés
             vue["theme"] = q["theme"]
+        if q.get("aide"):
+            vue["aide"] = q["aide"]  # 2.5.12.76 : la notion à côté de la question (une règle, pas la réponse)
         if q.get("limite"):
             # 2.5.12.67 : le compte à rebours de l'appareil part après « lecture » s (la correction d'avant à lire).
             vue["limite"] = int(q["limite"])
@@ -778,7 +913,12 @@ THEME_TABLES = "tables"  # clé de thème des tables de multiplication (le libel
 
 def noter(store, personne: str, q: dict[str, Any], juste: bool, jour: str) -> None:
     """Compte une réponse corrigée : par jour, niveau et thème, [justes, fausses]. Jamais le texte ni la réponse."""
-    theme = THEME_TABLES if q.get("groupe") == "tables" else (str(q.get("theme") or "").strip()[:40] or "autre")
+    if q.get("groupe") == "tables":
+        theme = THEME_CALCUL if q.get("theme") == THEME_CALCUL else THEME_TABLES
+    else:
+        theme = str(q.get("theme") or "").strip()[:40] or "autre"
+    if q.get("echelle") in ECHELLES:
+        avancer(store, personne, q["echelle"], juste)
     cle = f"{q.get('niveau') or '?'}|{theme}"
     p = donnees(store)["stats"].setdefault(personne, {})
     case = p.setdefault(jour, {}).setdefault(cle, [0, 0])
@@ -820,7 +960,7 @@ def statistiques(store, personne: str, aujourdhui: str, jours: int = 30) -> dict
             courbe.append({"jour": d, "justes": sum(c[0] for c in cases.values()),
                            "fausses": sum(c[1] for c in cases.values())})
     return {"tout": somme(lambda d: True), "periode": somme(lambda d: d >= debut), "jours": jours,
-            "faibles": points_faibles(store, personne, aujourdhui),
+            "faibles": points_faibles(store, personne, aujourdhui), "paliers": paliers(store, personne),
             "aujourdhui": somme(lambda d: d == aujourdhui), "courbe": courbe, "depuis": min(p) if p else ""}
 
 

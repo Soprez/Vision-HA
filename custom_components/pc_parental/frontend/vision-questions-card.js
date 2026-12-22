@@ -24,6 +24,22 @@ const TEXTES = /*i18n-json*/{
     "res_par_jour": "Par jour",
     "res_jour": "{date} : {justes} justes, {fausses} fausses",
     "theme_tables": "Tables de multiplication",
+    "theme_calcul": "Calculs (additions)",
+    "paliers": "Paliers de calcul (montent à 85 % de réussite, descendent sous 50 %)",
+    "pal_+": "Additions : palier {p}/5, {detail}",
+    "pal_x": "Multiplications : palier {p}/5, {detail}",
+    "pal_moins": "Palier plus facile",
+    "pal_plus": "Palier plus difficile",
+    "pal_+_1": "sommes jusqu'à 10",
+    "pal_+_2": "sommes jusqu'à 20",
+    "pal_+_3": "deux chiffres + un chiffre",
+    "pal_+_4": "deux chiffres + deux chiffres",
+    "pal_+_5": "jusqu'à trois chiffres + deux chiffres",
+    "pal_x_1": "tables de 1, 2, 5 et 10",
+    "pal_x_2": "tables de 1 à 5 et 10",
+    "pal_x_3": "tables de 1 à 10",
+    "pal_x_4": "× 10, × 100, deux chiffres × un chiffre",
+    "pal_x_5": "tables et calculs mélangés",
     "theme_autre": "Sans thème",
     "niv_inconnu": "Niveau inconnu",
     "res_nom": "Vision — Résultats des questions",
@@ -124,6 +140,22 @@ const TEXTES = /*i18n-json*/{
     "res_par_jour": "By day",
     "res_jour": "{date}: {justes} right, {fausses} wrong",
     "theme_tables": "Multiplication tables",
+    "theme_calcul": "Arithmetic (addition)",
+    "paliers": "Arithmetic steps (up at 85% correct, down below 50%)",
+    "pal_+": "Addition: step {p}/5, {detail}",
+    "pal_x": "Multiplication: step {p}/5, {detail}",
+    "pal_moins": "Easier step",
+    "pal_plus": "Harder step",
+    "pal_+_1": "sums up to 10",
+    "pal_+_2": "sums up to 20",
+    "pal_+_3": "two digits + one digit",
+    "pal_+_4": "two digits + two digits",
+    "pal_+_5": "up to three digits + two digits",
+    "pal_x_1": "tables of 1, 2, 5 and 10",
+    "pal_x_2": "tables of 1 to 5 and 10",
+    "pal_x_3": "tables of 1 to 10",
+    "pal_x_4": "× 10, × 100, two digits × one digit",
+    "pal_x_5": "tables and sums mixed",
     "theme_autre": "No topic",
     "niv_inconnu": "Unknown level",
     "res_nom": "Vision — Question results",
@@ -224,6 +256,22 @@ const TEXTES = /*i18n-json*/{
     "res_par_jour": "Pro Tag",
     "res_jour": "{date}: {justes} richtig, {fausses} falsch",
     "theme_tables": "Einmaleins",
+    "theme_calcul": "Rechnen (Addition)",
+    "paliers": "Rechenstufen (hoch ab 85 % richtig, runter unter 50 %)",
+    "pal_+": "Addition: Stufe {p}/5, {detail}",
+    "pal_x": "Multiplikation: Stufe {p}/5, {detail}",
+    "pal_moins": "Leichtere Stufe",
+    "pal_plus": "Schwerere Stufe",
+    "pal_+_1": "Summen bis 10",
+    "pal_+_2": "Summen bis 20",
+    "pal_+_3": "zweistellig + einstellig",
+    "pal_+_4": "zweistellig + zweistellig",
+    "pal_+_5": "bis dreistellig + zweistellig",
+    "pal_x_1": "Reihen 1, 2, 5 und 10",
+    "pal_x_2": "Reihen 1 bis 5 und 10",
+    "pal_x_3": "Reihen 1 bis 10",
+    "pal_x_4": "× 10, × 100, zweistellig × einstellig",
+    "pal_x_5": "Reihen und Rechnungen gemischt",
     "theme_autre": "Ohne Thema",
     "niv_inconnu": "Unbekannte Stufe",
     "res_nom": "Vision — Ergebnisse der Fragen",
@@ -324,6 +372,22 @@ const TEXTES = /*i18n-json*/{
     "res_par_jour": "Por día",
     "res_jour": "{date}: {justes} correctas, {fausses} incorrectas",
     "theme_tables": "Tablas de multiplicar",
+    "theme_calcul": "Cálculo (sumas)",
+    "paliers": "Niveles de cálculo (suben con 85 % de aciertos, bajan por debajo del 50 %)",
+    "pal_+": "Sumas: nivel {p}/5, {detail}",
+    "pal_x": "Multiplicaciones: nivel {p}/5, {detail}",
+    "pal_moins": "Nivel más fácil",
+    "pal_plus": "Nivel más difícil",
+    "pal_+_1": "sumas hasta 10",
+    "pal_+_2": "sumas hasta 20",
+    "pal_+_3": "dos cifras + una cifra",
+    "pal_+_4": "dos cifras + dos cifras",
+    "pal_+_5": "hasta tres cifras + dos cifras",
+    "pal_x_1": "tablas del 1, 2, 5 y 10",
+    "pal_x_2": "tablas del 1 al 5 y 10",
+    "pal_x_3": "tablas del 1 al 10",
+    "pal_x_4": "× 10, × 100, dos cifras × una cifra",
+    "pal_x_5": "tablas y cálculos mezclados",
     "theme_autre": "Sin tema",
     "niv_inconnu": "Nivel desconocido",
     "res_nom": "Vision — Resultados de las preguntas",
@@ -424,6 +488,22 @@ const TEXTES = /*i18n-json*/{
     "res_par_jour": "Per giorno",
     "res_jour": "{date}: {justes} giuste, {fausses} sbagliate",
     "theme_tables": "Tabelline",
+    "theme_calcul": "Calcolo (addizioni)",
+    "paliers": "Livelli di calcolo (salgono all'85 % di risposte giuste, scendono sotto il 50 %)",
+    "pal_+": "Addizioni: livello {p}/5, {detail}",
+    "pal_x": "Moltiplicazioni: livello {p}/5, {detail}",
+    "pal_moins": "Livello più facile",
+    "pal_plus": "Livello più difficile",
+    "pal_+_1": "somme fino a 10",
+    "pal_+_2": "somme fino a 20",
+    "pal_+_3": "due cifre + una cifra",
+    "pal_+_4": "due cifre + due cifre",
+    "pal_+_5": "fino a tre cifre + due cifre",
+    "pal_x_1": "tabelline dell'1, 2, 5 e 10",
+    "pal_x_2": "tabelline da 1 a 5 e 10",
+    "pal_x_3": "tabelline da 1 a 10",
+    "pal_x_4": "× 10, × 100, due cifre × una cifra",
+    "pal_x_5": "tabelline e calcoli misti",
     "theme_autre": "Senza tema",
     "niv_inconnu": "Livello sconosciuto",
     "res_nom": "Vision — Risultati delle domande",
@@ -524,6 +604,22 @@ const TEXTES = /*i18n-json*/{
     "res_par_jour": "Per dag",
     "res_jour": "{date}: {justes} goed, {fausses} fout",
     "theme_tables": "Tafels van vermenigvuldiging",
+    "theme_calcul": "Rekenen (optellen)",
+    "paliers": "Rekenniveaus (omhoog bij 85 % goed, omlaag onder 50 %)",
+    "pal_+": "Optellen: niveau {p}/5, {detail}",
+    "pal_x": "Vermenigvuldigen: niveau {p}/5, {detail}",
+    "pal_moins": "Makkelijker niveau",
+    "pal_plus": "Moeilijker niveau",
+    "pal_+_1": "sommen tot 10",
+    "pal_+_2": "sommen tot 20",
+    "pal_+_3": "twee cijfers + één cijfer",
+    "pal_+_4": "twee cijfers + twee cijfers",
+    "pal_+_5": "tot drie cijfers + twee cijfers",
+    "pal_x_1": "tafels van 1, 2, 5 en 10",
+    "pal_x_2": "tafels van 1 tot 5 en 10",
+    "pal_x_3": "tafels van 1 tot 10",
+    "pal_x_4": "× 10, × 100, twee cijfers × één cijfer",
+    "pal_x_5": "tafels en sommen door elkaar",
     "theme_autre": "Zonder thema",
     "niv_inconnu": "Onbekend niveau",
     "res_nom": "Vision — Resultaten van de vragen",
@@ -806,7 +902,17 @@ class VisionQuestionsCard extends HTMLElement {
   _resultatsHtml(d, personnes) {
     if (!personnes.length) return "";
     const pc = (j, f) => (j + f ? `${trNombre(j / (j + f), { style: "percent" })}` : "—");
-    const nomTheme = (t) => (t === "tables" ? tr("theme_tables") : t === "autre" ? tr("theme_autre") : t);
+    const nomTheme = (t) => (t === "tables" ? tr("theme_tables") : t === "calcul" ? tr("theme_calcul") : t === "autre" ? tr("theme_autre") : t);
+    // 2.5.12.76 : les paliers de calcul de la personne, à forcer d'un cran (− / +).
+    const off = this._occupe ? "disabled" : "";
+    const paliers = (p) => {
+      const pal = (p.stats && p.stats.paliers) || p.paliers;
+      if (!pal || !p.reglage) return "";
+      return `<div class="soustitre">${esc(tr("paliers"))}</div>${["+", "x"].map((e) => `<div class="sous palier">
+        <button class="secondaire" data-palier="${esc(p.entite)}" data-echelle="${e}" data-valeur="${pal[e] - 1}" aria-label="${esc(tr("pal_moins"))}" ${pal[e] <= 1 ? "disabled" : off}>−</button>
+        <button class="secondaire" data-palier="${esc(p.entite)}" data-echelle="${e}" data-valeur="${pal[e] + 1}" aria-label="${esc(tr("pal_plus"))}" ${pal[e] >= 5 ? "disabled" : off}>+</button>
+        ${esc(tr("pal_" + e, { p: pal[e], detail: tr("pal_" + e + "_" + pal[e]) }))}</div>`).join("")}`;
+    };
     const nomNiveau = (n) => ((d.niveaux || []).includes(n) ? tr("niv_" + n) : tr("niv_inconnu"));
     const barres = (tab, nom) => Object.entries(tab || {}).sort((a, b) => (b[1].justes + b[1].fausses) - (a[1].justes + a[1].fausses))
       .map(([k, v]) => {
@@ -817,7 +923,7 @@ class VisionQuestionsCard extends HTMLElement {
       }).join("");
     const blocs = personnes.map((p) => {
       const s = p.stats;
-      if (!s || !s.tout.total) return `<div class="res"><div class="nom">${esc(p.nom)}</div><div class="vide">${esc(tr("res_aucune"))}</div></div>`;
+      if (!s || !s.tout.total) return `<div class="res"><div class="nom">${esc(p.nom)}</div><div class="vide">${esc(tr("res_aucune"))}</div>${paliers(p)}</div>`;
       const per = s.periode, auj = s.aujourdhui;
       const haut = Math.max(1, ...s.courbe.map((c) => c.justes + c.fausses));
       const courbe = s.courbe.map((c) => {
@@ -834,6 +940,7 @@ class VisionQuestionsCard extends HTMLElement {
           ${esc(tr("res_tout", { date: s.depuis ? trDate(new Date(s.depuis + "T12:00:00"), { day: "numeric", month: "long" }) : "", total: trNombre(s.tout.total), taux: pc(s.tout.justes, s.tout.fausses) }))}</div>
         ${(s.faibles || []).length ? `<div class="soustitre">${esc(tr("res_faibles"))}</div>${s.faibles.map((f) =>
           `<div class="sous faible">${esc(tr("res_faible", { theme: nomTheme(f.theme), taux: pc(f.justes, f.fausses), n: trNombre(f.justes + f.fausses) }))}</div>`).join("")}` : ""}
+        ${paliers(p)}
         <div class="soustitre">${esc(tr("res_par_jour"))}</div><div class="courbe">${courbe}</div>
         <div class="soustitre">${esc(tr("res_par_theme"))}</div>${barres(per.themes, nomTheme)}
         <div class="soustitre">${esc(tr("res_par_niveau"))}</div>${barres(per.niveaux, nomNiveau)}
@@ -949,6 +1056,8 @@ class VisionQuestionsCard extends HTMLElement {
       this._poster({ op: "activer", id: b.dataset.activer, actif: !!b.dataset.etat })));
     r.querySelectorAll("[data-retirer]").forEach((b) => b.addEventListener("click", () =>
       this._poster({ op: "retirer", id: b.dataset.retirer })));
+    r.querySelectorAll("[data-palier]").forEach((b) => b.addEventListener("click", () =>
+      this._poster({ op: "palier", personne: b.dataset.palier, echelle: b.dataset.echelle, palier: Number(b.dataset.valeur) })));
     const zone = r.getElementById("csv");
     if (zone) zone.addEventListener("input", () => { this._csv = zone.value; });
     action("importer", async () => {

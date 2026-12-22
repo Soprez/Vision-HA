@@ -1095,5 +1095,18 @@
   "questions.x_table_5": "5 fois, c'est la moitié de 10 fois : {n} × 10 = {dix}, et la moitié fait {p}.",
   "questions.x_table_2": "2 fois, c'est le double : {n} + {n} = {p}.",
   "questions.x_table_autre": "{k} × {g} = {g} × {k1} + {g} = {g_k1} + {g} = {p} (et {a} × {b} = {b} × {a}).",
-  "store.calendrier_vacances": "Choisissez un calendrier (calendar.…) pour les vacances."
+  "store.calendrier_vacances": "Choisissez un calendrier (calendar.…) pour les vacances.",
+  "questions.x_fois_10": "Multiplier par {m}, c'est rendre chaque chiffre {m} fois plus grand : {a} × {m} = {p}.",
+  "questions.x_decompose": "On multiplie les dizaines puis les unités : {d} × {b} = {pd}, {u} × {b} = {pu}, et {pd} + {pu} = {p}.",
+  "questions.x_plus_compter": "On part du plus grand, {g}, et on avance de {k} : {a} + {b} = {s}.",
+  "questions.x_plus_dix": "On passe par 10 : {g} + {c} = 10, il reste {r} à ajouter, 10 + {r} = {s}.",
+  "questions.x_plus_dizaines": "Dizaines ensemble, unités ensemble : {da} + {db} = {dd}, {ua} + {ub} = {uu}, et {dd} + {uu} = {s}.",
+  "questions.aide_x_1": "× 1 : le nombre ne change pas · × 2 : le double · × 5 : la moitié de × 10 · × 10 : un zéro de plus.",
+  "questions.aide_x_2": "× 2 : le double · × 3 : le double plus encore une fois · × 4 : le double du double · × 5 : la moitié de × 10.",
+  "questions.aide_x_3": "a × b = b × a · × 9 : × 10 puis on enlève le nombre une fois · × 6 : × 5 puis encore une fois.",
+  "questions.aide_x_4": "× 10 : un zéro de plus · × 100 : deux zéros · pour un nombre à deux chiffres : dizaines puis unités, et on ajoute.",
+  "questions.aide_p_1": "On part du plus grand nombre et on avance en comptant.",
+  "questions.aide_p_2": "On complète d'abord jusqu'à 10, puis on ajoute ce qui reste.",
+  "questions.aide_p_3": "On ajoute les unités ; si cela dépasse 9, on gagne une dizaine.",
+  "questions.aide_p_4": "Dizaines avec dizaines, unités avec unités, puis on ajoute les deux résultats."
 }

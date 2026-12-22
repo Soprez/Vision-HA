@@ -1095,5 +1095,18 @@
   "questions.x_table_5": "5 veces es la mitad de 10 veces: {n} × 10 = {dix}, y la mitad es {p}.",
   "questions.x_table_2": "2 veces es el doble: {n} + {n} = {p}.",
   "questions.x_table_autre": "{k} × {g} = {g} × {k1} + {g} = {g_k1} + {g} = {p} (y {a} × {b} = {b} × {a}).",
-  "store.calendrier_vacances": "Elija un calendario (calendar.…) para las vacaciones."
+  "store.calendrier_vacances": "Elija un calendario (calendar.…) para las vacaciones.",
+  "questions.x_fois_10": "Multiplicar por {m} hace cada cifra {m} veces mayor: {a} × {m} = {p}.",
+  "questions.x_decompose": "Se multiplican las decenas y luego las unidades: {d} × {b} = {pd}, {u} × {b} = {pu}, y {pd} + {pu} = {p}.",
+  "questions.x_plus_compter": "Se parte del mayor, {g}, y se cuentan {k} más: {a} + {b} = {s}.",
+  "questions.x_plus_dix": "Se pasa por 10: {g} + {c} = 10, quedan {r}, 10 + {r} = {s}.",
+  "questions.x_plus_dizaines": "Decenas juntas, unidades juntas: {da} + {db} = {dd}, {ua} + {ub} = {uu}, y {dd} + {uu} = {s}.",
+  "questions.aide_x_1": "× 1: el número no cambia · × 2: el doble · × 5: la mitad de × 10 · × 10: un cero más.",
+  "questions.aide_x_2": "× 2: el doble · × 3: el doble y una vez más · × 4: el doble del doble · × 5: la mitad de × 10.",
+  "questions.aide_x_3": "a × b = b × a · × 9: × 10 y se resta el número una vez · × 6: × 5 y una vez más.",
+  "questions.aide_x_4": "× 10: un cero más · × 100: dos ceros · con dos cifras: decenas y luego unidades, y se suma.",
+  "questions.aide_p_1": "Se parte del número mayor y se sigue contando.",
+  "questions.aide_p_2": "Primero se completa hasta 10 y luego se suma lo que queda.",
+  "questions.aide_p_3": "Se suman las unidades; si pasan de 9, hay una decena más.",
+  "questions.aide_p_4": "Decenas con decenas, unidades con unidades, y se suman los dos resultados."
 }

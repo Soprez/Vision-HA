@@ -1095,5 +1095,18 @@
   "questions.x_table_5": "5 times is half of 10 times: {n} × 10 = {dix}, and half of it is {p}.",
   "questions.x_table_2": "2 times is the double: {n} + {n} = {p}.",
   "questions.x_table_autre": "{k} × {g} = {g} × {k1} + {g} = {g_k1} + {g} = {p} (and {a} × {b} = {b} × {a}).",
-  "store.calendrier_vacances": "Choose a calendar (calendar.…) for the holidays."
+  "store.calendrier_vacances": "Choose a calendar (calendar.…) for the holidays.",
+  "questions.x_fois_10": "Multiplying by {m} makes each digit {m} times bigger: {a} × {m} = {p}.",
+  "questions.x_decompose": "Multiply the tens, then the ones: {d} × {b} = {pd}, {u} × {b} = {pu}, and {pd} + {pu} = {p}.",
+  "questions.x_plus_compter": "Start from the bigger number, {g}, and count on {k}: {a} + {b} = {s}.",
+  "questions.x_plus_dix": "Make 10 first: {g} + {c} = 10, {r} is left to add, 10 + {r} = {s}.",
+  "questions.x_plus_dizaines": "Tens together, ones together: {da} + {db} = {dd}, {ua} + {ub} = {uu}, and {dd} + {uu} = {s}.",
+  "questions.aide_x_1": "× 1: the number stays the same · × 2: double · × 5: half of × 10 · × 10: add a zero.",
+  "questions.aide_x_2": "× 2: double · × 3: double plus one more time · × 4: double the double · × 5: half of × 10.",
+  "questions.aide_x_3": "a × b = b × a · × 9: × 10 then take the number away once · × 6: × 5 then one more time.",
+  "questions.aide_x_4": "× 10: add a zero · × 100: two zeros · for a two-digit number: tens then ones, then add.",
+  "questions.aide_p_1": "Start from the bigger number and count on.",
+  "questions.aide_p_2": "First make 10, then add what is left.",
+  "questions.aide_p_3": "Add the ones; if that goes past 9, you get one more ten.",
+  "questions.aide_p_4": "Tens with tens, ones with ones, then add the two results."
 }

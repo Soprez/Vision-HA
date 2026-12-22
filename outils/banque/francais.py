@@ -232,7 +232,8 @@ def conjugaisons(niveau: str) -> list[Q]:
             continue
         pers = PERS[i]
         au = "à l'" if t == "imparfait" else "au "
-        sortie.append(Q(f"Conjugue « {verbe} » {au}{t} avec « {pers} ».", bon, autres[:3], x=_x_conj(verbe, t), theme="Conjugaison"))
+        sortie.append(Q(f"Conjugue « {verbe} » {au}{t} avec « {pers} ».", bon, autres[:3], x=_x_conj(verbe, t), theme="Conjugaison",
+                        aide=AIDE_TEMPS[t]))
     # Reconnaître le temps d'une forme.
     for _ in range(COMBIEN[niveau] // 3):
         verbe = r.choice(sorted(CONJ))
@@ -517,6 +518,33 @@ X_FEMININ = {
     "un héros": "Féminin particulier, à apprendre : un héros, une héroïne.",
     "un prince": "Certains noms prennent -esse au féminin : princesse (comme maître, maîtresse).",
 }
+# L'aide (notion) d'une question « Conjugue… » : la règle du temps, jamais la forme demandée.
+AIDE_TEMPS = {
+    "présent": "Présent : 1er groupe -e, -es, -e, -ons, -ez, -ent ; 2e groupe -is, -is, -it, -issons, -issez, -issent.",
+    "imparfait": "Imparfait : radical de « nous » au présent + -ais, -ais, -ait, -ions, -iez, -aient.",
+    "futur": "Futur : l'infinitif (ou un radical en -r-) + -ai, -as, -a, -ons, -ez, -ont.",
+    "passé composé": "Passé composé : avoir ou être au présent + le participe passé (-é, -i, -u…).",
+    "passé simple": "Passé simple : 1er groupe -ai, -as, -a, -âmes, -âtes, -èrent ; sinon -is, -it, -irent ou -us, -ut, -urent.",
+    "conditionnel présent": "Conditionnel présent : le radical du futur + -ais, -ais, -ait, -ions, -iez, -aient.",
+    "subjonctif présent": "Subjonctif présent : que + radical de « ils » au présent + -e, -es, -e, -ions, -iez, -ent.",
+}
+# L'aide des questions d'analyse : le même mémo pour toutes les questions d'un niveau (il ne désigne aucun groupe).
+AIDE_ANALYSE = {
+    "S": "Sujet : qui est-ce qui … ?",
+    "V": "Verbe : il change avec hier / demain.",
+    "COD": "COD : … quoi ? (sans préposition)",
+    "COI": "COI : … à qui ? de quoi ?",
+    "CC": "CC : où, quand, comment (déplaçable)",
+    "ATT": "Attribut : après être, sembler, devenir…",
+}
+
+
+def _aide_analyse(niveau: str) -> str:
+    permis = FONCTIONS_NIVEAU[niveau]
+    cles = [k for k in AIDE_ANALYSE if k in permis or (k == "CC" and "CCL" in permis)]
+    return " · ".join(AIDE_ANALYSE[k] for k in cles)
+
+
 X_NATURE = {
     "nom": "c'est un nom, on peut mettre un déterminant devant (le, une, mon…).",
     "verbe": "c'est un verbe : il se conjugue (je…, tu…, il…).",
@@ -529,5 +557,110 @@ X_NATURE = {
 }
 
 
+# ------------------------------------------------------------------ analyse de phrase (2.5.12.76)
+# Groupes séparés par « / », fonction après « = ». S sujet, V verbe, COD, COI, CCL lieu, CCT temps, CCM manière,
+# ATT attribut du sujet. Phrases neutres : aucun prénom.
+PHRASES = [
+    "Le chat=S / boit=V / du lait=COD",
+    "Les oiseaux=S / chantent=V / dans le jardin=CCL",
+    "Ma sœur=S / lit=V / un roman=COD / le soir=CCT",
+    "Le boulanger=S / prépare=V / le pain=COD / chaque matin=CCT",
+    "Les enfants=S / jouent=V / dans la cour=CCL",
+    "Le vent=S / souffle=V / fort=CCM",
+    "Mon frère=S / mange=V / une pomme=COD",
+    "La maîtresse=S / corrige=V / les cahiers=COD / dans la classe=CCL",
+    "Demain=CCT / nous=S / partirons=V / à la mer=CCL",
+    "Le chien=S / ronge=V / un os=COD / sous la table=CCL",
+    "Les élèves=S / écoutent=V / la consigne=COD / attentivement=CCM",
+    "Le train=S / arrive=V / à la gare=CCL / à midi=CCT",
+    "Mes parents=S / achètent=V / des légumes=COD / au marché=CCL",
+    "La neige=S / tombe=V / doucement=CCM / sur la ville=CCL",
+    "Le jardinier=S / arrose=V / les fleurs=COD",
+    "Les pompiers=S / éteignent=V / l'incendie=COD / rapidement=CCM",
+    "En hiver=CCT / les ours=S / dorment=V / dans leur tanière=CCL",
+    "Le facteur=S / apporte=V / le courrier=COD / le matin=CCT",
+    "Ma grand-mère=S / tricote=V / une écharpe=COD",
+    "Les touristes=S / visitent=V / le château=COD / en été=CCT",
+    "Le pilote=S / parle=V / aux passagers=COI",
+    "Cet élève=S / pense=V / à ses vacances=COI",
+    "Mon voisin=S / téléphone=V / à son médecin=COI",
+    "Le public=S / se souvient=V / de ce concert=COI",
+    "Les joueurs=S / obéissent=V / à l'arbitre=COI",
+    "Mon cousin=S / s'occupe=V / de son chien=COI / chaque jour=CCT",
+    "La directrice=S / parle=V / aux parents=COI / dans son bureau=CCL",
+    "Le peintre=S / travaille=V / avec soin=CCM",
+    "Les marins=S / rentrent=V / au port=CCL / avant la tempête=CCT",
+    "Le ciel=S / est=V / bleu=ATT",
+    "Ces montagnes=S / semblent=V / immenses=ATT",
+    "Mon oncle=S / est devenu=V / pilote=ATT",
+    "La soupe=S / paraît=V / froide=ATT",
+    "Les élèves=S / restent=V / calmes=ATT / pendant l'exercice=CCT",
+    "Ce gâteau=S / a l'air=V / délicieux=ATT",
+    "Le musicien=S / accorde=V / sa guitare=COD / avant le concert=CCT",
+    "Un renard=S / traverse=V / la route=COD / la nuit=CCT",
+    "La classe=S / prépare=V / une exposition=COD / pour la fin de l'année=CCT",
+    "Les abeilles=S / butinent=V / les fleurs=COD / au printemps=CCT",
+    "Le cuisinier=S / coupe=V / les oignons=COD / finement=CCM",
+    "Mon amie=S / écrit=V / à sa correspondante=COI",
+    "Mon équipe=S / rêve=V / de la victoire=COI",
+    "Le randonneur=S / marche=V / lentement=CCM / sur le sentier=CCL",
+    "Ce problème=S / reste=V / difficile=ATT",
+    "Les spectateurs=S / applaudissent=V / les acteurs=COD / à la fin du spectacle=CCT",
+]
+FONCTIONS = {
+    "S": "sujet", "V": "verbe", "COD": "complément d'objet direct (COD)", "COI": "complément d'objet indirect (COI)",
+    "CCL": "complément circonstanciel de lieu", "CCT": "complément circonstanciel de temps",
+    "CCM": "complément circonstanciel de manière", "ATT": "attribut du sujet",
+}
+# Ce qu'on interroge selon le niveau (programmes : CM1 sujet et verbe, CM2 compléments, 6e COI, 5e attribut).
+FONCTIONS_NIVEAU = {
+    "cm1": ("S", "V"), "cm2": ("S", "V", "COD", "CCL", "CCT"), "6e": ("S", "V", "COD", "COI", "CCL", "CCT", "CCM"),
+    "5e": tuple(FONCTIONS), "4e": tuple(FONCTIONS), "3e": tuple(FONCTIONS),
+}
+X_FONCTION = {
+    "S": "On pose « qui est-ce qui » (ou « qu'est-ce qui ») devant le verbe « {v} » : la réponse est « {g} », le sujet.",
+    "V": "Le verbe se conjugue : en disant la phrase hier ou demain, c'est « {g} » qui change.",
+    "COD": "« {g} » répond à « {v} quoi ? » ou « qui ? », sans préposition, et ne se déplace pas : c'est un COD.",
+    "COI": "« {g} » répond à « {v} à qui ? / à quoi ? / de quoi ? », avec une préposition (à, de) : c'est un COI.",
+    "CCL": "« {g} » dit où, et on peut le déplacer ou le supprimer : complément circonstanciel de lieu.",
+    "CCT": "« {g} » dit quand, et on peut le déplacer ou le supprimer : complément circonstanciel de temps.",
+    "CCM": "« {g} » dit comment, et on peut le déplacer ou le supprimer : complément circonstanciel de manière.",
+    "ATT": "« {v} » est un verbe d'état (être, sembler, paraître, devenir, rester…) : « {g} » dit comment est le sujet, c'est un attribut.",
+}
+
+
+def _phrase(ligne: str) -> tuple[str, list[tuple[str, str]]]:
+    groupes = [tuple(g.strip().rsplit("=", 1)) for g in ligne.split("/")]
+    texte = " ".join(g for g, _f in groupes)
+    return texte[0].upper() + texte[1:] + ".", groupes
+
+
+def analyse(niveau: str) -> list[Q]:
+    """Trouver le sujet, le verbe, les compléments : QCM sur des phrases annotées, selon le niveau."""
+    r = random.Random(f"analyse-{niveau}")
+    permis = FONCTIONS_NIVEAU[niveau]
+    sortie: list[Q] = []
+    for i, ligne in enumerate(PHRASES):
+        texte, groupes = _phrase(ligne)
+        if any(f not in permis and f in ("ATT", "COI") for _g, f in groupes):
+            continue  # une phrase dont la notion n'est pas encore au programme
+        verbe = next(g for g, f in groupes if f == "V")
+        autres_groupes = [g for g, _f in groupes]
+        for g, f in groupes:
+            if f not in permis:
+                continue
+            if f in ("S", "V") and niveau in ("cm1", "cm2"):
+                faux = [x for x in autres_groupes if x != g]
+                quoi = "le sujet du verbe « %s »" % verbe if f == "S" else "le verbe conjugué"
+                sortie.append(Q(f"Dans « {texte} », quel est {quoi} ?", g, faux[:3],
+                                x=X_FONCTION[f].format(g=g, v=verbe), theme="Grammaire", aide=_aide_analyse(niveau)))
+            elif f != "V" and (f != "S" or i % 3 == 0):  # le sujet, facile, une phrase sur trois
+                faux = [FONCTIONS[x] for x in permis if x not in (f, "V")]
+                r.shuffle(faux)
+                sortie.append(Q(f"Dans « {texte} », quelle est la fonction de « {g} » ?", FONCTIONS[f], faux[:3],
+                                x=X_FONCTION[f].format(g=g, v=verbe), theme="Grammaire", aide=_aide_analyse(niveau)))
+    return sortie
+
+
 def generer(niveau: str) -> list[Q]:
-    return conjugaisons(niveau) + homophones(niveau) + mots(niveau)
+    return conjugaisons(niveau) + homophones(niveau) + mots(niveau) + analyse(niveau)

@@ -21,6 +21,7 @@ DOSSIER = Path(__file__).resolve().parent.parent / "custom_components" / "pc_par
 NIVEAUX = ("cm1", "cm2", "6e", "5e", "4e", "3e")
 TEXTE_MAX = 300
 EXPLICATION_MAX = 300
+AIDE_MAX = 240
 
 # (préfixe des identifiants, nom du fichier, thème par défaut, générateur(niveau) -> [Q])
 SOURCES = [
@@ -47,6 +48,12 @@ def verifier(niveau: str, nom: str, questions) -> list[str]:
             erreurs.append(f"{niveau}/{nom} : choix incorrects pour « {q.q} » : {q.r!r} / {faux!r}")
         if not q.x or len(q.x) > EXPLICATION_MAX:
             erreurs.append(f"{niveau}/{nom} : explication absente ou trop longue pour « {q.q[:60]} »")
+        # L'aide est une règle générale : elle ne contient jamais la réponse écrite (une forme conjuguée, un mot).
+        # Un nombre seul (« 100 ») peut y figurer par hasard dans une formule ; le mémo d'analyse nomme toutes les
+        # fonctions à égalité, il ne désigne pas la bonne.
+        donne = any(c.isalpha() for c in q.r) and q.r.lower() in q.aide.lower()
+        if len(q.aide) > AIDE_MAX or (q.aide and q.theme != "Grammaire" and donne):
+            erreurs.append(f"{niveau}/{nom} : aide trop longue ou qui donne la réponse pour « {q.q[:60]} »")
         if not q.q or not q.r or len(q.q) > TEXTE_MAX:
             erreurs.append(f"{niveau}/{nom} : texte vide ou trop long « {q.q[:60]} »")
     return erreurs
@@ -69,6 +76,8 @@ def main() -> int:
                 if q.theme and q.theme != theme:
                     fiche["theme"] = q.theme
                 fiche["x"] = q.x
+                if q.aide:
+                    fiche["a"] = q.aide
                 lignes.append(json.dumps(fiche, ensure_ascii=False, separators=(",", ":")))
             sorties[f"{niveau}-{nom}.json"] = (
                 '{"niveau":"%s","theme":"%s","source":"Banque intégrée de Vision (outils/questions_banque.py)",'

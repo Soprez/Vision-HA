@@ -1095,5 +1095,18 @@
   "questions.x_table_5": "5 keer is de helft van 10 keer: {n} × 10 = {dix}, en de helft is {p}.",
   "questions.x_table_2": "2 keer is het dubbele: {n} + {n} = {p}.",
   "questions.x_table_autre": "{k} × {g} = {g} × {k1} + {g} = {g_k1} + {g} = {p} (en {a} × {b} = {b} × {a}).",
-  "store.calendrier_vacances": "Kies een agenda (calendar.…) voor de vakanties."
+  "store.calendrier_vacances": "Kies een agenda (calendar.…) voor de vakanties.",
+  "questions.x_fois_10": "Keer {m} maakt elk cijfer {m} keer groter: {a} × {m} = {p}.",
+  "questions.x_decompose": "Eerst de tientallen, dan de eenheden: {d} × {b} = {pd}, {u} × {b} = {pu}, en {pd} + {pu} = {p}.",
+  "questions.x_plus_compter": "Begin bij het grootste getal, {g}, en tel {k} verder: {a} + {b} = {s}.",
+  "questions.x_plus_dix": "Via 10: {g} + {c} = 10, er blijft {r} over, 10 + {r} = {s}.",
+  "questions.x_plus_dizaines": "Tientallen samen, eenheden samen: {da} + {db} = {dd}, {ua} + {ub} = {uu}, en {dd} + {uu} = {s}.",
+  "questions.aide_x_1": "× 1: het getal blijft gelijk · × 2: het dubbele · × 5: de helft van × 10 · × 10: een nul erbij.",
+  "questions.aide_x_2": "× 2: het dubbele · × 3: het dubbele en nog een keer · × 4: het dubbele van het dubbele · × 5: de helft van × 10.",
+  "questions.aide_x_3": "a × b = b × a · × 9: × 10 en het getal één keer eraf · × 6: × 5 en nog een keer.",
+  "questions.aide_x_4": "× 10: een nul erbij · × 100: twee nullen · bij twee cijfers: tientallen, dan eenheden, dan optellen.",
+  "questions.aide_p_1": "Begin bij het grootste getal en tel verder.",
+  "questions.aide_p_2": "Maak eerst 10 vol, tel dan de rest erbij.",
+  "questions.aide_p_3": "Tel de eenheden op; boven 9 komt er een tiental bij.",
+  "questions.aide_p_4": "Tientallen bij tientallen, eenheden bij eenheden, tel dan beide uitkomsten op."
 }

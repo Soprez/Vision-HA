@@ -10,6 +10,7 @@ Administrateur (compte Home Assistant administrateur) :
     GET  /api/pc_parental/questions/admin                    → banque, réglages, compte du jour, niveaux, statistiques
     POST /api/pc_parental/questions/admin  {"op": "regler", "personne", "niveau", "mode", "objectif", "minutes", "max", "tables",
                                             "integree", "revision", "chrono", "adaptatif"}
+    POST /api/pc_parental/questions/admin  {"op": "palier", "personne", "echelle": "+"|"x", "palier": 1-5}
                                            {"op": "ajouter", "question", "reponses", "niveaux", "personnes", "id"?,
                                             "faux", "image", "theme"}
                                            {"op": "image", "nom", "donnees" (base64 PNG ou JPEG)} → {"nom"}
@@ -460,6 +461,11 @@ def gerer(store, corps: dict[str, Any]) -> dict[str, Any]:
     if op == "importer":
         ajoutees, refusees = qz.importer(store, str(corps.get("csv") or ""), bool(corps.get("remplacer")))
         return {"ajoutees": ajoutees, "refusees": refusees}
+    if op == "palier":
+        personne = str(corps.get("personne") or "")
+        if not qz.reglage(store, personne):
+            raise ValueError("personne")
+        return {"palier": qz.forcer_palier(store, personne, str(corps.get("echelle") or ""), int(corps.get("palier") or 0))}
     raise ValueError("op")
 
 

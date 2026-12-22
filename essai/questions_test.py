@@ -41,12 +41,97 @@ def test_reglages_refuses():
     assert qz.reglage(store, "person.demandeur_1") is None
 
 
-def test_tables_par_niveau():
+def test_paliers_de_calcul():
+    """2.5.12.79 : les calculs montent doucement ; jamais deux nombres à deux chiffres (décision de l'auteur)."""
     from custom_components.pc_parental import questions as qz
 
-    ce1 = qz._generees("ce1")
-    assert {q[1] for q in ce1} >= {"2 × 1", "5 × 10"} and not any(q[1].startswith("7 ×") for q in ce1)
-    assert ("x12x12", "12 × 12", ["144"]) in qz._generees("4e")
+    qz.charger_integree()
+    store = SimpleNamespace()
+    qz.regler(store, "person.demandeur_1", "cm1")
+    qz.regler(store, "person.demandeur_2", "3e")
+    # Additions acquises dès la 6e ; tables : tout le monde commence au palier 1.
+    assert qz.paliers(store, "person.demandeur_1") == {"+": 1, "x": 1}
+    assert qz.paliers(store, "person.demandeur_2") == {"+": 5, "x": 1}
+    un = qz.calculs("cm1", "x", 1)
+    assert {q["texte"] for q in un} >= {"2 × 3", "5 × 10"} and not any(q["texte"].startswith("7 ×") for q in un)
+    assert all(int(q["texte"].split(" + ")[0]) + int(q["texte"].split(" + ")[1]) <= 10 for q in qz.calculs("cm1", "+", 1))
+    for p in range(1, qz.PALIER_MAX + 1):
+        for q in qz.calculs("3e", "x", p):
+            a, b = (int(x) for x in q["texte"].split(" × "))
+            assert min(a, b) < 10 or {a, b} & {10, 100}, q["texte"]
+        # Une seule aide par palier : une méthode, pas un résultat.
+        assert len({q.get("aide", "") for q in qz.calculs("cm1", "x", p)}) == 1
+    # Les opérations de la banque n'arrivent qu'au palier 5 de leur échelle.
+    pool = qz.reserve(store, "person.demandeur_1")
+    assert not any(q.get("echelle") and q["groupe"] == "banque" for q in pool)
+    assert any(q.get("echelle") == "+" and q["groupe"] == "banque" for q in qz.reserve(store, "person.demandeur_2"))
+    # Montée à 17 justes sur 20, descente sous 5 justes sur 10.
+    for _ in range(19):
+        qz.avancer(store, "person.demandeur_1", "x", True)
+    assert qz.palier(store, "person.demandeur_1", "x") == 1
+    assert qz.avancer(store, "person.demandeur_1", "x", True) == 2
+    for _ in range(10):
+        qz.avancer(store, "person.demandeur_1", "x", False)
+    assert qz.palier(store, "person.demandeur_1", "x") == 1
+    # Une réponse notée fait avancer l'échelle de sa question ; le Décideur peut forcer un palier.
+    qz.noter(store, "person.demandeur_1", {"niveau": "cm1", "groupe": "tables", "theme": "calcul", "echelle": "+"}, True, JOUR)
+    assert qz.donnees(store)["paliers"]["person.demandeur_1"]["+"]["h"] == [1]
+    assert qz.donnees(store)["stats"]["person.demandeur_1"][JOUR] == {"cm1|calcul": [1, 0]}
+    assert qz.forcer_palier(store, "person.demandeur_1", "x", 4) == 4
+    assert qz.statistiques(store, "person.demandeur_1", JOUR)["paliers"] == {"+": 1, "x": 4}
+    with pytest.raises(ValueError):
+        qz.forcer_palier(store, "person.demandeur_1", "x", 6)
+    assert qz.charger({"paliers": qz.donnees(store)["paliers"]})["paliers"]["person.demandeur_1"]["x"]["p"] == 4
+
+
+def test_banque_calcul_de_tete():
+    """Décision de l'auteur (22/12) : ni 61 × 48 ni 8 864 + 799 dans la banque, à aucun niveau."""
+    import re
+
+    from custom_components.pc_parental import questions as qz
+
+    qz.charger_integree()
+    n = lambda x: float(re.sub(r"\s", "", x).replace(",", "."))  # noqa: E731
+    for niveau in qz.NIVEAUX:
+        for q in qz.integree(niveau):
+            if not (m := qz._OPERATION.match(q["texte"])):
+                continue
+            op = m.group(1)
+            gauche, droite = q["texte"].removesuffix(" = ?").split(f" {op} ")
+            a, b = n(gauche), n(droite)
+            if op == "×":
+                assert min(a, b) < 10 or {a, b} & {10, 100, 1000}, q["texte"]
+            elif op in "+\u2212" and a == int(a) and b == int(b):
+                assert a < 1000 and b < 100, q["texte"]
+
+
+def test_aide_notion_jusqu_a_ce_qu_elle_soit_acquise():
+    """2.5.12.79 : la règle s'affiche à côté de la question, puis disparaît quand le thème est acquis."""
+    from datetime import datetime
+
+    from custom_components.pc_parental import questions as qz
+
+    qz.charger_integree()
+    # Aucune aide de la banque ne contient la réponse écrite de sa question.
+    for niveau in qz.NIVEAUX:
+        for q in qz.integree(niveau):
+            if q.get("aide") and q["theme"] != "Grammaire" and any(c.isalpha() for c in q["reponses"][0]):
+                assert q["reponses"][0].lower() not in q["aide"].lower(), q["texte"]
+    # Le mémo d'analyse est le même pour toutes les questions d'un niveau : il ne désigne aucun groupe.
+    gram = {q["aide"] for q in qz.integree("6e") if q["theme"] == "Grammaire"}
+    assert len(gram) == 1 and "COI" in next(iter(gram))
+    assert any(q["theme"] == "Grammaire" and "sujet du verbe" in q["texte"] for q in qz.integree("cm1"))
+    store = SimpleNamespace()
+    qz.regler(store, "person.demandeur_1", "cm1", integree=False)
+    instant = datetime(2026, 12, 22, 10, 0).timestamp()
+    serie = {"vues": []}
+    q = qz._tirer(store, "person.demandeur_1", serie, instant)
+    assert q["aide"] and qz.public({"question": q}, 10)["question"]["aide"] == q["aide"]
+    theme = q["theme"]
+    for _ in range(qz.AIDE_REPONSES):
+        qz.noter(store, "person.demandeur_1", {"niveau": "cm1", "groupe": "tables", "theme": theme}, True, "2026-12-22")
+    assert not qz.aide_utile(store, "person.demandeur_1", theme, "2026-12-22")
+    assert qz.aide_utile(store, "person.demandeur_1", theme, "2027-01-20")  # oubliée après 14 jours sans pratique
 
 
 def test_serie_gagnee_sans_reponse_envoyee():
@@ -54,7 +139,9 @@ def test_serie_gagnee_sans_reponse_envoyee():
     t = 1000.0
     serie = qz.commencer(store, "person.demandeur_1", t, JOUR, None)
     vue = qz.public(serie, 10)
-    assert set(vue["question"]) == {"jeton", "texte", "limite", "lecture"}  # jamais la réponse (2.5.12.67 : + le temps)
+    # jamais la réponse (2.5.12.67 : + le temps ; 2.5.12.79 : + le thème et l'aide, une règle générale)
+    assert set(vue["question"]) <= {"jeton", "texte", "limite", "lecture", "theme", "aide"}
+    assert {"jeton", "texte", "limite", "lecture"} <= set(vue["question"])
     for i in range(10):
         jeton = qz.donnees(store)["suivi"]["person.demandeur_1"]["serie"]["question"]["jeton"]
         t += 3
@@ -366,8 +453,10 @@ def test_toutes_les_matieres_au_programme():
 def test_tables_un_a_dix_des_le_cm1():
     from custom_components.pc_parental import questions as qz
 
-    ids = {i for i, _, _ in qz._generees("cm1")}
-    assert {f"x{a}x{b}" for a in range(1, 11) for b in range(1, 11)} <= ids
+    # 2.5.12.79 : les tables de 1 à 10 au palier 3 (et au palier 5, mélangées).
+    for p in (3, qz.PALIER_MAX):
+        ids = {q["id"] for q in qz.calculs("cm1", "x", p)}
+        assert {f"x{a}x{b}" for a in range(1, 11) for b in range(1, 11)} <= ids
 
 
 def test_mode_par_bonne():

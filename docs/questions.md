@@ -106,3 +106,33 @@ Avec `adaptatif` (vrai par défaut), chaque thème pèse selon les erreurs des 1
 facteur = 0,5 + 3 × taux d'erreur lissé ((fausses + 1) / (réponses + 2)), borné entre 0,5 et 3, appliqué au poids du
 thème (et à la part des tables). Un thème de moins de 5 réponses garde son poids normal. Les statistiques renvoient
 `faibles` : les 3 thèmes les plus ratés (au moins 10 réponses et une erreur), affichés dans l'onglet Questions.
+
+## Calculs par paliers (2.5.12.79)
+
+Les calculs de tête montent doucement en difficulté. Chaque personne a deux échelles, `+` (additions) et `x` (multiplications), de 1 à 5 :
+
+| Palier | `+` | `x` |
+|---|---|---|
+| 1 | sommes jusqu'à 10 | tables de 1, 2, 5 et 10 |
+| 2 | sommes jusqu'à 20 | tables de 1 à 5 et 10 |
+| 3 | deux chiffres + un chiffre | tables de 1 à 10 |
+| 4 | deux chiffres + deux chiffres | × 10, × 100, deux chiffres × un chiffre |
+| 5 | les opérations de la banque | tout mélangé, plus les opérations de la banque |
+
+- Les opérations seules de la banque (« 35 × 3 = ? ») ne sortent qu'au palier 5 de leur échelle. La banque ne pose plus de calcul trop lourd pour de tête : pas de produit de deux nombres à deux chiffres, pas d'addition au-delà de trois chiffres + deux chiffres.
+- On monte d'un palier avec 17 justes sur les 20 dernières réponses du palier. On descend avec moins de 5 justes sur les 10 dernières.
+- Départ : palier 1 pour les tables. Pour les additions, palier 1 jusqu'au CM2, palier 5 dès la 6e.
+- Ces calculs prennent la part des anciennes tables (`tables` dans le réglage) : un quart des questions, jusqu'à la moitié s'ils sont un point faible.
+- `POST …/questions/admin {"op": "palier", "personne", "echelle": "+"|"x", "palier": 1-5}` force un palier. La carte le fait avec les boutons − et + de l'onglet Questions. `statistiques` rend `paliers`.
+
+## Aide « notion » (2.5.12.79)
+
+Une question peut porter une aide : une règle ou une formule, comme les terminaisons d'un temps, l'aire du rectangle ou « sujet : qui est-ce qui … ? ».
+
+- L'appareil reçoit l'aide dans `question.aide` tant que le thème n'est pas acquis : moins de 20 réponses ou moins de 80 % de réussite sur ce thème ces 14 derniers jours. Ensuite, elle n'est plus envoyée.
+- L'aide est générale. Elle ne contient jamais la réponse écrite de la question. Le générateur refuse une aide qui la contiendrait (clé `a` des JSON, 240 caractères au plus). Le mémo d'analyse de phrase est le même pour toutes les questions d'un niveau.
+- Les calculs par paliers ont une aide par palier (catalogue serveur `questions.aide_x_*` et `questions.aide_p_*`).
+
+## Analyse de phrase (2.5.12.79)
+
+Thème `Grammaire` du français : sur des phrases annotées, trouver le sujet et le verbe (CM1, CM2), puis la fonction d'un groupe. Les fonctions s'ajoutent selon le niveau : COD et compléments circonstanciels de lieu et de temps en CM2, COI et manière en 6e, attribut du sujet dès la 5e.

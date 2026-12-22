@@ -14,6 +14,7 @@ class Q:
     img: str = ""
     theme: str = ""
     x: str = ""  # explication courte, montrée après la réponse (« pourquoi »)
+    aide: str = ""  # la notion (règle, formule) montrée à côté de la question tant qu'elle n'est pas acquise
     extra: dict = field(default_factory=dict)
 
 

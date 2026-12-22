@@ -1095,5 +1095,18 @@
   "questions.x_table_5": "5-mal ist die Hälfte von 10-mal: {n} × 10 = {dix}, die Hälfte davon ist {p}.",
   "questions.x_table_2": "2-mal ist das Doppelte: {n} + {n} = {p}.",
   "questions.x_table_autre": "{k} × {g} = {g} × {k1} + {g} = {g_k1} + {g} = {p} (und {a} × {b} = {b} × {a}).",
-  "store.calendrier_vacances": "Wählen Sie einen Kalender (calendar.…) für die Ferien."
+  "store.calendrier_vacances": "Wählen Sie einen Kalender (calendar.…) für die Ferien.",
+  "questions.x_fois_10": "Mal {m} macht jede Ziffer {m}-mal größer: {a} × {m} = {p}.",
+  "questions.x_decompose": "Erst die Zehner, dann die Einer: {d} × {b} = {pd}, {u} × {b} = {pu}, und {pd} + {pu} = {p}.",
+  "questions.x_plus_compter": "Von der größeren Zahl {g} aus {k} weiterzählen: {a} + {b} = {s}.",
+  "questions.x_plus_dix": "Über die 10: {g} + {c} = 10, es bleiben {r}, 10 + {r} = {s}.",
+  "questions.x_plus_dizaines": "Zehner zusammen, Einer zusammen: {da} + {db} = {dd}, {ua} + {ub} = {uu}, und {dd} + {uu} = {s}.",
+  "questions.aide_x_1": "× 1: die Zahl bleibt gleich · × 2: verdoppeln · × 5: die Hälfte von × 10 · × 10: eine Null mehr.",
+  "questions.aide_x_2": "× 2: verdoppeln · × 3: verdoppeln und noch einmal · × 4: das Doppelte vom Doppelten · × 5: die Hälfte von × 10.",
+  "questions.aide_x_3": "a × b = b × a · × 9: × 10 und die Zahl einmal abziehen · × 6: × 5 und noch einmal.",
+  "questions.aide_x_4": "× 10: eine Null mehr · × 100: zwei Nullen · bei zweistelligen Zahlen: Zehner, dann Einer, dann addieren.",
+  "questions.aide_p_1": "Bei der größeren Zahl anfangen und weiterzählen.",
+  "questions.aide_p_2": "Erst bis 10 ergänzen, dann den Rest dazuzählen.",
+  "questions.aide_p_3": "Die Einer addieren; über 9 gibt es einen Zehner mehr.",
+  "questions.aide_p_4": "Zehner mit Zehnern, Einer mit Einern, dann beide Ergebnisse addieren."
 }
