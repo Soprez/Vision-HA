@@ -56,7 +56,7 @@ class QuestionsBonusTest {
             .put("question", JSONObject().put("jeton", "abc").put("texte", "6 × 7")))!!
         assertEquals(3, s.bonnes); assertEquals(1, s.erreurs); assertEquals("6 × 7", s.question!!.texte)
         assertEquals("", s.question!!.aide)
-        // 1.109.0 : l'aide de Home Assistant, nettoyée et bornée.
+        // 1.110.0 : l'aide de Home Assistant, nettoyée et bornée.
         val a = QuestionsBonus.serie(JSONObject().put("question", JSONObject().put("jeton", "j").put("texte", "6 × 7")
             .put("aide", "  × 5 : la moitié de × 10  " + "x".repeat(400))))!!.question!!.aide
         assertTrue(a.startsWith("× 5 : la moitié de × 10")); assertEquals(QuestionsBonus.AIDE_MAX, a.length)

@@ -57,7 +57,7 @@ object QuestionsBonus {
     class Serie(val bonnes: Int, val erreurs: Int, val objectif: Int, val erreursMax: Int, val question: Question?,
                 val progres: String = "")
 
-    /** 1.109.0 : l'aide (une règle, une formule) montrée sous la question tant que Home Assistant l'envoie. */
+    /** 1.110.0 : l'aide (une règle, une formule) montrée sous la question tant que Home Assistant l'envoie. */
     const val AIDE_MAX = 240
 
     fun serie(o: JSONObject?): Serie? {
