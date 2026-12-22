@@ -365,6 +365,8 @@ def charger_integree(dossier_admin: str | Path | None = None) -> None:
                            "niveau": niveau, "explication": str(q.get("x") or "")[:EXPLICATION_MAX]})
             if q.get("a"):
                 sortie[-1]["aide"] = str(q["a"])[:AIDE_MAX]
+                if q.get("ai"):
+                    sortie[-1]["aide_image"] = str(q["ai"])  # 2.5.12.81 : l'illustration de la leçon
             if m := _OPERATION.match(str(q["q"])):
                 sortie[-1]["echelle"] = "+" if m.group(1) in "+\u2212" else "x"
     for dossier in (DOSSIER_INTEGREE / "images", Path(dossier_admin) if dossier_admin else None):
@@ -664,6 +666,8 @@ def _tirer(store, personne: str, serie: dict[str, Any], maintenant: float, lectu
         cle = q["theme"] if q["groupe"] != "tables" else (THEME_CALCUL if q["theme"] == THEME_CALCUL else THEME_TABLES)
         if aide_utile(store, personne, cle, _jour_de(maintenant)):
             serie["question"]["aide"] = q["aide"]
+            if q.get("aide_image"):
+                serie["question"]["aide_image"] = q["aide_image"]
     serie["question"]["limite"] = limite(reglage(store, personne), serie["question"], choix)
     serie["question"]["lecture"] = int(lecture) if serie["question"]["limite"] else 0
     return serie["question"]
@@ -683,6 +687,10 @@ def public(serie: dict[str, Any] | None, objectif: int) -> dict[str, Any] | None
             vue["theme"] = q["theme"]
         if q.get("aide"):
             vue["aide"] = q["aide"]  # 2.5.12.76 : la notion à côté de la question (une règle, pas la réponse)
+            # 2.5.12.81 (demande de l'auteur) : la leçon à droite de la question, avec son illustration.
+            if q.get("aide_image") and (donnees_aide := image(q["aide_image"])):
+                vue["aide_image"] = donnees_aide
+                vue["aide_image_type"] = "jpg" if q["aide_image"].endswith(".jpg") else "png"
         if q.get("limite"):
             # 2.5.12.67 : le compte à rebours de l'appareil part après « lecture » s (la correction d'avant à lire).
             vue["limite"] = int(q["limite"])

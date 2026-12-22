@@ -78,6 +78,8 @@ def main() -> int:
                 fiche["x"] = q.x
                 if q.aide:
                     fiche["a"] = q.aide
+                if q.aide_img:
+                    fiche["ai"] = q.aide_img
                 lignes.append(json.dumps(fiche, ensure_ascii=False, separators=(",", ":")))
             sorties[f"{niveau}-{nom}.json"] = (
                 '{"niveau":"%s","theme":"%s","source":"Banque intégrée de Vision (outils/questions_banque.py)",'

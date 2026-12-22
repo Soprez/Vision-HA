@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import random
 
+from . import lecons
 from .commun import Q
 
 PERS = ("je", "tu", "il", "nous", "vous", "ils")
@@ -653,12 +654,14 @@ def analyse(niveau: str) -> list[Q]:
                 faux = [x for x in autres_groupes if x != g]
                 quoi = "le sujet du verbe « %s »" % verbe if f == "S" else "le verbe conjugué"
                 sortie.append(Q(f"Dans « {texte} », quel est {quoi} ?", g, faux[:3],
-                                x=X_FONCTION[f].format(g=g, v=verbe), theme="Grammaire", aide=_aide_analyse(niveau)))
+                                x=X_FONCTION[f].format(g=g, v=verbe), theme="Grammaire", aide=_aide_analyse(niveau),
+                                aide_img=lecons.image("analyse")))
             elif f != "V" and (f != "S" or i % 3 == 0):  # le sujet, facile, une phrase sur trois
                 faux = [FONCTIONS[x] for x in permis if x not in (f, "V")]
                 r.shuffle(faux)
                 sortie.append(Q(f"Dans « {texte} », quelle est la fonction de « {g} » ?", FONCTIONS[f], faux[:3],
-                                x=X_FONCTION[f].format(g=g, v=verbe), theme="Grammaire", aide=_aide_analyse(niveau)))
+                                x=X_FONCTION[f].format(g=g, v=verbe), theme="Grammaire", aide=_aide_analyse(niveau),
+                                aide_img=lecons.image("analyse")))
     return sortie
 
 

@@ -132,6 +132,15 @@ def test_aide_notion_jusqu_a_ce_qu_elle_soit_acquise():
         qz.noter(store, "person.demandeur_1", {"niveau": "cm1", "groupe": "tables", "theme": theme}, True, "2026-12-22")
     assert not qz.aide_utile(store, "person.demandeur_1", theme, "2026-12-22")
     assert qz.aide_utile(store, "person.demandeur_1", theme, "2027-01-20")  # oubliée après 14 jours sans pratique
+    # 2.5.12.81 : la leçon illustrée (aire, phrase…) part avec l'aide, en image, jamais avec des nombres de question.
+    illustrees = [q for q in qz.integree("6e") if q.get("aide_image")]
+    assert {q["aide_image"] for q in illustrees} >= {"l-rectangle.png", "l-phrase.png"}
+    assert all(qz.image(q["aide_image"]) for q in illustrees)
+    q = dict(illustrees[0], jeton="j", attendu=["x"])
+    vue = qz.public({"question": q}, 10)["question"]
+    assert vue["aide_image"] == qz.image(q["aide_image"]) and vue["aide_image_type"] == "png"
+    del q["aide"]
+    assert "aide_image" not in qz.public({"question": q}, 10)["question"]  # sans aide (notion acquise), pas d'image
 
 
 def test_serie_gagnee_sans_reponse_envoyee():

@@ -10,6 +10,7 @@ import math
 import random
 from fractions import Fraction
 
+from . import lecons
 from .commun import Q, nb, choix_num, pgcd
 
 # ------------------------------------------------------------------ gabarits communs
@@ -993,6 +994,7 @@ def generer(niveau: str) -> list[Q]:
             vus.add(q.q)
             if not q.aide:
                 q.aide = AIDES.get(getattr(fonction, "__name__", ""), "")
+                q.aide_img = lecons.image(getattr(fonction, "__name__", "")) if q.aide else ""
             sortie.append(q)
             fait += 1
     for t, bon, faux in COURS[niveau]:

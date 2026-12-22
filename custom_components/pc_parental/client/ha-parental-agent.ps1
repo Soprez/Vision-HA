@@ -24,7 +24,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-$script:Version           = '1.115.0'
+$script:Version           = '1.116.0'
 $script:Racine            = Split-Path -Parent $ConfigPath
 $script:JournalPath       = Join-Path $script:Racine 'agent.log'
 $script:EtatPath          = Join-Path $script:Racine 'etat.json'
@@ -3133,8 +3133,10 @@ $xamlPrincipale = @"
       </Viewbox>
     </Border>
     <Border x:Name="Questions" Visibility="Collapsed" Background="#CC000000">
-      <Border Style="{StaticResource CarteS}" Width="760" Margin="60" VerticalAlignment="Center" HorizontalAlignment="Center">
-        <StackPanel>
+      <Border Style="{StaticResource CarteS}" Margin="60" VerticalAlignment="Center" HorizontalAlignment="Center">
+        <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <StackPanel Width="760">
           <DockPanel Margin="0,0,0,10">
             <Button x:Name="FermerQuestions" DockPanel.Dock="Right" Style="{StaticResource Bouton2}" Height="42" FontSize="17"><TextBlock x:Name="FermerQuestionsTexte" Margin="20,0"/></Button>
             <TextBlock x:Name="QuestionsTitre" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" VerticalAlignment="Center"/>
@@ -3147,9 +3149,6 @@ $xamlPrincipale = @"
           </Grid>
           <TextBlock x:Name="QTheme" FontSize="16" Foreground="{DynamicResource Texte3}" HorizontalAlignment="Center" Margin="0,18,0,0" Visibility="Collapsed"/>
           <TextBlock x:Name="QTexte" FontSize="54" FontWeight="SemiBold" Foreground="{DynamicResource Or}" TextAlignment="Center" TextWrapping="Wrap" Margin="0,18,0,18"/>
-          <Border x:Name="QCadreAide" Visibility="Collapsed" CornerRadius="10" BorderThickness="1" BorderBrush="{DynamicResource Ligne}" HorizontalAlignment="Center" MaxWidth="620" Margin="0,0,0,18" Padding="14,8">
-            <TextBlock x:Name="QAide" FontSize="17" Foreground="{DynamicResource Texte2}" TextWrapping="Wrap" TextAlignment="Center"/>
-          </Border>
           <Border x:Name="QCadreImage" Visibility="Collapsed" CornerRadius="12" Background="#FFFAF8F2" HorizontalAlignment="Center" Margin="0,0,0,18" Padding="6">
             <Image x:Name="QImage" MaxHeight="260" MaxWidth="560" Stretch="Uniform"/>
           </Border>
@@ -3161,6 +3160,16 @@ $xamlPrincipale = @"
           <Button x:Name="QValider" Style="{StaticResource Bouton}"><TextBlock x:Name="QValiderTexte"/></Button>
           <TextBlock x:Name="QRetour" FontSize="19" TextWrapping="Wrap" TextAlignment="Center" Margin="0,16,0,0"/>
         </StackPanel>
+        <!-- 1.116.0 (demande de l'auteur) : la leçon à droite de la question, avec son illustration. -->
+        <Border x:Name="QCadreAide" Grid.Column="1" Visibility="Collapsed" Width="340" Margin="28,0,0,0" VerticalAlignment="Center" CornerRadius="12" BorderThickness="1" BorderBrush="{DynamicResource Ligne}" Padding="18,16">
+          <StackPanel>
+            <TextBlock x:Name="QAide" FontSize="18" LineHeight="26" Foreground="{DynamicResource Texte2}" TextWrapping="Wrap"/>
+            <Border x:Name="QCadreAideImage" Visibility="Collapsed" CornerRadius="10" Background="#FFFAF8F2" Margin="0,14,0,0" Padding="4">
+              <Image x:Name="QAideImage" MaxWidth="300" Stretch="Uniform"/>
+            </Border>
+          </StackPanel>
+        </Border>
+        </Grid>
       </Border>
     </Border>
     <Border x:Name="Themes" Visibility="Collapsed" Background="#CC000000">
@@ -3551,10 +3560,20 @@ function QMontrer($q) {
     $f.FindName('QTheme').Text = $theme
     $f.FindName('QTheme').Visibility = $(if ($theme) { 'Visible' } else { 'Collapsed' })
     # 1.115.0 (demande de l'auteur) : la notion à côté de la question (une règle, une formule), tant que Home
-    # Assistant juge qu'elle n'est pas acquise ; jamais la réponse.
+    # Assistant juge qu'elle n'est pas acquise ; jamais la réponse. 1.116.0 : à droite, avec son illustration.
     $aide = ([string](Prop $q 'aide' '')).Trim()
     $f.FindName('QAide').Text = $(if ($aide) { [char]::ConvertFromUtf32(0x1F4A1) + ' ' + $aide } else { '' })
     $f.FindName('QCadreAide').Visibility = $(if ($aide) { 'Visible' } else { 'Collapsed' })
+    $f.FindName('QCadreAideImage').Visibility = 'Collapsed'; $f.FindName('QAideImage').Source = $null
+    $b64a = [string](Prop $q 'aide_image' '')
+    if ($aide -and $b64a) {
+        try {
+            $fluxA = New-Object System.IO.MemoryStream(, [Convert]::FromBase64String($b64a))
+            $biA = New-Object System.Windows.Media.Imaging.BitmapImage
+            $biA.BeginInit(); $biA.CacheOption = 'OnLoad'; $biA.StreamSource = $fluxA; $biA.EndInit(); $biA.Freeze()
+            $f.FindName('QAideImage').Source = $biA; $f.FindName('QCadreAideImage').Visibility = 'Visible'
+        } catch { }
+    }
     $cadre = $f.FindName('QCadreImage'); $cadre.Visibility = 'Collapsed'; $f.FindName('QImage').Source = $null
     $b64 = [string](Prop $q 'image' '')
     if ($b64) {

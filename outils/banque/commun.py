@@ -15,6 +15,7 @@ class Q:
     theme: str = ""
     x: str = ""  # explication courte, montrée après la réponse (« pourquoi »)
     aide: str = ""  # la notion (règle, formule) montrée à côté de la question tant qu'elle n'est pas acquise
+    aide_img: str = ""  # l'illustration de cette notion (outils/banque/lecons.py), montrée avec elle
     extra: dict = field(default_factory=dict)
 
 
