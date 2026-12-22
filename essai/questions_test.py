@@ -53,7 +53,7 @@ def test_paliers_de_calcul():
     assert qz.paliers(store, "person.demandeur_1") == {"+": 1, "x": 1}
     assert qz.paliers(store, "person.demandeur_2") == {"+": 5, "x": 1}
     un = qz.calculs("cm1", "x", 1)
-    assert {q["texte"] for q in un} >= {"2 × 3", "5 × 10"} and not any(q["texte"].startswith("7 ×") for q in un)
+    assert {q["texte"] for q in un} >= {"2 × 3", "3 × 2", "5 × 10", "7 × 5"} and "7 × 8" not in {q["texte"] for q in un}
     assert all(int(q["texte"].split(" + ")[0]) + int(q["texte"].split(" + ")[1]) <= 10 for q in qz.calculs("cm1", "+", 1))
     for p in range(1, qz.PALIER_MAX + 1):
         for q in qz.calculs("3e", "x", p):
@@ -415,7 +415,7 @@ def test_tirage_par_theme():
     assert {"Maths", "Français", "Anglais", "Espagnol", "Histoire", "Géographie", "Sciences", "EMC"} <= set(themes)
     # Sans pondération, l'anglais et l'espagnol feraient plus des deux tiers des tirages.
     assert themes["Anglais"] + themes["Espagnol"] < 0.45 * 1200
-    assert themes["Histoire"] > 0.08 * 1200
+    assert themes["Histoire"] > 0.06 * 1200  # 2.5.12.79 : un thème de plus (Grammaire)
 
 
 def test_revision_garde_la_moitie_au_niveau():

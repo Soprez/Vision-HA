@@ -513,7 +513,8 @@ def calculs(niveau: str, echelle: str, p: int) -> list[dict[str, Any]]:
     aide = t(f"questions.aide_{'x' if echelle == 'x' else 'p'}_{p}") if p < PALIER_MAX else ""
     if echelle == "x":
         if p in _TABLES_PALIER:
-            faits = [(a, b) for a in _TABLES_PALIER[p] for b in range(1, 11)]
+            # Dans les deux sens : 2 × 7 et 7 × 2 (demande de l'auteur : toutes les tables de 1 à 10).
+            faits = sorted({x for a in _TABLES_PALIER[p] for b in range(1, 11) for x in ((a, b), (b, a))})
         else:
             faits = [(a, b) for a in _TABLES_PALIER[3] for b in range(1, 11)] if p == PALIER_MAX else []
             for _ in range(40 if p == 4 else 15):
