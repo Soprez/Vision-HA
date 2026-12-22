@@ -69,6 +69,12 @@ PART_TABLES = 0.25      # part des tables quand il y a aussi d'autres questions
 POIDS_THEME_MAX = 150
 # Avec la révision, la moitié des tirages (hors tables) vient du niveau de la personne : la 3e reste la 3e.
 PART_NIVEAU = 0.5
+# Tirage adaptatif : une matière souvent ratée ces ADAPT_JOURS derniers jours sort plus souvent (jusqu'à ×3), une
+# matière réussie moins souvent (jamais moins de ×0,5). Facteur = 0,5 + 3 × taux d'erreur lissé, borné.
+ADAPT_JOURS = 14
+ADAPT_MIN, ADAPT_MAX = 0.5, 3.0
+ADAPT_REPONSES_MIN = 5   # en dessous, la matière garde son poids normal
+FAIBLES_REPONSES_MIN = 10  # pour figurer parmi les points faibles
 EXPLICATION_MAX = 300  # le « pourquoi » d'une réponse, montré après la correction   # poids d'un thème au tirage : son nombre de questions, plafonné
 NOM_IMAGE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,47}\.(png|jpg)$")
 DOSSIER_INTEGREE = Path(__file__).parent / "questions_banque"
@@ -129,7 +135,8 @@ def reglage(store, personne: str) -> dict[str, Any] | None:
 
 def regler(store, personne: str, niveau: str, mode: str = "immediat", objectif: int = OBJECTIF_DEFAUT,
            minutes: int = MINUTES_DEFAUT, plafond: int = MAX_DEFAUT, tables: bool = True,
-           integree: bool = True, revision: bool | None = None, chrono: int = CHRONO_AUTO) -> None:
+           integree: bool = True, revision: bool | None = None, chrono: int = CHRONO_AUTO,
+           adaptatif: bool = True) -> None:
     """Pose (ou retire, niveau vide) le réglage d'une personne. ValueError(champ) si refusé."""
     personne = str(personne or "").strip()
     if not personne.startswith("person."):
@@ -156,7 +163,8 @@ def regler(store, personne: str, niveau: str, mode: str = "immediat", objectif: 
         revision = niveau in REVISION_DEFAUT
     d["reglages"][personne] = {"niveau": niveau, "mode": mode, "objectif": objectif, "minutes": minutes,
                                "max": plafond, "tables": bool(tables), "integree": bool(integree),
-                               "revision": bool(revision), "chrono": chrono}
+                               "revision": bool(revision), "chrono": chrono,
+                               "adaptatif": bool(adaptatif)}
     # Un réglage changé annule la série en cours et l'avance acquise (pas le compte du jour).
     (d["suivi"].get(personne) or {}).pop("serie", None)
     (d["suivi"].get(personne) or {}).pop("credit", None)
@@ -467,9 +475,12 @@ def _tirer(store, personne: str, serie: dict[str, Any], maintenant: float, lectu
     tables = [q for q in pool if q["groupe"] == "tables"]
     autres = [q for q in pool if q["groupe"] != "tables"]
     # Les tables (une centaine de calculs) ne noient pas les autres questions : un quart des tirages.
+    r = reglage(store, personne) or {}
+    facteurs = facteurs_adaptatifs(store, personne, _jour_de(maintenant)) if r.get("adaptatif", True) else {}
     if tables and autres:
-        pool = tables if _ALEA.random() < PART_TABLES else autres
-    niveau = (reglage(store, personne) or {}).get("niveau")
+        part = min(0.5, max(0.1, PART_TABLES * facteurs.get(THEME_TABLES, 1.0)))
+        pool = tables if _ALEA.random() < part else autres
+    niveau = r.get("niveau")
     if autres and pool is not tables and niveau and len({q["niveau"] for q in autres}) > 1:
         du_niveau = [q for q in autres if q["niveau"] == niveau]
         d_avant = [q for q in autres if q["niveau"] != niveau]
@@ -484,7 +495,8 @@ def _tirer(store, personne: str, serie: dict[str, Any], maintenant: float, lectu
         par_theme.setdefault(q["theme"], []).append(q)
     if len(par_theme) > 1:
         themes = sorted(par_theme)
-        theme = _ALEA.choices(themes, weights=[min(len(par_theme[t]), POIDS_THEME_MAX) for t in themes])[0]
+        poids = [min(len(par_theme[t]), POIDS_THEME_MAX) * facteurs.get(t or "autre", 1.0) for t in themes]
+        theme = _ALEA.choices(themes, weights=poids)[0]
         libres = par_theme[theme]
     q = _ALEA.choice(libres)
     serie.setdefault("vues", []).append(q["id"])
@@ -786,7 +798,55 @@ def statistiques(store, personne: str, aujourdhui: str, jours: int = 30) -> dict
             courbe.append({"jour": d, "justes": sum(c[0] for c in cases.values()),
                            "fausses": sum(c[1] for c in cases.values())})
     return {"tout": somme(lambda d: True), "periode": somme(lambda d: d >= debut), "jours": jours,
+            "faibles": points_faibles(store, personne, aujourdhui),
             "aujourdhui": somme(lambda d: d == aujourdhui), "courbe": courbe, "depuis": min(p) if p else ""}
+
+
+def _jour_de(instant: float) -> str:
+    """Le jour local (AAAA-MM-JJ) d'un instant : sert à lire les statistiques récentes."""
+    try:
+        return datetime.fromtimestamp(float(instant)).strftime("%Y-%m-%d")
+    except (OverflowError, OSError, ValueError):
+        return ""
+
+
+def _recentes(store, personne: str, aujourdhui: str, jours: int) -> dict[str, list[int]]:
+    """[justes, fausses] par thème (tous niveaux confondus) sur les `jours` derniers jours."""
+    p = donnees(store)["stats"].get(personne) or {}
+    if not aujourdhui:
+        return {}
+    try:
+        debut = (date.fromisoformat(aujourdhui) - timedelta(days=jours - 1)).isoformat()
+    except ValueError:
+        return {}
+    par_theme: dict[str, list[int]] = {}
+    for d, cases in p.items():
+        if not debut <= d <= aujourdhui:
+            continue
+        for cle, (bj, bf) in cases.items():
+            t = par_theme.setdefault(cle.partition("|")[2], [0, 0])
+            t[0] += bj
+            t[1] += bf
+    return par_theme
+
+
+def facteurs_adaptatifs(store, personne: str, aujourdhui: str) -> dict[str, float]:
+    """Le poids de chaque thème selon les erreurs récentes : 0,5 + 3 × taux d'erreur lissé, entre 0,5 et 3."""
+    sortie = {}
+    for theme, (j, f) in _recentes(store, personne, aujourdhui, ADAPT_JOURS).items():
+        if j + f < ADAPT_REPONSES_MIN:
+            continue
+        erreur = (f + 1) / (j + f + 2)  # lissé : quelques réponses ne font pas tout basculer
+        sortie[theme] = round(min(ADAPT_MAX, max(ADAPT_MIN, 0.5 + 3 * erreur)), 2)
+    return sortie
+
+
+def points_faibles(store, personne: str, aujourdhui: str, combien: int = 3) -> list[dict[str, Any]]:
+    """Les thèmes les plus ratés ces ADAPT_JOURS derniers jours (au moins FAIBLES_REPONSES_MIN réponses)."""
+    lignes = [(f / (j + f), theme, j, f) for theme, (j, f) in _recentes(store, personne, aujourdhui, ADAPT_JOURS).items()
+              if j + f >= FAIBLES_REPONSES_MIN and f]
+    lignes.sort(key=lambda x: (-x[0], x[1]))
+    return [{"theme": t, "justes": j, "fausses": f, "taux": round(100 * j / (j + f))} for _, t, j, f in lignes[:combien]]
 
 
 def journal(store, personne: str) -> dict[str, Any]:

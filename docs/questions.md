@@ -71,7 +71,7 @@ Refus (`ok: false`, `error`, `retour`) : `inactif`, `plafond`, `pause`, `verrou`
 
 ## Administration : `GET/POST /api/pc_parental/questions/admin` (administrateurs)
 
-`regler` (+ `integree`, `revision`), `ajouter` (ou modifier avec `id` ; + `faux`, `image`, `theme`), `retirer`,
+`regler` (+ `integree`, `revision`, `adaptatif`), `ajouter` (ou modifier avec `id` ; + `faux`, `image`, `theme`), `retirer`,
 `activer`, `image` (`donnees` en base64 → `nom`), `importer` (`csv`, `remplacer`), `exporter`.
 CSV : `niveaux;personnes;question;reponses;faux;image;theme`, listes séparées par `|`, une question par ligne
 (les trois dernières colonnes sont facultatives : l'ancien format à quatre colonnes passe toujours).
@@ -99,3 +99,10 @@ sans thème `autre`. 400 jours sont gardés. `GET /api/pc_parental/questions/adm
 `stats` : `tout`, `periode` (30 derniers jours), `aujourdhui` (`justes`, `fausses`, `total`, `taux`, `themes`,
 `niveaux`), `courbe` (un point par jour) et `depuis`. La carte `custom:vision-questions-card` avec `vue: resultats`
 les montre pour tout le monde (onglet Statistiques) ; sans `vue`, la carte montre ceux de la personne choisie.
+
+## Tirage adaptatif (2.5.12.74)
+
+Avec `adaptatif` (vrai par défaut), chaque thème pèse selon les erreurs des 14 derniers jours de la personne :
+facteur = 0,5 + 3 × taux d'erreur lissé ((fausses + 1) / (réponses + 2)), borné entre 0,5 et 3, appliqué au poids du
+thème (et à la part des tables). Un thème de moins de 5 réponses garde son poids normal. Les statistiques renvoient
+`faibles` : les 3 thèmes les plus ratés (au moins 10 réponses et une erreur), affichés dans l'onglet Questions.

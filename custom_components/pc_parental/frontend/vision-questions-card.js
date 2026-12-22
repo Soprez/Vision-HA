@@ -17,6 +17,9 @@ const TEXTES = /*i18n-json*/{
     "res_aujourdhui": "Aujourd'hui : {total} questions, {taux} de réussite.",
     "res_tout": "Depuis le {date} : {total} questions, {taux} de réussite.",
     "res_par_theme": "Par type de question",
+    "adaptatif": "Plus de questions dans les matières les plus ratées (tirage adaptatif)",
+    "res_faibles": "À renforcer (14 derniers jours)",
+    "res_faible": "{theme} : {taux} de réussite sur {n} réponses",
     "res_par_niveau": "Par niveau",
     "res_par_jour": "Par jour",
     "res_jour": "{date} : {justes} justes, {fausses} fausses",
@@ -114,6 +117,9 @@ const TEXTES = /*i18n-json*/{
     "res_aujourdhui": "Today: {total} questions, {taux} success.",
     "res_tout": "Since {date}: {total} questions, {taux} success.",
     "res_par_theme": "By question type",
+    "adaptatif": "More questions in the most-missed subjects (adaptive draw)",
+    "res_faibles": "To work on (last 14 days)",
+    "res_faible": "{theme}: {taux} correct out of {n} answers",
     "res_par_niveau": "By level",
     "res_par_jour": "By day",
     "res_jour": "{date}: {justes} right, {fausses} wrong",
@@ -211,6 +217,9 @@ const TEXTES = /*i18n-json*/{
     "res_aujourdhui": "Heute: {total} Fragen, {taux} Erfolg.",
     "res_tout": "Seit {date}: {total} Fragen, {taux} Erfolg.",
     "res_par_theme": "Nach Fragetyp",
+    "adaptatif": "Mehr Fragen in den am häufigsten verfehlten Fächern (adaptive Auswahl)",
+    "res_faibles": "Zu üben (letzte 14 Tage)",
+    "res_faible": "{theme}: {taux} richtig bei {n} Antworten",
     "res_par_niveau": "Nach Stufe",
     "res_par_jour": "Pro Tag",
     "res_jour": "{date}: {justes} richtig, {fausses} falsch",
@@ -308,6 +317,9 @@ const TEXTES = /*i18n-json*/{
     "res_aujourdhui": "Hoy: {total} preguntas, {taux} de aciertos.",
     "res_tout": "Desde el {date}: {total} preguntas, {taux} de aciertos.",
     "res_par_theme": "Por tipo de pregunta",
+    "adaptatif": "Más preguntas en las materias más falladas (selección adaptativa)",
+    "res_faibles": "A reforzar (últimos 14 días)",
+    "res_faible": "{theme}: {taux} de aciertos en {n} respuestas",
     "res_par_niveau": "Por nivel",
     "res_par_jour": "Por día",
     "res_jour": "{date}: {justes} correctas, {fausses} incorrectas",
@@ -405,6 +417,9 @@ const TEXTES = /*i18n-json*/{
     "res_aujourdhui": "Oggi: {total} domande, {taux} di successo.",
     "res_tout": "Dal {date}: {total} domande, {taux} di successo.",
     "res_par_theme": "Per tipo di domanda",
+    "adaptatif": "Più domande nelle materie sbagliate più spesso (estrazione adattiva)",
+    "res_faibles": "Da rinforzare (ultimi 14 giorni)",
+    "res_faible": "{theme}: {taux} di risposte giuste su {n}",
     "res_par_niveau": "Per livello",
     "res_par_jour": "Per giorno",
     "res_jour": "{date}: {justes} giuste, {fausses} sbagliate",
@@ -502,6 +517,9 @@ const TEXTES = /*i18n-json*/{
     "res_aujourdhui": "Vandaag: {total} vragen, {taux} goed.",
     "res_tout": "Sinds {date}: {total} vragen, {taux} goed.",
     "res_par_theme": "Per soort vraag",
+    "adaptatif": "Meer vragen in de vakken die het vaakst fout gaan (adaptieve selectie)",
+    "res_faibles": "Te oefenen (laatste 14 dagen)",
+    "res_faible": "{theme}: {taux} goed van {n} antwoorden",
     "res_par_niveau": "Per niveau",
     "res_par_jour": "Per dag",
     "res_jour": "{date}: {justes} goed, {fausses} fout",
@@ -778,6 +796,7 @@ class VisionQuestionsCard extends HTMLElement {
       <label class="case"><input id="tables" type="checkbox" ${r.tables !== false ? "checked" : ""}> ${esc(tr("tables"))}</label>
       <label class="case"><input id="integree" type="checkbox" ${r.integree !== false ? "checked" : ""}> ${esc(tr("integree", { n: (d.integree || {})[r.niveau || "cm1"] || 0 }))}</label>
       <label class="case"><input id="revision" type="checkbox" ${(r.revision ?? (d.revision_defaut || []).includes(r.niveau)) ? "checked" : ""}> ${esc(tr("revision"))}</label>
+      <label class="case"><input id="adaptatif" type="checkbox" ${r.adaptatif !== false ? "checked" : ""}> ${esc(tr("adaptatif"))}</label>
       <div class="boutons"><button class="principal" data-action="regler" ${off}>${esc(tr("enregistrer"))}</button>
         ${p.reglage ? `<button class="secondaire" data-action="couper" ${off}>${esc(tr("retirer_reglage"))}</button>` : ""}</div>
     </fieldset>`;
@@ -813,6 +832,8 @@ class VisionQuestionsCard extends HTMLElement {
         <div class="sous">${esc(tr("res_aide", { jours: s.jours }))}</div>
         <div class="sous">${esc(tr("res_aujourdhui", { total: trNombre(auj.total), taux: pc(auj.justes, auj.fausses) }))}
           ${esc(tr("res_tout", { date: s.depuis ? trDate(new Date(s.depuis + "T12:00:00"), { day: "numeric", month: "long" }) : "", total: trNombre(s.tout.total), taux: pc(s.tout.justes, s.tout.fausses) }))}</div>
+        ${(s.faibles || []).length ? `<div class="soustitre">${esc(tr("res_faibles"))}</div>${s.faibles.map((f) =>
+          `<div class="sous faible">${esc(tr("res_faible", { theme: nomTheme(f.theme), taux: pc(f.justes, f.fausses), n: trNombre(f.justes + f.fausses) }))}</div>`).join("")}` : ""}
         <div class="soustitre">${esc(tr("res_par_jour"))}</div><div class="courbe">${courbe}</div>
         <div class="soustitre">${esc(tr("res_par_theme"))}</div>${barres(per.themes, nomTheme)}
         <div class="soustitre">${esc(tr("res_par_niveau"))}</div>${barres(per.niveaux, nomNiveau)}
@@ -888,7 +909,8 @@ class VisionQuestionsCard extends HTMLElement {
     if (filtre) filtre.addEventListener("change", () => { this._filtre = filtre.value; this._rendre(); });
     action("regler", () => this._poster({ op: "regler", personne: this._personne, niveau: val("niveau"), mode: val("mode"),
       objectif: Number(val("objectif")), minutes: Number(val("minutes")), max: Number(val("max")), tables: r.getElementById("tables").checked,
-      integree: r.getElementById("integree").checked, revision: r.getElementById("revision").checked, chrono: Number(val("chrono") || 0) }));
+      integree: r.getElementById("integree").checked, revision: r.getElementById("revision").checked, chrono: Number(val("chrono") || 0),
+      adaptatif: r.getElementById("adaptatif").checked }));
     action("couper", () => this._poster({ op: "regler", personne: this._personne, niveau: "" }));
     // Garde ce qui est tapé dans le formulaire quand l'écran se redessine (envoi d'une image).
     const saisie = () => (this._edition = Object.assign(this._edition || { id: "" }, { question: val("q_texte"),

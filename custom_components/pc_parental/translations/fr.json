@@ -2084,6 +2084,10 @@
         "chrono": {
           "name": "Temps par question",
           "description": "Temps par question : 0 = selon le niveau et la question (30 s à 10 s), -1 = sans limite, 10 à 30 = fixe."
+        },
+        "adaptatif": {
+          "name": "Tirage adaptatif",
+          "description": "Plus de questions dans les matières les plus ratées ces 14 derniers jours (activé par défaut)."
         }
       }
     },
