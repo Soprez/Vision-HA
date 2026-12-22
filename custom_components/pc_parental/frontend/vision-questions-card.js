@@ -17,6 +17,9 @@ const TEXTES = /*i18n-json*/{
     "res_aujourdhui": "Aujourd'hui : {total} questions, {taux} de réussite.",
     "res_tout": "Depuis le {date} : {total} questions, {taux} de réussite.",
     "res_par_theme": "Par type de question",
+    "adaptatif": "Plus de questions dans les matières les plus ratées (tirage adaptatif)",
+    "res_faibles": "À renforcer (14 derniers jours)",
+    "res_faible": "{theme} : {taux} de réussite sur {n} réponses",
     "res_par_niveau": "Par niveau",
     "res_par_jour": "Par jour",
     "res_jour": "{date} : {justes} justes, {fausses} fausses",
@@ -50,6 +53,7 @@ const TEXTES = /*i18n-json*/{
     "par_bonne_aide": "Mode « par bonne réponse » : « Minutes gagnées » = minutes par bonne réponse ; seulement pendant une coupure dont l'heure de fin est connue.",
     "faux": "Mauvais choix pour un QCM (séparés par |, vide : réponse à taper)",
     "theme": "Thème (ex. Maths)",
+    "explication": "Explication montrée après la réponse (le pourquoi)",
     "image": "Image (PNG ou JPEG, 150 Ko au plus)",
     "image_retirer": "Retirer l'image",
     "image_ok": "Image envoyée.",
@@ -113,6 +117,9 @@ const TEXTES = /*i18n-json*/{
     "res_aujourdhui": "Today: {total} questions, {taux} success.",
     "res_tout": "Since {date}: {total} questions, {taux} success.",
     "res_par_theme": "By question type",
+    "adaptatif": "More questions in the most-missed subjects (adaptive draw)",
+    "res_faibles": "To work on (last 14 days)",
+    "res_faible": "{theme}: {taux} correct out of {n} answers",
     "res_par_niveau": "By level",
     "res_par_jour": "By day",
     "res_jour": "{date}: {justes} right, {fausses} wrong",
@@ -146,6 +153,7 @@ const TEXTES = /*i18n-json*/{
     "par_bonne_aide": "“Per correct answer” mode: “Minutes earned” = minutes per correct answer; only during a block whose end time is known.",
     "faux": "Wrong choices for a multiple-choice question (separated by |, empty: typed answer)",
     "theme": "Topic (e.g. Maths)",
+    "explication": "Explanation shown after the answer (the why)",
     "image": "Picture (PNG or JPEG, 150 KB at most)",
     "image_retirer": "Remove the picture",
     "image_ok": "Picture uploaded.",
@@ -209,6 +217,9 @@ const TEXTES = /*i18n-json*/{
     "res_aujourdhui": "Heute: {total} Fragen, {taux} Erfolg.",
     "res_tout": "Seit {date}: {total} Fragen, {taux} Erfolg.",
     "res_par_theme": "Nach Fragetyp",
+    "adaptatif": "Mehr Fragen in den am häufigsten verfehlten Fächern (adaptive Auswahl)",
+    "res_faibles": "Zu üben (letzte 14 Tage)",
+    "res_faible": "{theme}: {taux} richtig bei {n} Antworten",
     "res_par_niveau": "Nach Stufe",
     "res_par_jour": "Pro Tag",
     "res_jour": "{date}: {justes} richtig, {fausses} falsch",
@@ -242,6 +253,7 @@ const TEXTES = /*i18n-json*/{
     "par_bonne_aide": "Modus „pro richtiger Antwort“: „Gewonnene Minuten“ = Minuten pro richtiger Antwort; nur während einer Sperre mit bekanntem Ende.",
     "faux": "Falsche Antworten für Multiple Choice (getrennt durch |, leer: Antwort eintippen)",
     "theme": "Thema (z. B. Mathe)",
+    "explication": "Erklärung nach der Antwort (das Warum)",
     "image": "Bild (PNG oder JPEG, höchstens 150 KB)",
     "image_retirer": "Bild entfernen",
     "image_ok": "Bild hochgeladen.",
@@ -305,6 +317,9 @@ const TEXTES = /*i18n-json*/{
     "res_aujourdhui": "Hoy: {total} preguntas, {taux} de aciertos.",
     "res_tout": "Desde el {date}: {total} preguntas, {taux} de aciertos.",
     "res_par_theme": "Por tipo de pregunta",
+    "adaptatif": "Más preguntas en las materias más falladas (selección adaptativa)",
+    "res_faibles": "A reforzar (últimos 14 días)",
+    "res_faible": "{theme}: {taux} de aciertos en {n} respuestas",
     "res_par_niveau": "Por nivel",
     "res_par_jour": "Por día",
     "res_jour": "{date}: {justes} correctas, {fausses} incorrectas",
@@ -338,6 +353,7 @@ const TEXTES = /*i18n-json*/{
     "par_bonne_aide": "Modo «por respuesta correcta»: «Minutos ganados» = minutos por acierto; solo durante un corte con hora de fin conocida.",
     "faux": "Opciones incorrectas para un test (separadas por |, vacío: respuesta escrita)",
     "theme": "Tema (p. ej. Mates)",
+    "explication": "Explicación mostrada tras la respuesta (el porqué)",
     "image": "Imagen (PNG o JPEG, 150 KB como máximo)",
     "image_retirer": "Quitar la imagen",
     "image_ok": "Imagen enviada.",
@@ -401,6 +417,9 @@ const TEXTES = /*i18n-json*/{
     "res_aujourdhui": "Oggi: {total} domande, {taux} di successo.",
     "res_tout": "Dal {date}: {total} domande, {taux} di successo.",
     "res_par_theme": "Per tipo di domanda",
+    "adaptatif": "Più domande nelle materie sbagliate più spesso (estrazione adattiva)",
+    "res_faibles": "Da rinforzare (ultimi 14 giorni)",
+    "res_faible": "{theme}: {taux} di risposte giuste su {n}",
     "res_par_niveau": "Per livello",
     "res_par_jour": "Per giorno",
     "res_jour": "{date}: {justes} giuste, {fausses} sbagliate",
@@ -434,6 +453,7 @@ const TEXTES = /*i18n-json*/{
     "par_bonne_aide": "Modalità «per risposta giusta»: «Minuti guadagnati» = minuti per risposta giusta; solo durante un blocco con ora di fine nota.",
     "faux": "Scelte sbagliate per un quiz (separate da |, vuoto: risposta da scrivere)",
     "theme": "Tema (es. Matematica)",
+    "explication": "Spiegazione mostrata dopo la risposta (il perché)",
     "image": "Immagine (PNG o JPEG, al massimo 150 KB)",
     "image_retirer": "Togli l'immagine",
     "image_ok": "Immagine inviata.",
@@ -497,6 +517,9 @@ const TEXTES = /*i18n-json*/{
     "res_aujourdhui": "Vandaag: {total} vragen, {taux} goed.",
     "res_tout": "Sinds {date}: {total} vragen, {taux} goed.",
     "res_par_theme": "Per soort vraag",
+    "adaptatif": "Meer vragen in de vakken die het vaakst fout gaan (adaptieve selectie)",
+    "res_faibles": "Te oefenen (laatste 14 dagen)",
+    "res_faible": "{theme}: {taux} goed van {n} antwoorden",
     "res_par_niveau": "Per niveau",
     "res_par_jour": "Per dag",
     "res_jour": "{date}: {justes} goed, {fausses} fout",
@@ -530,6 +553,7 @@ const TEXTES = /*i18n-json*/{
     "par_bonne_aide": "Modus „per goed antwoord”: „Verdiende minuten” = minuten per goed antwoord; alleen tijdens een blokkering met bekend einde.",
     "faux": "Foute keuzes voor meerkeuze (gescheiden door |, leeg: antwoord typen)",
     "theme": "Onderwerp (bijv. Wiskunde)",
+    "explication": "Uitleg na het antwoord (het waarom)",
     "image": "Afbeelding (PNG of JPEG, hoogstens 150 kB)",
     "image_retirer": "Afbeelding verwijderen",
     "image_ok": "Afbeelding verstuurd.",
@@ -772,6 +796,7 @@ class VisionQuestionsCard extends HTMLElement {
       <label class="case"><input id="tables" type="checkbox" ${r.tables !== false ? "checked" : ""}> ${esc(tr("tables"))}</label>
       <label class="case"><input id="integree" type="checkbox" ${r.integree !== false ? "checked" : ""}> ${esc(tr("integree", { n: (d.integree || {})[r.niveau || "cm1"] || 0 }))}</label>
       <label class="case"><input id="revision" type="checkbox" ${(r.revision ?? (d.revision_defaut || []).includes(r.niveau)) ? "checked" : ""}> ${esc(tr("revision"))}</label>
+      <label class="case"><input id="adaptatif" type="checkbox" ${r.adaptatif !== false ? "checked" : ""}> ${esc(tr("adaptatif"))}</label>
       <div class="boutons"><button class="principal" data-action="regler" ${off}>${esc(tr("enregistrer"))}</button>
         ${p.reglage ? `<button class="secondaire" data-action="couper" ${off}>${esc(tr("retirer_reglage"))}</button>` : ""}</div>
     </fieldset>`;
@@ -807,6 +832,8 @@ class VisionQuestionsCard extends HTMLElement {
         <div class="sous">${esc(tr("res_aide", { jours: s.jours }))}</div>
         <div class="sous">${esc(tr("res_aujourdhui", { total: trNombre(auj.total), taux: pc(auj.justes, auj.fausses) }))}
           ${esc(tr("res_tout", { date: s.depuis ? trDate(new Date(s.depuis + "T12:00:00"), { day: "numeric", month: "long" }) : "", total: trNombre(s.tout.total), taux: pc(s.tout.justes, s.tout.fausses) }))}</div>
+        ${(s.faibles || []).length ? `<div class="soustitre">${esc(tr("res_faibles"))}</div>${s.faibles.map((f) =>
+          `<div class="sous faible">${esc(tr("res_faible", { theme: nomTheme(f.theme), taux: pc(f.justes, f.fausses), n: trNombre(f.justes + f.fausses) }))}</div>`).join("")}` : ""}
         <div class="soustitre">${esc(tr("res_par_jour"))}</div><div class="courbe">${courbe}</div>
         <div class="soustitre">${esc(tr("res_par_theme"))}</div>${barres(per.themes, nomTheme)}
         <div class="soustitre">${esc(tr("res_par_niveau"))}</div>${barres(per.niveaux, nomNiveau)}
@@ -851,6 +878,7 @@ class VisionQuestionsCard extends HTMLElement {
       <label class="champ"><span>${esc(tr("reponses"))}</span><input id="q_reponses" type="text" maxlength="300" value="${esc((e.reponses || []).join(" | "))}"></label>
       <label class="champ"><span>${esc(tr("faux"))}</span><input id="q_faux" type="text" maxlength="600" value="${esc((e.faux || []).join(" | "))}"></label>
       <label class="champ"><span>${esc(tr("theme"))}</span><input id="q_theme" type="text" maxlength="40" value="${esc(e.theme || "")}"></label>
+      <label class="champ"><span>${esc(tr("explication"))}</span><input id="q_explication" type="text" maxlength="300" value="${esc(e.explication || "")}"></label>
       <label class="champ"><span>${esc(tr("image"))}${e.image ? ` · ${esc(e.image)}` : ""}</span><input id="q_image" type="file" accept="image/png,image/jpeg"></label>
       ${e.image ? `<div class="petits"><button class="secondaire" data-action="sans_image" ${off}>${esc(tr("image_retirer"))}</button></div>` : ""}
       <div class="sous">${esc(tr("niveaux"))}</div><div class="cases">${cases("niv", d.niveaux, e.niveaux || [], (n) => tr("niv_" + n))}</div>
@@ -881,12 +909,13 @@ class VisionQuestionsCard extends HTMLElement {
     if (filtre) filtre.addEventListener("change", () => { this._filtre = filtre.value; this._rendre(); });
     action("regler", () => this._poster({ op: "regler", personne: this._personne, niveau: val("niveau"), mode: val("mode"),
       objectif: Number(val("objectif")), minutes: Number(val("minutes")), max: Number(val("max")), tables: r.getElementById("tables").checked,
-      integree: r.getElementById("integree").checked, revision: r.getElementById("revision").checked, chrono: Number(val("chrono") || 0) }));
+      integree: r.getElementById("integree").checked, revision: r.getElementById("revision").checked, chrono: Number(val("chrono") || 0),
+      adaptatif: r.getElementById("adaptatif").checked }));
     action("couper", () => this._poster({ op: "regler", personne: this._personne, niveau: "" }));
     // Garde ce qui est tapé dans le formulaire quand l'écran se redessine (envoi d'une image).
     const saisie = () => (this._edition = Object.assign(this._edition || { id: "" }, { question: val("q_texte"),
       reponses: val("q_reponses").split("|").map((x) => x.trim()).filter(Boolean),
-      faux: val("q_faux").split("|").map((x) => x.trim()).filter(Boolean), theme: val("q_theme"),
+      faux: val("q_faux").split("|").map((x) => x.trim()).filter(Boolean), theme: val("q_theme"), explication: val("q_explication"),
       niveaux: [...r.querySelectorAll("[data-niv]")].filter((x) => x.checked).map((x) => x.dataset.niv),
       personnes: [...r.querySelectorAll("[data-pers]")].filter((x) => x.checked).map((x) => x.dataset.pers) }));
     const fichier = r.getElementById("q_image");
@@ -905,7 +934,7 @@ class VisionQuestionsCard extends HTMLElement {
     action("sans_image", () => { const e = saisie(); e.image = ""; this._edition = e; this._rendre(); });
     action("question", async () => {
       const e = saisie();
-      const corps = { op: "ajouter", question: e.question, reponses: e.reponses, faux: e.faux, theme: e.theme, image: e.image || "",
+      const corps = { op: "ajouter", question: e.question, reponses: e.reponses, faux: e.faux, theme: e.theme, explication: e.explication || "", image: e.image || "",
         niveaux: e.niveaux, personnes: e.personnes };
       if (this._edition && this._edition.id) corps.id = this._edition.id;
       if (await this._poster(corps)) this._edition = null;

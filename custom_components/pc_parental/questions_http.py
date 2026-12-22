@@ -9,7 +9,7 @@ Appareil (secret de l'appareil, comme les autres vues d'agent) :
 Administrateur (compte Home Assistant administrateur) :
     GET  /api/pc_parental/questions/admin                    → banque, réglages, compte du jour, niveaux, statistiques
     POST /api/pc_parental/questions/admin  {"op": "regler", "personne", "niveau", "mode", "objectif", "minutes", "max", "tables",
-                                            "integree", "revision", "chrono"}
+                                            "integree", "revision", "chrono", "adaptatif"}
                                            {"op": "ajouter", "question", "reponses", "niveaux", "personnes", "id"?,
                                             "faux", "image", "theme"}
                                            {"op": "image", "nom", "donnees" (base64 PNG ou JPEG)} → {"nom"}
@@ -442,7 +442,7 @@ def gerer(store, corps: dict[str, Any]) -> dict[str, Any]:
                   int(corps.get("minutes") or qz.MINUTES_DEFAUT), int(corps.get("max") or qz.MAX_DEFAUT),
                   corps.get("tables", True) is not False, corps.get("integree", True) is not False,
                   None if corps.get("revision") is None else bool(corps.get("revision")),
-                  int(corps.get("chrono") or 0))
+                  int(corps.get("chrono") or 0), corps.get("adaptatif", True) is not False)
         return {}
     if op == "ajouter":
         return {"id": qz.ajouter(store, corps.get("question") or "", corps.get("reponses") or [],

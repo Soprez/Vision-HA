@@ -331,6 +331,38 @@ def test_tirage_par_theme():
     assert themes["Histoire"] > 0.08 * 1200
 
 
+def test_revision_garde_la_moitie_au_niveau():
+    """2.5.12.73 : en 3e avec la révision, la moitié des questions (hors tables) reste de 3e."""
+    from collections import Counter
+
+    from custom_components.pc_parental import questions as qz
+
+    qz.charger_integree()
+    store = SimpleNamespace()
+    qz.regler(store, "person.demandeur_1", "3e", tables=False, revision=True)
+    serie = {"vues": []}
+    niveaux = Counter(qz._tirer(store, "person.demandeur_1", serie, 0.0)["niveau"] for _ in range(800))
+    assert 0.4 * 800 < niveaux["3e"] < 0.6 * 800, niveaux
+    assert {"cm1", "cm2", "6e", "5e", "4e"} <= set(niveaux)
+
+
+def test_toutes_les_matieres_au_programme():
+    """Chaque niveau du CM1 à la 3e a au moins 300 questions intégrées, dans toutes les matières attendues."""
+    from custom_components.pc_parental import questions as qz
+
+    qz.charger_integree()
+    for niveau in ("cm1", "cm2", "6e", "5e", "4e", "3e"):
+        fiches = qz.integree(niveau)
+        themes = {q["theme"] for q in fiches}
+        attendus = {"Maths", "Français", "Anglais", "Histoire", "Géographie", "Sciences", "EMC"}
+        if niveau in ("5e", "4e", "3e"):
+            attendus.add("Espagnol")
+        if niveau in ("cm1", "6e", "3e"):
+            attendus |= {"SVT", "Technologie", "Culture générale", "Conjugaison"}
+        assert attendus <= themes, (niveau, attendus - themes)
+        assert len(fiches) >= 300, (niveau, len(fiches))
+
+
 def test_tables_un_a_dix_des_le_cm1():
     from custom_components.pc_parental import questions as qz
 
@@ -647,3 +679,36 @@ async def test_avance_par_appareil_et_verrou_repose_chaque_heure(hass, hass_stor
     assert pc["override"]["mode"] == "unlocked"
     await hass.services.async_call(DOMAIN, "lock", {"pc": "PC-LOU", "minutes": 600}, blocking=True)
     assert pc["override"]["mode"] == "locked"
+
+
+def test_tirage_adaptatif_suit_les_points_faibles():
+    """2.5.12.74 : une matière souvent ratée ces 14 derniers jours sort plus souvent ; uniforme si coupé."""
+    from collections import Counter
+    from datetime import datetime
+
+    from custom_components.pc_parental import questions as qz
+
+    qz.charger_integree()
+    store = SimpleNamespace()
+    qz.regler(store, "person.demandeur_1", "6e", tables=False)
+    assert qz.reglage(store, "person.demandeur_1")["adaptatif"] is True
+    instant = datetime(2026, 12, 22, 10, 0).timestamp()
+    jour = "2026-12-22"
+    for _ in range(20):
+        qz.noter(store, "person.demandeur_1", {"niveau": "6e", "theme": "Maths"}, False, jour)
+        qz.noter(store, "person.demandeur_1", {"niveau": "6e", "theme": "Histoire"}, True, jour)
+    f = qz.facteurs_adaptatifs(store, "person.demandeur_1", jour)
+    assert f["Maths"] == qz.ADAPT_MAX and qz.ADAPT_MIN <= f["Histoire"] < 0.7
+    faibles = qz.points_faibles(store, "person.demandeur_1", jour)
+    assert faibles[0]["theme"] == "Maths" and faibles[0]["taux"] == 0
+    assert all(x["theme"] != "Histoire" for x in faibles)  # aucune erreur : pas un point faible
+    assert qz.statistiques(store, "person.demandeur_1", jour)["faibles"] == faibles
+
+    def maths(adaptatif: bool) -> int:
+        qz.regler(store, "person.demandeur_1", "6e", tables=False, adaptatif=adaptatif)
+        serie = {"vues": []}
+        return Counter(qz._tirer(store, "person.demandeur_1", serie, instant)["theme"] for _ in range(1500))["Maths"]
+
+    assert maths(True) > 1.8 * maths(False)
+    # Hors de la fenêtre de 14 jours, les vieilles erreurs ne comptent plus.
+    assert qz.facteurs_adaptatifs(store, "person.demandeur_1", "2027-01-10") == {}

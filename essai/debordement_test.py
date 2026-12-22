@@ -364,7 +364,7 @@ async def test_aucune_carte_ne_deborde(hass, hass_storage, hass_client, tmp_path
         fiche["pc_parental/personne/admin"] = await r.json()
         fiche["pc_parental/personne/admin"]["planning"] = plages.entity_id
         (dossier / "fiche.json").write_text(json.dumps(fiche, ensure_ascii=False), encoding="utf-8")
-        # 2.5.12.73 : la même, règles « par appareil » (deux appareils au moins, noms longs).
+        # 2.5.12.75 : la même, règles « par appareil » (deux appareils au moins, noms longs).
         separee = json.loads(json.dumps(fiche))
         rm = separee["pc_parental/personne/admin"]["regles_mode"]
         rm["mode"] = "appareil"

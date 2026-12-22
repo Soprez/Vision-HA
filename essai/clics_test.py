@@ -112,7 +112,7 @@ async def test_chaque_geste_se_voit_tout_de_suite(hass, hass_storage, hass_clien
         maison["__lecture_" + corps["action"]] = await r.json()
     assert maison["__lecture_categorie"]["sites"], maison["__lecture_categorie"]
     (tmp_path / "donnees" / "maison.json").write_text(json.dumps(maison, ensure_ascii=False), encoding="utf-8")
-    # 2.5.12.73 : la fiche d'une personne « par appareil », avec un deuxième appareil dont « Jeux » est coupé.
+    # 2.5.12.75 : la fiche d'une personne « par appareil », avec un deuxième appareil dont « Jeux » est coupé.
     r = await client.get("/api/pc_parental/personne/admin", params={"personne": "person.lou"})
     fiche = await r.json()
     fiche["regles_mode"] = {"mode": "appareil", "appareils": [{"id": "e1", "nom": "TEL-LOU", "planning": ""}, {"id": "e2", "nom": "PC-LOU", "planning": ""}]}

@@ -6,39 +6,56 @@
       "cibles": [
         "ha"
       ],
+      "public": "decideurs",
       "texte": {
-        "fr": "Fiche d'une personne, onglet Rôle : règles communes à tous ses appareils (par défaut) ou propres à chacun.",
-        "en": "A person's page, Role tab: rules shared by all their devices (default) or specific to each one.",
-        "de": "Seite einer Person, Tab Rolle: Regeln für alle Geräte gemeinsam (Standard) oder für jedes einzeln.",
-        "es": "Ficha de una persona, pestaña Rol: reglas comunes a todos sus dispositivos (por defecto) o propias de cada uno.",
-        "it": "Scheda di una persona, tab Ruolo: regole comuni a tutti i dispositivi (predefinito) o proprie di ciascuno.",
-        "nl": "Pagina van een persoon, tab Rol: regels gedeeld door alle apparaten (standaard) of per apparaat."
+        "fr": "Questions bonus : nouvelles matières (SVT, technologie, culture générale) et histoire, géo, sciences doublées.",
+        "en": "Bonus questions: new subjects (life science, technology, general knowledge); history, geography, science doubled.",
+        "de": "Bonusfragen: neue Fächer (Biologie, Technik, Allgemeinwissen); Geschichte, Erdkunde, Naturwissenschaft verdoppelt.",
+        "es": "Preguntas extra: nuevas materias (biología, tecnología, cultura general); historia, geografía y ciencias duplicadas.",
+        "it": "Domande bonus: nuove materie (scienze naturali, tecnologia, cultura generale); storia, geografia, scienze raddoppiate.",
+        "nl": "Bonusvragen: nieuwe vakken (biologie, techniek, algemene kennis); geschiedenis, aardrijkskunde, natuurkunde verdubbeld."
       }
     },
     {
       "cibles": [
         "ha"
       ],
+      "public": "decideurs",
       "texte": {
-        "fr": "« Par appareil » sépare les catégories, les plages, les exceptions et les limites ; chacun part des règles en cours.",
-        "en": "“By device” separates categories, time slots, exceptions and limits; each one starts from the current rules.",
-        "de": "„Pro Gerät“ trennt Kategorien, Zeitfenster, Ausnahmen und Limits; jedes startet mit den aktuellen Regeln.",
-        "es": "«Por dispositivo» separa categorías, franjas, excepciones y límites; cada uno parte de las reglas actuales.",
-        "it": "«Per dispositivo» separa categorie, fasce orarie, eccezioni e limiti; ognuno parte dalle regole attuali.",
-        "nl": "‘Per apparaat’ scheidt categorieën, tijdvakken, uitzonderingen en limieten; elk begint met de huidige regels."
+        "fr": "La conjugaison devient une matière à part, avec deux fois plus de questions et 40 verbes.",
+        "en": "Conjugation becomes its own subject, with twice as many questions and 40 verbs.",
+        "de": "Konjugation wird ein eigenes Fach, mit doppelt so vielen Fragen und 40 Verben.",
+        "es": "La conjugación pasa a ser una materia aparte, con el doble de preguntas y 40 verbos.",
+        "it": "La coniugazione diventa una materia a sé, con il doppio delle domande e 40 verbi.",
+        "nl": "Vervoeging wordt een apart vak, met twee keer zoveel vragen en 40 werkwoorden."
       }
     },
     {
       "cibles": [
         "ha"
       ],
+      "public": "decideurs",
       "texte": {
-        "fr": "Pour revenir à des règles communes, choisissez l'appareil dont les règles remplacent celles des autres.",
-        "en": "To go back to shared rules, choose the device whose rules replace the others'.",
-        "de": "Zurück zu gemeinsamen Regeln: Wählen Sie das Gerät, dessen Regeln die der anderen ersetzen.",
-        "es": "Para volver a reglas comunes, elija el dispositivo cuyas reglas sustituyen a las de los demás.",
-        "it": "Per tornare a regole comuni, scegliete il dispositivo le cui regole sostituiscono quelle degli altri.",
-        "nl": "Terug naar gedeelde regels: kies het apparaat waarvan de regels die van de andere vervangen."
+        "fr": "Avec la révision, la moitié des questions reste du niveau de la personne (la 3e reste la 3e).",
+        "en": "With review on, half of the questions stay at the person's own level (3e stays 3e).",
+        "de": "Mit Wiederholung bleibt die Hälfte der Fragen auf der eigenen Stufe (3e bleibt 3e).",
+        "es": "Con el repaso, la mitad de las preguntas sigue siendo del nivel de la persona (3e sigue siendo 3e).",
+        "it": "Con il ripasso, metà delle domande resta del livello della persona (la 3e resta 3e).",
+        "nl": "Met herhaling blijft de helft van de vragen op het eigen niveau (3e blijft 3e)."
+      }
+    },
+    {
+      "cibles": [
+        "ha"
+      ],
+      "public": "decideurs",
+      "texte": {
+        "fr": "Une question ajoutée par un Décideur peut porter une explication, montrée après la réponse.",
+        "en": "A question added by a Decider can carry an explanation, shown after the answer.",
+        "de": "Eine von einem Entscheider hinzugefügte Frage kann eine Erklärung haben, die nach der Antwort erscheint.",
+        "es": "Una pregunta añadida por un Decisor puede llevar una explicación, mostrada tras la respuesta.",
+        "it": "Una domanda aggiunta da un Decisore può avere una spiegazione, mostrata dopo la risposta.",
+        "nl": "Een vraag van een Beslisser kan een uitleg hebben, die na het antwoord verschijnt."
       }
     }
   ]

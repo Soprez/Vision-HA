@@ -1,0 +1,48 @@
+{
+  "version": "2.5.12.74",
+  "date": "2026-12-22",
+  "points": [
+    {
+      "cibles": [
+        "ha"
+      ],
+      "public": "decideurs",
+      "texte": {
+        "fr": "Questions bonus adaptatives : les matières souvent ratées ces 14 derniers jours reviennent plus souvent.",
+        "en": "Adaptive bonus questions: subjects often missed in the last 14 days come up more often.",
+        "de": "Adaptive Bonusfragen: in den letzten 14 Tagen oft verfehlte Fächer kommen häufiger dran.",
+        "es": "Preguntas extra adaptativas: las materias más falladas en los últimos 14 días salen más a menudo.",
+        "it": "Domande bonus adattive: le materie sbagliate spesso negli ultimi 14 giorni tornano più spesso.",
+        "nl": "Adaptieve bonusvragen: vakken die de laatste 14 dagen vaak fout gingen, komen vaker terug."
+      }
+    },
+    {
+      "cibles": [
+        "ha"
+      ],
+      "public": "decideurs",
+      "texte": {
+        "fr": "Les matières réussies restent présentes, moins souvent ; réglage « adaptatif » par personne, activé par défaut.",
+        "en": "Subjects done well still come up, less often; per-person \"adaptive\" setting, on by default.",
+        "de": "Gut beherrschte Fächer bleiben, nur seltener; Einstellung „adaptiv“ pro Person, standardmäßig an.",
+        "es": "Las materias bien hechas siguen saliendo, menos; ajuste «adaptativo» por persona, activado por defecto.",
+        "it": "Le materie riuscite restano, meno spesso; impostazione «adattiva» per persona, attiva di default.",
+        "nl": "Goed beheerste vakken blijven, maar minder vaak; instelling „adaptief” per persoon, standaard aan."
+      }
+    },
+    {
+      "cibles": [
+        "ha"
+      ],
+      "public": "decideurs",
+      "texte": {
+        "fr": "L'onglet Questions montre les trois points faibles de chacun sur les 14 derniers jours.",
+        "en": "The Questions tab shows each person's three weak points over the last 14 days.",
+        "de": "Der Reiter Fragen zeigt die drei Schwachpunkte jeder Person der letzten 14 Tage.",
+        "es": "La pestaña Preguntas muestra los tres puntos débiles de cada uno en los últimos 14 días.",
+        "it": "La scheda Domande mostra i tre punti deboli di ciascuno negli ultimi 14 giorni.",
+        "nl": "Het tabblad Vragen toont de drie zwakke punten van iedereen over de laatste 14 dagen."
+      }
+    }
+  ]
+}

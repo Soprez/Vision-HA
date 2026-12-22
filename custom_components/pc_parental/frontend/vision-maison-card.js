@@ -2873,7 +2873,7 @@ class VisionMaisonCard extends HTMLElement {
     if (!p) return `<ha-card><div class="vide">${esc(tr("personne_sans_appareil", { nom: (this._hass && this._hass.states[voulu] && this._hass.states[voulu].attributes.friendly_name) || voulu }))}</div></ha-card>`;
     // Les règles de la personne se posent sur un appareil à elle, jamais sur un appareil partagé.
     const propre = p.appareils.find((a) => a.personne === p.entite);
-    // 2.5.12.73 : règles « par appareil » : on règle l'appareil choisi (option « appareil »), et lui seul.
+    // 2.5.12.75 : règles « par appareil » : on règle l'appareil choisi (option « appareil »), et lui seul.
     const separees = p.regles_mode === "appareil";
     const choisi = separees && p.appareils.find((a) => a.id === this._config.appareil && a.personne === p.entite);
     const pc = choisi ? choisi.id : p.principal || (propre ? propre.id : "");

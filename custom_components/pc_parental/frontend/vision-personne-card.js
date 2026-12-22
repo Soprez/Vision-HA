@@ -839,7 +839,7 @@ class VisionPersonneCard extends HTMLElement {
     </section>`;
   }
 
-  // 2.5.12.73 : règles « par appareil » : l'appareil en cours de réglage ; null quand les règles sont communes.
+  // 2.5.12.75 : règles « par appareil » : l'appareil en cours de réglage ; null quand les règles sont communes.
   _separees() {
     const x = this._d.regles_mode;
     if (!x || x.mode !== "appareil" || !x.appareils.length) return null;

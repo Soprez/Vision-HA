@@ -2084,6 +2084,10 @@
         "chrono": {
           "name": "Tiempo por pregunta",
           "description": "Tiempo por pregunta: 0 = según el nivel y la pregunta (de 30 s a 10 s), -1 = sin límite, 10 a 30 = fijo."
+        },
+        "adaptatif": {
+          "name": "Selección adaptativa",
+          "description": "Más preguntas en las materias más falladas en los últimos 14 días (activado por defecto)."
         }
       }
     },

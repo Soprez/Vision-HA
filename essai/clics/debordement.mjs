@@ -57,7 +57,7 @@ const CARTES = [
   ...["resume", "horaires", "contenus", "reveils", "recompenses", "ecrans", "role"].map((o) => ({
     id: `fiche-${o}`, fichier: "vision-personne-card", el: "vision-personne-card", donnees: "fiche",
     config: { personne: "person.lou", chemin: "/vision-maison", onglet: o }, avec: ["vision-maison-card", "vision-planning-card", "vision-widgets-card"] })),
-  // 2.5.12.73 : la même fiche quand chaque appareil a ses propres règles.
+  // 2.5.12.75 : la même fiche quand chaque appareil a ses propres règles.
   ...["horaires", "contenus", "role"].map((o) => ({
     id: `separee-${o}`, fichier: "vision-personne-card", el: "vision-personne-card", donnees: "fiche_separee",
     config: { personne: "person.lou", chemin: "/vision-maison", onglet: o }, avec: ["vision-maison-card", "vision-planning-card", "vision-widgets-card"] })),

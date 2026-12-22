@@ -492,7 +492,7 @@ class PcStore:
         # 2.5.12.61 : calendrier des vacances par personne (clé « * » : tout le monde), et ce qu'il dit
         # en ce moment (recalculé par le coordinateur, jamais enregistré).
         self.vacances_calendriers: dict[str, str] = {}
-        # 2.5.12.73 : les personnes dont chaque appareil a ses propres règles (les autres : règles communes).
+        # 2.5.12.75 : les personnes dont chaque appareil a ses propres règles (les autres : règles communes).
         self.regles_par_appareil: list[str] = []
         self.vacances_etat: dict[str, bool] = {}
         # 1.94 (point 4) : GIF Giphy, désactivé par défaut ; la clé API est celle de l'utilisateur (giphy.py).
@@ -789,7 +789,7 @@ class PcStore:
     # Ce qui est décidé pour une personne vaut sur tous ses appareils :
     # son téléphone et son PC ont le même niveau d'autorisation. Le temps
     # accordé et les laissez-passer, eux, restent propres à chaque appareil.
-    # 2.5.12.73 : sauf pour les personnes réglées « par appareil » (regles_par_appareil).
+    # 2.5.12.75 : sauf pour les personnes réglées « par appareil » (regles_par_appareil).
     CHAMPS_PERSONNE = ("bloques", "autorises", "exceptions", "rules", "limites")
 
     def _empreinte_regles(self, pc: dict[str, Any]) -> str:
@@ -800,7 +800,7 @@ class PcStore:
     def _poids_regles(pc: dict[str, Any]) -> int:
         return sum(len(pc.get(c) or []) for c in ("rules", "bloques", "autorises", "exceptions"))
 
-    # -------------------------------- Règles par personne ou par appareil (2.5.12.73)
+    # -------------------------------- Règles par personne ou par appareil (2.5.12.75)
     #
     # Par défaut, les règles sont celles de la personne. « Par appareil » : catégories, plages, exceptions,
     # « toujours disponible » et limites se règlent sur chacun de ses appareils. Ce qui vise la personne elle-même

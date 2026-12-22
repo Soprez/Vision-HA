@@ -1,0 +1,45 @@
+{
+  "version": "2.5.12.75",
+  "date": "2026-12-22",
+  "points": [
+    {
+      "cibles": [
+        "ha"
+      ],
+      "texte": {
+        "fr": "Fiche d'une personne, onglet Rôle : règles communes à tous ses appareils (par défaut) ou propres à chacun.",
+        "en": "A person's page, Role tab: rules shared by all their devices (default) or specific to each one.",
+        "de": "Seite einer Person, Tab Rolle: Regeln für alle Geräte gemeinsam (Standard) oder für jedes einzeln.",
+        "es": "Ficha de una persona, pestaña Rol: reglas comunes a todos sus dispositivos (por defecto) o propias de cada uno.",
+        "it": "Scheda di una persona, tab Ruolo: regole comuni a tutti i dispositivi (predefinito) o proprie di ciascuno.",
+        "nl": "Pagina van een persoon, tab Rol: regels gedeeld door alle apparaten (standaard) of per apparaat."
+      }
+    },
+    {
+      "cibles": [
+        "ha"
+      ],
+      "texte": {
+        "fr": "« Par appareil » sépare les catégories, les plages, les exceptions et les limites ; chacun part des règles en cours.",
+        "en": "“By device” separates categories, time slots, exceptions and limits; each one starts from the current rules.",
+        "de": "„Pro Gerät“ trennt Kategorien, Zeitfenster, Ausnahmen und Limits; jedes startet mit den aktuellen Regeln.",
+        "es": "«Por dispositivo» separa categorías, franjas, excepciones y límites; cada uno parte de las reglas actuales.",
+        "it": "«Per dispositivo» separa categorie, fasce orarie, eccezioni e limiti; ognuno parte dalle regole attuali.",
+        "nl": "‘Per apparaat’ scheidt categorieën, tijdvakken, uitzonderingen en limieten; elk begint met de huidige regels."
+      }
+    },
+    {
+      "cibles": [
+        "ha"
+      ],
+      "texte": {
+        "fr": "Pour revenir à des règles communes, choisissez l'appareil dont les règles remplacent celles des autres.",
+        "en": "To go back to shared rules, choose the device whose rules replace the others'.",
+        "de": "Zurück zu gemeinsamen Regeln: Wählen Sie das Gerät, dessen Regeln die der anderen ersetzen.",
+        "es": "Para volver a reglas comunes, elija el dispositivo cuyas reglas sustituyen a las de los demás.",
+        "it": "Per tornare a regole comuni, scegliete il dispositivo le cui regole sostituiscono quelle degli altri.",
+        "nl": "Terug naar gedeelde regels: kies het apparaat waarvan de regels die van de andere vervangen."
+      }
+    }
+  ]
+}

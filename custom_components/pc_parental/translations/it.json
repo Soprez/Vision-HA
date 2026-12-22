@@ -2084,6 +2084,10 @@
         "chrono": {
           "name": "Tempo per domanda",
           "description": "Tempo per domanda: 0 = in base al livello e alla domanda (da 30 s a 10 s), -1 = senza limite, da 10 a 30 = fisso."
+        },
+        "adaptatif": {
+          "name": "Estrazione adattiva",
+          "description": "Più domande nelle materie sbagliate più spesso negli ultimi 14 giorni (attivo per impostazione predefinita)."
         }
       }
     },

@@ -62,7 +62,7 @@ const OUTILS = `
 const FRANCAIS = `(t) => t.length > 8 && /[éèàù]|n'|réessaie|pas/.test(t) && !/^(error|undefined|null|\\[object)/i.test(t)`;
 
 const SCENARIOS = [
-  // ---------------------------------------------------------------- règles par personne ou par appareil (2.5.12.73)
+  // ---------------------------------------------------------------- règles par personne ou par appareil (2.5.12.75)
   {
     nom: "Fiche — par appareil : couper « Jeux » ne vise que l'appareil choisi", carte: "vision-personne-card", donnees: "fiche",
     config: { personne: "person.lou", chemin: "/vision-maison", onglet: "contenus" },
