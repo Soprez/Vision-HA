@@ -456,7 +456,7 @@ class PcStore:
         # (vues par tous les profils, en plus de la liste de chaque personne) et le réglage de chaque entité
         # (rôle, qui peut agir, confirmation, nom et icône, affichage) — voir widgets.py et docs/widgets-ha.md.
         self.entites_tous: list[str] = []
-        # 2.5.12.73 : toutes les entités visibles en lecture (widgets.toutes_entites), réglé par widgets_tout_voir.
+        # 2.5.12.79 : toutes les entités visibles en lecture (widgets.toutes_entites), réglé par widgets_tout_voir.
         self.entites_tout_voir: bool = False
         self.entites_reglages: dict[str, dict[str, Any]] = {}
         # 2.0.0 (notifications v2) : types de messages de l'utilisateur, et les derniers envois (suivi).
