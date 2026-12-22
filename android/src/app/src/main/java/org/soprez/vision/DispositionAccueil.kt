@@ -53,14 +53,14 @@ object DispositionAccueil {
 
     // ------------------------------------------------------------------ télé
 
-    // 1.109.0 (l'auteur : « sur l'autre télé, je peux pas redimensionner ni positionner mes widgets ») : la grille
+    // 1.111.0 (l'auteur : « sur l'autre télé, je peux pas redimensionner ni positionner mes widgets ») : la grille
     // (déplacer, redimensionner, colonnes, formes, caméras) n'existe qu'en « Vertical » ; une télé qui n'avait jamais choisi
     // restait en « Rangées ». « Vertical » devient la disposition par défaut ; « Rangées » reste au choix dans les réglages.
     fun disposTele(ctx: Context): String = lire(ctx, "tele_disposition", TELE_VERTICAL, listOf(TELE_RANGEES, TELE_VERTICAL))
     fun poserDisposTele(ctx: Context, v: String) = ecrire(ctx, "tele_disposition", v)
 
     /**
-     * 1.109.0 : une télé qui n'a jamais choisi sa disposition passe une fois en « Vertical » en gardant ses widgets : ceux de
+     * 1.111.0 : une télé qui n'a jamais choisi sa disposition passe une fois en « Vertical » en gardant ses widgets : ceux de
      * la rangée du haut ([ZoneHaut]) puis ceux posés sur l'accueil (Vision, et Home Assistant à une entité) vont dans la zone
      * de côté, qui est activée. Une zone déjà composée n'est pas touchée.
      */
