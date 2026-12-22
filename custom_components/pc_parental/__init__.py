@@ -1445,7 +1445,7 @@ def _async_register_services(hass: HomeAssistant) -> None:
         return {"entite": eid, "ligne": r["texte"], "nom": r["nom"], "icone": r["icone"], "change": change}
 
     async def _widgets_partager(call: ServiceCall) -> dict:
-        """2.5.12.82 (l'auteur : « crée un bouton boost que tu partages avec notre truc ») : partage des entités avec tous
+        """2.5.12.84 (l'auteur : « crée un bouton boost que tu partages avec notre truc ») : partage des entités avec tous
         les appareils (liste « pour tout le monde ») et, si demandé, leur rôle, qui peut agir et la confirmation."""
         from . import widgets as _w
 
@@ -1466,7 +1466,7 @@ def _async_register_services(hass: HomeAssistant) -> None:
         return {"tous": list(store.entites_tous), "reglages": {e: _w.reglage(store, e) for e in entites}, "change": change}
 
     async def _widgets_tout_voir(call: ServiceCall) -> dict:
-        """2.5.12.82 (l'auteur : « accéder à toutes les entités par défaut ») : toutes les entités visibles en lecture."""
+        """2.5.12.84 (l'auteur : « accéder à toutes les entités par défaut ») : toutes les entités visibles en lecture."""
         coord = _coordinator()
         coord.store.entites_tout_voir = bool(call.data["actif"])
         await coord.store.async_save()
