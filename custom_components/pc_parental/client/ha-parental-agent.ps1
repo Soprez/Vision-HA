@@ -24,7 +24,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-$script:Version           = '1.116.0'
+$script:Version           = '1.117.0'
 $script:Racine            = Split-Path -Parent $ConfigPath
 $script:JournalPath       = Join-Path $script:Racine 'agent.log'
 $script:EtatPath          = Join-Path $script:Racine 'etat.json'
@@ -3295,7 +3295,7 @@ function Textes {
     $f.FindName('QIndice').Text = Txt 'verrou_ecran.questions_indice'
     if ($null -ne $q) {
         $cleAide = 'verrou_ecran.questions_aide_' + $(if (@('avance', 'par_bonne') -contains [string](Prop $q 'mode' '')) { [string]$q.mode } else { 'immediat' })
-        $f.FindName('QuestionsAide').Text = Txt $cleAide @{ n = [int](Prop $q 'objectif' 10); min = [int](Prop $q 'minutes' 10) }
+        $f.FindName('QuestionsAide').Text = Txt $cleAide @{ n = [int](Prop $q 'objectif' 10); min = ([double](Prop $q 'minutes' 10)).ToString('0.#') }
     }
     $voir = $(if ($null -ne $q -and [bool](Prop $q 'possible' $false)) { 'Visible' } else { 'Collapsed' })
     $f.FindName('BoutonQuestions').Visibility = $voir; $f.FindName('QuestionsAide').Visibility = $voir
@@ -8518,10 +8518,10 @@ function Send-Questions {
             try { if ($_.ErrorDetails -and $_.ErrorDetails.Message) { $corpsErreur = [string]$_.ErrorDetails.Message | ConvertFrom-Json } } catch { }
             if ($null -ne $corpsErreur) { $retour.r = $corpsErreur } else { $retour.reseau = $true }
         }
-        if ([int](Get-PropOrDefault $retour.r 'minutes' 0) -gt 0) {
+        if ([double](Get-PropOrDefault $retour.r 'minutes' 0) -gt 0) {
             # Une série gagnée : le relevé suit tout de suite, l'écran de blocage s'en va si le PC est rouvert.
             $script:VerrouRelever = $true
-            Write-Journal ("Questions bonus : {0} min gagnées." -f [int]$retour.r.minutes)
+            Write-Journal ("Questions bonus : {0} min gagnées." -f [double]$retour.r.minutes)
         }
         try { Write-FichierSysteme -Chemin (Join-Path $script:SondeDir 'questions-retour.json') -Texte (([pscustomobject]$retour) | ConvertTo-Json -Compress -Depth 6) } catch { }
     }

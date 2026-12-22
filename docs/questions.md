@@ -16,6 +16,11 @@ intégrées du niveau (oui), révision des niveaux d'avant du même cycle (oui p
   par exemple 1). Quand l'avance rejoint l'heure actuelle, l'appareil rouvre. Pas d'objectif de série : on répond
   tant qu'on veut, dans la limite du plafond du jour ; 3 erreurs donnent la pause habituelle, l'avance est gardée.
   Une fermeture sans heure de fin ne peut pas être raccourcie ; une autre coupure repart de zéro.
+- Minutes par demi-minute (2.5.12.82) : « minutes gagnées » peut valoir 0,5, 1, 1,5… (au moins 0,5). Les champs
+  `minutes`, `reste` et l'avance passent alors en nombre décimal dans le JSON (un entier reste un entier) ; les textes
+  de Home Assistant écrivent « 0,5 min » (« 0.5 min » en anglais).
+- Temps par question (`chrono`, 2.5.12.82) : 0 = selon le niveau et la question (10 à 30 s), -1 = sans limite,
+  10 à 60 s = fixe.
 
 ## Banque
 

@@ -46,6 +46,14 @@ REVISION_DEFAUT = ("3e", "term")
 
 OBJECTIF_DEFAUT = 10
 MINUTES_DEFAUT = 10
+# 2.5.12.82 (l'auteur, 22/12 : « réduire la durée gagnée à 0,5 ») : des minutes par demi-minute (0,5, 1, 1,5…).
+MINUTES_PAS = 0.5
+
+
+def demi(x: Any) -> float | int:
+    """Des minutes arrondies à la demi-minute ; un nombre entier reste un entier (JSON et textes inchangés)."""
+    v = round(float(x or 0) * 2) / 2
+    return int(v) if v == int(v) else v
 MAX_DEFAUT = 30
 # 2.5.12.50 (retour de l'auteur) : plus de série perdue ni de pause après 3 erreurs (« pas motivant »). Une erreur
 # reprend une bonne réponse (série) ou les minutes d'une bonne réponse (« par_bonne ») : cliquer au hasard sur un QCM
@@ -170,10 +178,13 @@ def regler(store, personne: str, niveau: str, mode: str = "immediat", objectif: 
         raise ValueError("niveau")
     if mode not in MODES:
         raise ValueError("mode")
-    objectif, minutes, plafond = int(objectif), int(minutes), int(plafond)
+    objectif, plafond = int(objectif), int(plafond)
+    if float(minutes) * 2 != int(float(minutes) * 2):
+        raise ValueError("minutes")
+    minutes = demi(minutes)
     if not 1 <= objectif <= 50:
         raise ValueError("objectif")
-    if not 1 <= minutes <= 240 or not 1 <= plafond <= 720 or plafond < minutes:
+    if not MINUTES_PAS <= minutes <= 240 or not 1 <= plafond <= 720 or plafond < minutes:
         raise ValueError("minutes")
     chrono = int(chrono)
     if chrono not in (CHRONO_AUTO, CHRONO_AUCUN) and not CHRONO_MIN <= chrono <= CHRONO_FIXE_MAX:
@@ -568,11 +579,11 @@ def _suivi(store, personne: str, jour: str) -> dict[str, Any]:
     return s
 
 
-def reste(store, personne: str, jour: str) -> int:
+def reste(store, personne: str, jour: str) -> float | int:
     r = reglage(store, personne)
     if not r:
         return 0
-    return max(0, int(r["max"]) - int(_suivi(store, personne, jour).get("accorde") or 0))
+    return demi(max(0, int(r["max"]) - float(_suivi(store, personne, jour).get("accorde") or 0)))
 
 
 _CALCUL = re.compile(r"(\d[\d\u202f\u00a0 ]*(?:,\d+)?)\s*[×÷*]\s*(\d[\d\u202f\u00a0 ]*(?:,\d+)?)")
@@ -773,14 +784,14 @@ def repondre(store, personne: str, jeton: str, reponse: Any, maintenant: float, 
             "fin": fin, "serie": serie if not fin else {"bonnes": serie["bonnes"], "erreurs": serie["erreurs"]}}
 
 
-def accorder(store, personne: str, jour: str) -> int:
+def accorder(store, personne: str, jour: str) -> float | int:
     """Les minutes d'une série gagnée, rognées au plafond du jour ; les compte."""
     r = reglage(store, personne)
     if not r:
         return 0
     s = _suivi(store, personne, jour)
-    donne = min(int(r["minutes"]), reste(store, personne, jour))
-    s["accorde"] = int(s.get("accorde") or 0) + donne
+    donne = demi(min(float(r["minutes"]), reste(store, personne, jour)))
+    s["accorde"] = demi(float(s.get("accorde") or 0) + donne)
     return donne
 
 
@@ -802,7 +813,7 @@ def _credit_vivant(s: dict[str, Any]) -> dict[str, Any] | None:
     return c
 
 
-def crediter(store, personne: str, jour: str, fin_coupure: float = 0.0) -> int:
+def crediter(store, personne: str, jour: str, fin_coupure: float = 0.0) -> float | int:
     """Mode « par_bonne » : une bonne réponse avance de N minutes la réouverture de chaque appareil fermé.
 
     Rend les minutes d'avance acquises (rognées au maximum du jour). `fin_coupure` n'est plus qu'indicatif.
@@ -812,33 +823,33 @@ def crediter(store, personne: str, jour: str, fin_coupure: float = 0.0) -> int:
         return 0
     s = _suivi(store, personne, jour)
     c = _credit_vivant(s) or {"min": 0, "depuis": maintenant()}
-    donne = min(int(r["minutes"]), reste(store, personne, jour))
-    s["accorde"] = int(s.get("accorde") or 0) + donne
-    c["min"] = int(c.get("min") or 0) + donne
+    donne = demi(min(float(r["minutes"]), reste(store, personne, jour)))
+    s["accorde"] = demi(float(s.get("accorde") or 0) + donne)
+    c["min"] = demi(float(c.get("min") or 0) + donne)
     c.setdefault("depuis", maintenant())
     c.pop("fin", None)
     s["credit"] = c
-    return int(c["min"])
+    return c["min"]
 
 
-def debiter(store, personne: str, jour: str, fin_coupure: float = 0.0) -> int:
+def debiter(store, personne: str, jour: str, fin_coupure: float = 0.0) -> float | int:
     """Mode « par_bonne » : une erreur reprend les minutes d'une bonne réponse (jamais sous zéro). Rend l'avance."""
     r = reglage(store, personne)
     s = _suivi(store, personne, jour)
     c = _credit_vivant(s)
     if not r or not c:
         return 0
-    repris = min(int(r["minutes"]), int(c.get("min") or 0))
-    c["min"] = int(c.get("min") or 0) - repris
-    s["accorde"] = max(0, int(s.get("accorde") or 0) - repris)
-    return int(c["min"])
+    repris = demi(min(float(r["minutes"]), float(c.get("min") or 0)))
+    c["min"] = demi(float(c.get("min") or 0) - repris)
+    s["accorde"] = demi(max(0, float(s.get("accorde") or 0) - repris))
+    return c["min"]
 
 
 def credit(store, personne: str, fin_coupure: float = 0.0) -> int:
     """Les minutes d'avance acquises par la personne (pour chacun de ses appareils fermés)."""
     s = donnees(store)["suivi"].get(personne) or {}
     c = _credit_vivant(s)
-    return int(c.get("min") or 0) if c else 0
+    return demi(c.get("min") or 0) if c else 0
 
 
 def avec_credit(store) -> list[str]:
@@ -873,7 +884,7 @@ def fin_coupure(store, pc: dict[str, Any], moment: datetime, maintenant: float) 
 
 
 
-def possible(store, appareils: list[dict[str, Any]], mode: str, minutes: int,
+def possible(store, appareils: list[dict[str, Any]], mode: str, minutes: float,
              moment: datetime, maintenant: float) -> tuple[str | None, list[dict[str, Any]]]:
     """Peut-on gagner du temps maintenant ? Rend (raison du refus ou None, appareils qui recevront le temps)."""
     from .const import MODE_LOCKED
@@ -1024,7 +1035,7 @@ def points_faibles(store, personne: str, aujourdhui: str, combien: int = 3) -> l
 
 def journal(store, personne: str) -> dict[str, Any]:
     s = donnees(store)["suivi"].get(personne) or {}
-    return {"date": s.get("date") or "", "accorde": int(s.get("accorde") or 0), "series": int(s.get("series") or 0),
+    return {"date": s.get("date") or "", "accorde": demi(s.get("accorde") or 0), "series": int(s.get("series") or 0),
             "gagnees": int(s.get("gagnees") or 0), "en_cours": bool(s.get("serie"))}
 
 
