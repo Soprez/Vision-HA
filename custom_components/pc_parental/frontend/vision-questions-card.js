@@ -50,6 +50,7 @@ const TEXTES = /*i18n-json*/{
     "par_bonne_aide": "Mode « par bonne réponse » : « Minutes gagnées » = minutes par bonne réponse ; seulement pendant une coupure dont l'heure de fin est connue.",
     "faux": "Mauvais choix pour un QCM (séparés par |, vide : réponse à taper)",
     "theme": "Thème (ex. Maths)",
+    "explication": "Explication montrée après la réponse (le pourquoi)",
     "image": "Image (PNG ou JPEG, 150 Ko au plus)",
     "image_retirer": "Retirer l'image",
     "image_ok": "Image envoyée.",
@@ -146,6 +147,7 @@ const TEXTES = /*i18n-json*/{
     "par_bonne_aide": "“Per correct answer” mode: “Minutes earned” = minutes per correct answer; only during a block whose end time is known.",
     "faux": "Wrong choices for a multiple-choice question (separated by |, empty: typed answer)",
     "theme": "Topic (e.g. Maths)",
+    "explication": "Explanation shown after the answer (the why)",
     "image": "Picture (PNG or JPEG, 150 KB at most)",
     "image_retirer": "Remove the picture",
     "image_ok": "Picture uploaded.",
@@ -242,6 +244,7 @@ const TEXTES = /*i18n-json*/{
     "par_bonne_aide": "Modus „pro richtiger Antwort“: „Gewonnene Minuten“ = Minuten pro richtiger Antwort; nur während einer Sperre mit bekanntem Ende.",
     "faux": "Falsche Antworten für Multiple Choice (getrennt durch |, leer: Antwort eintippen)",
     "theme": "Thema (z. B. Mathe)",
+    "explication": "Erklärung nach der Antwort (das Warum)",
     "image": "Bild (PNG oder JPEG, höchstens 150 KB)",
     "image_retirer": "Bild entfernen",
     "image_ok": "Bild hochgeladen.",
@@ -338,6 +341,7 @@ const TEXTES = /*i18n-json*/{
     "par_bonne_aide": "Modo «por respuesta correcta»: «Minutos ganados» = minutos por acierto; solo durante un corte con hora de fin conocida.",
     "faux": "Opciones incorrectas para un test (separadas por |, vacío: respuesta escrita)",
     "theme": "Tema (p. ej. Mates)",
+    "explication": "Explicación mostrada tras la respuesta (el porqué)",
     "image": "Imagen (PNG o JPEG, 150 KB como máximo)",
     "image_retirer": "Quitar la imagen",
     "image_ok": "Imagen enviada.",
@@ -434,6 +438,7 @@ const TEXTES = /*i18n-json*/{
     "par_bonne_aide": "Modalità «per risposta giusta»: «Minuti guadagnati» = minuti per risposta giusta; solo durante un blocco con ora di fine nota.",
     "faux": "Scelte sbagliate per un quiz (separate da |, vuoto: risposta da scrivere)",
     "theme": "Tema (es. Matematica)",
+    "explication": "Spiegazione mostrata dopo la risposta (il perché)",
     "image": "Immagine (PNG o JPEG, al massimo 150 KB)",
     "image_retirer": "Togli l'immagine",
     "image_ok": "Immagine inviata.",
@@ -530,6 +535,7 @@ const TEXTES = /*i18n-json*/{
     "par_bonne_aide": "Modus „per goed antwoord”: „Verdiende minuten” = minuten per goed antwoord; alleen tijdens een blokkering met bekend einde.",
     "faux": "Foute keuzes voor meerkeuze (gescheiden door |, leeg: antwoord typen)",
     "theme": "Onderwerp (bijv. Wiskunde)",
+    "explication": "Uitleg na het antwoord (het waarom)",
     "image": "Afbeelding (PNG of JPEG, hoogstens 150 kB)",
     "image_retirer": "Afbeelding verwijderen",
     "image_ok": "Afbeelding verstuurd.",
@@ -851,6 +857,7 @@ class VisionQuestionsCard extends HTMLElement {
       <label class="champ"><span>${esc(tr("reponses"))}</span><input id="q_reponses" type="text" maxlength="300" value="${esc((e.reponses || []).join(" | "))}"></label>
       <label class="champ"><span>${esc(tr("faux"))}</span><input id="q_faux" type="text" maxlength="600" value="${esc((e.faux || []).join(" | "))}"></label>
       <label class="champ"><span>${esc(tr("theme"))}</span><input id="q_theme" type="text" maxlength="40" value="${esc(e.theme || "")}"></label>
+      <label class="champ"><span>${esc(tr("explication"))}</span><input id="q_explication" type="text" maxlength="300" value="${esc(e.explication || "")}"></label>
       <label class="champ"><span>${esc(tr("image"))}${e.image ? ` · ${esc(e.image)}` : ""}</span><input id="q_image" type="file" accept="image/png,image/jpeg"></label>
       ${e.image ? `<div class="petits"><button class="secondaire" data-action="sans_image" ${off}>${esc(tr("image_retirer"))}</button></div>` : ""}
       <div class="sous">${esc(tr("niveaux"))}</div><div class="cases">${cases("niv", d.niveaux, e.niveaux || [], (n) => tr("niv_" + n))}</div>
@@ -886,7 +893,7 @@ class VisionQuestionsCard extends HTMLElement {
     // Garde ce qui est tapé dans le formulaire quand l'écran se redessine (envoi d'une image).
     const saisie = () => (this._edition = Object.assign(this._edition || { id: "" }, { question: val("q_texte"),
       reponses: val("q_reponses").split("|").map((x) => x.trim()).filter(Boolean),
-      faux: val("q_faux").split("|").map((x) => x.trim()).filter(Boolean), theme: val("q_theme"),
+      faux: val("q_faux").split("|").map((x) => x.trim()).filter(Boolean), theme: val("q_theme"), explication: val("q_explication"),
       niveaux: [...r.querySelectorAll("[data-niv]")].filter((x) => x.checked).map((x) => x.dataset.niv),
       personnes: [...r.querySelectorAll("[data-pers]")].filter((x) => x.checked).map((x) => x.dataset.pers) }));
     const fichier = r.getElementById("q_image");
@@ -905,7 +912,7 @@ class VisionQuestionsCard extends HTMLElement {
     action("sans_image", () => { const e = saisie(); e.image = ""; this._edition = e; this._rendre(); });
     action("question", async () => {
       const e = saisie();
-      const corps = { op: "ajouter", question: e.question, reponses: e.reponses, faux: e.faux, theme: e.theme, image: e.image || "",
+      const corps = { op: "ajouter", question: e.question, reponses: e.reponses, faux: e.faux, theme: e.theme, explication: e.explication || "", image: e.image || "",
         niveaux: e.niveaux, personnes: e.personnes };
       if (this._edition && this._edition.id) corps.id = this._edition.id;
       if (await this._poster(corps)) this._edition = null;

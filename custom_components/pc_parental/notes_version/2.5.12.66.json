@@ -1,0 +1,48 @@
+{
+  "version": "2.5.12.66",
+  "date": "2026-12-22",
+  "points": [
+    {
+      "cibles": [
+        "ha"
+      ],
+      "public": "decideurs",
+      "texte": {
+        "fr": "Questions bonus : deux fois plus d'histoire, de géographie, de sciences et d'EMC en CM1, 6e et 3e.",
+        "en": "Bonus questions: twice as much history, geography, science and civics in CM1, 6e and 3e.",
+        "de": "Bonusfragen: doppelt so viel Geschichte, Erdkunde, Naturwissenschaften und Bürgerkunde in CM1, 6e und 3e.",
+        "es": "Preguntas extra: el doble de historia, geografía, ciencias y educación cívica en CM1, 6e y 3e.",
+        "it": "Domande bonus: il doppio di storia, geografia, scienze ed educazione civica in CM1, 6e e 3e.",
+        "nl": "Bonusvragen: twee keer zoveel geschiedenis, aardrijkskunde, natuurwetenschap en burgerschap in CM1, 6e en 3e."
+      }
+    },
+    {
+      "cibles": [
+        "ha"
+      ],
+      "public": "decideurs",
+      "texte": {
+        "fr": "Avec la révision, la moitié des questions reste du niveau de la personne (la 3e reste la 3e).",
+        "en": "With review on, half of the questions stay at the person's own level (3e stays 3e).",
+        "de": "Mit Wiederholung bleibt die Hälfte der Fragen auf der eigenen Stufe (3e bleibt 3e).",
+        "es": "Con el repaso, la mitad de las preguntas sigue siendo del nivel de la persona (3e sigue siendo 3e).",
+        "it": "Con il ripasso, metà delle domande resta del livello della persona (la 3e resta 3e).",
+        "nl": "Met herhaling blijft de helft van de vragen op het eigen niveau (3e blijft 3e)."
+      }
+    },
+    {
+      "cibles": [
+        "ha"
+      ],
+      "public": "decideurs",
+      "texte": {
+        "fr": "Une question ajoutée par un Décideur peut porter une explication, montrée après la réponse.",
+        "en": "A question added by a Decider can carry an explanation, shown after the answer.",
+        "de": "Eine von einem Entscheider hinzugefügte Frage kann eine Erklärung haben, die nach der Antwort erscheint.",
+        "es": "Una pregunta añadida por un Decisor puede llevar una explicación, mostrada tras la respuesta.",
+        "it": "Una domanda aggiunta da un Decisore può avere una spiegazione, mostrata dopo la risposta.",
+        "nl": "Een vraag van een Beslisser kan een uitleg hebben, die na het antwoord verschijnt."
+      }
+    }
+  ]
+}

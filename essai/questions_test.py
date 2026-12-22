@@ -331,6 +331,36 @@ def test_tirage_par_theme():
     assert themes["Histoire"] > 0.08 * 1200
 
 
+def test_revision_garde_la_moitie_au_niveau():
+    """2.5.12.66 : en 3e avec la révision, la moitié des questions (hors tables) reste de 3e."""
+    from collections import Counter
+
+    from custom_components.pc_parental import questions as qz
+
+    qz.charger_integree()
+    store = SimpleNamespace()
+    qz.regler(store, "person.demandeur_1", "3e", tables=False, revision=True)
+    serie = {"vues": []}
+    niveaux = Counter(qz._tirer(store, "person.demandeur_1", serie, 0.0)["niveau"] for _ in range(800))
+    assert 0.4 * 800 < niveaux["3e"] < 0.6 * 800, niveaux
+    assert {"cm1", "cm2", "6e", "5e", "4e"} <= set(niveaux)
+
+
+def test_toutes_les_matieres_au_programme():
+    """Chaque niveau du CM1 à la 3e a au moins 300 questions intégrées, dans toutes les matières attendues."""
+    from custom_components.pc_parental import questions as qz
+
+    qz.charger_integree()
+    for niveau in ("cm1", "cm2", "6e", "5e", "4e", "3e"):
+        fiches = qz.integree(niveau)
+        themes = {q["theme"] for q in fiches}
+        attendus = {"Maths", "Français", "Anglais", "Histoire", "Géographie", "Sciences", "EMC"}
+        if niveau in ("5e", "4e", "3e"):
+            attendus.add("Espagnol")
+        assert attendus <= themes, (niveau, attendus - themes)
+        assert len(fiches) >= 300, (niveau, len(fiches))
+
+
 def test_tables_un_a_dix_des_le_cm1():
     from custom_components.pc_parental import questions as qz
 

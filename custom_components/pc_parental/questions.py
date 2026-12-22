@@ -67,6 +67,8 @@ CHOIX_MAX = 5           # mauvais choix d'un QCM (plus la bonne réponse)
 IMAGE_MAX = 150_000     # octets d'une image (PNG ou JPEG)
 PART_TABLES = 0.25      # part des tables quand il y a aussi d'autres questions
 POIDS_THEME_MAX = 150
+# Avec la révision, la moitié des tirages (hors tables) vient du niveau de la personne : la 3e reste la 3e.
+PART_NIVEAU = 0.5
 EXPLICATION_MAX = 300  # le « pourquoi » d'une réponse, montré après la correction   # poids d'un thème au tirage : son nombre de questions, plafonné
 NOM_IMAGE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,47}\.(png|jpg)$")
 DOSSIER_INTEGREE = Path(__file__).parent / "questions_banque"
@@ -467,6 +469,12 @@ def _tirer(store, personne: str, serie: dict[str, Any], maintenant: float, lectu
     # Les tables (une centaine de calculs) ne noient pas les autres questions : un quart des tirages.
     if tables and autres:
         pool = tables if _ALEA.random() < PART_TABLES else autres
+    niveau = (reglage(store, personne) or {}).get("niveau")
+    if autres and pool is not tables and niveau and len({q["niveau"] for q in autres}) > 1:
+        du_niveau = [q for q in autres if q["niveau"] == niveau]
+        d_avant = [q for q in autres if q["niveau"] != niveau]
+        if du_niveau and d_avant:
+            pool = du_niveau if _ALEA.random() < PART_NIVEAU else d_avant
     vues = set(serie.get("vues") or [])
     libres = [q for q in pool if q["id"] not in vues] or pool
     # Tirage par thème, chacun pesant son nombre de questions plafonné : le vocabulaire (des milliers de mots) ne
