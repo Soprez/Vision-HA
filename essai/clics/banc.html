@@ -36,6 +36,7 @@
   };
   await import("./vision-choix.js");  // 15-10 : le sélecteur partagé des cartes, chargé avant elles comme dans HA
   await import("./" + carte + ".js");
+  for (const c of donnees.__cartes || []) await import("./" + c + ".js");  // les cartes intégrées dans celle-ci
   const el = document.createElement(carte);
   const config = JSON.parse(params.get("config") || "{}");
   if (config.entity === "__auto") config.entity = donnees.__entite;  // l'entité réelle, lue par le test

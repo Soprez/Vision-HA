@@ -44,6 +44,12 @@ const TEXTES = /*i18n-json*/{
     "ma_role": "Suivre le rôle ({role})",
     "ma_oui": "Oui",
     "ma_non": "Non",
+    "regles_mode_titre": "Règles de ses appareils",
+    "regles_mode_aide": "Catégories, plages, exceptions et limites de temps : les mêmes sur tous les appareils de {prenom}, ou réglées sur chacun. Les règles selon le lieu et les automatisations visent toujours {prenom}.",
+    "regles_mode_personne": "Par personne : les mêmes partout",
+    "regles_mode_appareil": "Par appareil : chacun les siennes",
+    "regles_modele": "Pour revenir à « Par personne » : l'appareil dont les règles remplacent celles des autres",
+    "regles_appareil": "Appareil à régler",
     "enregistrer": "Enregistrer",
     "annuler": "Annuler",
     "modifier": "Modifier",
@@ -119,6 +125,12 @@ const TEXTES = /*i18n-json*/{
     "ma_role": "Follow the role ({role})",
     "ma_oui": "Yes",
     "ma_non": "No",
+    "regles_mode_titre": "Rules on their devices",
+    "regles_mode_aide": "Categories, time slots, exceptions and time limits: the same on all of {prenom}'s devices, or set on each one. Location rules and automations always apply to {prenom}.",
+    "regles_mode_personne": "By person: the same everywhere",
+    "regles_mode_appareil": "By device: each has its own",
+    "regles_modele": "To go back to “By person”: the device whose rules replace the others'",
+    "regles_appareil": "Device to set up",
     "enregistrer": "Save",
     "annuler": "Cancel",
     "modifier": "Edit",
@@ -194,6 +206,12 @@ const TEXTES = /*i18n-json*/{
     "ma_role": "Der Rolle folgen ({role})",
     "ma_oui": "Ja",
     "ma_non": "Nein",
+    "regles_mode_titre": "Regeln der Geräte",
+    "regles_mode_aide": "Kategorien, Zeitfenster, Ausnahmen und Zeitlimits: gleich auf allen Geräten von {prenom} oder für jedes Gerät einzeln. Ortsregeln und Automatisierungen gelten immer für {prenom}.",
+    "regles_mode_personne": "Pro Person: überall gleich",
+    "regles_mode_appareil": "Pro Gerät: jedes hat eigene",
+    "regles_modele": "Zurück zu „Pro Person“: das Gerät, dessen Regeln die der anderen ersetzen",
+    "regles_appareil": "Einzustellendes Gerät",
     "enregistrer": "Speichern",
     "annuler": "Abbrechen",
     "modifier": "Ändern",
@@ -269,6 +287,12 @@ const TEXTES = /*i18n-json*/{
     "ma_role": "Seguir el rol ({role})",
     "ma_oui": "Sí",
     "ma_non": "No",
+    "regles_mode_titre": "Reglas de sus dispositivos",
+    "regles_mode_aide": "Categorías, franjas, excepciones y límites de tiempo: iguales en todos los dispositivos de {prenom}, o ajustados en cada uno. Las reglas según el lugar y las automatizaciones siempre se aplican a {prenom}.",
+    "regles_mode_personne": "Por persona: iguales en todos",
+    "regles_mode_appareil": "Por dispositivo: cada uno las suyas",
+    "regles_modele": "Para volver a «Por persona»: el dispositivo cuyas reglas sustituyen a las de los demás",
+    "regles_appareil": "Dispositivo que ajustar",
     "enregistrer": "Guardar",
     "annuler": "Cancelar",
     "modifier": "Modificar",
@@ -344,6 +368,12 @@ const TEXTES = /*i18n-json*/{
     "ma_role": "Segui il ruolo ({role})",
     "ma_oui": "Sì",
     "ma_non": "No",
+    "regles_mode_titre": "Regole dei suoi dispositivi",
+    "regles_mode_aide": "Categorie, fasce orarie, eccezioni e limiti di tempo: uguali su tutti i dispositivi di {prenom}, oppure impostati su ciascuno. Le regole in base al luogo e le automazioni valgono sempre per {prenom}.",
+    "regles_mode_personne": "Per persona: uguali ovunque",
+    "regles_mode_appareil": "Per dispositivo: ognuno le proprie",
+    "regles_modele": "Per tornare a «Per persona»: il dispositivo le cui regole sostituiscono quelle degli altri",
+    "regles_appareil": "Dispositivo da impostare",
     "enregistrer": "Salva",
     "annuler": "Annulla",
     "modifier": "Modifica",
@@ -419,6 +449,12 @@ const TEXTES = /*i18n-json*/{
     "ma_role": "De rol volgen ({role})",
     "ma_oui": "Ja",
     "ma_non": "Nee",
+    "regles_mode_titre": "Regels van de apparaten",
+    "regles_mode_aide": "Categorieën, tijdvakken, uitzonderingen en tijdslimieten: gelijk op alle apparaten van {prenom}, of per apparaat ingesteld. Locatieregels en automatiseringen gelden altijd voor {prenom}.",
+    "regles_mode_personne": "Per persoon: overal gelijk",
+    "regles_mode_appareil": "Per apparaat: elk zijn eigen",
+    "regles_modele": "Terug naar ‘Per persoon’: het apparaat waarvan de regels die van de andere vervangen",
+    "regles_appareil": "In te stellen apparaat",
     "enregistrer": "Opslaan",
     "annuler": "Annuleren",
     "modifier": "Wijzigen",
@@ -760,15 +796,19 @@ class VisionPersonneCard extends HTMLElement {
     const p = d.personne;
     const chemin = this._config.chemin;
     if (o === "resume") {
-      return this._hoteEnfant("resume", "vision-maison-card", { type: "custom:vision-maison-card", mode: "personne", personne: p.entite, chemin, parties: ["resume"], integre: true });
+      return this._hoteEnfant("resume", "vision-maison-card", { type: "custom:vision-maison-card", mode: "personne", personne: p.entite, chemin, parties: ["resume"], integre: true, sans_limites: !!this._separees() });
     }
     if (o === "horaires") {
-      return d.planning
-        ? this._hoteEnfant("horaires", "vision-planning-card", { type: "custom:vision-planning-card", entity: d.planning })
+      const a = this._separees();
+      const planning = a ? a.planning : d.planning;
+      return planning
+        ? `${this._choixAppareil()}${this._hoteEnfant("horaires", "vision-planning-card", { type: "custom:vision-planning-card", entity: planning })}`
         : `<p class="vide">${esc(tr("aucun_planning", { prenom: p.prenom }))}</p>`;
     }
     if (o === "contenus") {
-      return `${d.modules.categories ? this._hoteEnfant("contenus", "vision-maison-card", { type: "custom:vision-maison-card", mode: "personne", personne: p.entite, chemin, parties: ["categories"], integre: true }) : ""}
+      const a = this._separees();
+      const parties = [...(a ? ["limites"] : []), ...(d.modules.categories ? ["categories"] : [])];
+      return `${this._choixAppareil()}${parties.length ? this._hoteEnfant("contenus", "vision-maison-card", Object.assign({ type: "custom:vision-maison-card", mode: "personne", personne: p.entite, chemin, parties, integre: true }, a ? { appareil: a.id } : {})) : ""}
         ${d.modules.regles_lieu ? this._regles() : ""}`;
     }
     if (o === "reveils") return this._reveils();
@@ -793,9 +833,45 @@ class VisionPersonneCard extends HTMLElement {
         ${choixHtml("role", tr("role_titre"), options.map((r) => ({ cle: r.id, libelle: r.nom })), actuel)}
       </fieldset>
       <div class="boutons"><button class="principal" data-action="role" ${this._occupe ? "disabled" : ""}>${esc(tr("enregistrer"))}</button></div>
+      ${this._reglesMode()}
       ${this._delai()}
       ${this._ma()}
     </section>`;
+  }
+
+  // 2.5.12.73 : règles « par appareil » : l'appareil en cours de réglage ; null quand les règles sont communes.
+  _separees() {
+    const x = this._d.regles_mode;
+    if (!x || x.mode !== "appareil" || !x.appareils.length) return null;
+    return x.appareils.find((a) => a.id === this._appareil) || x.appareils[0];
+  }
+
+  _choixAppareil() {
+    const a = this._separees();
+    if (!a || this._d.regles_mode.appareils.length < 2) return "";
+    return `<div class="formulaire">
+      <fieldset class="choix-liste"><legend>${esc(tr("regles_appareil"))}</legend>
+        ${choixHtml("appareil", tr("regles_appareil"), this._d.regles_mode.appareils.map((x) => ({ cle: x.id, libelle: x.nom })), a.id)}
+      </fieldset></div>`;
+  }
+
+  // Les règles : communes à tous ses appareils, ou propres à chacun. Pour réunir, on dit quel appareil sert de modèle.
+  _reglesMode() {
+    const d = this._d;
+    const x = d.regles_mode;
+    if (!x || (x.mode === "personne" && x.appareils.length < 2)) return "";
+    const modele = x.mode === "appareil" && x.appareils.length > 1;
+    return `<div class="formulaire">
+      <h3>${esc(tr("regles_mode_titre"))}</h3>
+      <p class="aide">${esc(tr("regles_mode_aide", { prenom: d.personne.prenom }))}</p>
+      <fieldset class="choix-liste"><legend>${esc(tr("regles_mode_titre"))}</legend>
+        ${choixHtml("regles_mode", tr("regles_mode_titre"), ["personne", "appareil"].map((c) => ({ cle: c, libelle: tr("regles_mode_" + c) })), x.mode)}
+      </fieldset>
+      ${modele ? `<fieldset class="choix-liste"><legend>${esc(tr("regles_modele"))}</legend>
+        ${choixHtml("modele", tr("regles_modele"), x.appareils.map((a) => ({ cle: a.id, libelle: a.nom })), "")}
+      </fieldset>` : ""}
+      <div class="boutons"><button class="principal" data-action="regles_mode" ${this._occupe ? "disabled" : ""}>${esc(tr("enregistrer"))}</button></div>
+    </div>`;
   }
 
   // 1.94 : Music Assistant pour cette personne : suivre le rôle, oui, non (un administrateur ; le code est demandé).
@@ -957,6 +1033,9 @@ class VisionPersonneCard extends HTMLElement {
     };
     action("role", () => this._envoyer({ op: "role", role: radio("role") }));
     action("delai", () => this._envoyer({ op: "delai_redemande", minutes: champ("delai").value.trim() }));
+    action("regles_mode", () => this._envoyer({ op: "regles_mode", valeur: radio("regles_mode"), modele: radio("modele") }));
+    const app = groupe("appareil");
+    if (app) app.addEventListener("vision-choix", () => { this._appareil = radio("appareil"); this._rendre(); });
     action("ma", () => this._envoyer({ op: "musique_ma", valeur: radio("ma") }));
     action("recompense", () => this._envoyer({ op: "temps_gagne", liste: radio("liste"),
       minutes: Number(champ("minutes").value), max: Number(champ("max").value) }));

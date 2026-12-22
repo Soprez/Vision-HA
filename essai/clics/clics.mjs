@@ -62,6 +62,34 @@ const OUTILS = `
 const FRANCAIS = `(t) => t.length > 8 && /[éèàù]|n'|réessaie|pas/.test(t) && !/^(error|undefined|null|\\[object)/i.test(t)`;
 
 const SCENARIOS = [
+  // ---------------------------------------------------------------- règles par personne ou par appareil (2.5.12.73)
+  {
+    nom: "Fiche — par appareil : couper « Jeux » ne vise que l'appareil choisi", carte: "vision-personne-card", donnees: "fiche",
+    config: { personne: "person.lou", chemin: "/vision-maison", onglet: "contenus" },
+    agir: `const attendre = () => new Promise((r) => setTimeout(r, 200));
+           const maison = () => un("vision-maison-card").shadowRoot;
+           const jeux = () => maison().querySelector('[data-etq="Jeux"]');
+           await attendre();
+           if (jeux().dataset.pc !== "e1" || jeux().dataset.coupe) throw new Error("TEL-LOU : " + jeux().outerHTML);
+           if (!/TEL-LOU/.test(maison().textContent)) throw new Error("la légende ne nomme pas l'appareil");
+           choisir(un('[data-choix="appareil"]'), "e2"); await attendre();
+           if (jeux().dataset.pc !== "e2" || !jeux().dataset.coupe) throw new Error("PC-LOU : " + jeux().outerHTML);
+           jeux().click(); true`,
+    enCours: `!!dernier()`,
+    verifierAppel: `dernier().corps.action === "etiquette" && dernier().corps.pc === "e2" && dernier().corps.etat === "neutre"`,
+    repondre: `(() => { const n = JSON.parse(JSON.stringify(D["pc_parental/maison"])); n.appareils.find((a) => a.id === "e2").etiquettes_etat.Jeux.coupe = false; return n; })()`,
+    apres: `!un("vision-maison-card").shadowRoot.querySelector('[data-etq="Jeux"]').dataset.coupe`,
+  },
+  {
+    nom: "Fiche — revenir à « par personne » avec un appareil modèle", carte: "vision-personne-card", donnees: "fiche",
+    config: { personne: "person.lou", chemin: "/vision-maison", onglet: "role" },
+    agir: `choisir(un('[data-choix="regles_mode"]'), "personne"); choisir(un('[data-choix="modele"]'), "e2");
+           un('[data-action="regles_mode"]').click(); true`,
+    enCours: `un('[data-action="regles_mode"]').disabled`,
+    verifierAppel: `dernier().corps.op === "regles_mode" && dernier().corps.valeur === "personne" && dernier().corps.modele === "e2"`,
+    repondre: `(() => { const n = JSON.parse(JSON.stringify(D["pc_parental/personne/admin"])); n.regles_mode.mode = "personne"; n.fait = "Lou : les mêmes règles sur tous ses appareils."; return n; })()`,
+    apres: `/mêmes règles/.test(statut()) && !un('[data-choix="modele"]')`,
+  },
   // ---------------------------------------------------------------- carte Maison
   {
     nom: "Maison — accepter une demande d'accès (1 h)", carte: "vision-maison-card", donnees: "maison", config: { mode: "maison", chemin: "/vision-maison" },

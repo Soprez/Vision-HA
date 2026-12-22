@@ -580,12 +580,10 @@ class PcParentalPollView(HomeAssistantView):
             reponse["toujours"] = list(coord.store.noms_par_etiquette("apps", "Toujours autorisé"))
             # Plus celles de la personne : posées sur un de ses appareils, elles valent sur tous.
             moi_pc = coord.store.pcs.get(pc_id) or {}
-            ma_personne = str(moi_pc.get("person") or "")
-            for autre in coord.store.pcs.values():
-                if autre is moi_pc or (ma_personne and str(autre.get("person") or "") == ma_personne):
-                    for nom_tj in autre.get("toujours") or []:
-                        if nom_tj not in reponse["toujours"]:
-                            reponse["toujours"].append(nom_tj)
+            for autre in coord.store.meme_regles(moi_pc):
+                for nom_tj in autre.get("toujours") or []:
+                    if nom_tj not in reponse["toujours"]:
+                        reponse["toujours"].append(nom_tj)
             # Refonte des autorisations, lot 1 : les applis « toujours disponibles » du Demandeur.
             for nom_tj in coord.store.noms_durables(moi_pc, "apps", "toujours"):
                 if nom_tj not in reponse["toujours"]:

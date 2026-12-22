@@ -181,6 +181,8 @@ const TEXTES = /*i18n-json*/{
     "rien_classe": "Rien de classé ici pour l’instant.",
     "inter_rouvrir": "Rouvrir pour cette personne",
     "inter_couper": "Couper pour cette personne, sur tous ses appareils",
+    "inter_couper_appareil": "Couper sur cet appareil",
+    "inter_rouvrir_appareil": "Rouvrir sur cet appareil",
     "limite_passe": "{passe} sur {total} aujourd’hui",
     "limite_atteinte": "Fermé jusqu’à demain : {passe} sur {total} aujourd’hui",
     "limite_min_jour_titre": "Minutes par jour",
@@ -192,6 +194,7 @@ const TEXTES = /*i18n-json*/{
     "n_limites_one": "{n} limite",
     "n_limites_other": "{n} limites",
     "limites_legende": "Tant de minutes par jour pour {prenom}, tous ses appareils confondus. Le temps passé, l’appli se ferme jusqu’au lendemain. Une autorisation donnée en réponse à une demande la rouvre pour la durée accordée.",
+    "limites_legende_appareil": "Tant de minutes par jour sur {appareil} seulement. Le temps passé, l’appli s’y ferme jusqu’au lendemain. Une autorisation donnée en réponse à une demande la rouvre pour la durée accordée.",
     "aucune_limite": "Aucune limite pour l’instant.",
     "personne_sans_appareil": "{nom} n'a encore aucun appareil dans Vision. Pour en ajouter un : Vision → Configurer → Ajouter un appareil.",
     "moyenne_regle": "Règle de moyenne : {etat}",
@@ -203,10 +206,12 @@ const TEXTES = /*i18n-json*/{
     "cats_coupees_one": "{n} coupée sur {total}",
     "cats_coupees_other": "{n} coupées sur {total}",
     "cats_legende": "Couper une catégorie vaut pour {prenom} sur tous ses appareils. Ce que ferment les interdits communs, la moyenne ou le planning reste coché, avec la raison.",
+    "cats_legende_appareil": "Couper une catégorie vaut seulement pour {appareil}. Ce que ferment les interdits communs, la moyenne ou le planning reste coché, avec la raison.",
     "carte_nom": "Vision — Personnes",
     "carte_description": "Une ligne par personne, et la page d'une personne : appareils, accès, catégories.",
     "titre_autorisations": "Autorisations",
     "autorisations_legende": "Pour un temps : sur un appareil, même pendant une plage ou temps d’écran épuisé, puis se referme. Exception : sur tous les appareils de {prenom}, passe la catégorie fermée mais suit les plages et le temps d’écran. Toujours disponible : sur tous ses appareils, rien ne le ferme. Les blocages de sécurité et d’âge ne se passent jamais.",
+    "autorisations_legende_appareil": "Tout ce qui est accordé ici vaut seulement sur {appareil}. Pour un temps : même pendant une plage ou temps d’écran épuisé, puis se referme. Exception : passe la catégorie fermée mais suit les plages et le temps d’écran. Toujours disponible : rien ne le ferme. Les blocages de sécurité et d’âge ne se passent jamais.",
     "aut_groupe_toujours": "Toujours disponible",
     "aut_groupe_exception": "Exceptions",
     "aut_groupe_temps": "Pour un temps",
@@ -444,6 +449,8 @@ const TEXTES = /*i18n-json*/{
     "rien_classe": "Nothing filed here yet.",
     "inter_rouvrir": "Allow again for this person",
     "inter_couper": "Block for this person, on all their devices",
+    "inter_couper_appareil": "Block on this device",
+    "inter_rouvrir_appareil": "Allow again on this device",
     "limite_passe": "{passe} of {total} today",
     "limite_atteinte": "Blocked until tomorrow: {passe} of {total} today",
     "limite_min_jour_titre": "Minutes per day",
@@ -455,6 +462,7 @@ const TEXTES = /*i18n-json*/{
     "n_limites_one": "{n} limit",
     "n_limites_other": "{n} limits",
     "limites_legende": "So many minutes a day for {prenom}, across all their devices. Once the time is up, the app is blocked until the next day. Approving a request allows it again for the time granted.",
+    "limites_legende_appareil": "So many minutes a day on {appareil} only. Once the time is up, the app is blocked there until the next day. Approving a request allows it again for the time granted.",
     "aucune_limite": "No limits yet.",
     "personne_sans_appareil": "{nom} doesn't have any device in Vision yet. To add one: Vision → Configure → Add a device.",
     "moyenne_regle": "Average rule: {etat}",
@@ -466,10 +474,12 @@ const TEXTES = /*i18n-json*/{
     "cats_coupees_one": "{n} blocked out of {total}",
     "cats_coupees_other": "{n} blocked out of {total}",
     "cats_legende": "Blocking a category applies to {prenom} on all their devices. What shared bans, the average or the schedule block stays checked, with the reason.",
+    "cats_legende_appareil": "Blocking a category applies only to {appareil}. What shared bans, the average or the schedule block stays checked, with the reason.",
     "carte_nom": "Vision — People",
     "carte_description": "One row per person, and a page for each person: devices, access, categories.",
     "titre_autorisations": "Permissions",
     "autorisations_legende": "For a while: on one device, even during a time slot or with screen time used up, then it closes again. Exception: on all of {prenom}’s devices, gets past a blocked category but follows time slots and screen time. Always available: on all their devices, nothing closes it. Safety and age blocks are never bypassed.",
+    "autorisations_legende_appareil": "Anything granted here applies only on {appareil}. For a while: even during a time slot or with screen time used up, then it closes again. Exception: gets past a blocked category but follows time slots and screen time. Always available: nothing closes it. Safety and age blocks are never bypassed.",
     "aut_groupe_toujours": "Always available",
     "aut_groupe_exception": "Exceptions",
     "aut_groupe_temps": "For a while",
@@ -707,6 +717,8 @@ const TEXTES = /*i18n-json*/{
     "rien_classe": "Hier ist noch nichts eingeordnet.",
     "inter_rouvrir": "Für diese Person wieder freigeben",
     "inter_couper": "Für diese Person sperren, auf allen ihren Geräten",
+    "inter_couper_appareil": "Auf diesem Gerät sperren",
+    "inter_rouvrir_appareil": "Auf diesem Gerät wieder freigeben",
     "limite_passe": "{passe} von {total} heute",
     "limite_atteinte": "Gesperrt bis morgen: {passe} von {total} heute",
     "limite_min_jour_titre": "Minuten pro Tag",
@@ -718,6 +730,7 @@ const TEXTES = /*i18n-json*/{
     "n_limites_one": "{n} Limit",
     "n_limites_other": "{n} Limits",
     "limites_legende": "So viele Minuten pro Tag für {prenom}, auf allen Geräten zusammen. Ist die Zeit um, wird die App bis zum nächsten Tag gesperrt. Eine Freigabe als Antwort auf eine Anfrage gibt sie für die gewährte Dauer wieder frei.",
+    "limites_legende_appareil": "So viele Minuten pro Tag, nur auf {appareil}. Ist die Zeit um, wird die App dort bis zum nächsten Tag gesperrt. Eine Freigabe als Antwort auf eine Anfrage gibt sie für die gewährte Dauer wieder frei.",
     "aucune_limite": "Noch keine Limits.",
     "personne_sans_appareil": "{nom} hat noch kein Gerät in Vision. Um eines hinzuzufügen: Vision → Konfigurieren → Gerät hinzufügen.",
     "moyenne_regle": "Durchschnittsregel: {etat}",
@@ -729,10 +742,12 @@ const TEXTES = /*i18n-json*/{
     "cats_coupees_one": "{n} von {total} gesperrt",
     "cats_coupees_other": "{n} von {total} gesperrt",
     "cats_legende": "Eine Kategorie zu sperren gilt für {prenom} auf allen Geräten. Was gemeinsame Verbote, der Durchschnitt oder der Zeitplan sperren, bleibt angehakt, mit dem Grund.",
+    "cats_legende_appareil": "Eine Kategorie zu sperren gilt nur für {appareil}. Was gemeinsame Verbote, der Durchschnitt oder der Zeitplan sperren, bleibt angehakt, mit dem Grund.",
     "carte_nom": "Vision — Personen",
     "carte_description": "Eine Zeile pro Person und die Seite einer Person: Geräte, Zugang, Kategorien.",
     "titre_autorisations": "Erlaubnisse",
     "autorisations_legende": "Für eine Weile: auf einem Gerät, auch während eines Zeitfensters oder bei aufgebrauchter Bildschirmzeit, danach wieder zu. Ausnahme: auf allen Geräten von {prenom}, kommt an der gesperrten Kategorie vorbei, folgt aber Zeitfenstern und Bildschirmzeit. Immer verfügbar: auf allen Geräten, nichts schließt es. Sperren für Sicherheit und Alter gelten immer.",
+    "autorisations_legende_appareil": "Was hier freigegeben wird, gilt nur auf {appareil}. Für eine Weile: auch während eines Zeitfensters oder bei aufgebrauchter Bildschirmzeit, danach wieder zu. Ausnahme: kommt an der gesperrten Kategorie vorbei, folgt aber Zeitfenstern und Bildschirmzeit. Immer verfügbar: nichts schließt es. Sperren für Sicherheit und Alter gelten immer.",
     "aut_groupe_toujours": "Immer verfügbar",
     "aut_groupe_exception": "Ausnahmen",
     "aut_groupe_temps": "Für eine Weile",
@@ -970,6 +985,8 @@ const TEXTES = /*i18n-json*/{
     "rien_classe": "Aún no hay nada clasificado aquí.",
     "inter_rouvrir": "Volver a permitir para esta persona",
     "inter_couper": "Bloquear para esta persona, en todos sus dispositivos",
+    "inter_couper_appareil": "Bloquear en este dispositivo",
+    "inter_rouvrir_appareil": "Volver a permitir en este dispositivo",
     "limite_passe": "{passe} de {total} hoy",
     "limite_atteinte": "Bloqueado hasta mañana: {passe} de {total} hoy",
     "limite_min_jour_titre": "Minutos al día",
@@ -981,6 +998,7 @@ const TEXTES = /*i18n-json*/{
     "n_limites_one": "{n} límite",
     "n_limites_other": "{n} límites",
     "limites_legende": "Tantos minutos al día para {prenom}, sumando todos sus dispositivos. Cuando se acaba el tiempo, la app se bloquea hasta el día siguiente. Una autorización dada en respuesta a una solicitud la vuelve a permitir durante el tiempo concedido.",
+    "limites_legende_appareil": "Tantos minutos al día solo en {appareil}. Cuando se acaba el tiempo, la app se bloquea ahí hasta el día siguiente. Una autorización dada en respuesta a una solicitud la vuelve a permitir durante el tiempo concedido.",
     "aucune_limite": "Aún no hay límites.",
     "personne_sans_appareil": "{nom} aún no tiene ningún dispositivo en Vision. Para añadir uno: Vision → Configurar → Añadir un dispositivo.",
     "moyenne_regle": "Regla de la media: {etat}",
@@ -992,10 +1010,12 @@ const TEXTES = /*i18n-json*/{
     "cats_coupees_one": "{n} bloqueada de {total}",
     "cats_coupees_other": "{n} bloqueadas de {total}",
     "cats_legende": "Bloquear una categoría vale para {prenom} en todos sus dispositivos. Lo que bloquean las prohibiciones comunes, la media o el horario sigue marcado, con el motivo.",
+    "cats_legende_appareil": "Bloquear una categoría vale solo para {appareil}. Lo que bloquean las prohibiciones comunes, la media o el horario sigue marcado, con el motivo.",
     "carte_nom": "Vision — Personas",
     "carte_description": "Una fila por persona y la página de cada persona: dispositivos, acceso, categorías.",
     "titre_autorisations": "Autorizaciones",
     "autorisations_legende": "Por un tiempo: en un aparato, incluso durante una franja o con el tiempo de pantalla agotado, y luego se cierra. Excepción: en todos los aparatos de {prenom}, salta la categoría cerrada pero sigue las franjas y el tiempo de pantalla. Siempre disponible: en todos sus aparatos, nada lo cierra. Los bloqueos de seguridad y de edad no se saltan nunca.",
+    "autorisations_legende_appareil": "Todo lo que se concede aquí vale solo en {appareil}. Por un tiempo: incluso durante una franja o con el tiempo de pantalla agotado, y luego se cierra. Excepción: salta la categoría cerrada pero sigue las franjas y el tiempo de pantalla. Siempre disponible: nada lo cierra. Los bloqueos de seguridad y de edad no se saltan nunca.",
     "aut_groupe_toujours": "Siempre disponible",
     "aut_groupe_exception": "Excepciones",
     "aut_groupe_temps": "Por un tiempo",
@@ -1233,6 +1253,8 @@ const TEXTES = /*i18n-json*/{
     "rien_classe": "Ancora niente di classificato qui.",
     "inter_rouvrir": "Consenti di nuovo per questa persona",
     "inter_couper": "Blocca per questa persona, su tutti i suoi dispositivi",
+    "inter_couper_appareil": "Blocca su questo dispositivo",
+    "inter_rouvrir_appareil": "Consenti di nuovo su questo dispositivo",
     "limite_passe": "{passe} su {total} oggi",
     "limite_atteinte": "Bloccato fino a domani: {passe} su {total} oggi",
     "limite_min_jour_titre": "Minuti al giorno",
@@ -1244,6 +1266,7 @@ const TEXTES = /*i18n-json*/{
     "n_limites_one": "{n} limite",
     "n_limites_other": "{n} limiti",
     "limites_legende": "Tanti minuti al giorno per {prenom}, su tutti i suoi dispositivi insieme. Finito il tempo, l'app si blocca fino al giorno dopo. Un'autorizzazione data in risposta a una richiesta la consente di nuovo per la durata concessa.",
+    "limites_legende_appareil": "Tanti minuti al giorno solo su {appareil}. Finito il tempo, l'app si blocca lì fino al giorno dopo. Un'autorizzazione data in risposta a una richiesta la consente di nuovo per la durata concessa.",
     "aucune_limite": "Ancora nessun limite.",
     "personne_sans_appareil": "{nom} non ha ancora nessun dispositivo in Vision. Per aggiungerne uno: Vision → Configura → Aggiungi un dispositivo.",
     "moyenne_regle": "Regola della media: {etat}",
@@ -1255,10 +1278,12 @@ const TEXTES = /*i18n-json*/{
     "cats_coupees_one": "{n} bloccata su {total}",
     "cats_coupees_other": "{n} bloccate su {total}",
     "cats_legende": "Bloccare una categoria vale per {prenom} su tutti i suoi dispositivi. Ciò che bloccano i divieti comuni, la media o il programma resta selezionato, con il motivo.",
+    "cats_legende_appareil": "Bloccare una categoria vale solo per {appareil}. Ciò che bloccano i divieti comuni, la media o il programma resta selezionato, con il motivo.",
     "carte_nom": "Vision — Persone",
     "carte_description": "Una riga per persona e la pagina di ogni persona: dispositivi, accesso, categorie.",
     "titre_autorisations": "Autorizzazioni",
     "autorisations_legende": "Per un po’: su un dispositivo, anche durante una fascia oraria o a tempo schermo esaurito, poi si richiude. Eccezione: su tutti i dispositivi di {prenom}, supera la categoria chiusa ma segue fasce orarie e tempo schermo. Sempre disponibile: su tutti i suoi dispositivi, niente lo chiude. I blocchi di sicurezza e di età non si superano mai.",
+    "autorisations_legende_appareil": "Tutto ciò che si concede qui vale solo su {appareil}. Per un po’: anche durante una fascia oraria o a tempo schermo esaurito, poi si richiude. Eccezione: supera la categoria chiusa ma segue fasce orarie e tempo schermo. Sempre disponibile: niente lo chiude. I blocchi di sicurezza e di età non si superano mai.",
     "aut_groupe_toujours": "Sempre disponibile",
     "aut_groupe_exception": "Eccezioni",
     "aut_groupe_temps": "Per un po’",
@@ -1496,6 +1521,8 @@ const TEXTES = /*i18n-json*/{
     "rien_classe": "Hier is nog niets ingedeeld.",
     "inter_rouvrir": "Weer toestaan voor deze persoon",
     "inter_couper": "Blokkeren voor deze persoon, op al hun apparaten",
+    "inter_couper_appareil": "Blokkeren op dit apparaat",
+    "inter_rouvrir_appareil": "Weer toestaan op dit apparaat",
     "limite_passe": "{passe} van {total} vandaag",
     "limite_atteinte": "Geblokkeerd tot morgen: {passe} van {total} vandaag",
     "limite_min_jour_titre": "Minuten per dag",
@@ -1507,6 +1534,7 @@ const TEXTES = /*i18n-json*/{
     "n_limites_one": "{n} limiet",
     "n_limites_other": "{n} limieten",
     "limites_legende": "Zoveel minuten per dag voor {prenom}, op al hun apparaten samen. Is de tijd op, dan wordt de app geblokkeerd tot de volgende dag. Een toestemming als antwoord op een verzoek staat hem weer toe voor de gegeven tijd.",
+    "limites_legende_appareil": "Zoveel minuten per dag, alleen op {appareil}. Is de tijd op, dan wordt de app daar geblokkeerd tot de volgende dag. Een toestemming als antwoord op een verzoek staat hem weer toe voor de gegeven tijd.",
     "aucune_limite": "Nog geen limieten.",
     "personne_sans_appareil": "{nom} heeft nog geen apparaat in Vision. Om er een toe te voegen: Vision → Configureren → Apparaat toevoegen.",
     "moyenne_regle": "Gemiddelderegel: {etat}",
@@ -1518,10 +1546,12 @@ const TEXTES = /*i18n-json*/{
     "cats_coupees_one": "{n} van {total} geblokkeerd",
     "cats_coupees_other": "{n} van {total} geblokkeerd",
     "cats_legende": "Een categorie blokkeren geldt voor {prenom} op al hun apparaten. Wat gedeelde verboden, het gemiddelde of de planning blokkeren, blijft aangevinkt, met de reden.",
+    "cats_legende_appareil": "Een categorie blokkeren geldt alleen voor {appareil}. Wat gedeelde verboden, het gemiddelde of de planning blokkeren, blijft aangevinkt, met de reden.",
     "carte_nom": "Vision — Personen",
     "carte_description": "Eén regel per persoon, en de pagina van een persoon: apparaten, toegang, categorieën.",
     "titre_autorisations": "Toestemmingen",
     "autorisations_legende": "Voor even: op één apparaat, ook tijdens een tijdvak of als de schermtijd op is, daarna weer dicht. Uitzondering: op alle apparaten van {prenom}, komt langs een gesloten categorie maar volgt tijdvakken en schermtijd. Altijd beschikbaar: op al die apparaten, niets sluit het. Blokkeringen voor veiligheid en leeftijd gaan nooit open.",
+    "autorisations_legende_appareil": "Alles wat hier wordt toegestaan, geldt alleen op {appareil}. Voor even: ook tijdens een tijdvak of als de schermtijd op is, daarna weer dicht. Uitzondering: komt langs een gesloten categorie maar volgt tijdvakken en schermtijd. Altijd beschikbaar: niets sluit het. Blokkeringen voor veiligheid en leeftijd gaan nooit open.",
     "aut_groupe_toujours": "Altijd beschikbaar",
     "aut_groupe_exception": "Uitzonderingen",
     "aut_groupe_temps": "Voor even",
@@ -2718,7 +2748,7 @@ class VisionMaisonCard extends HTMLElement {
         ${basculeHtml({ etat: c.coupe ? "bloque" : "ouvert", inactif: bloque,
           attrs: `data-etq="${esc(c.nom)}" data-pc="${esc(pc || "")}" data-coupe="${c.coupe ? "1" : ""}"`,
           libelle: `${trCat(c.nom)} : ${tr(c.coupe ? "bascule_bloque" : "bascule_ouvert")}`,
-          titre: c.verrou ? c.raison : tr(c.coupe ? "inter_rouvrir" : "inter_couper") })}
+          titre: c.verrou ? c.raison : tr((c.coupe ? "inter_rouvrir" : "inter_couper") + (this._regleSur ? "_appareil" : "")) })}
         ${contenu}
       </div>`;
   }
@@ -2762,7 +2792,7 @@ class VisionMaisonCard extends HTMLElement {
       : "";
     return `
       <h3>${esc(tr("titre_temps_appli"))} <span class="n">${esc(trn("n_limites", limites.length))}</span></h3>
-      <div class="legende">${esc(tr("limites_legende", { prenom: p.prenom }))}</div>
+      <div class="legende">${esc(this._legende("limites_legende", p))}</div>
       ${lignes || `<div class="vide">${esc(tr("aucune_limite"))}</div>`}
       ${ajout}`;
   }
@@ -2807,7 +2837,7 @@ class VisionMaisonCard extends HTMLElement {
       </div>`;
     return `
       <h3>${esc(tr("titre_autorisations"))} <span class="n">${esc(String(liste.length))}</span></h3>
-      <div class="legende">${esc(tr("autorisations_legende", { prenom: p.prenom }))}</div>
+      <div class="legende">${esc(this._legende("autorisations_legende", p))}</div>
       ${reprise}
       ${groupe("toujours", "aut_groupe_toujours")}${groupe("exception", "aut_groupe_exception")}${groupe("temps", "aut_groupe_temps")}
       ${liste.length ? "" : `<div class="vide">${esc(tr("aucune_autorisation"))}</div>`}
@@ -2827,6 +2857,10 @@ class VisionMaisonCard extends HTMLElement {
       ${d.autorisations_v2 ? `<button class="lien" data-reprise="annuler" ${dis}>${esc(tr("bouton_reprise_annuler"))}</button>` : ""}`;
   }
 
+  _legende(cle, p) {
+    return this._regleSur ? tr(cle + "_appareil", { appareil: this._regleSur.nom }) : tr(cle, { prenom: p.prenom });
+  }
+
   _rendrePersonne() {
     const d = this._donnees;
     const voulu = this._config.personne || "";
@@ -2839,10 +2873,16 @@ class VisionMaisonCard extends HTMLElement {
     if (!p) return `<ha-card><div class="vide">${esc(tr("personne_sans_appareil", { nom: (this._hass && this._hass.states[voulu] && this._hass.states[voulu].attributes.friendly_name) || voulu }))}</div></ha-card>`;
     // Les règles de la personne se posent sur un appareil à elle, jamais sur un appareil partagé.
     const propre = p.appareils.find((a) => a.personne === p.entite);
-    const pc = p.principal || (propre ? propre.id : "");
+    // 2.5.12.73 : règles « par appareil » : on règle l'appareil choisi (option « appareil »), et lui seul.
+    const separees = p.regles_mode === "appareil";
+    const choisi = separees && p.appareils.find((a) => a.id === this._config.appareil && a.personne === p.entite);
+    const pc = choisi ? choisi.id : p.principal || (propre ? propre.id : "");
+    this._regleSur = separees ? p.appareils.find((a) => a.id === pc) || null : null;
+    const pr = this._regleSur ? Object.assign({}, p, { appareils: [this._regleSur],
+      autorisations: (p.autorisations || []).filter((f) => !f.pc || f.pc === pc) }) : p;
     this._personne = p;
     this._pcLimites = pc;
-    const cats = this._categoriesDe(p);
+    const cats = this._categoriesDe(pr);
     const coupees = cats.filter((c) => c.coupe).length;
     const moy = p.moyenne
       ? `<div class="sous">${esc(p.moyenne.valeur != null
@@ -2853,6 +2893,7 @@ class VisionMaisonCard extends HTMLElement {
     // « parties » = ["resume"] (temps, appareils, ajout, limites) et/ou ["categories"] ; sans option, tout (comme avant).
     const parties = Array.isArray(this._config.parties) ? this._config.parties : ["resume", "categories"];
     const resume = parties.includes("resume");
+    const limites = parties.includes("limites") || (resume && !this._config.sans_limites);
     const categories = parties.includes("categories");
     return `
       <ha-card>
@@ -2867,14 +2908,14 @@ class VisionMaisonCard extends HTMLElement {
         ${p.appareils.filter((a) => a.son).map((a) => this._blocSon(a, true)).join("")}
         <h3>${esc(tr("titre_appareils"))}</h3>
         ${p.appareils.length ? p.appareils.map((a) => this._appareil(a)).join("") : `<div class="vide">${esc(tr("aucun_appareil_instant"))}</div>`}
-        ${p.entite ? this._blocAjout(p) : ""}
-        ${p.entite ? this._blocLimites(p, pc) : ""}` : ""}
+        ${p.entite ? this._blocAjout(p) : ""}` : ""}
+        ${limites && p.entite ? this._blocLimites(pr, pc) : ""}
         ${categories ? `<h3>${esc(tr("titre_categories"))} <span class="n">${esc(trn("cats_coupees", coupees, { total: cats.length }))}</span></h3>
-        <div class="legende">${esc(tr("cats_legende", { prenom: p.prenom }))}</div>
+        <div class="legende">${esc(this._legende("cats_legende", p))}</div>
         ${(d.elements && pc) ? this._blocRecherche(pc) : ""}
         ${this._elRech.texte.length >= 2 && d.elements ? "" : cats.map((c) => this._categorie(c, pc)).join("")}
         ${(d.elements && pc) ? this._blocRecents(pc) : ""}` : ""}
-        ${categories && p.entite ? this._blocAutorisations(p, pc) : ""}
+        ${categories && p.entite ? this._blocAutorisations(pr, pc) : ""}
       </ha-card>
       ${this._dialogueRetrait()}`;
   }

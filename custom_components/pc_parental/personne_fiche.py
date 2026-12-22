@@ -10,6 +10,8 @@ garde son accès (secondaire) jusqu'au lot 4.
                                            {"op": "temps_gagne", "personne", "liste", "minutes", "max"} (liste "" : retirer)
                                            {"op": "regle_lieu", "personne", "zone", "etiquettes"}      ([] : retirer)
                                            {"op": "delai_redemande", "personne", "minutes"}            (vide : celui de la maison)
+                                           {"op": "regles_mode", "personne", "valeur", "modele"} ("personne" : règles communes, prises sur
+                                                                                  l'appareil "modele" ; "appareil" : séparées)
                                            {"op": "musique_ma", "personne", "valeur"}   ("role" : suivre le rôle, "oui", "non" ; code demandé)
 
 `resume_appli()` donne à l'appli (réponse /parent, lecture seule) un résumé de la même fiche.
@@ -113,6 +115,18 @@ def _ma(hass: HomeAssistant, store, personne: str) -> dict[str, Any] | None:
     return {"role": role, "personne": choix, "effectif": choix if choix is not None else role}
 
 
+def _regles_mode(hass: HomeAssistant, store, personne: str) -> dict[str, Any]:
+    """Règles communes à tous ses appareils (« personne ») ou propres à chacun (« appareil »), avec leur planning."""
+    from homeassistant.helpers import entity_registry as er
+
+    registre = er.async_get(hass)
+    siens = [a for a in store.appareils_de(personne) if a.get("enabled", True) and str(a.get("person") or "") == personne]
+    return {"mode": "appareil" if personne in store.regles_par_appareil else "personne",
+            "appareils": [{"id": a["id"], "nom": str(a.get("name") or a["id"]),
+                           "planning": registre.async_get_entity_id("sensor", DOMAIN, f"{DOMAIN}_plages_{a['id']}") or ""}
+                          for a in siens]}
+
+
 def poser_delai(hass: HomeAssistant, store, personne: str, minutes: int | None) -> int:
     """Pose (ou retire, avec None) l'attente propre à la personne ; rend ce qui s'applique ensuite. textes.Erreur si refusé."""
     _exiger(store, "demandes")
@@ -210,6 +224,7 @@ def etat(hass: HomeAssistant, coord, personne: str) -> dict[str, Any]:
         "reveils": _reveils(hass, store, personne) if m["reveil"] else [],
         "widgets": len(store.entites_personnes.get(personne) or []),
         "minutes_defaut": temps_gagne.MINUTES_DEFAUT, "max_defaut": temps_gagne.MAX_DEFAUT,
+        "regles_mode": _regles_mode(hass, store, personne),
         "delai_redemande": _delai(store, personne) if not modules.coupe(store, "demandes") else None,
         "musique_ma": _ma(hass, store, personne) if not modules.coupe(store, "accueil") else None,
     }
@@ -258,6 +273,13 @@ async def regler(hass: HomeAssistant, coord, corps: dict[str, Any], par: str) ->
         await store.async_save()
         return textes.t("fiche.delai_fait" if minutes is not None else "fiche.delai_retire", langue,
                         prenom=_nom(hass, personne), minutes=effectif)
+    if op == "regles_mode":
+        valeur = str(corps.get("valeur") or "")
+        if valeur not in ("personne", "appareil"):
+            raise textes.Erreur("fiche.reglage_inconnu")
+        if store.regler_regles(personne, valeur == "appareil", str(corps.get("modele") or "")):
+            await coord.async_ecrire(structurel=True)
+        return textes.t(f"fiche.regles_{valeur}", langue, prenom=_nom(hass, personne))
     if op == "musique_ma":
         from . import musique_ma
 
@@ -318,7 +340,7 @@ class PcParentalPersonneAdminView(HomeAssistantView):
         from . import octroi
 
         if (refus_code := await octroi.exiger(self.hass, coord, request, corps,
-                                              str(corps.get("op") or "") in octroi.OPS_FICHE)) is not None:
+                                              octroi.est_octroi_fiche(corps))) is not None:
             return self.json(refus_code, status_code=403)
         utilisateur = request.get("hass_user")
         par = str(getattr(utilisateur, "name", "") or "admin")

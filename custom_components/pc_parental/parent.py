@@ -183,9 +183,8 @@ def _etats_etiquettes(pc: dict[str, Any], categories: list[dict[str, Any]], stor
 
 
 def _appareils_personne(store, pc: dict[str, Any]) -> list[dict[str, Any]]:
-    """Cet appareil et ceux de la même personne."""
-    personne = str(pc.get("person") or "")
-    return [a for a in store.pcs.values() if a is pc or (personne and str(a.get("person") or "") == personne)]
+    """Cet appareil et ceux de la même personne qui partagent ses règles."""
+    return store.meme_regles(pc)
 
 
 def _toujours_personne(store, pc: dict[str, Any]) -> list[str]:
@@ -469,7 +468,7 @@ def _plage(hass: HomeAssistant, coord: PcParentalCoordinator, cible: dict[str, A
         # Plus de tri silencieux : le magasin vérifie, et dit où cocher ce qu'il refuse.
         champs["etiquettes"] = [str(e).strip() for e in corps["etiquettes"] if str(e).strip()]
     if isinstance(corps.get("sauf"), list):
-        siens = {a["id"] for a in magasin._siens(cible)}
+        siens = {a["id"] for a in magasin.meme_regles(cible)}
         champs["sauf"] = [str(i) for i in corps["sauf"] if str(i) in siens]
     if op == "creer":
         for requis in ("name", "start", "end"):
@@ -509,10 +508,12 @@ def temps_personne(store, personne: str) -> dict[str, Any]:
 def _autorisations_personne(store, propres: list[dict[str, Any]]) -> list[dict[str, Any]]:
     if not propres:
         return []
-    rendu = [f for f in store.autorisations_de(propres[0]) if f["mode"] != "temps"]
+    # Règles « par appareil » : ce qui est durable se dit aussi appareil par appareil.
+    separees = store.regles_separees(propres[0])
+    rendu = [] if separees else [f for f in store.autorisations_de(propres[0]) if f["mode"] != "temps"]
     for a in propres:
         for f in store.autorisations_de(a):
-            if f["mode"] == "temps":
+            if separees or f["mode"] == "temps":
                 rendu.append({**f, "pc": a["id"], "appareil": str(a.get("name") or a["id"])})
     return rendu
 
@@ -544,6 +545,8 @@ def _personnes(hass: HomeAssistant, coord: PcParentalCoordinator, parents: list[
                 "photo": str((etat.attributes or {}).get("entity_picture") or "") if etat is not None else "",
                 "appareils": [a["id"] for a in siens],
                 "principal": propres[0]["id"] if propres else "",
+                # 2.5.12.73 : « appareil » : chaque appareil a ses propres règles ; « personne » : elles sont communes.
+                "regles_mode": "appareil" if personne in store.regles_par_appareil else "personne",
                 "parent": any(a["id"] in parents for a in propres),
                 "temps": temps_personne(store, personne) if not modules.coupe(store, "temps")
                 else {"actif": 0, "appareils": []},

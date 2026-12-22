@@ -7,7 +7,7 @@ import ast, datetime, pathlib, sys, textwrap, types
 
 src = (pathlib.Path(__file__).resolve().parent.parent / "custom_components" / "pc_parental" / "store.py").read_text(encoding="utf-8")
 arbre = ast.parse(src)
-voulues = {"limites", "poser_limite", "temps_du_jour", "limite_atteinte", "_siens"}
+voulues = {"limites", "poser_limite", "temps_du_jour", "limite_atteinte", "_siens", "regles_separees", "meme_regles"}
 corps, fonctions = [], []
 for n in arbre.body:
     if isinstance(n, ast.FunctionDef) and n.name == "_nom_app":
@@ -40,6 +40,7 @@ except Exception:
     espace["_nom_app"] = lambda n: str(n or "").strip().lower().removesuffix(".exe")
 exec("class Magasin:\n" + "\n".join(corps), espace)
 m = espace["Magasin"]()
+m.regles_par_appareil = []
 enfant_pc = {"id": "pc", "person": "person.alex", "usage": {"2026-10-05": {"apps": {"roblox": 1500}}}}
 enfant_tel = {"id": "tel", "person": "person.alex", "usage": {"2026-10-05": {"apps": {"roblox": 900}}, "2026-10-04": {"apps": {"roblox": 9000}}}}
 autre = {"id": "a", "person": "person.sam", "usage": {"2026-10-05": {"apps": {"roblox": 5000}}}}

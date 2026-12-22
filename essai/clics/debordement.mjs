@@ -57,6 +57,10 @@ const CARTES = [
   ...["resume", "horaires", "contenus", "reveils", "recompenses", "ecrans", "role"].map((o) => ({
     id: `fiche-${o}`, fichier: "vision-personne-card", el: "vision-personne-card", donnees: "fiche",
     config: { personne: "person.lou", chemin: "/vision-maison", onglet: o }, avec: ["vision-maison-card", "vision-planning-card", "vision-widgets-card"] })),
+  // 2.5.12.73 : la même fiche quand chaque appareil a ses propres règles.
+  ...["horaires", "contenus", "role"].map((o) => ({
+    id: `separee-${o}`, fichier: "vision-personne-card", el: "vision-personne-card", donnees: "fiche_separee",
+    config: { personne: "person.lou", chemin: "/vision-maison", onglet: o }, avec: ["vision-maison-card", "vision-planning-card", "vision-widgets-card"] })),
   // Refonte lot 5 : Réglages › Réservé (les trois parties dépliées).
   { id: "reglages", fichier: "vision-reglages-card", el: "vision-reglages-card", donnees: "reglages", config: { ouvertes: ["lieu", "fonctions", "droits"] } },
   // 2.5.6 : Réglages › Mes notifications (un administrateur : la liste déroulante des Décideurs, trois sujets × trois cases).

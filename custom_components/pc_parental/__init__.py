@@ -685,7 +685,7 @@ def _async_register_services(hass: HomeAssistant) -> None:
 
     def _epargnes(coord: PcParentalCoordinator, pc: dict, bruts: list) -> list[str]:
         """Les appareils qu'une plage épargne, par identifiant ou par nom ; seuls ceux de la personne comptent."""
-        siens = {a["id"]: a for a in coord.store._siens(pc)}
+        siens = {a["id"]: a for a in coord.store.meme_regles(pc)}
         garde: list[str] = []
         for brut in bruts or []:
             brut = str(brut).strip()

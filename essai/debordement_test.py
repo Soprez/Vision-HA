@@ -364,6 +364,14 @@ async def test_aucune_carte_ne_deborde(hass, hass_storage, hass_client, tmp_path
         fiche["pc_parental/personne/admin"] = await r.json()
         fiche["pc_parental/personne/admin"]["planning"] = plages.entity_id
         (dossier / "fiche.json").write_text(json.dumps(fiche, ensure_ascii=False), encoding="utf-8")
+        # 2.5.12.73 : la même, règles « par appareil » (deux appareils au moins, noms longs).
+        separee = json.loads(json.dumps(fiche))
+        rm = separee["pc_parental/personne/admin"]["regles_mode"]
+        rm["mode"] = "appareil"
+        rm["appareils"] = [{**a, "planning": plages.entity_id} for a in rm["appareils"]]
+        rm["appareils"].append({"id": "sep2", "nom": "ORDINATEUR-DE-BUREAU-DU-DEUXIEME-ETAGE", "planning": plages.entity_id})
+        next(p for p in separee["pc_parental/maison"]["personnes"] if p["entite"] == "person.lou")["regles_mode"] = "appareil"
+        (dossier / "fiche_separee.json").write_text(json.dumps(separee, ensure_ascii=False), encoding="utf-8")
         # Refonte lot 4 : les écrans de l'assistant et de Configurer réduit (maquette du dialogue).
         (dossier / "flux.json").write_text(json.dumps(_flux(hass, langue), ensure_ascii=False), encoding="utf-8")
     hass.config.language = "fr"

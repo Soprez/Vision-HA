@@ -492,6 +492,8 @@ class PcStore:
         # 2.5.12.61 : calendrier des vacances par personne (clé « * » : tout le monde), et ce qu'il dit
         # en ce moment (recalculé par le coordinateur, jamais enregistré).
         self.vacances_calendriers: dict[str, str] = {}
+        # 2.5.12.73 : les personnes dont chaque appareil a ses propres règles (les autres : règles communes).
+        self.regles_par_appareil: list[str] = []
         self.vacances_etat: dict[str, bool] = {}
         # 1.94 (point 4) : GIF Giphy, désactivé par défaut ; la clé API est celle de l'utilisateur (giphy.py).
         self.giphy: dict[str, Any] = {}
@@ -669,6 +671,7 @@ class PcStore:
         self.vacances_calendriers = {
             str(k): str(v) for k, v in (data.get("vacances_calendriers") or {}).items() if str(v).startswith("calendar.")
         }
+        self.regles_par_appareil = [str(p) for p in (data.get("regles_par_appareil") or []) if p]
         self.giphy = dict(data.get("giphy") or {})
         self.taches_liste = str(data.get("taches_liste") or "")
         self.sources = {str(k): dict(v) for k, v in dict(data.get("sources") or {}).items() if isinstance(v, dict)}
@@ -786,11 +789,85 @@ class PcStore:
     # Ce qui est décidé pour une personne vaut sur tous ses appareils :
     # son téléphone et son PC ont le même niveau d'autorisation. Le temps
     # accordé et les laissez-passer, eux, restent propres à chaque appareil.
+    # 2.5.12.73 : sauf pour les personnes réglées « par appareil » (regles_par_appareil).
     CHAMPS_PERSONNE = ("bloques", "autorises", "exceptions", "rules", "limites")
 
     def _empreinte_regles(self, pc: dict[str, Any]) -> str:
         brut = json.dumps({c: pc.get(c) for c in self.CHAMPS_PERSONNE}, sort_keys=True, default=str)
         return hashlib.sha1(brut.encode("utf-8")).hexdigest()
+
+    @staticmethod
+    def _poids_regles(pc: dict[str, Any]) -> int:
+        return sum(len(pc.get(c) or []) for c in ("rules", "bloques", "autorises", "exceptions"))
+
+    # -------------------------------- Règles par personne ou par appareil (2.5.12.73)
+    #
+    # Par défaut, les règles sont celles de la personne. « Par appareil » : catégories, plages, exceptions,
+    # « toujours disponible » et limites se règlent sur chacun de ses appareils. Ce qui vise la personne elle-même
+    # (règles selon le lieu, fermetures des automatisations, attente avant de redemander) ne change pas.
+
+    def regles_separees(self, pc: dict[str, Any]) -> bool:
+        """Cet appareil a-t-il ses propres règles, à part des autres appareils de la personne ?"""
+        return str(pc.get("person") or "") in self.regles_par_appareil
+
+    def meme_regles(self, pc: dict[str, Any]) -> list[dict[str, Any]]:
+        """Les appareils qui partagent les règles de celui-ci (lui compris)."""
+        return [pc] if self.regles_separees(pc) else self._siens(pc)
+
+    def _copier_regles(self, source: dict[str, Any], cible: dict[str, Any]) -> None:
+        for c in (*self.CHAMPS_PERSONNE, "toujours", "toujours_sites", "couleurs"):
+            if c in source:
+                cible[c] = copy.deepcopy(source[c])
+            else:
+                cible.pop(c, None)
+
+    @staticmethod
+    def _detacher_plages(pc: dict[str, Any]) -> None:
+        """« Épargner un appareil » n'a plus de sens quand chacun a ses plages : une plage qui épargnait celui-ci
+        y reste, éteinte."""
+        for regle in pc.get("rules") or []:
+            if str(pc.get("id") or "") in (regle.get("sauf") or []):
+                regle["enabled"] = False
+            if regle.get("sauf"):
+                regle["sauf"] = []
+
+    def regler_regles(self, personne: str, par_appareil: bool, modele: str = "") -> bool:
+        """Sépare ou réunit les règles des appareils d'une personne. Rend True si quelque chose a changé.
+
+        Séparer : chaque appareil garde les règles en cours. Réunir : celles de l'appareil `modele` remplacent
+        celles des autres ; il faut le nommer dès qu'il y en a plusieurs."""
+        siens = [pc for pc in self.pcs.values() if personne and str(pc.get("person") or "") == personne]
+        if par_appareil == (personne in self.regles_par_appareil):
+            return False
+        if par_appareil:
+            # D'abord les derniers changements communs, puis ce qui se lisait sur tous ses appareils à la fois.
+            self.harmoniser_personnes()
+            commun: dict[str, list[str]] = {}
+            for genre in ("apps", "sites"):
+                champ = self._champ_toujours(genre)
+                commun[champ] = list(dict.fromkeys(n for a in siens for n in (a.get(champ) or [])))
+            couleurs = {k: v for a in reversed(siens) for k, v in (a.get("couleurs") or {}).items()}
+            for a in siens:
+                for champ, noms in commun.items():
+                    a[champ] = list(noms)
+                a["couleurs"] = {**couleurs, **(a.get("couleurs") or {})}
+                self._detacher_plages(a)
+            self.regles_par_appareil.append(personne)
+        else:
+            source = next((a for a in siens if a.get("id") == modele), None)
+            if source is None and len(siens) == 1:
+                source = siens[0]
+            if source is None and siens:
+                raise textes.Erreur("fiche.regles_modele")
+            for a in siens:
+                if a is not source:
+                    self._copier_regles(source, a)
+            self.regles_par_appareil.remove(personne)
+        for a in siens:
+            a["regles_hash"] = self._empreinte_regles(a)
+            a["regles_personne"] = personne
+        self._memos = {}
+        return True
 
     def harmoniser_personnes(self) -> bool:
         """Recopie les règles entre les appareils d'une même personne.
@@ -807,13 +884,22 @@ class PcStore:
                 groupes.setdefault(personne, []).append(pc)
         bouge = False
         for personne, membres in groupes.items():
+            if personne in self.regles_par_appareil:
+                # Chacun garde ses règles ; un appareil qui arrive chez elle part d'une copie, jamais de zéro.
+                anciens = [pc for pc in membres if pc.get("regles_personne") == personne]
+                for pc in membres:
+                    if pc.get("regles_personne") != personne and anciens:
+                        self._copier_regles(max(anciens, key=self._poids_regles), pc)
+                        self._detacher_plages(pc)
+                        bouge = True
+                    pc["regles_hash"] = self._empreinte_regles(pc)
+                    pc["regles_personne"] = personne
+                continue
             if len(membres) < 2:
                 for pc in membres:
                     pc["regles_hash"] = self._empreinte_regles(pc)
                     pc["regles_personne"] = personne
                 continue
-            def poids(pc: dict[str, Any]) -> int:
-                return sum(len(pc.get(c) or []) for c in ("rules", "bloques", "autorises", "exceptions"))
             anciens = [pc for pc in membres if pc.get("regles_hash") and pc.get("regles_personne") == personne]
             nouveaux = [pc for pc in membres if pc not in anciens]
             changes = [pc for pc in anciens if self._empreinte_regles(pc) != pc["regles_hash"]]
@@ -821,7 +907,7 @@ class PcStore:
             if changes:
                 source = max(changes, key=lambda pc: float(pc.get("last_seen") or 0))
             elif nouveaux:
-                source = max(anciens or membres, key=poids)
+                source = max(anciens or membres, key=self._poids_regles)
             if source is not None:
                 for pc in membres:
                     if pc is source:
@@ -903,6 +989,7 @@ class PcStore:
                 "delai_refus": self.delai_refus,
                 "delai_redemande": self.delai_redemande,
                 "vacances_calendriers": self.vacances_calendriers,
+                "regles_par_appareil": self.regles_par_appareil,
                 "giphy": self.giphy,
                 "taches_liste": self.taches_liste,
                 "sources": self.sources,
@@ -2235,7 +2322,7 @@ class PcStore:
             if actuelles.get(cle) == minutes:
                 return False
             actuelles[cle] = minutes
-        for a in self._siens(pc):
+        for a in self.meme_regles(pc):
             a["limites"] = dict(actuelles)
         return True
 
@@ -2244,7 +2331,7 @@ class PcStore:
         cle = _nom_app(nom)
         jour = dt_util.now().strftime("%Y-%m-%d")
         total = 0
-        for a in self._siens(pc):
+        for a in self.meme_regles(pc):
             par_app = ((a.get("usage") or {}).get(jour) or {}).get("apps") or {}
             total += int(par_app.get(cle) or 0)
         return total
@@ -2656,7 +2743,7 @@ class PcStore:
     def _toujours_de(self, pc: dict[str, Any], genre: str) -> list[str]:
         """« Toujours disponible » pour la personne de cet appareil (tous ses appareils confondus), noms normalisés."""
         vus: dict[str, None] = {}
-        for a in self._siens(pc):
+        for a in self.meme_regles(pc):
             for n in a.get(self._champ_toujours(genre)) or []:
                 cle = self._cle(genre, str(n).strip())
                 if cle:
@@ -2717,7 +2804,7 @@ class PcStore:
             fin = (self.laisser_passer_app if genre == "apps" else self.laisser_passer)(pc, cible, minutes)
             return {"genre": genre, "nom": cible, "mode": "temps", "fin": fin, "appareil": pc.get("id")}
         champ_tj = self._champ_toujours(genre)
-        for a in self._siens(pc):
+        for a in self.meme_regles(pc):
             a["bloques"] = [v for v in (a.get("bloques") or []) if not self._dans([str(v)], cible)]
             autorises = a.setdefault("autorises", [])
             if not self._dans(autorises, cible):
@@ -2741,7 +2828,7 @@ class PcStore:
             retire = (pc.get("laissez_passer") or {}).pop(cle_lp, None) is not None
         if mode in (None, *MODES_DURABLES):
             champ_tj = self._champ_toujours(genre)
-            for a in self._siens(pc):
+            for a in self.meme_regles(pc):
                 avant = list(a.get(champ_tj) or [])
                 a[champ_tj] = [n for n in avant if self._cle(genre, str(n)) != cible]
                 retire = retire or len(a[champ_tj]) != len(avant)
@@ -2983,7 +3070,7 @@ class PcStore:
         if not cible:
             return False
         change = self.retirer_autorisation(pc, genre, cible)
-        for a in self._siens(pc):
+        for a in self.meme_regles(pc):
             for champ in ("bloques", "autorises"):
                 avant = list(a.get(champ) or [])
                 a[champ] = [v for v in avant if not self._dans([str(v)], cible)]
@@ -4703,7 +4790,7 @@ class PcStore:
         if couleur:
             return couleur
         # Le planning est celui de la personne : la couleur choisie sur un de ses appareils vaut pour tous.
-        for a in self._siens(pc):
+        for a in self.meme_regles(pc):
             couleur = (a.get("couleurs") or {}).get(cle)
             if couleur:
                 return couleur
@@ -4713,7 +4800,7 @@ class PcStore:
         self, pc: dict[str, Any], rule_id: int, couleur: str | None
     ) -> None:
         """Enregistre (ou efface) la couleur d'affichage d'une plage."""
-        for a in self._siens(pc):
+        for a in self.meme_regles(pc):
             couleurs = a.setdefault("couleurs", {})
             if couleur:
                 couleurs[str(int(rule_id))] = str(couleur)

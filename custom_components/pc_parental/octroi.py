@@ -61,6 +61,13 @@ FORMAT_PBKDF2 = "pbkdf2"
 FORMAT_APPLI = "appli_sha256"  # l'empreinte locale de l'appli, migrée telle quelle, remplacée au premier usage
 
 
+def est_octroi_fiche(corps: dict[str, Any]) -> bool:
+    """Ce réglage de la fiche accorde-t-il quelque chose ? Réunir les règles recopie les autorisations d'un appareil
+    sur les autres : c'est un octroi ; les séparer n'ouvre rien."""
+    op = str(corps.get("op") or "")
+    return op in OPS_FICHE or (op == "regles_mode" and str(corps.get("valeur") or "") != "appareil")
+
+
 def est_octroi(corps: dict[str, Any]) -> bool:
     """Ce geste du tableau (POST /api/pc_parental/maison, même corps que l'appli) accorde-t-il quelque chose ?
     Même règle que l'appli (Octroi.kt) ; une action inconnue compte comme un octroi (prudence)."""

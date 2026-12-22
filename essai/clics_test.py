@@ -112,6 +112,19 @@ async def test_chaque_geste_se_voit_tout_de_suite(hass, hass_storage, hass_clien
         maison["__lecture_" + corps["action"]] = await r.json()
     assert maison["__lecture_categorie"]["sites"], maison["__lecture_categorie"]
     (tmp_path / "donnees" / "maison.json").write_text(json.dumps(maison, ensure_ascii=False), encoding="utf-8")
+    # 2.5.12.73 : la fiche d'une personne « par appareil », avec un deuxième appareil dont « Jeux » est coupé.
+    r = await client.get("/api/pc_parental/personne/admin", params={"personne": "person.lou"})
+    fiche = await r.json()
+    fiche["regles_mode"] = {"mode": "appareil", "appareils": [{"id": "e1", "nom": "TEL-LOU", "planning": ""}, {"id": "e2", "nom": "PC-LOU", "planning": ""}]}
+    separe = json.loads(json.dumps(maison["pc_parental/maison"]))
+    lou_p = next(p for p in separe["personnes"] if p["entite"] == "person.lou")
+    lou_p.update(regles_mode="appareil", appareils=["e1", "e2"])
+    pc_lou = json.loads(json.dumps(next(a for a in separe["appareils"] if a["id"] == "e1")))
+    pc_lou.update(id="e2", nom="PC-LOU")
+    pc_lou["etiquettes_etat"]["Jeux"] = {"choix": "bloquer", "coupe": True, "code": "regle", "raison": "Coupée", "verrou": False}
+    separe["appareils"].append(pc_lou)
+    (tmp_path / "donnees" / "fiche.json").write_text(json.dumps({
+        "pc_parental/personne/admin": fiche, "pc_parental/maison": separe, "__cartes": ["vision-maison-card"]}, ensure_ascii=False), encoding="utf-8")
     m = maison["pc_parental/maison"]
     assert {d["genre"] for d in m["demandes"]} == {"apps", "temps", "sites"}
     assert any(d.get("lien", "").startswith("javascript:") for d in m["demandes"])  # la donnée hostile arrive bien aux cartes

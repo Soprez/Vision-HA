@@ -807,7 +807,7 @@ class PcPlagesSensor(PcEntity, SensorEntity):
             # Les appareils de la personne : une plage peut en épargner certains.
             "appareils": [
                 {"id": a["id"], "nom": str(a.get("name") or a["id"])}
-                for a in self.coordinator.store._siens(pc)
+                for a in self.coordinator.store.meme_regles(pc)
             ],
             "vocabulaire": self.coordinator.store.toutes_etiquettes(),
             "plages": plages,

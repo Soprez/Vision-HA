@@ -442,7 +442,7 @@ def finaliser(hass: HomeAssistant, coord, resultat: dict[str, Any]) -> dict[str,
     touches = {str(pc.get("person") or "") for pc in pcs} - {""}
     ids = set(ctx["pcs"])
     effet = {p["id"]: ("ouvert" if store.statut(p, ctx["genre"], ctx["cle"]) == AUTORISE else "ferme")
-             for p in store.pcs.values() if p.get("enabled", True) and (p["id"] in ids or str(p.get("person") or "") in touches)}
+             for p in store.pcs.values() if p.get("enabled", True) and (p["id"] in ids or (str(p.get("person") or "") in touches and not store.regles_separees(p)))}
     resultat.update(apres=apres, portee=libelle, effet=effet)
     return resultat
 
