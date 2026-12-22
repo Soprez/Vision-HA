@@ -7,7 +7,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * 1.109.0 (l'auteur : « sur l'autre télé, je peux pas redimensionner ni positionner mes widgets ») : « Vertical » est la
+ * 1.111.0 (l'auteur : « sur l'autre télé, je peux pas redimensionner ni positionner mes widgets ») : « Vertical » est la
  * disposition par défaut de la télé, et une télé restée en « Rangées » sans l'avoir choisi y passe en gardant ses widgets.
  */
 @RunWith(RobolectricTestRunner::class)
