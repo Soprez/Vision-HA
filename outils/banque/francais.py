@@ -121,6 +121,42 @@ CONJ: dict[str, dict[str, tuple[str, ...]]] = {
         "conditionnel présent": ("je mettrais", "tu mettrais", "il mettrait", "nous mettrions", "vous mettriez", "ils mettraient"),
         "subjonctif présent": ("que je mette", "que tu mettes", "qu'il mette", "que nous mettions", "que vous mettiez", "qu'ils mettent"),
     },
+    "savoir": {
+        "présent": ("je sais", "tu sais", "il sait", "nous savons", "vous savez", "ils savent"),
+        "imparfait": ("je savais", "tu savais", "il savait", "nous savions", "vous saviez", "ils savaient"),
+        "futur": ("je saurai", "tu sauras", "il saura", "nous saurons", "vous saurez", "ils sauront"),
+        "passé composé": ("j'ai su", "tu as su", "il a su", "nous avons su", "vous avez su", "ils ont su"),
+        "passé simple": ("je sus", "tu sus", "il sut", "nous sûmes", "vous sûtes", "ils surent"),
+        "conditionnel présent": ("je saurais", "tu saurais", "il saurait", "nous saurions", "vous sauriez", "ils sauraient"),
+        "subjonctif présent": ("que je sache", "que tu saches", "qu'il sache", "que nous sachions", "que vous sachiez", "qu'ils sachent"),
+    },
+    "devoir": {
+        "présent": ("je dois", "tu dois", "il doit", "nous devons", "vous devez", "ils doivent"),
+        "imparfait": ("je devais", "tu devais", "il devait", "nous devions", "vous deviez", "ils devaient"),
+        "futur": ("je devrai", "tu devras", "il devra", "nous devrons", "vous devrez", "ils devront"),
+        "passé composé": ("j'ai dû", "tu as dû", "il a dû", "nous avons dû", "vous avez dû", "ils ont dû"),
+        "passé simple": ("je dus", "tu dus", "il dut", "nous dûmes", "vous dûtes", "ils durent"),
+        "conditionnel présent": ("je devrais", "tu devrais", "il devrait", "nous devrions", "vous devriez", "ils devraient"),
+        "subjonctif présent": ("que je doive", "que tu doives", "qu'il doive", "que nous devions", "que vous deviez", "qu'ils doivent"),
+    },
+    "lire": {
+        "présent": ("je lis", "tu lis", "il lit", "nous lisons", "vous lisez", "ils lisent"),
+        "imparfait": ("je lisais", "tu lisais", "il lisait", "nous lisions", "vous lisiez", "ils lisaient"),
+        "futur": ("je lirai", "tu liras", "il lira", "nous lirons", "vous lirez", "ils liront"),
+        "passé composé": ("j'ai lu", "tu as lu", "il a lu", "nous avons lu", "vous avez lu", "ils ont lu"),
+        "passé simple": ("je lus", "tu lus", "il lut", "nous lûmes", "vous lûtes", "ils lurent"),
+        "conditionnel présent": ("je lirais", "tu lirais", "il lirait", "nous lirions", "vous liriez", "ils liraient"),
+        "subjonctif présent": ("que je lise", "que tu lises", "qu'il lise", "que nous lisions", "que vous lisiez", "qu'ils lisent"),
+    },
+    "courir": {
+        "présent": ("je cours", "tu cours", "il court", "nous courons", "vous courez", "ils courent"),
+        "imparfait": ("je courais", "tu courais", "il courait", "nous courions", "vous couriez", "ils couraient"),
+        "futur": ("je courrai", "tu courras", "il courra", "nous courrons", "vous courrez", "ils courront"),
+        "passé composé": ("j'ai couru", "tu as couru", "il a couru", "nous avons couru", "vous avez couru", "ils ont couru"),
+        "passé simple": ("je courus", "tu courus", "il courut", "nous courûmes", "vous courûtes", "ils coururent"),
+        "conditionnel présent": ("je courrais", "tu courrais", "il courrait", "nous courrions", "vous courriez", "ils courraient"),
+        "subjonctif présent": ("que je coure", "que tu coures", "qu'il coure", "que nous courions", "que vous couriez", "qu'ils courent"),
+    },
 }
 
 
@@ -152,8 +188,9 @@ def _deuxieme(rad: str) -> dict[str, tuple[str, ...]]:
     }
 
 
-_PREMIER = ("chanter", "jouer", "parler", "regarder", "danser", "porter", "tomber", "dessiner")
-_DEUXIEME = ("finir", "choisir", "grandir", "réussir", "remplir", "bondir")
+_PREMIER = ("chanter", "jouer", "parler", "regarder", "danser", "porter", "tomber", "dessiner", "marcher", "chercher",
+            "trouver", "donner", "penser", "raconter", "sauter", "garder", "travailler", "demander")
+_DEUXIEME = ("finir", "choisir", "grandir", "réussir", "remplir", "bondir", "bâtir", "punir", "rougir", "nourrir")
 for _v in _PREMIER:
     CONJ[_v] = _premier(_v[:-2], _v)
 for _v in _DEUXIEME:
@@ -170,7 +207,7 @@ TEMPS_PAR_NIVEAU = {
     "3e": ("subjonctif présent", "conditionnel présent", "passé simple", "futur", "imparfait"),
 }
 PERSONNES_PAR_NIVEAU = {"cm2": (2, 5)}  # passé simple : 3e personne seulement en CM2
-COMBIEN = {"cm1": 70, "cm2": 70, "6e": 60, "5e": 50, "4e": 45, "3e": 45}
+COMBIEN = {"cm1": 140, "cm2": 140, "6e": 140, "5e": 120, "4e": 110, "3e": 120}
 
 
 def conjugaisons(niveau: str) -> list[Q]:
@@ -195,7 +232,7 @@ def conjugaisons(niveau: str) -> list[Q]:
             continue
         pers = PERS[i]
         au = "à l'" if t == "imparfait" else "au "
-        sortie.append(Q(f"Conjugue « {verbe} » {au}{t} avec « {pers} ».", bon, autres[:3], x=_x_conj(verbe, t)))
+        sortie.append(Q(f"Conjugue « {verbe} » {au}{t} avec « {pers} ».", bon, autres[:3], x=_x_conj(verbe, t), theme="Conjugaison"))
     # Reconnaître le temps d'une forme.
     for _ in range(COMBIEN[niveau] // 3):
         verbe = r.choice(sorted(CONJ))
@@ -210,7 +247,7 @@ def conjugaisons(niveau: str) -> list[Q]:
         faux = [x for x in ("présent", "imparfait", "futur", "passé composé", "passé simple", "conditionnel présent",
                             "subjonctif présent") if x != t]
         r.shuffle(faux)
-        sortie.append(Q(q, t, faux[:3], x=f"{INDICE_TEMPS[t]} « {forme} » est donc {AU[t]}{t}."))
+        sortie.append(Q(q, t, faux[:3], x=f"{INDICE_TEMPS[t]} « {forme} » est donc {AU[t]}{t}.", theme="Conjugaison"))
     return sortie
 
 

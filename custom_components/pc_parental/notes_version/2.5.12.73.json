@@ -1,5 +1,5 @@
 {
-  "version": "2.5.12.66",
+  "version": "2.5.12.73",
   "date": "2026-12-22",
   "points": [
     {
@@ -8,12 +8,26 @@
       ],
       "public": "decideurs",
       "texte": {
-        "fr": "Questions bonus : deux fois plus d'histoire, de géographie, de sciences et d'EMC en CM1, 6e et 3e.",
-        "en": "Bonus questions: twice as much history, geography, science and civics in CM1, 6e and 3e.",
-        "de": "Bonusfragen: doppelt so viel Geschichte, Erdkunde, Naturwissenschaften und Bürgerkunde in CM1, 6e und 3e.",
-        "es": "Preguntas extra: el doble de historia, geografía, ciencias y educación cívica en CM1, 6e y 3e.",
-        "it": "Domande bonus: il doppio di storia, geografia, scienze ed educazione civica in CM1, 6e e 3e.",
-        "nl": "Bonusvragen: twee keer zoveel geschiedenis, aardrijkskunde, natuurwetenschap en burgerschap in CM1, 6e en 3e."
+        "fr": "Questions bonus : nouvelles matières (SVT, technologie, culture générale) et histoire, géo, sciences doublées.",
+        "en": "Bonus questions: new subjects (life science, technology, general knowledge); history, geography, science doubled.",
+        "de": "Bonusfragen: neue Fächer (Biologie, Technik, Allgemeinwissen); Geschichte, Erdkunde, Naturwissenschaft verdoppelt.",
+        "es": "Preguntas extra: nuevas materias (biología, tecnología, cultura general); historia, geografía y ciencias duplicadas.",
+        "it": "Domande bonus: nuove materie (scienze naturali, tecnologia, cultura generale); storia, geografia, scienze raddoppiate.",
+        "nl": "Bonusvragen: nieuwe vakken (biologie, techniek, algemene kennis); geschiedenis, aardrijkskunde, natuurkunde verdubbeld."
+      }
+    },
+    {
+      "cibles": [
+        "ha"
+      ],
+      "public": "decideurs",
+      "texte": {
+        "fr": "La conjugaison devient une matière à part, avec deux fois plus de questions et 40 verbes.",
+        "en": "Conjugation becomes its own subject, with twice as many questions and 40 verbs.",
+        "de": "Konjugation wird ein eigenes Fach, mit doppelt so vielen Fragen und 40 Verben.",
+        "es": "La conjugación pasa a ser una materia aparte, con el doble de preguntas y 40 verbos.",
+        "it": "La coniugazione diventa una materia a sé, con il doppio delle domande e 40 verbi.",
+        "nl": "Vervoeging wordt een apart vak, met twee keer zoveel vragen en 40 werkwoorden."
       }
     },
     {

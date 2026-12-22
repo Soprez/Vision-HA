@@ -332,7 +332,7 @@ def test_tirage_par_theme():
 
 
 def test_revision_garde_la_moitie_au_niveau():
-    """2.5.12.66 : en 3e avec la révision, la moitié des questions (hors tables) reste de 3e."""
+    """2.5.12.73 : en 3e avec la révision, la moitié des questions (hors tables) reste de 3e."""
     from collections import Counter
 
     from custom_components.pc_parental import questions as qz
@@ -357,6 +357,8 @@ def test_toutes_les_matieres_au_programme():
         attendus = {"Maths", "Français", "Anglais", "Histoire", "Géographie", "Sciences", "EMC"}
         if niveau in ("5e", "4e", "3e"):
             attendus.add("Espagnol")
+        if niveau in ("cm1", "6e", "3e"):
+            attendus |= {"SVT", "Technologie", "Culture générale", "Conjugaison"}
         assert attendus <= themes, (niveau, attendus - themes)
         assert len(fiches) >= 300, (niveau, len(fiches))
 
