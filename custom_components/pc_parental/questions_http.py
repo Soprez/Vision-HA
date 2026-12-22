@@ -121,9 +121,6 @@ def _rouvrir(store, personne: str) -> tuple[float, list[str]]:
     moment = dt_util.now().replace(tzinfo=None)
     fin, rouverts, restants, reporte = 0.0, [], 0, False
     for pc in _appareils(store, personne):
-        if store.fixe_en_cours(pc, moment):
-            restants += 1  # 2.5.12.83 : plage « fixe » en cours, l'avance attend sa fin
-            continue
         # 2.5.12.83 : une plage « à report » qui commence (la nuit) : l'avance repousse son début (jouer plus tard).
         rep = store.report_en_cours(pc, moment)
         o = pc.get("override") or {}
@@ -133,8 +130,12 @@ def _rouvrir(store, personne: str) -> tuple[float, list[str]]:
             if jusqua > maintenant + 30:
                 fin = max(fin, store.ajouter_temps(pc, (jusqua - maintenant) / 60))
                 pc["override"]["questions"] = jusqua
+                pc["override"]["report"] = True  # passe une plage « fixe » (le début repoussé, pas la fin)
                 rouverts.append(str(pc.get("id") or ""))
                 reporte = True
+            continue
+        if store.fixe_en_cours(pc, moment):
+            restants += 1  # 2.5.12.83 : plage « fixe » en cours, l'avance attend sa fin
             continue
         f = qz.fin_coupure(store, pc, moment, maintenant)
         if not f:

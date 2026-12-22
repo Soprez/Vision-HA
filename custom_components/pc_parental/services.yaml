@@ -1125,6 +1125,9 @@ questions_regler:
     adaptatif:
       selector:
         boolean:
+    avance:
+      selector:
+        number: {min: 0, max: 720, mode: box, unit_of_measurement: min}
 taches_regler:
   fields:
     liste:

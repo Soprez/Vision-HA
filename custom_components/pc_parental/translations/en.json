@@ -2112,6 +2112,10 @@
         "adaptatif": {
           "name": "Adaptive draw",
           "description": "More questions in the subjects most often missed over the last 14 days (on by default)."
+        },
+        "avance": {
+          "name": "Time already earned",
+          "description": "Minutes already earned by correct answers, kept for the next block (0 clears them)."
         }
       }
     },

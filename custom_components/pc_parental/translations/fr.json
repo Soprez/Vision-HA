@@ -2112,6 +2112,10 @@
         "adaptatif": {
           "name": "Tirage adaptatif",
           "description": "Plus de questions dans les matières les plus ratées ces 14 derniers jours (activé par défaut)."
+        },
+        "avance": {
+          "name": "Avance déjà gagnée",
+          "description": "Minutes déjà gagnées par les bonnes réponses, gardées pour la prochaine coupure (0 les efface)."
         }
       }
     },

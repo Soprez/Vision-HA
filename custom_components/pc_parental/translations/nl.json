@@ -2112,6 +2112,10 @@
         "adaptatif": {
           "name": "Adaptieve selectie",
           "description": "Meer vragen in de vakken die de afgelopen 14 dagen het vaakst fout gingen (standaard aan)."
+        },
+        "avance": {
+          "name": "Al verdiende tijd",
+          "description": "Minuten al verdiend met goede antwoorden, bewaard voor het volgende blok (0 wist ze)."
         }
       }
     },

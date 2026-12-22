@@ -2112,6 +2112,10 @@
         "adaptatif": {
           "name": "Selección adaptativa",
           "description": "Más preguntas en las materias más falladas en los últimos 14 días (activado por defecto)."
+        },
+        "avance": {
+          "name": "Tiempo ya ganado",
+          "description": "Minutos ya ganados con respuestas correctas, guardados para el próximo bloqueo (0 los borra)."
         }
       }
     },

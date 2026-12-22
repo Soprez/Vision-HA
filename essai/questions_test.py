@@ -829,8 +829,10 @@ def test_pause_fixe_midi_borne_et_soiree_prolongee(monkeypatch):
 
     tous = [True] * 7
     regles = [
-        {"id": 1, "name": "Matin", "start": 0, "end": 14 * 3600, "weekdays": tous, "portee": "session",
-         "avance_max": 60, "report_max": 90},
+        {"id": 1, "name": "Nuit", "start": 0, "end": 10 * 3600, "weekdays": tous, "portee": "session",
+         "fixe": True, "report_max": 90},
+        {"id": 3, "name": "Midi", "start": 12 * 3600, "end": 14 * 3600, "weekdays": tous, "portee": "session",
+         "avance_max": 60},
         {"id": 2, "name": "Pause", "start": 18 * 3600, "end": 21 * 3600, "weekdays": tous, "portee": "session",
          "fixe": True},
     ]
@@ -898,3 +900,20 @@ def test_pause_fixe_midi_borne_et_soiree_prolongee(monkeypatch):
     # Une réouverture gagnée par les questions ne passe pas la pause fixe.
     assert planner.fixe_en_cours(regles, datetime(2026, 12, 24, 18, 30))
     assert not planner.fixe_en_cours(regles, datetime(2026, 12, 24, 21, 0))
+
+
+def test_reglage_garde_l_avance_si_mode_et_minutes_inchanges():
+    """2.5.12.83 : changer le temps par question garde l'avance ; un Décideur peut reporter une avance."""
+    from custom_components.pc_parental import questions as qz
+
+    store = SimpleNamespace()
+    qz.regler(store, "person.demandeur_1", "3e", "par_bonne", minutes=1, plafond=240)
+    for _ in range(5):
+        qz.crediter(store, "person.demandeur_1", JOUR, 0)
+    qz.regler(store, "person.demandeur_1", "3e", "par_bonne", minutes=1, plafond=240, chrono=60)
+    assert qz.credit(store, "person.demandeur_1") == 5
+    qz.regler(store, "person.demandeur_1", "3e", "par_bonne", minutes=2, plafond=240, chrono=60)
+    assert qz.credit(store, "person.demandeur_1") == 0
+    assert qz.poser_avance(store, "person.demandeur_1", 66) == 66
+    assert qz.credit(store, "person.demandeur_1") == 66
+    assert qz.poser_avance(store, "person.demandeur_1", 0) == 0 and qz.credit(store, "person.demandeur_1") == 0

@@ -180,13 +180,29 @@ def regler(store, personne: str, niveau: str, mode: str = "immediat", objectif: 
         raise ValueError("chrono")
     if revision is None:
         revision = niveau in REVISION_DEFAUT
+    avant = d["reglages"].get(personne)
     d["reglages"][personne] = {"niveau": niveau, "mode": mode, "objectif": objectif, "minutes": minutes,
                                "max": plafond, "tables": bool(tables), "integree": bool(integree),
                                "revision": bool(revision), "chrono": chrono,
                                "adaptatif": bool(adaptatif)}
-    # Un réglage changé annule la série en cours et l'avance acquise (pas le compte du jour).
+    # Un réglage changé annule la série en cours et l'avance acquise (pas le compte du jour). 2.5.12.83 : l'avance
+    # reste si le mode et les minutes par réponse ne changent pas (changer le temps par question ne la coûte pas).
     (d["suivi"].get(personne) or {}).pop("serie", None)
-    (d["suivi"].get(personne) or {}).pop("credit", None)
+    if (avant or {}).get("mode") != mode or (avant or {}).get("minutes") != minutes:
+        (d["suivi"].get(personne) or {}).pop("credit", None)
+
+
+def poser_avance(store, personne: str, minutes: int) -> int:
+    """2.5.12.83 : un Décideur pose l'avance d'une personne (minutes déjà gagnées, reportées ; 0 l'efface)."""
+    if not reglage(store, personne):
+        raise ValueError("personne")
+    s = donnees(store)["suivi"].setdefault(personne, {})
+    minutes = max(0, min(720, int(minutes)))
+    if minutes:
+        s["credit"] = {"min": minutes, "depuis": maintenant()}
+    else:
+        s.pop("credit", None)
+    return minutes
 
 
 # ------------------------------------------------------------------ banque

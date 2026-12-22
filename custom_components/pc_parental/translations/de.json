@@ -2112,6 +2112,10 @@
         "adaptatif": {
           "name": "Adaptive Auswahl",
           "description": "Mehr Fragen in den Fächern, die in den letzten 14 Tagen am häufigsten falsch waren (standardmäßig an)."
+        },
+        "avance": {
+          "name": "Bereits gewonnene Zeit",
+          "description": "Durch richtige Antworten bereits gewonnene Minuten, für die nächste Sperre aufbewahrt (0 löscht sie)."
         }
       }
     },

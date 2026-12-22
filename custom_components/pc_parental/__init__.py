@@ -1308,6 +1308,8 @@ def _async_register_services(hass: HomeAssistant) -> None:
                        call.data.get("max", _qz.MAX_DEFAUT), call.data.get("tables", True),
                        call.data.get("integree", True), call.data.get("revision"), call.data.get("chrono", 0),
                        call.data.get("adaptatif", True))
+            if "avance" in call.data:
+                _qz.poser_avance(coord.store, personne, call.data["avance"])
         except ValueError as err:
             raise HomeAssistantError(textes.t(f"qz.admin_{err}", textes.ha(hass))) from err
         await coord.store.async_save()
@@ -1326,6 +1328,7 @@ def _async_register_services(hass: HomeAssistant) -> None:
         vol.Optional("revision"): cv.boolean,
         vol.Optional("chrono"): vol.All(vol.Coerce(int), vol.Range(min=-1, max=60)),
         vol.Optional("adaptatif"): cv.boolean,
+        vol.Optional("avance"): vol.All(vol.Coerce(int), vol.Range(min=0, max=720)),
     }), supports_response=SupportsResponse.OPTIONAL)
 
     async def _veille_regler(call: ServiceCall) -> dict:

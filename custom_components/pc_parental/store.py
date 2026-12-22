@@ -4921,7 +4921,8 @@ class PcStore:
             if fin and fin <= maintenant:
                 override = None
                 pc["override"] = None
-        if override and override.get("mode") != MODE_LOCKED and override.get("questions") and self.fixe_en_cours(pc, moment):
+        if (override and override.get("mode") != MODE_LOCKED and override.get("questions")
+                and not override.get("report") and self.fixe_en_cours(pc, moment)):
             # 2.5.12.83 : une réouverture gagnée par les questions ne passe pas une plage « fixe » ; elle revaut après.
             ferme, source = True, SOURCE_PLANNING
         elif override:

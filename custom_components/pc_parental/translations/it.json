@@ -2112,6 +2112,10 @@
         "adaptatif": {
           "name": "Estrazione adattiva",
           "description": "Più domande nelle materie sbagliate più spesso negli ultimi 14 giorni (attivo per impostazione predefinita)."
+        },
+        "avance": {
+          "name": "Tempo già guadagnato",
+          "description": "Minuti già guadagnati con risposte giuste, tenuti per il prossimo blocco (0 li cancella)."
         }
       }
     },
