@@ -3,6 +3,7 @@ package org.soprez.vision
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.content.Intent
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.ViewGroup
@@ -13,9 +14,10 @@ import android.webkit.WebViewClient
 import android.widget.FrameLayout
 
 /**
- * 1.94 : l'interface web de Music Assistant dans une fenêtre de Vision (la télé n'a pas toujours de navigateur, et celui des
- * télés ne se pilote pas à la télécommande ; le téléphone y passe seulement quand il n'a pas de navigateur). Retour revient
- * en arrière dans la page, puis ferme. Aucune donnée de Vision n'y est mise : c'est la page de Music Assistant, rien de plus.
+ * 1.94 : l'interface web de Music Assistant dans une fenêtre de Vision. 1.114.0 : c'est ce que la tuile ouvre sur le téléphone
+ * et la tablette (sur la télé : MaQrActivity ou une appli, voir [MusicAssistant]). La connexion se fait dans la page, une fois ;
+ * la page la retient. Retour revient en arrière dans la page, puis ferme. Aucune donnée de Vision n'y est mise. Seuls Music
+ * Assistant et Home Assistant s'y affichent ([MusicAssistant.dansVision]) ; un autre lien va au navigateur.
  */
 class MaWebActivity : Activity() {
     private var web: WebView? = null
@@ -33,7 +35,14 @@ class MaWebActivity : Activity() {
         w.settings.setSupportZoom(false)
         w.setBackgroundColor(th.fond or 0xFF000000.toInt())
         w.isFocusable = true; w.isFocusableInTouchMode = true
+        val adresses = Config(this).adresses()
         w.webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                if (!request.isForMainFrame || MusicAssistant.dansVision(request.url.toString(), url, adresses)) return false
+                val web = request.url.scheme == "https" || request.url.scheme == "http"
+                if (web) try { startActivity(Intent(Intent.ACTION_VIEW, request.url)) } catch (_: Exception) { }
+                return true
+            }
             override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
                 if (request.isForMainFrame) { Ui.toast(this@MaWebActivity, getString(R.string.ma_indisponible), genre = OeilModele.Genre.ERREUR); finish() }
             }

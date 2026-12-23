@@ -21,14 +21,16 @@ import java.lang.ref.WeakReference
  * absent sinon : la tuile n'existe pas dans le catalogue, un Demandeur ne la voit jamais). Il donne le port de l'interface et le
  * chemin du panneau d'ingress ; jamais d'adresse interne.
  *
- * Sur la télé, sans l'appli : un écran avec un QR code (MaQrActivity), jamais l'interface web (décision de l'auteur).
- * Ce qui s'ouvre, dans l'ordre ([choisir], pur) : l'appli Music Assistant si elle est installée ; sinon, sur le réseau local,
- * l'interface web à l'adresse locale de Home Assistant que l'appareil connaît déjà, au port donné ; sinon l'ingress de Home
- * Assistant, par l'adresse où l'appareil joint Home Assistant (d'où qu'on soit).
+ * 1.114.0 (l'auteur : « intégrer Music Assistant dans notre application ») : sur le téléphone, l'interface s'ouvre DANS Vision
+ * (MaWebActivity), plus dans le navigateur ni dans une autre appli : sur le réseau local, à l'adresse locale de Home Assistant
+ * que l'appareil connaît déjà, au port donné ; sinon par l'ingress de Home Assistant (d'où qu'on soit).
+ * Sur la télé, l'interface web ne se pilote pas à la télécommande : une appli Music Assistant installée sur la télé (MassDroid TV,
+ * faite pour la télécommande, d'abord) ; sinon un écran avec un QR code (MaQrActivity), jamais l'interface web.
+ * L'adresse est choisie par [choisir] (pur).
  */
 object MusicAssistant {
-    /** Les paquets connus de l'appli Music Assistant (Companion). */
-    val PAQUETS = listOf("io.music_assistant.companion", "io.music_assistant.client")
+    /** Les applis connues qui pilotent Music Assistant depuis une télé, dans l'ordre : d'abord celle faite pour la télécommande. */
+    val PAQUETS_TELE = listOf("net.asksakis.massdroidv2.tv", "io.music_assistant.companion", "io.music_assistant.client")
     const val PORT_DEFAUT = 8095
 
     data class Info(val port: Int, val ingress: String, val lecteur: String)
@@ -80,19 +82,32 @@ object MusicAssistant {
         return Ouverture.Aucune
     }
 
+    /**
+     * Une page peut-elle s'afficher dans la fenêtre Music Assistant de Vision ? Seulement Music Assistant ([ouverte]) et Home
+     * Assistant ([adresses] : la connexion « avec Home Assistant » y passe). Tout le reste va au navigateur, avec ses règles : cette
+     * fenêtre ne doit pas devenir un navigateur sans limites sur l'appareil d'un Demandeur.
+     */
+    fun dansVision(url: String, ouverte: String, adresses: List<String>): Boolean =
+        memeOrigine(url, ouverte) || adresses.any { memeOrigine(url, it) }
+
     // ------------------------------------------------------------------ ouvrir
 
-    private fun paquetInstalle(ctx: Context): String? = PAQUETS.firstOrNull { p ->
-        try { ctx.packageManager.getLaunchIntentForPackage(p) != null } catch (_: Exception) { false }
-    }
+    /** L'écran de démarrage d'une appli : celui de la télé (leanback) d'abord, une appli de télé n'a souvent que celui-là. */
+    private fun demarrage(ctx: Context, p: String): Intent? = try {
+        ctx.packageManager.getLeanbackLaunchIntentForPackage(p) ?: ctx.packageManager.getLaunchIntentForPackage(p)
+    } catch (_: Exception) { null }
 
-    /** Ouvre Music Assistant (appli, ou interface web). Rend faux si rien n'est possible d'ici. */
+    /** Sur une télé, l'appli Music Assistant installée ; ailleurs toujours null (l'interface s'ouvre dans Vision). */
+    internal fun paquetInstalle(ctx: Context): String? =
+        if (ReglagesTvActivity.estTele(ctx)) PAQUETS_TELE.firstOrNull { demarrage(ctx, it) != null } else null
+
+    /** Ouvre Music Assistant (dans Vision ; sur une télé, son appli ou le QR code). Rend faux si rien n'est possible d'ici. */
     fun ouvrir(act: Activity): Boolean {
         val info = info(act) ?: return false
         val cfg = Config(act)
         val o = choisir(info, paquetInstalle(act), cfg.urlActive.ifEmpty { cfg.adresses().firstOrNull().orEmpty() })
         return when (o) {
-            is Ouverture.App -> try { act.startActivity(act.packageManager.getLaunchIntentForPackage(o.paquet)!!); true } catch (_: Exception) { ouvrirWeb(act, info, cfg) }
+            is Ouverture.App -> try { act.startActivity(demarrage(act, o.paquet)!!); true } catch (_: Exception) { ouvrirWeb(act, info, cfg) }
             is Ouverture.Web -> ouvrirWeb(act, info, cfg)
             Ouverture.Aucune -> false
         }
@@ -103,9 +118,8 @@ object MusicAssistant {
         // Télé (décision de l'auteur) : l'interface web ne se pilote pas à la télécommande, pas de WebView. L'appli Music Assistant si elle est
         // installée (déjà choisie par [choisir]) ; sinon « Ouvre Music Assistant sur ton téléphone », avec un QR code vers l'interface.
         if (ReglagesTvActivity.estTele(act)) { act.startActivity(Intent(act, MaQrActivity::class.java).putExtra("url", o.url)); return true }
-        return try { act.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(o.url))); true } catch (_: Exception) {
-            act.startActivity(Intent(act, MaWebActivity::class.java).putExtra("url", o.url)); true
-        }
+        act.startActivity(Intent(act, MaWebActivity::class.java).putExtra("url", o.url))
+        return true
     }
 
     // ------------------------------------------------------------------ « À faire dans Music Assistant » cliquable

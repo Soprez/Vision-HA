@@ -52,6 +52,26 @@ class MusicAssistantTest {
         assertEquals(MusicAssistant.Ouverture.Aucune, MusicAssistant.choisir(info.copy(port = 0, ingress = "pas-un-chemin"), null, "http://10.1.1.20:8123"))
     }
 
+    @Test fun la_fenetre_n_affiche_que_music_assistant_et_home_assistant() {
+        val ma = "http://10.1.1.20:8095/"
+        val ha = listOf("http://10.1.1.20:8123", "https://ha.exemple.org")
+        for (oui in listOf("http://10.1.1.20:8095/#/home", "http://10.1.1.20:8123/auth/authorize?x=1", "https://ha.exemple.org/auth/authorize"))
+            assertTrue(oui, MusicAssistant.dansVision(oui, ma, ha))
+        for (non in listOf("https://www.exemple.org/", "http://10.1.1.20:9000/", "https://ha.exemple.org.autre.org/", "http://ha.exemple.org/", "intent://x", "file:///etc/passwd", ""))
+            assertFalse(non, MusicAssistant.dansVision(non, ma, ha))
+    }
+
+    @Test fun sur_le_telephone_music_assistant_s_ouvre_dans_vision() {
+        MusicAssistant.noter(ctx, JSONObject().put("musique_ma", JSONObject().put("installe", true).put("port", 8095).put("ingress", "/x_music_assistant")))
+        org.soprez.vision.Config(ctx).urlActive = "http://10.1.1.20:8123"
+        val a = org.robolectric.Robolectric.buildActivity(android.app.Activity::class.java).setup().get()
+        assertNull("jamais une autre appli sur un téléphone", MusicAssistant.paquetInstalle(a))
+        assertTrue(MusicAssistant.ouvrir(a))
+        val i = org.robolectric.Shadows.shadowOf(a).nextStartedActivity
+        assertEquals(MaWebActivity::class.java.name, i.component?.className)
+        assertEquals("http://10.1.1.20:8095/", i.getStringExtra("url"))
+    }
+
     private val ctx get() = RuntimeEnvironment.getApplication()
 
     @Test fun le_bloc_de_home_assistant_est_retenu_oublie_ou_laisse() {
@@ -100,7 +120,7 @@ class MusicAssistantTest {
         val ko = org.robolectric.Robolectric.buildActivity(MaQrActivity::class.java, android.content.Intent(ctx, MaQrActivity::class.java).putExtra("url", "file:///etc/passwd")).setup().get()
         assertTrue(ko.isFinishing)
         fun source(f: String) = listOf(File("src/main/java/org/soprez/vision/$f"), File("app/src/main/java/org/soprez/vision/$f")).first { it.isFile }.readText()
-        val tele = source("MusicAssistant.kt").substringAfter("if (ReglagesTvActivity.estTele(act))").substringBefore("return try")
+        val tele = source("MusicAssistant.kt").substringAfter("if (ReglagesTvActivity.estTele(act))").substringBefore("act.startActivity(Intent(act, MaWebActivity")
         assertTrue(tele.contains("MaQrActivity") && !tele.contains("MaWebActivity"))
     }
 }
