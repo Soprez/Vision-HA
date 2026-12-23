@@ -21,7 +21,7 @@ import android.widget.TextView
  *   DÉROULANTE : un champ qui montre bien l'option choisie et ouvre la liste.
  * La décision est reprise à chaque mesure (rotation, police agrandie, autre écran).
  *
- * Un seul composant pour tous les écrans (et la Musique) : choix unique ou multiple, icône par option, focus de la
+ * Un seul composant pour tous les écrans : choix unique ou multiple, icône par option, focus de la
  * télécommande (anneau or, OK ouvre la liste ; gauche / droite passent d'une étiquette à l'autre), libellé lu par les
  * lecteurs d'écran (« titre : valeur »), rappel à chaque changement.
  *
@@ -198,7 +198,7 @@ class ChoixAdaptatif(
             val courant = options.indexOfFirst { it.cle in choix }
             val auChoix = { dlg: android.content.DialogInterface, k: Int -> dlg.dismiss(); choisir(options[k].cle) }
             if (options.any { it.icone != null }) {
-                // Les icônes aussi dans la liste (pictos d'un widget, sources de la musique).
+                // Les icônes aussi dans la liste (pictos d'un widget).
                 val adaptateur = object : android.widget.ArrayAdapter<String>(context, android.R.layout.select_dialog_singlechoice, libelles) {
                     override fun getView(position: Int, convertView: View?, parent: ViewGroup): View = super.getView(position, convertView, parent).apply {
                         val ic = options[position].icone?.let { copie(it) }

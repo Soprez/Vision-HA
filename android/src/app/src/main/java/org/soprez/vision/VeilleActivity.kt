@@ -43,8 +43,6 @@ class VeilleActivity : Activity(), ZoneSure.Geree {
         cadre.addView(v, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         cadre.addView(cameras, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         VeilleWeb.attacher(cadre, v)
-        // 1.93.05 (retour 36) : par-dessus tout (page de HA comprise), le bandeau « Lecteur musique ».
-        cadre.addView(CoinsVeille(cadre.context, v).apply { tag = "coins_veille" }, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         vue = v
         setContentView(cadre)
         this.cadre = cadre
@@ -53,9 +51,9 @@ class VeilleActivity : Activity(), ZoneSure.Geree {
 
     override fun onDestroy() { cadre?.let { MessagesRiches.retirerHote(this, it) }; super.onDestroy() }
 
-    override fun onResume() { super.onResume(); devant = true; Veille.fermer(); vue?.demarrer(); parGeste = false; guetteur.demarrer(); ToucheMedia.maintenir(this) }
+    override fun onResume() { super.onResume(); devant = true; Veille.fermer(); vue?.demarrer(); parGeste = false; guetteur.demarrer() }
     override fun onPause() {
-        devant = false; ToucheMedia.maintenir(this)
+        devant = false
         guetteur.arreter()
         // Recouverte sans qu'on l'ait demandé (un cast ouvre son appli par-dessus) : la veille reviendra en couche si le flux est permis.
         if (!parGeste && !isFinishing && !Veille.ouverte) Flux.guetterApres(this)

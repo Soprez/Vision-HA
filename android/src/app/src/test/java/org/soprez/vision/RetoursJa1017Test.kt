@@ -60,21 +60,11 @@ class RetoursJa1017Test {
         assertTrue(PluieVeille.aMontrer(null, false, listOf(0, 1)))
     }
 
-    /** Point 15 : un saut dans le titre (position, « saut ») ne rebâtit plus l'écran du lecteur — la file ne saute plus. */
-    @Test fun seek_ne_rebatit_pas_le_lecteur() {
-        val m = Party.Maintenant("playing", "Groovy Beat", "Artiste", "Album", "", 0.5, 240.0, 30.0, 1000.0, "")
-        val a = Party.Etat(true, "tele", "Salon", true, "lecteur", "Salon", m, emptyList(), true, emptyList(), emptyList(), 5)
-        val b = a.copy(maintenant = m.copy(position = 182.0, positionTs = 1007.0), relire = 1, saut = Saut.Info(182.0, 0.4))
-        assertEquals(Party.pourAffichage(a), Party.pourAffichage(b))
-        // Un autre titre, lui, change l'écran.
-        assertFalse(Party.pourAffichage(a) == Party.pourAffichage(a.copy(maintenant = m.copy(titre = "Autre"))))
-    }
-
     private val main = listOf(File("src/main"), File("app/src/main")).first { it.isDirectory }
 
     @Test fun zone_sure_partout_sur_la_tele_et_six_langues() {
         // Plus aucune marge d'écran télé écrite en dur (fraction de la largeur ou de la hauteur) : tout passe par ZoneSure.
-        val ecrans = listOf("LanceurActivity", "PartyActivity", "ReglagesTvActivity", "ChoixMusiqueActivity", "CouleursActivity",
+        val ecrans = listOf("LanceurActivity", "ReglagesTvActivity", "CouleursActivity",
             "SetupActivity", "TableauEditeurActivity")
         for (e in ecrans) {
             val s = File(main, "java/org/soprez/vision/$e.kt").readText()

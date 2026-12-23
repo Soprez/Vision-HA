@@ -115,9 +115,9 @@ class I18nLot2Test {
     // ------------------------------------------------------------------ texte français en dur dans le Kotlin du lot
 
     private val lot = listOf(
-        "LanceurActivity.kt", "ReglagesTvActivity.kt", "VeilleView.kt", "PartyActivity.kt", "ExceptionsActivity.kt", "MiseAJour.kt",
+        "LanceurActivity.kt", "ReglagesTvActivity.kt", "VeilleView.kt", "ExceptionsActivity.kt", "MiseAJour.kt",
         "ScanActivity.kt", "AppairageActivity.kt", "EditeurWidgetHaActivity.kt", "VueWidgetHa.kt", "BlockActivity.kt", "Json.kt",
-        "TableauEditeurActivity.kt", "ChoixMusiqueActivity.kt", "Acces.kt", "DetailFermesActivity.kt", "MessagesRiches.kt",
+        "TableauEditeurActivity.kt", "Acces.kt", "DetailFermesActivity.kt", "MessagesRiches.kt",
         "VisionAccessibility.kt", "CouleursActivity.kt", "MessageActivity.kt", "Messages.kt", "AccueilDefaut.kt", "InstallReceiver.kt",
         "WidgetsHaServeur.kt", "PauseGenerale.kt", "Etat.kt", "Profil.kt", "Flux.kt", "Biometrie.kt", "SelecteurWidgets.kt", "Modules.kt",
         "Net.kt", "EcranVerrou.kt", "CamerasCouche.kt", "BootReceiver.kt", "Reseau.kt", "Palette.kt", "Identite.kt", "DnsVpnService.kt",
@@ -138,8 +138,6 @@ class I18nLot2Test {
         "Json.kt" to "*",
         // Marqueur interne passé dans l'Intent (BlockActivity.RAISON_REGLAGE) : TextesBlocage écrit le titre affiché.
         "BlockActivity.kt" to "Réglage protégé par Vision",
-        // Clé interne de regroupement (source vide) ; l'affichage passe par choixmusique_dans_bibliotheque.
-        "ChoixMusiqueActivity.kt" to "Bibliothèque",
         // Référence française d'avant l'i18n, gardée pour PauseGeneraleTest (« 19h45 ») ; alignée sur values-fr par ce test.
         "PauseGenerale.kt" to "Tout est fermé jusqu'à {…}",
         // Identifiant de geste du serveur (Modules.gestesGestion), pas un texte affiché.

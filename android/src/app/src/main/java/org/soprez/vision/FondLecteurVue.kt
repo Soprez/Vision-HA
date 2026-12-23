@@ -16,20 +16,18 @@ import android.os.SystemClock
 import android.view.View
 
 /**
- * 1.91.0 : le fond animé de l'écran Musique (réglages et couleurs : [FondLecteur]). Tout est calculé à partir de
+ * 1.91.0 : le fond animé de l'accueil (styles et couleurs : [FondLecteur]). Tout est calculé à partir de
  * l'heure : une image ne dépend que de l'instant, l'écran peut se rebâtir sans que le fond saute.
  *
  * Léger : au plus [FondLecteur.cadence] images par seconde ; aucun dessin quand la vue n'est pas visible ou que
  * l'écran est en pause ([actif]) ; une seule image, fixe, quand les animations sont réduites ([Anim.actif]). Les
- * dégradés sont fabriqués une fois par jeu de couleurs (et pendant le fondu d'une pochette à l'autre), puis déplacés.
+ * dégradés sont fabriqués une fois, puis déplacés.
  */
 class FondLecteurVue(ctx: Context, private val th: Theme, private val tele: Boolean) : View(ctx) {
-    var style = FondLecteur.style(ctx)
+    var style = FondLecteur.STYLE_DEFAUT
         set(v) { field = v; invalidate() }
-    var intensite = FondLecteur.intensite(ctx)
+    var intensite = FondLecteur.INTENSITE_DEFAUT
         set(v) { field = v; invalidate() }
-    /** Réactif au son : le niveau du son que joue cet appareil (0 à 1), lu à chaque image ; null : mouvement régulier. */
-    var niveau: (() -> Float)? = null
     /** L'écran est au premier plan (posé par l'activité en onResume / onPause). */
     var actif = true
         set(v) { field = v; if (v) invalidate() }
@@ -37,8 +35,8 @@ class FondLecteurVue(ctx: Context, private val th: Theme, private val tele: Bool
     /** Le nombre d'images dessinées (essais : cadence, image fixe sans animations). */
     @Volatile var images = 0; private set
 
-    /** Les couleurs visées (fond puis trois teintes), pour les essais. */
-    fun couleurs(): IntArray = cible.copyOf()
+    /** Les couleurs montrées (fond puis trois teintes), pour les essais. */
+    fun couleurs(): IntArray = montrees.copyOf()
 
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private val pImage = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
@@ -51,32 +49,18 @@ class FondLecteurVue(ctx: Context, private val th: Theme, private val tele: Bool
     private val profil = ProfilFond(tele, modeste(ctx), android.os.Build.VERSION.SDK_INT <= 28)
     /** Le niveau du profil (essais, journal). */
     val niveauProfil: Int get() = profil.niveau
-    /** Le son lissé d'une image à l'autre : le mouvement suit la musique sans à-coups. */
-    private var sonLisse = 0f
     private var programmee = false
     private val suivante = Runnable { invalidate() }
     private var visible = true
     private var dernier = 0L
 
-    // Couleurs : la cible (thème ou pochette) et les couleurs montrées, qui la rejoignent en fondu.
-    private var cible: IntArray = FondLecteur.couleurs(th.fond, th.halos, th.pourpre, th.sombre, null)
-    private var montrees: IntArray = cible.copyOf()
-    private var fonduDepuis = 0L
-    private var avantFondu: IntArray = cible.copyOf()
+    /** Le fond puis trois teintes, celles du thème. */
+    private val montrees: IntArray = FondLecteur.couleurs(th.fond, th.halos, th.pourpre, th.sombre)
     private var lw = 0; private var lh = 0
     private var pret = false
     private val degrades = arrayOfNulls<Shader>(4)
     private val taches = arrayOfNulls<Bitmap>(3)
     private val teintes = arrayOfNulls<android.graphics.ColorFilter>(3)
-
-    /** Les couleurs de la pochette en cours (ou null : celles du thème). Le passage se fait en fondu (1,2 s). */
-    fun pochette(c: IntArray?) {
-        val n = FondLecteur.couleurs(th.fond, th.halos, th.pourpre, th.sombre, c)
-        if (n.contentEquals(cible)) return
-        avantFondu = montrees.copyOf(); cible = n; fonduDepuis = SystemClock.uptimeMillis()
-        if (!Anim.actif(context)) { montrees = cible.copyOf(); fonduDepuis = 0L; pret = false }
-        invalidate()
-    }
 
     override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) { super.onSizeChanged(w, h, ow, oh); pret = false }
 
@@ -102,20 +86,17 @@ class FondLecteurVue(ctx: Context, private val th: Theme, private val tele: Bool
         // Une seule image fixe sans animations : un instant choisi, toujours le même. L'heure repart toutes les 6 h : un
         // Float garde ainsi une précision bien meilleure qu'une image (un saut discret, quatre fois par jour).
         val t = if (anime) ((maintenant - depart) % 21_600_000L) / 1000f else 42f
-        majCouleurs(maintenant)
+        if (!pret) preparer()
         c.drawColor(montrees[0])
         // L'écart réel avec l'image précédente, quand celle-ci en avait programmé une (pas après une pause).
         if (programmee && dernier > 0L && profil.noter(maintenant - dernier))
             Journal.i("Vision", "Fond animé : profil ${profil.niveau} (${"%.0f".format(1000f / maxOf(1f, profil.moyenneMs))} images/s mesurées), ${profil.cadence()} images/s visées")
-        val brut = if (anime) (niveau?.invoke() ?: 0f) else 0f
-        sonLisse += (brut - sonLisse) * 0.25f
-        val son = sonLisse
         when (style) {
             FondLecteur.Style.AUCUN -> {}
-            FondLecteur.Style.ONDES -> ondes(c, w, h, t, son)
-            FondLecteur.Style.PARTICULES -> particules(c, w, h, t, son)
-            FondLecteur.Style.AURORE -> aurore(c, w, h, t, son)
-            FondLecteur.Style.DEGRADE -> degrade(c, w, h, t, son)
+            FondLecteur.Style.ONDES -> ondes(c, w, h, t)
+            FondLecteur.Style.PARTICULES -> particules(c, w, h, t)
+            FondLecteur.Style.AURORE -> aurore(c, w, h, t)
+            FondLecteur.Style.DEGRADE -> degrade(c, w, h, t)
         }
         dernier = maintenant
         images++
@@ -128,14 +109,6 @@ class FondLecteurVue(ctx: Context, private val th: Theme, private val tele: Bool
             removeCallbacks(suivante)
             postDelayed(suivante, (intervalle - (SystemClock.uptimeMillis() - maintenant)).coerceAtLeast(4L))
         }
-    }
-
-    private fun majCouleurs(maintenant: Long) {
-        if (fonduDepuis == 0L) { if (!pret) preparer(); return }
-        val k = ((maintenant - fonduDepuis) / 1200f).coerceIn(0f, 1f)
-        montrees = IntArray(cible.size) { i -> FondLecteur.melange(avantFondu.getOrElse(i) { cible[i] }, cible[i], k) }
-        if (k >= 1f) fonduDepuis = 0L
-        preparer()
     }
 
     /** Les dégradés et taches lumineuses du jeu de couleurs montré (et de la taille de l'écran). */
@@ -165,16 +138,16 @@ class FondLecteurVue(ctx: Context, private val th: Theme, private val tele: Bool
         pret = true
     }
 
-    private fun alpha(base: Float, son: Float) = (FondLecteur.opacite(base, intensite, son) * 255).toInt()
+    private fun alpha(base: Float) = (FondLecteur.opacite(base, intensite) * 255).toInt()
 
     /** Ondes douces : quatre vagues superposées dans le bas de l'écran, qui ondulent lentement. */
-    private fun ondes(c: Canvas, w: Float, h: Float, t: Float, son: Float) {
+    private fun ondes(c: Canvas, w: Float, h: Float, t: Float) {
         val v = intensite.mouvement
         p.shader = null; p.style = Paint.Style.FILL
         val n = ((if (tele) 36 else 28) * profil.detail()).toInt().coerceAtLeast(12)
         for (k in 0 until 4) {
             val base = h * (0.58f + 0.1f * k)
-            val amp = h * (0.035f + 0.012f * k) * (0.7f + 0.5f * v) * (1f + 0.8f * son)
+            val amp = h * (0.035f + 0.012f * k) * (0.7f + 0.5f * v)
             chemin.reset(); chemin.moveTo(0f, h)
             for (i in 0..n) {
                 val x = w * i / n
@@ -182,24 +155,24 @@ class FondLecteurVue(ctx: Context, private val th: Theme, private val tele: Bool
                 if (i == 0) chemin.lineTo(0f, y) else chemin.lineTo(x, y)
             }
             chemin.lineTo(w, h); chemin.close()
-            p.color = montrees[1 + k % 3]; p.alpha = alpha(0.32f - 0.04f * k, son)
+            p.color = montrees[1 + k % 3]; p.alpha = alpha(0.32f - 0.04f * k)
             c.drawPath(chemin, p)
         }
     }
 
     /** Particules : des taches de lumière qui montent en dérivant, comme des bulles. */
-    private fun particules(c: Canvas, w: Float, h: Float, t: Float, son: Float) {
+    private fun particules(c: Canvas, w: Float, h: Float, t: Float) {
         val v = intensite.mouvement
         val nb = ((if (tele) 34 else 26) * profil.detail()).toInt().coerceAtLeast(10)
         val cote = minOf(w, h)
         for (i in 0 until nb) {
             fun hasard(k: Int) = FondLecteur.hasard(i, k)
-            val taille = cote * (0.018f + 0.05f * hasard(1)) * (1f + 0.5f * son)
+            val taille = cote * (0.018f + 0.05f * hasard(1))
             val vitesse = (0.012f + 0.03f * hasard(2)) * v
             val y = h + taille - ((hasard(3) + t * vitesse) % 1f) * (h + 2 * taille)
             val x = w * hasard(4) + cote * 0.04f * FondLecteur.bruit(t * 0.1f * v, i.toFloat(), i)
             val b = taches[i % 3] ?: continue
-            pImage.alpha = alpha(0.2f + 0.35f * hasard(5), son)
+            pImage.alpha = alpha(0.2f + 0.35f * hasard(5))
             rectSrc.set(0, 0, b.width, b.height)
             rectDst.set(x - taille, y - taille, x + taille, y + taille)
             c.drawBitmap(b, rectSrc, rectDst, pImage)
@@ -207,13 +180,13 @@ class FondLecteurVue(ctx: Context, private val th: Theme, private val tele: Bool
     }
 
     /** Aurore : trois rubans de lumière qui ondulent en haut de l'écran. */
-    private fun aurore(c: Canvas, w: Float, h: Float, t: Float, son: Float) {
+    private fun aurore(c: Canvas, w: Float, h: Float, t: Float) {
         val v = intensite.mouvement
         val voile = degrades[3] ?: return
         val n = ((if (tele) 30 else 24) * profil.detail()).toInt().coerceAtLeast(12)
         for (k in 0 until 3) {
             val haut = h * (0.04f + 0.12f * k)
-            val amp = h * 0.07f * (0.7f + 0.4f * v) * (1f + 0.6f * son)
+            val amp = h * 0.07f * (0.7f + 0.4f * v)
             val epais = h * 0.36f
             chemin.reset()
             for (i in 0..n) {
@@ -231,28 +204,27 @@ class FondLecteurVue(ctx: Context, private val th: Theme, private val tele: Bool
             p.shader = voile
             // Le voile blanc est teinté par la couleur du ruban (filtre de couleur multiplicatif).
             p.colorFilter = teintes[k]
-            p.alpha = alpha(0.42f - 0.08f * k, son)
+            p.alpha = alpha(0.42f - 0.08f * k)
             c.drawPath(chemin, p)
         }
         p.shader = null; p.colorFilter = null
     }
 
     /** Dégradé vivant : le fond glisse en biais, deux lueurs se promènent. */
-    private fun degrade(c: Canvas, w: Float, h: Float, t: Float, son: Float) {
+    private fun degrade(c: Canvas, w: Float, h: Float, t: Float) {
         val v = intensite.mouvement
         val fond = degrades[0] ?: return
         m.setRotate(25f + 20f * FondLecteur.bruit(0.3f, t * 0.05f * v, 3)); m.postTranslate(t * 18f * v, 0f)
         fond.setLocalMatrix(m)
-        p.shader = fond; p.alpha = alpha(0.9f, son)
+        p.shader = fond; p.alpha = alpha(0.9f)
         c.drawRect(0f, 0f, w, h, p)
         // Très léger : une seule lueur (chacune repeint tout l'écran).
         for (k in 0 until if (profil.niveau >= 2) 1 else 2) {
             val s = degrades[1 + k] ?: continue
             val x = w * (0.3f + 0.4f * k + 0.22f * FondLecteur.bruit(k.toFloat(), t * 0.07f * v, 21 + k))
             val y = h * (0.35f + 0.3f * k + 0.2f * FondLecteur.bruit(k + 0.5f, t * 0.06f * v, 31 + k))
-            val e = 1f + 0.25f * son
-            m.setScale(e, e); m.postTranslate(x, y); s.setLocalMatrix(m)
-            p.shader = s; p.alpha = alpha(0.5f, son)
+            m.setTranslate(x, y); s.setLocalMatrix(m)
+            p.shader = s; p.alpha = alpha(0.5f)
             c.drawRect(0f, 0f, w, h, p)
         }
         p.shader = null

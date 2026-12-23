@@ -130,12 +130,6 @@ dependencies {
     implementation("androidx.camera:camera-lifecycle:1.3.4")
     implementation("androidx.camera:camera-view:1.3.4")
     implementation("androidx.lifecycle:lifecycle-runtime:2.6.2")
-    // Client Sendspin natif (lecteur de Music Assistant) : WebSocket, et X25519 / ChaCha20-Poly1305 / SHA-512 de Noise
-    // et de l'appairage (Android ne les a qu'à partir des API 28 à 33).
-    implementation("com.squareup.okhttp3:okhttp:4.12.1")
-    // Sa MediaSession (télécommande, système) : même version que media3-exoplayer.
-    implementation("androidx.media3:media3-session:1.4.1")
-    implementation("org.bouncycastle:bcprov-jdk18on:1.87")
 }
 
 // Les essais sur émulateur (androidTest) : mêmes versions d'androidx que l'appli (déjà en cache),

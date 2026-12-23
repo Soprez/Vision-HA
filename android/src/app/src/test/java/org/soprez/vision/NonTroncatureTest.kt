@@ -41,11 +41,6 @@ class NonTroncatureTest {
      */
     private val exceptionsUneLigne = listOf(
         "LanceurActivity.kt" to "if (tele) { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }",
-        // Écrans Musique (décision du projet, 1.86.4 à 1.86.13) : titres, artistes et enceintes sur une ligne avec « … »,
-        // pour garder la file et la recherche lisibles à la télécommande ; le texte entier est dit en description.
-        "ChoixMusiqueActivity.kt" to "maxLines",
-        "PartyActivity.kt" to "maxLines",
-        "MiniLecteur.kt" to "maxLines",
         // Recette visuelle 1.87.0 : nom d'entité venu de Home Assistant (une ligne, « … », nom complet en description),
         // et l'heure du widget horloge, qui rapetisse pour tenir sur une ligne (jamais de « … »).
         "VueWidgetHa.kt" to "texte(t, taille, couleur, police).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END; contentDescription = t }",

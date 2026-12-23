@@ -20,6 +20,5 @@ class HoteLocalReelTest : InstrumentationTestCase() {
         val https = HoteLocal.adressesHttps(ip, 8123)
         assertEquals("adresse HTTPS : $https (noms : $noms)", 1, https.size)
         assertTrue(https[0].startsWith("https://") && !Reseau.estPrivee(https[0]))
-        assertTrue(HoteLocal.estLaNotre(HoteLocal.Annonce(ip, 8123, emptyList()), noms, https))
     }
 }

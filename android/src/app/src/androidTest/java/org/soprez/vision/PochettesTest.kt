@@ -66,12 +66,12 @@ class PochettesTest : InstrumentationTestCase() {
         cfg.id = "essai_pochettes"; cfg.secret = "s".repeat(32)
         val adresse = "http://127.0.0.1:${serveur.localPort}"
         cfg.urlInterne = adresse; cfg.urlExterne = ""; cfg.urlActive = adresse
-        Pochettes.vider(ctx); Vignettes.vider(ctx)
+        Pochettes.essaiVider(ctx)
     }
 
     override fun tearDown() {
         try { serveur.close() } catch (_: Exception) {}
-        Pochettes.vider(ctx); Vignettes.vider(ctx)
+        Pochettes.essaiVider(ctx)
         for ((n, v) in sauves) ctx.getSharedPreferences(n, 0).edit().clear().apply {
             v.forEach { (k, x) -> when (x) { is String -> putString(k, x); is Boolean -> putBoolean(k, x); is Int -> putInt(k, x); is Long -> putLong(k, x); is Float -> putFloat(k, x) } }
         }.commit()
@@ -92,40 +92,5 @@ class PochettesTest : InstrumentationTestCase() {
         assertTrue("trop lent : $duree ms", duree < 8_000)
         assertEquals("deux réponses vides puis l'image", 3, demandesPochette.get())
         assertNotNull(Pochettes.garde("media_player.tele", "titre-suivant"))
-    }
-
-    /** Banc Musique (2026-10-12) : la vignette montrée pendant son préchargement se pose quand il finit (une seule demande). */
-    fun testVignetteMontreePendantSonPrechargement() {
-        lenteurImageMs = 1_500
-        val url = "relais:dddd4444"
-        Vignettes.precharger(ctx, listOf(url), 96)
-        SystemClock.sleep(200)
-        var vue: ImageView? = null
-        instrumentation.runOnMainSync { vue = ImageView(ctx).also { Vignettes.poser(it, url, 96) } }
-        val t0 = SystemClock.elapsedRealtime()
-        var posee = false
-        while (SystemClock.elapsedRealtime() - t0 < 6_000 && !posee) {
-            SystemClock.sleep(100)
-            instrumentation.runOnMainSync { posee = vue!!.drawable != null }
-        }
-        assertTrue("vignette jamais posée alors que son préchargement a fini", posee)
-        assertEquals("une seule demande", 1, demandesImage.get())
-    }
-
-    fun testPrechargementPuisDechargement() {
-        val urls = listOf("relais:aaaa1111", "relais:bbbb2222", "relais:cccc3333")
-        Vignettes.precharger(ctx, urls, 96)
-        val t0 = SystemClock.elapsedRealtime()
-        while (SystemClock.elapsedRealtime() - t0 < 8_000 && urls.any { Vignettes.garde(it) == null }) SystemClock.sleep(100)
-        urls.forEach { assertNotNull("pas préchargée : $it", Vignettes.garde(it)) }
-        assertEquals(3, demandesImage.get())
-        assertTrue("rien sur disque", CachePochettes.taille(ctx) > 0)
-        // Déjà là : une vignette montrée ensuite ne redemande rien.
-        instrumentation.runOnMainSync { ImageView(ctx).also { Vignettes.poser(it, urls[0], 96); assertNotNull(it.drawable) } }
-        assertEquals(3, demandesImage.get())
-        // Fin de la Party : tout est déchargé, mémoire et disque.
-        Vignettes.vider(ctx); Pochettes.vider(ctx)
-        assertNull(Vignettes.garde(urls[0]))
-        assertEquals(0L, CachePochettes.taille(ctx))
     }
 }

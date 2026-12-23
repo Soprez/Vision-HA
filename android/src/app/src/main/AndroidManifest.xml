@@ -2,15 +2,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Recherche de musique à la voix : savoir si l'appareil a un service de reconnaissance (bouton micro). -->
     <queries>
         <!-- 1.94 : les applis Music Assistant d'une télé, pour les ouvrir depuis la tuile de l'accueil. -->
         <package android:name="net.asksakis.massdroidv2.tv" />
         <package android:name="io.music_assistant.companion" />
         <package android:name="io.music_assistant.client" />
-        <intent>
-            <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
-        </intent>
     </queries>
 
     <uses-permission android:name="android.permission.INTERNET" />
@@ -110,34 +106,12 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
-        <!-- 1.81.0 (point 14 bis) : le Mode Party (plein écran sur la télé, pilotage sur le téléphone d'un décideur). -->
-        <activity
-            android:name=".PartyActivity"
-            android:exported="false"
-            android:label="@string/manifeste_musique"
-            android:icon="@drawable/tuile_party"
-            android:launchMode="singleTop"
-            android:theme="@android:style/Theme.Material.NoActionBar" />
         <!-- 2.0.0 : réponse à un message (bouton proposé ou texte libre sous la notification). -->
         <receiver android:name=".MessageReponseReceiver" android:exported="false" />
         <activity
             android:name=".MessageEnvoiActivity"
             android:exported="false"
             android:label="@string/manifeste_envoyer_message"
-            android:windowSoftInputMode="adjustResize|stateHidden"
-            android:theme="@android:style/Theme.Material.NoActionBar" />
-        <!-- 1.82.0 : choisir la musique de la Party (Music Assistant). -->
-        <!-- l'auteur (16/10) : la recherche dans la moitié droite de la télé, par-dessus le lecteur (fenêtre translucide). -->
-        <activity
-            android:name=".ChoixMusiqueTeleActivity"
-            android:exported="false"
-            android:label="@string/manifeste_choisir_musique"
-            android:windowSoftInputMode="adjustResize|stateHidden"
-            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
-        <activity
-            android:name=".ChoixMusiqueActivity"
-            android:exported="false"
-            android:label="@string/manifeste_choisir_musique"
             android:windowSoftInputMode="adjustResize|stateHidden"
             android:theme="@android:style/Theme.Material.NoActionBar" />
         <activity
@@ -406,12 +380,6 @@
                 android:resource="@xml/widget_ha_systeme" />
         </receiver>
         <!-- 1.88.0 : la petite fenêtre d'un widget d'écran d'accueil (confirmer, régler une valeur, choisir dans une liste). -->
-        <activity
-            android:name=".AppairageSendspinActivity"
-            android:exported="false"
-            android:excludeFromRecents="true"
-            android:launchMode="singleTop" />
-        <!-- Client Sendspin natif : l'appairage avec Music Assistant (PIN à l'écran, ou autorisation à la télécommande). -->
         <!-- 1.90.1 : les lignes du détail d'un widget d'écran d'accueil, en liste qui défile. -->
         <service
             android:name=".WidgetHaListeService"

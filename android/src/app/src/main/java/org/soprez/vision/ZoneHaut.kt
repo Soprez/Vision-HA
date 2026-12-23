@@ -3,7 +3,6 @@ package org.soprez.vision
 
 import android.app.Activity
 import android.content.Context
-import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -23,8 +22,6 @@ import org.json.JSONArray
  * - [REMERCIEMENT] : l'œil joyeux et « Merci d'avoir installé Vision. » (six langues) ;
  * - [MESSAGE] : l'œil joyeux et un message choisi sur l'appareil ;
  * - [CLASSIQUE] (télé seulement) : l'accueil d'avant, l'heure et la date à gauche, la météo à droite.
- * - [LECTEUR] (1.93.05, l'auteur, retour 34) : le lecteur de musique (pochette, titre, lecture/pause, suivant), seulement
- *   si on l'ajoute : il ne vient jamais de lui-même sur l'accueil de la télé, et n'est mis dans aucun défaut.
  * Une liste vide : rien (ni cadre ni trou) ; le Décideur garde son invite pour revenir.
  *
  * - [PREFIXE_HA] + entité (télé, 1.91.2) : un widget Home Assistant partagé avec cet appareil (onglet Widgets HA).
@@ -42,7 +39,6 @@ object ZoneHaut {
     const val REMERCIEMENT = "remerciement"
     const val MESSAGE = "message"
     const val CLASSIQUE = "heure_meteo"
-    const val LECTEUR = "lecteur_musique"
 
     private const val PREFS = "local"
     private const val CLE = "zone_haut_widgets"
@@ -68,7 +64,7 @@ object ZoneHaut {
 
     /** Les widgets que le Décideur peut mettre dans la zone, sur cet appareil ([ha] : les widgets partagés, télé). */
     fun catalogue(tele: Boolean, ha: List<String> = emptyList()): List<String> =
-        if (tele) listOf(HORLOGE, CLASSIQUE, METEO, REMERCIEMENT, MESSAGE, LECTEUR) + ha else listOf(HORLOGE, METEO, REMERCIEMENT, MESSAGE, LECTEUR)
+        if (tele) listOf(HORLOGE, CLASSIQUE, METEO, REMERCIEMENT, MESSAGE) + ha else listOf(HORLOGE, METEO, REMERCIEMENT, MESSAGE)
 
     /** La zone d'un appareil qui n'a encore rien choisi ([ha] : les widgets partagés par Home Assistant, télé). */
     fun initial(tele: Boolean, dejaRelie: Boolean, ha: List<String> = emptyList()): List<String> = when {
@@ -160,7 +156,6 @@ object ZoneHaut {
         METEO -> R.string.zonehaut_widget_meteo
         REMERCIEMENT -> R.string.zonehaut_mode_remerciement
         MESSAGE -> R.string.zonehaut_mode_message
-        LECTEUR -> R.string.zonehaut_widget_lecteur
         else -> R.string.zonehaut_widget_classique
     })
 

@@ -147,14 +147,6 @@ object Paquets {
         abonnes.forEach { a -> try { a(pkg, !presente) } catch (_: Exception) {} }
     }
 
-    /** 1.81.0 : une tuile propre à Vision (Mode Party) apparaît ou disparaît : l'accueil se refait, sans inventaire. */
-    fun tuileInterne(cle: String, retiree: Boolean) {
-        generation++
-        oublierListes()
-        val f = { abonnes.forEach { a -> try { a(cle, retiree) } catch (_: Exception) {} } }
-        if (Looper.myLooper() == Looper.getMainLooper()) f() else main.post(f)
-    }
-
     /** Les listes d'applis gardées en mémoire. */
     fun oublierListes() {
         Usage.oublierLanceurs()

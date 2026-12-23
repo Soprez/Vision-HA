@@ -46,7 +46,7 @@ import java.net.Socket
  * recette-lot1-android-<écran>-<taille>-<police>.png (réduite à 1280 px au plus grand côté, pour le disque), et le
  * rapport recette-lot1-android-rapport-<taille>-<police>.txt. Le lanceur les rapatrie dans etude-ux/captures.
  *
- * Données d'essai longues ; un petit serveur local (127.0.0.1) joue Home Assistant (Party, messages, relevé) et refuse
+ * Données d'essai longues ; un petit serveur local (127.0.0.1) joue Home Assistant (messages, relevé) et refuse
  * toute inscription : rien ne part sur le réseau (mode avion conseillé, posé par le lanceur).
  *
  *   outils/recette-visuelle.sh -s emulator-5554            (toute la matrice)
@@ -153,46 +153,6 @@ class AntiDebordementTest : InstrumentationTestCase() {
     private val LOU = "Maximilian-Alexander von Hohenzollern"
     private val TELE = "Fernsehgerät im Wohnzimmer (Erdgeschoss)"
 
-    @Volatile private var partyGroupe = false
-
-    private fun etatParty(): JSONObject = JSONObject()
-        .put("ok", true).put("actif", true).put("ecran", "t1").put("ecran_nom", TELE).put("ici", true)
-        .put("lecteur", "media_player.salon").put("lecteur_nom", "Wohnzimmer-Lautsprecher (Sonos Era 300, Südseite)")
-        .put("ma", true).put("lecteur_ma", true).put("choisir", true).put("invites_mode", "direct")
-        .put("qr", "https://exemple.invalid/api/pc_parental/party/invite/JETON_ESSAI_0123456789abcdef")
-        .put("propositions", JSONArray().put(JSONObject().put("id", "p1").put("titre", "Ein außergewöhnlich langer Titelvorschlag eines Gastes").put("artiste", "Bartholomäus Langenscheidt").put("ts", 1)))
-        .put("maintenant", JSONObject().put("etat", "playing").put("titre", "Medley électro (Live France / 2019) — version longue remasterisée")
-            .put("artiste", "Jenifer, Un invité au nom vraiment très long").put("album", "Un album au titre interminable (édition deluxe)")
-            .put("volume", 0.4).put("duree", 221).put("position", 84).put("position_ts", System.currentTimeMillis() / 1000.0).put("pochette", "")
-            // Client Sendspin natif : un groupe (volume du groupe, détail par enceinte, la télé « · Vision » sans réglage).
-            .apply { if (partyGroupe) put("groupe", true).put("membres", JSONArray()
-                .put(JSONObject().put("id", "media_player.tele").put("nom", "$TELE · Vision").put("volume", JSONObject.NULL))
-                .put(JSONObject().put("id", "media_player.salon").put("nom", "Wohnzimmer-Lautsprecher (Sonos Era 300, Südseite)").put("volume", 0.35))
-                .put(JSONObject().put("id", "media_player.kueche").put("nom", "Küchenlautsprecher neben dem Kühlschrank").put("volume", 0.5))) })
-        .put("file", JSONArray().apply {
-            for (k in 1..6) put(JSONObject().put("id", "q$k").put("titre", "Titel Nummer $k mit einem ziemlich langen Namen").put("artiste", "Interpret $k").put("invite", k == 2))
-        })
-        .put("file_total", 146).put("similaires", false).put("fin_clin", -1)
-        .put("enchainement", JSONObject().put("flux", true).put("fondu", false).put("duree", 8).put("precharge", true))
-        .put("piloter", true).put("relire", 30).put("participer", true).put("ferme", "")
-        .put("ecrans", JSONArray().put(JSONObject().put("id", "t1").put("nom", TELE)).put(JSONObject().put("id", "t2").put("nom", "Fernseher im Elternschlafzimmer")))
-        .put("lecteurs", JSONArray()
-            .put(JSONObject().put("entity_id", "media_player.salon").put("nom", "Wohnzimmer-Lautsprecher").put("etat", "playing").put("groupe", false).put("ma", true))
-            .put(JSONObject().put("entity_id", "media_player.maison").put("nom", "Alle Lautsprecher im ganzen Haus").put("etat", "idle").put("groupe", true))
-            .put(JSONObject().put("entity_id", "media_player.cle").put("nom", "Chromecast im Arbeitszimmer").put("etat", "unavailable").put("groupe", false).put("ma", true)
-                .put("dispo", false).put("raison", "Hors ligne : allume-la ou vérifie qu'elle est branchée.")))
-        .put("aide_lecteurs", "Une enceinte ou une télé manque ? Allume-la, puis dans Music Assistant : Réglages → Fournisseurs de lecteurs.")
-
-    private fun musique(): JSONObject = JSONObject().put("ok", true)
-        .put("items", JSONArray()
-            .put(JSONObject().put("uri", "library://playlist/10").put("nom", "Die große Familien-Playlist für lange Autofahrten").put("type", "playlist"))
-            .put(JSONObject().put("uri", "library://playlist/17").put("nom", "Disney classique").put("type", "playlist")))
-        .put("resultats", JSONObject().put("track", JSONArray()
-            .put(JSONObject().put("uri", "ytmusic://track/x").put("nom", "Un titre vraiment très long pour voir comment la ligne se comporte sur un petit écran")
-                .put("type", "track").put("artiste", "Jenifer, Un invité au nom long").put("source", "YouTube Music").put("domaine", "ytmusic"))))
-        .put("plateformes", JSONArray().put(JSONObject().put("domaine", "library").put("nom", "Bibliothèque")).put(JSONObject().put("domaine", "ytmusic").put("nom", "YouTube Music")))
-        .put("conseil", "")
-
     private fun messages(): JSONObject = JSONObject().put("ok", true)
         .put("destinataires", JSONObject()
             .put("personnes", JSONArray().put(JSONObject().put("id", "person.lou").put("nom", LOU)).put(JSONObject().put("id", "person.anne").put("nom", "Anne-Charlotte de Montmorency-Laval")))
@@ -214,13 +174,10 @@ class AntiDebordementTest : InstrumentationTestCase() {
         while (lu < longueur) { val n = entree.read(buf, lu, longueur - lu); if (n < 0) break; lu += n }
         val (code, corps) = when {
             premiere.contains("/enroll") -> "403 Forbidden" to ""  // jamais d'inscription réelle
-            premiere.contains("/party/etat") -> "200 OK" to etatParty().toString()
-            premiere.contains("/party/musique") -> "200 OK" to musique().toString()
-            premiere.contains("/party/pochette") -> "404 Not Found" to ""
             // 1.88.0 : les widgets HA d'essai (l'éditeur relit la liste en s'ouvrant) ; les états : ceux du catalogue.
             premiere.contains("/widgets/entites") -> "200 OK" to CATALOGUE_WIDGETS
             premiere.contains("/messages/app") -> "200 OK" to messages().toString()
-            premiere.contains("/poll") -> "200 OK" to JSONObject().put("ok", true).put("action", "none").put("poll", 60).put("party", JSONObject().put("tuile", true)).toString()
+            premiere.contains("/poll") -> "200 OK" to JSONObject().put("ok", true).put("action", "none").put("poll", 60).toString()
             else -> "200 OK" to "{\"ok\":true}"
         }
         val octets = corps.toByteArray()
@@ -248,7 +205,7 @@ class AntiDebordementTest : InstrumentationTestCase() {
                 Thread { try { servir(s) } catch (_: Exception) {} }.start()
             }
         }.apply { isDaemon = true }.start()
-        for (n in listOf("vision", "profil", "party")) sauves[n] = HashMap(ctx.getSharedPreferences(n, 0).all)
+        for (n in listOf("vision", "profil")) sauves[n] = HashMap(ctx.getSharedPreferences(n, 0).all)
         if (android.os.Build.VERSION.SDK_INT >= 33) try { instrumentation.uiAutomation.grantRuntimePermission(ctx.packageName, "android.permission.POST_NOTIFICATIONS") } catch (_: Exception) {}
         args.getString("langue")?.takeIf { it.isNotBlank() }?.let { shell("cmd locale set-app-locales org.soprez.vision --locales $it"); SystemClock.sleep(1500) }
         val parent = Etat.parent; val verrou = Etat.verrouille; val msg = Etat.message; val prochain = Etat.prochainChangement
@@ -791,7 +748,7 @@ class AntiDebordementTest : InstrumentationTestCase() {
             if (rail != null) instrumentation.runOnMainSync {
                 for (i in 0 until rail.childCount) (rail.getChildAt(i).tag as? String)?.takeIf { it.startsWith("r_") }?.let { sections.add(it) }
             }
-            // Client Sendspin natif : la page Décideurs ouverte (interrupteur « Lecteur de musique »), sans saisir le code ;
+            // La page Décideurs ouverte, sans saisir le code ;
             // avant les autres sections (la dernière, Soutien, laisse sa boîte ouverte), puis la garde est refermée.
             if (rail != null && sections.contains("r_decideurs")) {
                 champ(a, "decideursJusqua", SystemClock.elapsedRealtime() + 300_000L)
@@ -812,9 +769,6 @@ class AntiDebordementTest : InstrumentationTestCase() {
         // Rien de lu avant (null : tout actif) : pas de champ « modules », jamais une liste vide (tout coupé).
         Modules.memoriser(ctx, if (modulesAvantSon == null) JSONObject() else JSONObject().put("modules", JSONArray(modulesAvantSon.split(',').filter { it.isNotEmpty() })))
         ecran("couleurs", Intent(ctx, CouleursActivity::class.java), defiler = true)
-        // Client Sendspin natif : l'appairage avec Music Assistant (PIN à l'écran ; autorisation à la télécommande).
-        ecran("appairage-pin", Intent(ctx, AppairageSendspinActivity::class.java).putExtra("pin", "483920"))
-        ecran("appairage-geste", Intent(ctx, AppairageSendspinActivity::class.java).putExtra("geste", true))
 
         // --- Écran de blocage : appareil fermé, puis appli fermée ; et la demande d'accès qu'il ouvre.
         Etat.verrouille = true; Etat.message = "Fermé par le planning du soir : l'écran se rallume demain à sept heures"
@@ -842,17 +796,7 @@ class AntiDebordementTest : InstrumentationTestCase() {
         ecran("deverrouillage-decideur", Intent(ctx, DeverrouillageParentActivity::class.java))
         Etat.apps = emptySet(); Etat.raisons = emptyMap()
 
-        // --- Party, choix de la musique, envoi d'un message (le faux HA local répond).
-        ecran("party", Intent(ctx, PartyActivity::class.java), attente = 2500, defiler = true)
-        partyGroupe = true
-        ecran("party-groupe", Intent(ctx, PartyActivity::class.java), attente = 2500, defiler = true)
-        ecran("party-volumes-enceintes", Intent(ctx, PartyActivity::class.java), attente = 2500, boite = { a ->
-            val m = Party.analyser(etatParty()).maintenant
-            a.javaClass.getDeclaredMethod("volumesDesEnceintes", Party.Maintenant::class.java).apply { isAccessible = true }.invoke(a, m); null
-        })
-        partyGroupe = false
-        ecran("choix-musique", Intent(ctx, ChoixMusiqueActivity::class.java).putExtra("lecteur", "media_player.salon")
-            .putExtra("lecteur_nom", "Wohnzimmer-Lautsprecher (Sonos Era 300, Südseite)").putExtra("joue", true), attente = 2500, defiler = true)
+        // --- Envoi d'un message (le faux HA local répond).
         ecran("message-envoi", Intent(ctx, MessageEnvoiActivity::class.java), attente = 2500, defiler = true)
 
         // --- 1.88.0 : widgets Home Assistant interactifs (détail et « +N », réglage, liste, bouton à confirmer), et
@@ -1049,18 +993,6 @@ class AntiDebordementTest : InstrumentationTestCase() {
     }
 
     /**
-     * Écrans Musique (décision du projet, 1.86.4 à 1.86.13, exception de NonTroncatureTest) : titres, artistes et enceintes
-     * sur une ou deux lignes avec « … » pour garder la file lisible à la télécommande ; aussi dans le mini-lecteur de
-     * l'accueil (exception « MiniLecteur.kt » de NonTroncatureTest).
-     */
-    private fun ligneMusique(tv: TextView, ecran: String): Boolean {
-        if (tv.maxLines !in 1..2) return false
-        if (!(ecran.startsWith("party") || ecran.startsWith("choix-musique") || dansMiniLecteur(tv))) return false
-        // TalkBack lit le texte entier d'un TextView ellipsé (l'ellipse n'est que visuelle) ; une description posée suffit aussi.
-        return true
-    }
-
-    /**
      * « … » admis quand le texte entier est dit en description (règle de la recette 1.87.0) : nom venu de Home
      * Assistant, ligne du détail d'un widget (« • » en tête), choix d'une liste (« ▾ » au bout).
      */
@@ -1069,13 +1001,6 @@ class AntiDebordementTest : InstrumentationTestCase() {
         val t = tv.text.toString().removePrefix("• ").removeSuffix("▾").trim()
         return d.isNotEmpty() && t.isNotEmpty() && d.contains(t)
     }
-
-    private fun dansMiniLecteur(v: View): Boolean {
-        var p: Any? = v.parent
-        while (p is View) { if (p.tag == "mini_lecteur") return true; p = p.parent }
-        return false
-    }
-
 
     private fun interactive(v: View): Boolean =
         (v.isClickable || v.isLongClickable || v is EditText || v is android.widget.CompoundButton || v is android.widget.SeekBar || v is android.widget.Spinner
@@ -1145,7 +1070,7 @@ class AntiDebordementTest : InstrumentationTestCase() {
             val l = v.layout
             if (l != null) {
                 val ellipse = (0 until l.lineCount).any { l.getEllipsisCount(it) > 0 }
-                if (ellipse && !etiquetteIcone(v) && !ligneMusique(v, ecran) && !texteEntierDit(v)) defauts += "$ou : texte ellipsé (…)"
+                if (ellipse && !etiquetteIcone(v) && !texteEntierDit(v)) defauts += "$ou : texte ellipsé (…)"
                 val visibles = minOf(l.lineCount, v.maxLines.takeIf { it > 0 } ?: Int.MAX_VALUE)
                 if (visibles < l.lineCount && !etiquetteIcone(v)) defauts += "$ou : lignes coupées (${l.lineCount} nécessaires, $visibles affichées)"
                 val utile = v.height - v.totalPaddingTop - v.totalPaddingBottom

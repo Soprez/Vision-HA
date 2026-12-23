@@ -2,7 +2,6 @@
 package org.soprez.vision
 
 import android.content.Context
-import android.media.AudioManager
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.service.dreams.DreamService
@@ -47,8 +46,6 @@ class VeilleService : DreamService() {
         cadre.addView(v, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         cadre.addView(cameras, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         VeilleWeb.attacher(cadre, v)
-        // 1.93.05 (retour 36) : par-dessus tout (page de HA comprise), le bandeau « Lecteur musique ».
-        cadre.addView(CoinsVeille(cadre.context, v).apply { tag = "coins_veille" }, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         vue = v
         setContentView(cadre)
         this.cadre = cadre
@@ -58,8 +55,6 @@ class VeilleService : DreamService() {
     override fun onDreamingStarted() {
         super.onDreamingStarted()
         if (neutre) { parGeste = true; finish(); return }
-        // 1.86.14 (retour d'essai) : la musique de cette télé joue (même pilotée d'un téléphone, Vision derrière le récepteur Cast) : pas de veille.
-        if (VeilleMusique.bloque(this)) { android.util.Log.i("VisionVeille", "Économiseur rendu : musique de la télé en cours"); parGeste = true; finish(); return }
         // Une appli joue : si elle a le droit de rester en fond (Spotify…), la veille passe dessus sans sa radio ;
         // sinon (Netflix, un jeu…) ce n'est pas le moment, on rend la main tout de suite.
         appFond = try { Local.appEnFond(this) } catch (_: Exception) { null }

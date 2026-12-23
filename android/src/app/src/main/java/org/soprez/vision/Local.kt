@@ -19,23 +19,6 @@ object Local {
     @Volatile var version = 0
         private set
 
-    /** Les radios de la veille : (libellé affiché, adresse). Noms propres des stations ; le genre, lui, se traduit. */
-    val RADIOS: List<Pair<String, String>> get() = listOf(
-        Tr.s(R.string.local_radio_fluid) to "https://ice1.somafm.com/fluid-128-mp3",
-        Tr.s(R.string.local_radio_groove_salad) to "https://ice1.somafm.com/groovesalad-128-mp3",
-        Tr.s(R.string.local_radio_lush) to "https://ice1.somafm.com/lush-128-mp3",
-        Tr.s(R.string.local_radio_beat_blender) to "https://ice1.somafm.com/beatblender-128-mp3",
-        Tr.s(R.string.local_radio_drone_zone) to "https://ice1.somafm.com/dronezone-128-mp3",
-        Tr.s(R.string.local_radio_secret_agent) to "https://ice1.somafm.com/secretagent-128-mp3",
-        "Radio Paradise Mellow" to "https://stream.radioparadise.com/mellow-128",  // i18n-exception : nom propre de station
-        "Radio Paradise" to "https://stream.radioparadise.com/mp3-128",  // i18n-exception : nom propre de station
-        "FIP" to "https://icecast.radiofrance.fr/fip-midfi.mp3",  // i18n-exception : nom propre de station
-        "FIP Jazz" to "https://icecast.radiofrance.fr/fipjazz-midfi.mp3",  // i18n-exception : nom propre de station
-        "FIP Électro" to "https://icecast.radiofrance.fr/fipelectro-midfi.mp3",  // i18n-exception : nom propre de station
-        "FIP Groove" to "https://icecast.radiofrance.fr/fipgroove-midfi.mp3",  // i18n-exception : nom propre de station
-        "FIP Pop" to "https://icecast.radiofrance.fr/fippop-midfi.mp3",  // i18n-exception : nom propre de station
-    )
-    private const val RADIO_DEFAUT = "https://ice1.somafm.com/fluid-128-mp3"
     val PLAGES_NUIT = listOf("23:00-07:00", "22:00-07:00", "00:00-06:30", "")
 
     private fun p(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -56,11 +39,6 @@ object Local {
 
     fun nuit(ctx: Context): String = p(ctx).getString("nuit", "23:00-07:00") ?: "23:00-07:00"
     fun poserNuit(ctx: Context, plage: String) { p(ctx).edit().putString("nuit", plage).apply(); toucher() }
-
-    /** L'adresse du flux joué en veille ; vide = silence. */
-    fun musique(ctx: Context): String = p(ctx).getString("musique", RADIO_DEFAUT) ?: ""
-    fun poserMusique(ctx: Context, url: String) { p(ctx).edit().putString("musique", url).apply(); toucher() }
-    fun nomRadio(url: String): String = if (url.isEmpty()) Tr.s(R.string.local_silence) else RADIOS.firstOrNull { it.second == url }?.first?.substringBefore(" ·") ?: Tr.s(R.string.local_personnalisee)
 
     /** Vrai si l'heure courante est dans la plage « HH:MM-HH:MM » (qui peut passer minuit). */
     fun dansPlage(plage: String): Boolean {
@@ -131,7 +109,7 @@ object Local {
         if (vus != null && vus.isNotEmpty()) return vus.firstOrNull { it in permis }
         // Sinon l'ancien indice : du son qui n'est pas le nôtre, et la dernière appli passée devant.
         val am = ctx.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager
-        if (!am.isMusicActive || Musique.nous) return null
+        if (!am.isMusicActive) return null
         val pk = Usage.dernierPaquet
         return if (pk.isNotEmpty() && pk != ctx.packageName && pk in permis) pk else null
     }
@@ -140,7 +118,7 @@ object Local {
     /** Vrai si une appli joue et n'a PAS le droit d'être recouverte (Netflix, un jeu…). */
     fun appAProteger(ctx: Context): Boolean {
         val am = ctx.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager
-        return am.isMusicActive && !Musique.nous && appEnFond(ctx) == null
+        return am.isMusicActive && appEnFond(ctx) == null
     }
 
     /** Télé où le système impose son propre accueil (Google TV) : Vision prend la touche Accueil à sa place. */
@@ -165,13 +143,12 @@ object Local {
     fun systemeSombre(ctx: Context): Boolean =
         (ctx.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
 
-    /** Au premier lancement seulement : on part des réglages que Home Assistant avait (thème, nuit, radio). */
+    /** Au premier lancement seulement : on part des réglages que Home Assistant avait (thème, nuit). */
     fun amorcer(ctx: Context, reglages: JSONObject?) {
         if (reglages == null || p(ctx).contains("theme")) return
         p(ctx).edit()
             .putString("theme", reglages.optString("theme", "Beige").ifEmpty { "Beige" })
             .putString("nuit", reglages.optString("nuit", "23:00-07:00"))
-            .putString("musique", reglages.optString("musique", RADIO_DEFAUT))
             .apply()
         toucher()
     }

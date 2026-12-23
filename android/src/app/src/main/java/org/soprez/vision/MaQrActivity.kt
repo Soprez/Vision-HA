@@ -2,7 +2,6 @@
 package org.soprez.vision
 
 import android.app.Activity
-import android.graphics.Bitmap
 import android.graphics.drawable.BitmapDrawable
 import android.os.Bundle
 import android.view.Gravity
@@ -23,7 +22,7 @@ class MaQrActivity : Activity() {
         val url = intent.getStringExtra("url").orEmpty()
         val th = Local.themeEffectif(this, Palette.APPLI)
         window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(th.fond))
-        val bmp = QrInvites.matrice(url)
+        val bmp = QrCode.matrice(url)
         if (bmp == null || !(url.startsWith("http://") || url.startsWith("https://"))) { Ui.toast(this, getString(R.string.ma_indisponible), genre = OeilModele.Genre.ERREUR); finish(); return }
         val dm = resources.displayMetrics
         val racine = LinearLayout(this).apply {

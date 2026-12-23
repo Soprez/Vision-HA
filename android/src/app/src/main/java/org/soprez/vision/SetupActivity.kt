@@ -18,7 +18,6 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.ScrollView
-import android.widget.Toast
 import org.json.JSONObject
 
 /**
@@ -1022,7 +1021,7 @@ class SetupActivity : Activity(), ZoneSure.Geree {
      * 15-10 (l'auteur : « Réglages de l'appareil » presque obsolète sur le téléphone et la tablette) : ses réglages sont
      * répartis — l'apparence et le fond dans Couleurs, la disposition et la zone du haut dans Disposition (menu de
      * l'accueil) ; ici, ceux de l'appareil. Couleurs et Disposition sont aussi atteignables d'ici. L'écran de veille
-     * (tablette) et la musique gardent leur page (ReglagesTvActivity, une section seule).
+     * (tablette) garde sa page (ReglagesTvActivity, une section seule).
      */
     private fun reglagesAppareil() {
         val apres = { dessiner() }
@@ -1067,10 +1066,6 @@ class SetupActivity : Activity(), ZoneSure.Geree {
             ReglagesPartages.basculerOeilAccueil(this, apres)
         }.apply { tag = "oeil_accueil" })
         racine.addView(Ui.marge(this, Ui.texte(this, getString(R.string.oeilaccueil_note), 13f, Ui.TEXTE_2), bas = 8f))
-        // La bulle ouvre l'écran de veille : sans le module « veille », elle n'a plus d'objet.
-        if (Modules.actif(this, Modules.VEILLE)) racine.addView(ligneReglage(getString(R.string.reglagestv_bulle), ReglagesPartages.nomBulle(this)) {
-            ReglagesPartages.basculerBulle(this, apres)
-        }.apply { tag = "bulle" })
         val accueilActif = Modules.actif(this, Modules.ACCUEIL)
         if (!accueilActif && AccueilDefaut.possible(this) && AccueilDefaut.estAccueil(this))
             racine.addView(ligneReglage(getString(R.string.reglagestv_encore_accueil), getString(R.string.reglagestv_rendre_accueil)) { AccueilDefaut.rendreOrigine(this) }.apply { tag = "accueil_rendre" })
@@ -1080,10 +1075,9 @@ class SetupActivity : Activity(), ZoneSure.Geree {
         }.apply { tag = "accueil_defaut" })
         // Le mode de l'appareil (Gestion, Demandeur, affichage) : montré seulement.
         racine.addView(ligneReglage(getString(R.string.modeappareil_titre), ReglagesPartages.nomModeAppareil(this), "") { }.apply { tag = "mode_appareil" })
-        // Les pages qui restent : l'écran de veille (tablette avec la veille) et la musique.
+        // La page qui reste : l'écran de veille (tablette avec la veille).
         if (!Identite.telephone(this) && Modules.actif(this, Modules.VEILLE))
             racine.addView(ligneReglage(getString(R.string.reglages_section_veille), getString(R.string.reglagestv_ouvrir)) { ReglagesTvActivity.ouvrir(this, "s_veille") }.apply { tag = "r_veille" })
-        racine.addView(ligneReglage(getString(R.string.musrech_section), getString(R.string.reglagestv_ouvrir)) { ReglagesMusique.ouvrir(this) }.apply { tag = "r_musique" })
     }
 
     /** Lot 5 : Réglages › Réservé aux {décideurs} 🔒 : l'espace gestion, derrière le code. */

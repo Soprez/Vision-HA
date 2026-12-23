@@ -100,9 +100,7 @@ class MusicAssistantTest {
 
     @Test fun les_branchements() {
         fun source(f: String) = listOf(File("src/main/java/org/soprez/vision/$f"), File("app/src/main/java/org/soprez/vision/$f")).first { it.isFile }.readText()
-        assertTrue(source("Party.kt").contains("MusicAssistant.proposer"))
         assertTrue(source("LanceurActivity.kt").contains("\"ma\" -> widgetMusicAssistant()") && source("LanceurActivity.kt").contains("MusicAssistant.noter(this, r)"))
-        assertTrue(source("VisionApp.kt").contains("MusicAssistant.suivre(this)"))
         val manifeste = listOf(File("src/main/AndroidManifest.xml"), File("app/src/main/AndroidManifest.xml")).first { it.isFile }.readText()
         assertTrue(manifeste.contains(".MaWebActivity") && manifeste.contains("io.music_assistant.companion"))
     }

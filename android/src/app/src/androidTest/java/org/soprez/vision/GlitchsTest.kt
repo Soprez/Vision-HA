@@ -15,7 +15,7 @@ import java.net.Socket
 
 /**
  * 1.82.1 — règle du projet : une mise à jour de widget ou de données ne fait JAMAIS clignoter l'écran.
- * Plusieurs relevés aux données identiques (l'accueil relit toutes les minutes, l'écran Party toutes les 5 s, les
+ * Plusieurs relevés aux données identiques (l'accueil relit toutes les minutes, les
  * widgets Home Assistant à chaque événement) : rien n'est rebâti ni remplacé. Une donnée qui change : seul le widget
  * concerné est remplacé. Un petit serveur local (dans le test) joue Home Assistant.
  *
@@ -25,7 +25,6 @@ class GlitchsTest : InstrumentationTestCase() {
     private val ctx get() = instrumentation.targetContext
     private lateinit var serveur: ServerSocket
     @Volatile private var batterie = 80
-    @Volatile private var positionTs = 1000.0
     private val sauves = HashMap<String, Map<String, *>>()
 
     private fun image(): ByteArray {
@@ -39,13 +38,6 @@ class GlitchsTest : InstrumentationTestCase() {
         .put("cameras", JSONArray().put(JSONObject().put("id", "camera.entree").put("nom", "Entrée")))
         .put("demandes", JSONArray())
 
-    private fun party(): JSONObject = JSONObject().put("ok", true).put("actif", true).put("ecran", "t1").put("ici", true)
-        .put("lecteur", "media_player.salon").put("lecteur_nom", "Salon").put("piloter", true).put("relire", 30).put("ma", true)
-        .put("maintenant", JSONObject().put("etat", "playing").put("titre", "Titre").put("artiste", "Artiste").put("duree", 200)
-            .put("position", 20).put("position_ts", positionTs))
-        .put("ecrans", JSONArray().put(JSONObject().put("id", "t1").put("nom", "Salon")))
-        .put("lecteurs", JSONArray().put(JSONObject().put("entity_id", "media_player.salon").put("nom", "Salon").put("etat", "playing").put("ma", true)))
-
     private fun servir(s: Socket): Unit = s.use {
         val entree = s.getInputStream().bufferedReader(Charsets.UTF_8)
         val premiere = entree.readLine() ?: return
@@ -56,7 +48,6 @@ class GlitchsTest : InstrumentationTestCase() {
         val (type, octets) = when {
             premiere.contains("/veille/image") -> "image/png" to image()
             premiere.contains("/api/pc_parental/veille") -> "application/json" to veille().toString().toByteArray()
-            premiere.contains("/party/etat") -> "application/json" to party().toString().toByteArray()
             else -> "application/json" to "{}".toByteArray()
         }
         s.getOutputStream().apply {
@@ -172,25 +163,5 @@ class GlitchsTest : InstrumentationTestCase() {
         instrumentation.runOnMainSync { FluxWidgets.etats["sensor.exemple"] = WidgetsHa.EtatEntite("22.5"); v!!.maj() }
         assertTrue(enfant() != e0)
         FluxWidgets.etats.remove("sensor.exemple")
-    }
-
-    fun testPartySansClignotement() {
-        val a: Activity = instrumentation.startActivitySync(Intent(ctx, PartyActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
-        val fin = SystemClock.elapsedRealtime() + 8000
-        while (SystemClock.elapsedRealtime() < fin && champ(a, "etat") == null) SystemClock.sleep(100)
-        SystemClock.sleep(800)
-        val i0 = identites(a)
-        // Cinq relectures (25 s de Party) : seule la position du morceau avance → pas de reconstruction.
-        repeat(5) {
-            positionTs += 5.0
-            appeler(a, "charger")
-            val f = SystemClock.elapsedRealtime() + 4000
-            while (SystemClock.elapsedRealtime() < f && champ(a, "chargement") == true) SystemClock.sleep(50)
-            SystemClock.sleep(200)
-        }
-        val n = remplacees(i0, identites(a))
-        android.util.Log.i("GlitchsTest", "Party : $n vues recréées en 5 relectures identiques")
-        assertEquals("écran Party rebâti sans changement (clignotement)", 0, n)
-        a.finish()
     }
 }

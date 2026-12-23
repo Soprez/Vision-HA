@@ -18,7 +18,6 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import java.text.SimpleDateFormat
 import java.util.Date
-import java.util.Locale
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -795,9 +794,7 @@ class VueWidgetHa(
         touche("precedent", context.getString(R.string.vuewidget_precedent), false, WidgetsHa.serviceLecteur(e, "precedent"))
         touche(if (l.enLecture) "pause" else "lecture", if (l.enLecture) context.getString(R.string.vuewidget_pause) else context.getString(R.string.vuewidget_lecture), true, WidgetsHa.serviceLecteur(e, "lecture"))
         touche("suivant", context.getString(R.string.vuewidget_suivant), false, WidgetsHa.serviceLecteur(e, "suivant"))
-        // 1.88.0 (l'auteur : « l'appli ne gère pas le volume ») : jamais de volume pour un lecteur « · Vision » (la télé le règle).
-        val lecteurVision = !Party.volumeReglable((e.attributs["friendly_name"] as? String) ?: e.nom) || !Party.volumeReglable(e.nom)
-        if (!petit() && agirAvec != null && "volume_set" in e.actions && !lecteurVision) {
+        if (!petit() && agirAvec != null && "volume_set" in e.actions) {
             touches.addView(View(context), LinearLayout.LayoutParams(0, 1, 1f))
             WidgetsHa.volumeApres(e, l.volume, -1)?.let { v -> touche("moins", context.getString(R.string.vuewidget_baisser_volume), false, "volume_set", org.json.JSONObject().put("volume_level", v)) }
             l.volume?.let { touches.addView(texte(context.getString(R.string.vuewidget_pourcent, Math.round(it * 100)), 12f, theme.encre2).apply { setPadding(0, 0, dp(8f).toInt(), 0) }) }

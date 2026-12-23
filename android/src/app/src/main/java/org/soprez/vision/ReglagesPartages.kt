@@ -4,8 +4,6 @@ package org.soprez.vision
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
-import android.provider.Settings
 
 /**
  * 15-10 (l'auteur : « Réglages de l'appareil » est presque obsolète) : les réglages de cette page rejoignent les menus de
@@ -227,14 +225,6 @@ object ReglagesPartages {
 
     fun basculerOeilAccueil(a: Activity, apres: () -> Unit) {
         OeilAccueil.activer(a, !OeilAccueil.actif(a)); apres()
-    }
-
-    fun nomBulle(ctx: Context): String = if (!Bulle.activee(ctx)) ctx.getString(R.string.reglagestv_rangee)
-        else if (Bulle.permise(ctx)) ctx.getString(R.string.reglagestv_active) else ctx.getString(R.string.reglagestv_permission)
-
-    fun basculerBulle(a: Activity, apres: () -> Unit) {
-        if (!Bulle.permise(a)) { try { a.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + a.packageName))) } catch (_: Exception) {} }
-        else { Bulle.poser(a, !Bulle.activee(a)); apres() }
     }
 
     /** Les applications montrées sur l'accueil (cochées) ; [grille] : une appli remise est posée dans la grille. */

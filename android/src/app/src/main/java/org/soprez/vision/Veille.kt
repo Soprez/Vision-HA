@@ -52,10 +52,6 @@ object Veille {
     /** Montre l'écran de veille sans interrompre l'appli ouverte quand c'est possible. */
     fun ouvrir(ctx: Context, demande: Boolean = false, premierAppui: Boolean = false) {
         if (couche != null) return
-        // 1.86.14 (retour d'essai) : le lecteur Music Assistant de cette télé joue : pas de veille automatique (seule une demande explicite passe).
-        if (!demande && VeilleMusique.bloque(ctx)) return
-        // 1.86.2 (retour d'essai) : pendant la Party, aucune veille (ni la nôtre, ni sur inactivité).
-        if (PartyActivity.affichee) return
         // Module « veille » coupé dans Home Assistant : l'écran de veille de Vision ne vient plus, d'où qu'on l'appelle.
         if (!Modules.actif(ctx, Modules.VEILLE)) return
         if (!permise(ctx)) { ctx.startActivity(Intent(ctx, VeilleActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return }
@@ -92,8 +88,6 @@ object Veille {
         cadre.addView(v, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         cadre.addView(cameras, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         VeilleWeb.attacher(cadre, v)
-        // 1.93.05 (retour 36) : par-dessus tout (page de HA comprise), le bandeau « Lecteur musique ».
-        cadre.addView(CoinsVeille(cadre.context, v).apply { tag = "coins_veille" }, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         val type = if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE
         val lp = WindowManager.LayoutParams(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT, type,
             WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or WindowManager.LayoutParams.FLAG_FULLSCREEN or WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED,
@@ -104,13 +98,11 @@ object Veille {
         try {
             wm.addView(cadre, lp)
             couche = cadre; vue = v; params = lp; reposes = 0; ouvertA = SystemClock.uptimeMillis(); premierAppuiFerme = premierAppui
-            ToucheMedia.maintenir(app)  // 1.93.05 (retour 37)
             MessagesRiches.poserHote(app, cadre)
             appFond = try { Local.appEnFond(app) } catch (_: Exception) { null }
             // Un flux démarre pendant la veille : s'il a le droit de rester en fond, la veille reste devant et il joue derrière ;
             // sinon (Netflix lancé d'un téléphone…) elle lui laisse l'écran.
             guetteur = Flux.Guetteur(app, { pk -> appFond = pk; vue?.sonChange() }, { fermer() }).also { it.demarrer(appFond) }
-            Bulle.retirer()
             // L'écran de veille du système ou l'extinction de l'écran ferment la couche.
             val r = object : android.content.BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) { fermer() } }
             recepteur = r
@@ -154,7 +146,6 @@ object Veille {
     fun fermer(parUtilisateur: Boolean = false) {
         val c = couche ?: return
         couche = null
-        ToucheMedia.maintenir(c.context)
         fermeeA = System.currentTimeMillis()
         val pk = appFond; appFond = null
         if (parUtilisateur && pk != null) main.postDelayed({ appCtx?.let { RetourActivity.proposer(it, pk) } }, 150)

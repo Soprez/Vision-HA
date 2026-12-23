@@ -175,7 +175,6 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
         // 1.93.06 : « Modifier l'accueil » des réglages, l'accueil n'étant pas encore ouvert.
         if (tele && intent?.getBooleanExtra(EXTRA_MODIFIER, false) == true) entrerModification(null)
         Paquets.abonner(surPaquet)
-        Bulle.verifier(this)
         // APP-03 : l'accueil ne contacte plus le serveur trouvé ; « Relier » (bandeau) mène à la question « Se relier à … ? ».
     }
 
@@ -295,7 +294,6 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
         // veille de l'écran Android tant qu'il est devant ; sinon, comme avant (rien d'imposé).
         if (EcranAppareil.garderAllume(this)) window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         else window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        ToucheMedia.maintenir(this)  // 1.93.05 (retour 37) : touches média vers la musique de cet appareil
         rafraichirMaintenant = { main.post { if (!isFinishing) demarrerDonnees() } }
         // 1.83.1 : un seul minuteur (avant : un de plus à chaque retour sur l'accueil).
         main.removeCallbacks(tic)
@@ -343,13 +341,13 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
         try {
             if (isFinishing || !hasWindowFocus()) return
             val am = getSystemService(AUDIO_SERVICE) as android.media.AudioManager
-            if (!am.isMusicActive || Musique.nous || Veille.ouverte || pkg in Local.fond(this)) return
+            if (!am.isMusicActive || Veille.ouverte || pkg in Local.fond(this)) return
             for (code in intArrayOf(KeyEvent.KEYCODE_MEDIA_PAUSE, KeyEvent.KEYCODE_MEDIA_STOP)) {
                 am.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, code)); am.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, code))
             }
             main.postDelayed({
                 try {
-                    if (!isFinishing && hasWindowFocus() && am.isMusicActive && !Musique.nous && !Veille.ouverte)
+                    if (!isFinishing && hasWindowFocus() && am.isMusicActive && !Veille.ouverte)
                         (getSystemService(ACTIVITY_SERVICE) as android.app.ActivityManager).killBackgroundProcesses(pkg)
                 } catch (_: Exception) {}
             }, 1500)
@@ -379,7 +377,6 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
     override fun onPause() {
         super.onPause()
         auPremierPlan = false; devant = false
-        ToucheMedia.maintenir(this)
         rafraichirMaintenant = null
         main.removeCallbacks(tic)
         main.removeCallbacks(veilleAuto)
@@ -396,7 +393,7 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
      */
     private val veilleAuto = Runnable {
         val proteger = try { Local.appAProteger(this) } catch (_: Exception) { false }
-        if (tele && !isFinishing && auPremierPlan && hasWindowFocus() && !Veille.ouverte && !proteger && !VeilleMusique.bloque(this)) {
+        if (tele && !isFinishing && auPremierPlan && hasWindowFocus() && !Veille.ouverte && !proteger) {
             val repli = Local.delaiVeille(this) <= 0
             startActivity(Intent(this, VeilleActivity::class.java).putExtra(VeilleActivity.PREMIER_APPUI, repli))
         }
@@ -826,8 +823,6 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
             }
         }
         if (keyCode == KeyEvent.KEYCODE_BACK) { dossierOuvert?.dismiss(); cacherPanneau(); return true }
-        // 1.93.05 (l'auteur, retour 37) : les touches média pilotent la musique de Music Assistant qui joue sur cet appareil.
-        if (event != null && ToucheMedia.touche(this, event)) return true
         return super.onKeyDown(keyCode, event)
     }
 
@@ -1045,17 +1040,8 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
             col
         }
         ZoneHaut.REMERCIEMENT, ZoneHaut.MESSAGE -> ZoneHaut.vueRemerciement(this, code, theme, tailleTexte, coteOeil)
-        // 1.93.05 (l'auteur, retour 34) : le widget « Lecteur musique » (pochette, titre, lecture/pause, suivant) ; visible même
-        // quand rien ne joue (« Rien ne joue »), puisqu'on l'a ajouté. Dans une zone de côté, il prend la largeur de la zone.
-        ZoneHaut.LECTEUR -> MiniLecteur(this, theme, tele, fondPochetteAccueil, souple = souple, toujours = true).apply {
-            tag = "mini_lecteur"
-            if (souple) layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-        }
         else -> if (tele && ZoneHaut.estHa(code)) widgetHaZone(code) else null
     }
-
-    /** La pochette floutée en fond de l'accueil (option de Musique), que suit le widget « Lecteur musique ». */
-    private var fondPochetteAccueil: ImageView? = null
 
     /** Un widget dans une zone de la colonne de la télé (gauche, droite, rangée du haut ou du bas). */
     private fun widgetZoneTele(z: String, code: String, tailleTexte: Float, coteOeil: Int, lierDate: Boolean,
@@ -1288,15 +1274,6 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
         colonne.addView(entete)
         // 1.90.5 (retour d'essai) : la zone du haut (ZoneHaut) — l'heure et la météo, ou le remerciement avec l'œil joyeux.
         appliquerZoneHaut(entete, blocHeure, droite, tv(52f), px(tv(132f)))
-        // 1.86.5 (retour d'essai) : le mini-lecteur quand de la musique joue (et, en option, la pochette floutée en fond).
-        val fondPochette = ImageView(this).apply {
-            scaleType = ImageView.ScaleType.CENTER_CROP; alpha = 0.32f; visibility = View.GONE
-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        }
-        racine.addView(fondPochette, 1, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        // 1.93.05 (l'auteur, retour 34) : plus de mini-lecteur posé d'office en haut de l'accueil de la télé ; c'est le widget
-        // « Lecteur musique » de la zone du haut, seulement si on l'a ajouté (la pochette floutée le suit).
-        colonne.findViewWithTag<MiniLecteur>("mini_lecteur")?.fond = fondPochette
         // Les messages de Home Assistant pas encore lus : on les rouvre d'ici.
         // 1.91.0 : les messages en rangée bord à bord, comme les applications (plusieurs messages ne sont jamais coupés).
         val messages = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, px(14f), 0, px(6f)); clipToPadding = false; clipChildren = false }
@@ -1499,11 +1476,8 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
                 choix.add(getString(R.string.lanceur_vider_cache) to { ActionsAppli.viderCache(this, c.pkg, nom) })
                 if (ActionsAppli.proprietaire(this)) choix.add(getString(R.string.lanceur_effacer_donnees) to { ActionsAppli.effacerDonnees(this, c.pkg, nom) })
             }
-            // 1.81.0 : la tuile Mode Party n'est pas une appli installée (ni infos ni désinstallation).
-            if (c.pkg != Party.CLE) {
-                choix.add(getString(R.string.lanceur_infos_appli) to { ActionsAppli.infosProtegees(this, c.pkg) })
-                choix.add(getString(R.string.lanceur_desinstaller) to { Paquets.desinstaller(this, c.pkg) })
-            }
+            choix.add(getString(R.string.lanceur_infos_appli) to { ActionsAppli.infosProtegees(this, c.pkg) })
+            choix.add(getString(R.string.lanceur_desinstaller) to { Paquets.desinstaller(this, c.pkg) })
         } else {
             choix.add(getString(R.string.lanceur_renommer_dossier) to { renommer(c.dossier!!) })
             choix.add(getString(R.string.lanceur_defaire_dossier) to { dissoudre(c.cle); construire() })
@@ -1620,18 +1594,6 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
         // Zone posée sous la grille (mode Grille) : la grille ne garde que ses lignes occupées, la zone suit les icônes
         // (maquette validée en essai le 14 octobre) ; une ligne libre revient pendant un glisser, pour y déposer.
         grilleCourte = !pages && enteteZone != null && zoneDessous
-        // 1.86.5 (retour d'essai) : le mini-lecteur quand de la musique joue (et, en option, la pochette floutée en fond).
-        val fondPochette = ImageView(this).apply {
-            scaleType = ImageView.ScaleType.CENTER_CROP; alpha = 0.32f; visibility = View.GONE
-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        }
-        racine.addView(fondPochette, 1, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        // 1.93.05 (retour 34) : le widget « Lecteur musique » dans la zone du haut remplace le mini-lecteur (pas de doublon).
-        // (La zone peut être posée sous la grille, plus bas : on regarde la liste, pas les vues déjà posées.)
-        if (ZoneHaut.LECTEUR in ZoneHaut.widgets(this)) { fondPochetteAccueil = fondPochette; tete.findViewWithTag<MiniLecteur>("mini_lecteur")?.fond = fondPochette }
-        else tete.addView(MiniLecteur(this, theme, false, fondPochette).apply { tag = "mini_lecteur" },
-            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = px(10f) })
-
         // La grille, comme Android : tout est posé où on l'a mis. Une longue grille qui défile, ou des pages.
         // 1.90.1 : la largeur de la grille est celle qui lui revient (toute la colonne en portrait, la partie droite en
         // paysage), sans les barres du système. Toujours 4 colonnes : les places enregistrées restent valables.
@@ -2173,10 +2135,8 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
                 ligne(R.drawable.ic_systeme, getString(R.string.lanceur_vider_cache)) { ActionsAppli.viderCache(this, c.pkg, nom) }
                 if (ActionsAppli.proprietaire(this)) ligne(R.drawable.ic_alerte, getString(R.string.lanceur_effacer_donnees), danger = true) { ActionsAppli.effacerDonnees(this, c.pkg, nom) }
             }
-            if (c.pkg != Party.CLE) {
-                ligne(R.drawable.ic_infos, getString(R.string.lanceur_infos_appli)) { ActionsAppli.infosProtegees(this, c.pkg) }
-                ligne(R.drawable.ic_desinstaller, getString(R.string.lanceur_desinstaller), danger = true) { Paquets.desinstaller(this, c.pkg) }
-            }
+            ligne(R.drawable.ic_infos, getString(R.string.lanceur_infos_appli)) { ActionsAppli.infosProtegees(this, c.pkg) }
+            ligne(R.drawable.ic_desinstaller, getString(R.string.lanceur_desinstaller), danger = true) { Paquets.desinstaller(this, c.pkg) }
         } else {
             ligne(R.drawable.ic_crayon, getString(R.string.tableauediteur_renommer)) { renommer(c.dossier!!) }
             ligne(R.drawable.ic_retirer, getString(R.string.lanceur_defaire_dossier)) { Accueil.defaireSurGrille(this, c.cle); construire() }
@@ -4012,12 +3972,6 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
         val dessous = DispositionAccueil.positionZone(this) == DispositionAccueil.ZONE_DESSOUS
         val entete = if (ZoneHaut.widgets(this).isNotEmpty()) enteteTelephone(profil, paysage = false) else null
         if (entete != null && !dessous) colonne.addView(entete)
-        val fondPochette = ImageView(this).apply { scaleType = ImageView.ScaleType.CENTER_CROP; alpha = 0.32f; visibility = View.GONE; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }
-        racine.addView(fondPochette, 1, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        if (ZoneHaut.LECTEUR in ZoneHaut.widgets(this)) colonne.findViewWithTag<MiniLecteur>("mini_lecteur")?.fond = fondPochette
-        else colonne.addView(MiniLecteur(this, theme, false, fondPochette).apply { tag = "mini_lecteur" },
-            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = px(8f) })
-
         // Toutes les applis autorisées (celles de l'accueil : sans les applis masquées).
         val masquees = Accueil.masquees(this)
         val infos = Accueil.applicationsInstallees(this).associateBy { it.activityInfo.packageName }
@@ -4164,10 +4118,6 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
         demandes.addView(pastille(theme.pourpre), LinearLayout.LayoutParams(px(8f), px(8f)).apply { rightMargin = px(10f) })
         demandes.addView(texte("", tv(20f), theme.encre, Polices.demiGras(this)).apply { tag = "demandes_texte" })
         col.addView(demandes, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = px(8f) })
-        val fondPochette = ImageView(this).apply { scaleType = ImageView.ScaleType.CENTER_CROP; alpha = 0.32f; visibility = View.GONE; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }
-        racine.addView(fondPochette, 1, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        // 1.93.05 (l'auteur, retour 34) : plus de mini-lecteur posé d'office ; le widget « Lecteur musique », s'il est dans une zone.
-        fondPochetteAccueil = fondPochette
         val messages = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, px(6f), 0, px(4f)); clipChildren = false; clipToPadding = false }
         rangeeMessages = messages
         col.addView(messages)
@@ -4576,11 +4526,11 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
     private fun estHorloge(code: String): Boolean = code == ZoneHaut.HORLOGE ||
         (DispositionAccueil.estWidgetVision(code) && DispositionAccueil.codeWidgetVision(code).let { it == "horloge" || it == ZoneHaut.HORLOGE })
 
-    /** Une largeur de deux colonnes par défaut pour l'horloge, le lecteur, les messages et les grands widgets. */
+    /** Une largeur de deux colonnes par défaut pour les messages et les grands widgets. */
     private fun widgetLarge(code: String): Boolean = when {
         // 1.106.0 (l'auteur : « les horloges prennent trop de largeur ») : une horloge tient dans une colonne.
         estHorloge(code) -> false
-        code == ZoneHaut.LECTEUR || code == ZoneHaut.REMERCIEMENT || code == ZoneHaut.MESSAGE -> true
+        code == ZoneHaut.REMERCIEMENT || code == ZoneHaut.MESSAGE -> true
         DispositionAccueil.estWidgetVision(code) -> (Accueil.widget(DispositionAccueil.codeWidgetVision(code))?.w ?: 2) >= 3
         ZoneHaut.estHa(code) -> (WidgetsHaStock.reglage(this, "zone-" + ZoneHaut.entiteHa(code))?.w ?: 2) >= 3
         else -> false

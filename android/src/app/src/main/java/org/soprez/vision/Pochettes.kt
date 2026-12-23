@@ -14,24 +14,22 @@ import org.json.JSONObject
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * 1.81.0 (point 14 bis) : les pochettes des lecteurs (widget Lecteur, écran Party), lues par Vision dans Home
+ * 1.81.0 (point 14 bis) : les pochettes des lecteurs (widget d'un lecteur de Home Assistant), lues par Vision dans Home
  * Assistant (/api/pc_parental/party/pochette) avec l'identifiant de l'appareil : jamais l'adresse de l'image ni
  * son jeton. Une empreinte (`pochette`, dans les attributs) dit quand le morceau change ; on garde les dernières.
  *
- * 1.90.2 (essai de l'auteur, Party sur la télé du bureau : « carré gris après Suivant, la pochette arrive une minute
+ * 1.90.2 (essai de l'auteur : « carré gris après Suivant, la pochette arrive une minute
  * après ») : juste après un changement de titre, Home Assistant n'a parfois pas encore l'image (réponse vide ou
  * délai). Avant, cette absence était retenue pour de bon ; maintenant on réessaie vite ([ATTENTES_MS]) et l'image se
- * pose d'elle-même. Pendant l'attente, une image d'attente (la vignette du titre, déjà chargée avec la file) remplace
- * le carré gris. Les pochettes sont aussi gardées sur disque ([CachePochettes]), vidées avec [vider].
+ * pose d'elle-même. Les pochettes sont aussi gardées sur disque ([CachePochettes]).
  *
  * 1.93.06 (retour d'essai) :
- * - **la pochette reste jusqu'à l'arrivée de la suivante** : jamais de case vide entre deux titres. En attendant, l'image
- *   d'attente (le titre suivant, préchargé en grand) ou, à défaut, la dernière pochette montrée pour ce lecteur ;
+ * - **la pochette reste jusqu'à l'arrivée de la suivante** : jamais de case vide entre deux titres. En attendant, la
+ *   dernière pochette montrée pour ce lecteur ;
  * - **fondu de 200 ms, ease-out** (courbe d'entrée de Vision) de l'ancienne vers la nouvelle ; immédiat si les
  *   animations sont supprimées ;
- * - **un vrai cache** : en mémoire, borné en octets (et plus en nombre d'images), libéré à la fermeture du dernier écran
- *   Musique ([liberer]) ; sur disque, gardé d'un écran et d'un lancement à l'autre (borné, les plus anciennes partent
- *   d'abord), vidé seulement à la fin de la Party ([vider]).
+ * - **un vrai cache** : en mémoire, borné en octets (et plus en nombre d'images) ; sur disque, gardé d'un
+ *   lancement à l'autre (borné, les plus anciennes partent d'abord).
  */
 object Pochettes {
     private val main by lazy { Handler(Looper.getMainLooper()) }
@@ -55,32 +53,18 @@ object Pochettes {
 
     fun garde(entite: String, empreinte: String): Bitmap? = cache.get("$entite|$empreinte")
 
-    /** 1.93.05 (retour 36, bandeau de la veille) : la pochette tout de suite, gardée ou chargée — hors du fil principal. */
-    fun lire(ctx: Context, entite: String, empreinte: String): Bitmap? =
-        if (empreinte.isEmpty()) null else garde(entite, empreinte) ?: charger(ctx.applicationContext, entite, "$entite|$empreinte")
-
     /** Pure : le délai avant le n-ième nouvel essai (n à partir de 1), ou null s'il n'y en a plus. */
     fun attente(n: Int): Long? = ATTENTES_MS.getOrNull(n - 1)
 
-    /**
-     * Pose la pochette dans l'image (tout de suite si elle est gardée, sinon dès qu'elle arrive) ; vide sans empreinte.
-     * [attente] : l'image montrée en attendant (sinon le fond de la case).
-     */
-    /** Pur : l'image à montrer en attendant. [garderAncienne] faux : jamais celle du titre d'avant (lecteur TV, 1.93.06). */
-    fun enAttendant(attente: Bitmap?, derniere: Bitmap?, garderAncienne: Boolean): Bitmap? = attente ?: derniere.takeIf { garderAncienne }
-
-    fun poser(ctx: Context, vue: ImageView, entite: String, empreinte: String, attente: Bitmap? = null, garderAncienne: Boolean = true) {
+    /** Pose la pochette dans l'image (tout de suite si elle est gardée, sinon dès qu'elle arrive) ; vide sans empreinte. */
+    fun poser(ctx: Context, vue: ImageView, entite: String, empreinte: String) {
         val cle = "$entite|$empreinte"
         if (vue.tag == cle && vue.drawable != null && garde(entite, empreinte) != null) return  // déjà posée
         vue.tag = cle
-        // 1.93.06 (TCL, 19/10) : lecteur en pause ou au repos, HA n'envoie pas d'empreinte ; la vignette du titre (si on l'a)
-        // plutôt qu'une case vide.
-        if (empreinte.isEmpty()) { if (attente != null) vue.setImageBitmap(attente) else vue.setImageDrawable(null); return }
+        if (empreinte.isEmpty()) { vue.setImageDrawable(null); return }
         garde(entite, empreinte)?.let { montrer(vue, entite, it); return }
-        // En attendant : le titre suivant préchargé, sinon la pochette d'avant (jamais une case vide).
-        val enAttente = enAttendant(attente, derniere[entite], garderAncienne)
-        if (enAttente != null) { if ((vue.drawable as? BitmapDrawable)?.bitmap !== enAttente) vue.setImageBitmap(enAttente) }
-        else if (!garderAncienne) vue.setImageDrawable(null)  // la case du thème, pas l'image d'un autre titre
+        // En attendant : la pochette d'avant (jamais une case vide).
+        derniere[entite]?.let { if ((vue.drawable as? BitmapDrawable)?.bitmap !== it) vue.setImageBitmap(it) }
         val e = essais[cle]
         if (e != null && System.currentTimeMillis() < e.second) return  // un nouvel essai est déjà prévu
         if (!enCours.add(cle)) return
@@ -99,7 +83,7 @@ object Pochettes {
             Journal.i("VisionPochette", "pochette de $entite pas encore là (essai $n${if (attente(n) == null) ", abandon jusqu'au titre suivant" else ""})")
             val delai = attente(n) ?: return@Thread
             essais[cle] = n to (System.currentTimeMillis() + delai)
-            main.postDelayed({ if (vue.tag == cle) poser(app, vue, entite, empreinte, attente, garderAncienne) }, delai)
+            main.postDelayed({ if (vue.tag == cle) poser(app, vue, entite, empreinte) }, delai)
         }.also { it.isDaemon = true }.start()
     }
 
@@ -140,32 +124,9 @@ object Pochettes {
 
     private fun decoder(o: ByteArray): Bitmap? = try { BitmapFactory.decodeByteArray(o, 0, o.size) } catch (_: Exception) { null }
 
-    /**
-     * Campagne Musique (15-10) : les écrans Musique ouverts (lecteur, choix de la musique). Un écran fermé n'est
-     * détruit qu'après l'ouverture du suivant (souvent 0,3 à 0,5 s plus tard) : sa fermeture vidait alors les pochettes
-     * que le nouvel écran venait de charger (fond animé resté aux couleurs du thème, vignettes jamais posées). On ne
-     * décharge donc qu'à la fermeture du dernier écran Musique.
-     */
-    private val ecrans = java.util.concurrent.atomic.AtomicInteger()
-
-    fun ecranOuvert() { ecrans.incrementAndGet() }
-
-    /** Un écran Musique détruit : vrai s'il se ferme pour de bon et qu'aucun autre n'est ouvert (on peut décharger). */
-    fun ecranFerme(fin: Boolean): Boolean = ecrans.updateAndGet { maxOf(0, it - 1) } == 0 && fin
-
     /** Essais : une pochette gardée en mémoire, comme si elle venait d'arriver. */
     internal fun essaiGarder(entite: String, empreinte: String, b: Bitmap) { cache.put("$entite|$empreinte", b) }
 
-    /** Fermeture du dernier écran Musique : la mémoire est rendue ; le disque reste (réouverture sans rechargement). */
-    fun liberer() {
-        cache.evictAll()
-        derniere.clear()
-    }
-
-    /** Fin de la Party : tout est déchargé, mémoire et disque. */
-    fun vider(ctx: Context) {
-        liberer()
-        essais.clear()
-        CachePochettes.vider(ctx)
-    }
+    /** Essais : repartir de rien, mémoire et disque. */
+    internal fun essaiVider(ctx: Context) { cache.evictAll(); derniere.clear(); essais.clear(); CachePochettes.essaiVider(ctx) }
 }

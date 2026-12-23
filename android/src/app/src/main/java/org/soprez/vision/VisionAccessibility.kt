@@ -142,8 +142,6 @@ class VisionAccessibility : AccessibilityService() {
         if (pkg != "com.android.systemui" && !pkg.contains("inputmethod") && !pkg.contains("keyboard")) {
             if (pkg != Usage.dernierPaquet && Usage.dernierPaquet.isNotEmpty() && Usage.dernierPaquet != packageName) Usage.paquetQuitte = Usage.dernierPaquet
             Usage.dernierPaquet = pkg
-            // 1.93.06 (point 6a) : une entrée de la télé (HDMI, TV en direct) au premier plan met la musique en pause.
-            FocusMusique.premierPlan(this, pkg, e.className?.toString() ?: "")
         }
         // L'accueil du système vient de passer devant (démarrage, sortie d'une appli) : Vision prend sa place.
         if (pkg != packageName && pkg.contains("launcher") && (e.className?.toString() ?: "").contains("home", ignoreCase = true)

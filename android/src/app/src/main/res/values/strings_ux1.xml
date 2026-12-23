@@ -27,6 +27,4 @@
     <string name="a11y_retirer_case">Remove %1$s</string>
     <string name="a11y_qr_deverrouillage">Unlock QR code, to scan with the device</string>
     <string name="couleurs_contraste_faible">Low contrast (%1$s:1): text will be hard to read. Aim for at least 4.5:1, for example a lighter text on a dark background.</string>
-    <!-- 1.87.1 : Musique, lancement d'une playlist sur la télé -->
-    <string name="party_lancement_playlist">“%1$s”: starting…</string>
 </resources>

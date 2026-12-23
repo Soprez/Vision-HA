@@ -190,13 +190,6 @@ object Accueil {
             val i = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setPackage(ctx.packageName)
             pm.queryIntentActivities(i, 0).firstOrNull { it.activityInfo.name.endsWith("SetupActivity") }?.let { vues[ctx.packageName] = it }
         }
-        // 1.81.0 (point 14 bis) : le Mode Party, une « appli » de l'accueil quand Home Assistant la propose ici.
-        if (Party.tuile(ctx)) vues[Party.CLE] = ResolveInfo().apply {
-            activityInfo = android.content.pm.ActivityInfo().apply {
-                packageName = Party.CLE; name = PartyActivity::class.java.name; nonLocalizedLabel = Party.NOM; applicationInfo = ctx.applicationInfo
-            }
-            nonLocalizedLabel = Party.NOM
-        }
         return vues.values.sortedBy { it.loadLabel(pm).toString().lowercase(Locale.FRANCE) }
     }
 
@@ -232,30 +225,14 @@ object Accueil {
 
     fun lancer(ctx: Context, pkg: String) {
         dernierLance = pkg
-        if (pkg == Party.CLE) { Party.ouvrir(ctx); return }
         if (pkg == ctx.packageName) { try { ctx.startActivity(Intent(ctx, SetupActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}; return }
         val pm = ctx.packageManager
         val i = pm.getLeanbackLaunchIntentForPackage(pkg) ?: pm.getLaunchIntentForPackage(pkg) ?: return
         try { ctx.startActivity(i) } catch (_: Exception) {}
     }
 
-    fun etiquette(ctx: Context, pkg: String): String = if (pkg == Party.CLE) Party.NOM else try { ctx.packageManager.getApplicationLabel(ctx.packageManager.getApplicationInfo(pkg, 0)).toString() } catch (_: Exception) { pkg }
-    /**
-     * 1.86.7 (l'auteur : « l'icône musique n'est pas comme les autres ») : la tuile Musique au même gabarit que les applis —
-     * un disque plein (couleur d'accent du thème actif), la note monochrome dessus, teintée pour le contraste.
-     */
-    fun iconeMusique(ctx: Context): Drawable {
-        val th = Local.themeEffectif(ctx, Palette.LANCEUR)
-        val fond = th.or
-        val encre = listOf(th.fond, th.encre).maxByOrNull { Math.abs(Palette.luminance(it) - Palette.luminance(fond)) } ?: th.fond
-        val cote = 192
-        val disque = android.graphics.drawable.GradientDrawable().apply { shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(fond); setSize(cote, cote) }
-        val note = ctx.getDrawable(R.drawable.ic_musique)!!.mutate().apply { setTint(encre) }
-        val marge = (cote * 0.26f).toInt()
-        return android.graphics.drawable.LayerDrawable(arrayOf(disque, note)).apply { setLayerInset(1, marge, marge, marge, marge) }
-    }
-
-    fun icone(ctx: Context, pkg: String): Drawable? = if (pkg == Party.CLE) iconeMusique(ctx) else try { ctx.packageManager.getApplicationIcon(pkg) } catch (_: Exception) { null }
+    fun etiquette(ctx: Context, pkg: String): String = try { ctx.packageManager.getApplicationLabel(ctx.packageManager.getApplicationInfo(pkg, 0)).toString() } catch (_: Exception) { pkg }
+    fun icone(ctx: Context, pkg: String): Drawable? = try { ctx.packageManager.getApplicationIcon(pkg) } catch (_: Exception) { null }
 
     /** L'accueil d'origine (celui de Google ou du fabricant), pour y retourner d'une touche. */
     fun accueilSysteme(ctx: Context): Intent? {
@@ -284,11 +261,10 @@ object Accueil {
     @Volatile private var cachePresence: Pair<Int, java.util.concurrent.ConcurrentHashMap<String, Boolean>>? = null
 
     /**
-     * Vrai si l'appli est installée, activée et lançable pour cet utilisateur (Mode Party : si sa tuile est
-     * proposée ; Vision : toujours). Gardé en mémoire jusqu'au prochain changement d'appli (Paquets.generation).
+     * Vrai si l'appli est installée, activée et lançable pour cet utilisateur
+     * (Vision : toujours). Gardé en mémoire jusqu'au prochain changement d'appli (Paquets.generation).
      */
     fun presente(ctx: Context, pkg: String): Boolean {
-        if (pkg == Party.CLE) return Party.tuile(ctx)
         if (pkg == ctx.packageName) return true
         val g = Paquets.generation
         val c = cachePresence?.takeIf { it.first == g }?.second

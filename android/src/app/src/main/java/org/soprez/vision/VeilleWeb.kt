@@ -231,12 +231,12 @@ object PageVeille {
 
     /**
      * 1.93.05 (l'auteur, retour 39) : les coins de la veille pour la page de Home Assistant — où se pose son œil (« logo »,
-     * ou « cache ») et, quand le QR des invités, le logo ou le bandeau prennent un coin de droite, de combien la demande
+     * ou « cache ») et, quand le logo prend un coin de droite, de combien la demande
      * (en bas) et la petite heure (en haut) se décalent vers la gauche (« adroite », « pdroite », en % de la largeur).
      */
     internal fun coinsPage(ctx: Context, w: Float = 1000f, h: Float = 562.5f): String {
-        val qr = OptionsVeille.qr(ctx); val logo = OptionsVeille.logo(ctx); val lecteur = OptionsVeille.lecteur(ctx)
-        fun decalage(coin: String): String = CoinsVeille.Coins.occupant(coin, qr, logo, lecteur, w, h, CoinsVeille.coteQr(ctx, h), CoinsVeille.largeurLegende(ctx, h))
+        val logo = OptionsVeille.logo(ctx)
+        fun decalage(coin: String): String = CoinsVeille.occupant(coin, logo, w, h)
             ?.let { String.format(java.util.Locale.ROOT, "%.1f", (w - it.left + w * 0.015f) / w * 100f) } ?: ""
         return "&logo=$logo&adroite=${decalage(OptionsVeille.BD)}&pdroite=${decalage(OptionsVeille.HD)}"
     }

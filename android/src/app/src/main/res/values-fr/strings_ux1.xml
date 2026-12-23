@@ -27,6 +27,4 @@
     <string name="a11y_retirer_case">Retirer %1$s</string>
     <string name="a11y_qr_deverrouillage">QR code de déverrouillage, à scanner avec l\'appareil</string>
     <string name="couleurs_contraste_faible">Contraste faible (%1$s:1) : le texte sera difficile à lire. Vise au moins 4,5:1, par exemple un texte clair sur un fond sombre.</string>
-    <!-- 1.87.1 : Musique, lancement d'une playlist sur la télé -->
-    <string name="party_lancement_playlist">« %1$s » : lancement…</string>
 </resources>

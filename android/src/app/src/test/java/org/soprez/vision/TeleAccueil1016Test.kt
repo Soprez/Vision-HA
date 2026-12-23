@@ -49,13 +49,13 @@ class TeleAccueil1016Test {
         assertTrue(r.contains("\"tele_fond_applis\"") && r.contains("\"tele_cadre_widgets\"") && r.contains("DispositionAccueil.zonesTele(pos)"))
     }
 
-    /** 3 : sur la télé, les champs ouvrent le clavier de Vision (celui de la musique), pas le clavier Android. */
+    /** 3 : sur la télé, les champs ouvrent le clavier de Vision pas le clavier Android. */
     @Test fun clavier_de_vision_sur_la_tele() {
         assertTrue(lire("Ui.kt").contains("EditText(ctx).also { ClavierTele.brancher(it) }"))
         for (f in listOf("ZoneHaut.kt", "LanceurActivity.kt", "TableauEditeurActivity.kt", "DeverrouillageActivity.kt"))
             assertTrue(f, lire(f).contains("ClavierTele.brancher(it)"))
-        // Plus aucun EditText créé sans le clavier de Vision, hors la recherche de musique (qui a le sien, toujours ouvert).
-        val sans = src.listFiles()!!.filter { it.name.endsWith(".kt") && it.name != "ChoixMusiqueActivity.kt" }
+        // Plus aucun EditText créé sans le clavier de Vision.
+        val sans = src.listFiles()!!.filter { it.name.endsWith(".kt") }
             .filter { Regex("""EditText\(\w+\)\.apply""").containsMatchIn(it.readText()) }.map { it.name }
         assertEquals(emptyList<String>(), sans)
         val c = lire("ClavierTele.kt")

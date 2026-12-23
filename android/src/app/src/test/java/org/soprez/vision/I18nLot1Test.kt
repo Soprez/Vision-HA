@@ -99,13 +99,13 @@ class I18nLot1Test {
     private val lot = listOf(
         "SetupActivity.kt", "ParentsActivity.kt", "WidgetsHa.kt", "Deverrouillage.kt", "DeverrouillageParentActivity.kt",
         "MessageEnvoiActivity.kt", "GestionAppareil.kt", "TextesBlocage.kt", "DeverrouillageActivity.kt", "AgentService.kt",
-        "Party.kt", "EconomiseurTv.kt", "ActionsAppli.kt", "MessagesV2.kt", "Local.kt", "CategoriesActivity.kt", "Garde.kt",
+        "EconomiseurTv.kt", "ActionsAppli.kt", "MessagesV2.kt", "Local.kt", "CategoriesActivity.kt", "Garde.kt",
         "Accueil.kt", "WidgetHaConfigActivity.kt", "StatutNotif.kt", "FermesActivity.kt", "ReponseReceiver.kt", "Demandes.kt",
         "Geste.kt", "WidgetsSysteme.kt", "Temps.kt", "Preavis.kt", "Decouverte.kt", "Themes.kt", "Pauses.kt", "Meteo.kt",
-        "Config.kt", "Bulle.kt", "VeilleWeb.kt", "RetourActivity.kt", "ReglesVeille.kt", "Migration.kt", "GardeActivity.kt",
-        "CadreRedim.kt", "Appairage.kt", "WidgetsAndroid.kt", "VisionApp.kt", "Vignettes.kt", "VeilleService.kt",
+        "Config.kt", "VeilleWeb.kt", "RetourActivity.kt", "ReglesVeille.kt", "Migration.kt", "GardeActivity.kt",
+        "CadreRedim.kt", "Appairage.kt", "WidgetsAndroid.kt", "VisionApp.kt", "VeilleService.kt",
         "VeilleActivity.kt", "Veille.kt", "Usage.kt", "Ui.kt", "Reglages.kt", "Redim.kt", "Polices.kt", "Pochettes.kt",
-        "Paquets.kt", "Pageur.kt", "NettoyageAccueil.kt", "Musique.kt", "MessageReponseReceiver.kt", "Logos.kt",
+        "Paquets.kt", "Pageur.kt", "NettoyageAccueil.kt", "MessageReponseReceiver.kt", "Logos.kt",
         "IconeMeteo.kt", "GrilleAccueil.kt", "Glisser.kt", "GestesVeille.kt", "FondAnime.kt", "ApkProvider.kt",
         "Tr.kt", "Categories.kt", "Vocabulaire.kt",
     )
@@ -172,12 +172,14 @@ class I18nLot1Test {
 
     // ------------------------------------------------------------------ rendu dans les langues
 
+    private fun reserve() = Tr.s(R.string.reglagestv_reserve_decideurs, Vocabulaire.decideurs())
+
     @Test fun les_textes_purs_suivent_la_langue() {
         TrJvm.langue = "de"
         assertEquals("Dieses Gerät ist gesperrt", TextesBlocage.de(true, "", false, "", "", "", "").titre)
         assertEquals("in 5 Minuten", Preavis.quand(5))
         assertEquals("1 Std. 30 Min.", Tr.duree(90))
-        assertEquals("Nur für Entscheider.", Party.messageErreur(403, null))
+        assertEquals("Nur für Entscheider", reserve())
         assertEquals("Spiele", Categories.libelle("Jeux"))
         assertEquals("Soziale Medien", Categories.libelle("Réseaux sociaux"))
         assertEquals("Mon étiquette", Categories.libelle("Mon étiquette"))
@@ -185,19 +187,18 @@ class I18nLot1Test {
         assertEquals("21,5°C", WidgetsHa.valeurAffichee("21.5", "°C", "sensor", "temperature"))
         TrJvm.langue = "en"
         assertEquals("21.5°C", WidgetsHa.valeurAffichee("21.5", "°C", "sensor", "temperature"))
-        assertEquals("Only for deciders.", Party.messageErreur(403, null))
-        assertEquals("3 songs up next", Party.aSuivreTexte(3))
+        assertEquals("For deciders only", reserve())
         TrJvm.langue = "fr"
         assertEquals("1 h 30", Tr.duree(90))
-        assertEquals("Réservé aux décideurs.", Party.messageErreur(403, null))
+        assertEquals("Réservé aux décideurs", reserve())
     }
 
     @Test fun le_vocabulaire_se_surcharge_en_un_seul_point() {
         TrJvm.langue = "fr"
         try {
             Vocabulaire.surcharge = mapOf("decideurs" to "responsables")
-            assertEquals("Réservé aux responsables.", Party.messageErreur(403, null))
+            assertEquals("Réservé aux responsables", reserve())
         } finally { Vocabulaire.surcharge = emptyMap() }
-        assertFalse(Party.messageErreur(403, null).contains("responsables"))
+        assertFalse(reserve().contains("responsables"))
     }
 }

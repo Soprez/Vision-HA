@@ -10,7 +10,6 @@ import android.net.Uri
 import android.os.SystemClock
 import android.provider.Settings
 import android.view.accessibility.AccessibilityNodeInfo
-import android.widget.Toast
 
 /**
  * 1.78.0 (demande d'essai) : depuis une tuile d'appli, « Forcer l'arrêt », « Vider le cache », « Infos de l'appli ».
@@ -125,7 +124,7 @@ object ActionsAppli {
     fun ecranInterdit(pkg: String): Boolean = restreint() && (pkg.contains("packageinstaller") || pkg.contains("permissioncontroller"))
 
     /** Vision elle-même n'a pas ce menu (on ne vide ni n'arrête l'accueil en cours). */
-    fun concerne(ctx: Context, pkg: String?): Boolean = !pkg.isNullOrEmpty() && pkg != ctx.packageName && pkg != Party.CLE
+    fun concerne(ctx: Context, pkg: String?): Boolean = !pkg.isNullOrEmpty() && pkg != ctx.packageName
 
     fun proprietaire(ctx: Context): Boolean = android.os.Build.VERSION.SDK_INT >= 28 && try {
         val dpm = ctx.getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager

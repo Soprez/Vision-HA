@@ -43,7 +43,6 @@ class AgentService : Service() {
         override fun run() {
             try {
                 val ctx = this@AgentService
-                VeilleMusique.maintenir(ctx)
                 val min = Local.delaiVeille(ctx)
                 if (min > 0 && Modules.actif(ctx, Modules.VEILLE) && ReglagesTvActivity.estTele(ctx) && !Veille.ouverte && Usage.ecranAllume(ctx) && Veille.permise(ctx)) {
                     val pk = Local.appEnFond(ctx)
@@ -63,8 +62,8 @@ class AgentService : Service() {
      * (sinon l'inactivité ne se mesure pas). L'accueil de Vision a sa propre minuterie (LanceurActivity).
      */
     private fun repliSurAccueilTiers(ctx: android.content.Context) {
-        if (!ReglagesTvActivity.estTele(ctx) || !VisionAccessibility.actif || Veille.ouverte || PartyActivity.affichee || LanceurActivity.devant || VeilleActivity.devant) return
-        if (!Modules.actif(ctx, Modules.VEILLE) || !Usage.ecranAllume(ctx) || VeilleMusique.bloque(ctx)) return
+        if (!ReglagesTvActivity.estTele(ctx) || !VisionAccessibility.actif || Veille.ouverte || LanceurActivity.devant || VeilleActivity.devant) return
+        if (!Modules.actif(ctx, Modules.VEILLE) || !Usage.ecranAllume(ctx)) return
         val min = ReglesVeille.delaiAccueilsTiers(Local.delaiVeille(ctx), EconomiseurTv.planRecent(ctx), Local.delaiRepli(ctx))
         if (min <= 0) return
         // La couche de la veille, une fois retirée, laisse « Vision » comme dernière fenêtre vue : c'est l'accueil d'avant qui compte.
@@ -86,9 +85,6 @@ class AgentService : Service() {
         demarrerPremierPlan()
         // 1.97.0 : un message part, le relevé suit aussitôt (au lieu d'attendre jusqu'à 20 s).
         AttenteReleve.demarrer(this) { h.removeCallbacks(battement); h.post(battement) }
-        Bulle.verifier(this)
-        // 1.86.11 (retour d'essai) : sur une télé, Vision est le lecteur de Music Assistant (le son sort de Vision, sans récepteur Cast).
-        if (ReglagesTvActivity.estTele(this) && LecteurVision.actif(this)) LecteurMusique.demarrer(this)
     }
 
     override fun onStartCommand(i: Intent?, flags: Int, id: Int): Int {
@@ -98,7 +94,6 @@ class AgentService : Service() {
     }
 
     override fun onDestroy() {
-        LecteurMusique.arreter()
         AttenteReleve.arreter()
         h.removeCallbacks(battement)
         principal.removeCallbacks(veilleSurAppli)
@@ -159,11 +154,8 @@ class AgentService : Service() {
         Acces.poserRecents(r)
         Pauses.releve(this, r)
         Profil.releve(this, r)
-        // 1.81.0 (point 14 bis) : la tuile Mode Party, et l'écran Party qui s'ouvre sur la télé choisie.
-        try { Party.releve(this, r.optJSONObject("party")) } catch (_: Exception) {}
         // 1.93.05 (retour 36) : les options de la veille de cet appareil, réglées depuis Home Assistant.
         try { OptionsVeille.releve(this, r.optJSONObject("veille_options")) } catch (_: Exception) {}
-        try { FocusMusique.releve(this, r.optJSONObject("musique_options")) } catch (_: Exception) {}  // 1.93.06 : focus audio
         try { AffichageApplis.releve(this, r.optJSONObject("accueil_options")) } catch (_: Exception) {}  // 1.93.06.1 : liste des applis
         // Réveil : les événements remontés sont reçus ; la liste à armer et les ordres arrivent (l'appareil sonne seul).
         try { Reveils.acquitter(this, corps.optJSONObject("reveils")); Reveils.releve(this, r) } catch (_: Exception) {}
@@ -266,11 +258,8 @@ class AgentService : Service() {
             put("user", cfg.utilisateur)
             put("locked", Etat.verrouilleEffectif())
             put("focus", Usage.dernierPaquet)
-            // 1.93.06 (incident du salon) : autre chose joue ici pendant que la musique de Vision ne joue pas ; HA ne
-            // relance alors pas la soirée après une coupure.
-            put("autre_son", LecteurMusique.etat != "lecture" && FocusMusique.autreSonEnCours(this@AgentService))
             put("idle_seconds", Usage.inactifSecondes(this@AgentService))
-            // 1.88.0 (retour d'essai) : l'écran de l'appareil (DisplayManager, sans permission) ; éteint → HA met la musique en pause.
+            // 1.88.0 (retour d'essai) : l'écran de l'appareil (DisplayManager, sans permission).
             put("ecran", ecranEteint()?.let { if (it) "eteint" else "allume" } ?: "")
             put("apps_ouverts", ouvertes)
             put("pauses", Pauses.aEnvoyer(this@AgentService))

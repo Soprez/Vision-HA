@@ -13,7 +13,7 @@ import android.widget.TextView
 
 /**
  * La pastille discrète de « Signaler un problème » : « ● Enregistrement · Terminer », posée par-dessus les autres
- * applis (même permission que [Bulle]). Téléphone : toucher = Terminer, appui long = Capture maintenant.
+ * applis (permission « par-dessus les autres applis »). Téléphone : toucher = Terminer, appui long = Capture maintenant.
  * Télé : appui long sur OK (capté par VisionAccessibility, seulement pendant l'enregistrement) = Terminer.
  * Rien ici ne s'affiche hors d'un enregistrement.
  */
@@ -30,7 +30,7 @@ object PastilleSignalement {
     }
 
     /** Vrai si la pastille peut être posée (permission « par-dessus les autres applis »). */
-    fun possible(ctx: Context): Boolean = Bulle.permise(ctx)
+    fun possible(ctx: Context): Boolean = android.os.Build.VERSION.SDK_INT < 23 || android.provider.Settings.canDrawOverlays(ctx)
 
     fun poser(ctx: Context, tele: Boolean) {
         main.post {

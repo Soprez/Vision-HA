@@ -17,5 +17,5 @@ object EcransReglages {
 
     fun hote(ctx: Context): Intent =
         if (ReglagesTvActivity.estTele(ctx)) Intent(ctx, ReglagesTvActivity::class.java)
-        else Intent(ctx, ReglagesTvActivity::class.java).putExtra(ReglagesTvActivity.EXTRA_SECTION, ReglagesMusique.SECTION)
+        else Intent(ctx, CouleursActivity::class.java)
 }

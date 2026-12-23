@@ -80,8 +80,6 @@ class EcransAllemandLot2Test : InstrumentationTestCase() {
         ecran("accueil_$s", Intent(ctx, LanceurActivity::class.java))
         ecran("reglages_$s", EcransReglages.reglages(ctx), defiler = true)
         ecran("couleurs_$s", Intent(ctx, CouleursActivity::class.java), defiler = true)
-        ecran("musique_$s", Intent(ctx, PartyActivity::class.java), defiler = true)
-        ecran("choix_musique_$s", Intent(ctx, ChoixMusiqueActivity::class.java).putExtra("lecteur_nom", "Lautsprecher im Wohnzimmer"))
         ecran("editeur_widget_$s", Intent(ctx, EditeurWidgetHaActivity::class.java), defiler = true)
         ExceptionsActivity.fiche = fiche; ExceptionsActivity.cats = categories
         ecran("exceptions_$s", Intent(ctx, ExceptionsActivity::class.java), defiler = true)

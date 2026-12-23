@@ -2,7 +2,6 @@
 package org.soprez.vision
 
 import android.content.Context
-import android.media.AudioManager
 import android.view.GestureDetector
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -13,8 +12,7 @@ import kotlin.math.abs
  * couche par-dessus une appli, activité) :
  *  - gauche / droite (télécommande) ou glisser (doigt) : tableau précédent, suivant ;
  *  - OK ou toucher : figer le tableau, puis reprendre le défilement ;
- *  - les touches lecture (pause, suivant…) pilotent la musique de Music Assistant de cet appareil quand elle joue
- *    (1.93.05, retour 37 : [ToucheMedia]) ; sinon elles vont à l'appli qui joue dessous ;
+ *  - les touches lecture (pause, suivant…) vont à l'appli qui joue dessous ;
  *  - le volume reste au système (il règle le son et montre sa jauge) ;
  *  - tout le reste (Retour, glisser vers le haut…) referme la veille.
  */
@@ -37,7 +35,7 @@ class GestesVeille(private val ctx: Context, private val vue: () -> VeilleView?,
     fun touche(e: KeyEvent): Boolean {
         if (e.keyCode in VOLUME) return false
         if (e.keyCode in MEDIA) {
-            if (!ToucheMedia.touche(ctx, e)) Flux.touche(ctx, e)
+            Flux.touche(ctx, e)
             vue()?.signaler()
             return true
         }

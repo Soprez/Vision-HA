@@ -110,13 +110,7 @@ class I18nVeilleLotTest {
     private val nomsPropres = setOf("Vision", "VISION", "Home Assistant", "Pronote", "Valorant", "Rocket League", "Accept", "Silent")
 
     /** Exceptions justifiées : (fichier, littéral). */
-    private val exceptions = setOf(
-        // En-têtes HTTP et fin de flux des événements serveur (protocole), jamais affichés.
-        "FluxMusique.kt" to "application/json; charset=utf-8", "FluxMusique.kt" to "event: fin",
-        // Protocole SlimProto (présentation du lecteur à Music Assistant) et requête HTTP lue dans la commande.
-        "LecteurSlim.kt" to "Model=squeezelite,ModelName=Vision,Firmware=Vision-{…},MaxSampleRate=48000,mp3",
-        "LecteurSlim.kt" to "^GET (\\\\S+) HTTP",
-    )
+    private val exceptions = emptySet<Pair<String, String>>()
 
     /**
      * Listes de motifs de reconnaissance (mots des écrans d'Android ou des raisons de Home Assistant, dans chaque langue) :

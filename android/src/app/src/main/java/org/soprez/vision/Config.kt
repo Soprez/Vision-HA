@@ -16,11 +16,6 @@ class Config(ctx: Context) {
     var urlExterne: String
         get() = p.getString("url_ext", "") ?: ""
         set(v) = p.edit().putString("url_ext", nettoyer(v)).apply()
-    /** 1.90.3 (télé d'essai) : l'adresse IP de Home Assistant sur le réseau local, vérifiée ([HoteLocal]). Le lecteur
-     *  de musique (Squeezelite ou Sendspin) en a besoin même quand l'appareil est relié par l'adresse externe. */
-    var hoteLocal: String
-        get() = p.getString("hote_local", "") ?: ""
-        set(v) = p.edit().putString("hote_local", v.trim()).apply()
     /** Dernière adresse qui a répondu : on la tente en premier. */
     var urlActive: String
         get() = p.getString("url_ok", "") ?: ""

@@ -33,8 +33,8 @@ class RepartitionReglagesTest {
         // Le café d'abord, avant tout groupe.
         assertTrue(r.indexOf("carteSoutien()") in 0 until r.indexOf("lot5_pour_tous"))
         val a = s.substring(s.indexOf("private fun reglagesAppareil()"))
-        for (f in listOf("CouleursActivity", "menuDisposition", "choisirSonMessages", "basculerOeilAccueil", "oeilaccueil_note", "basculerBulle",
-            "reglagestv_faire_accueil", "reglagestv_encore_accueil", "nomModeAppareil", "\"s_veille\"", "ReglagesMusique.ouvrir"))
+        for (f in listOf("CouleursActivity", "menuDisposition", "choisirSonMessages", "basculerOeilAccueil", "oeilaccueil_note",
+            "reglagestv_faire_accueil", "reglagestv_encore_accueil", "nomModeAppareil", "\"s_veille\""))
             assertTrue(f, a.contains(f))
     }
 }

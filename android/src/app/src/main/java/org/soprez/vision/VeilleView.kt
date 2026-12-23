@@ -153,7 +153,6 @@ class VeilleView(ctx: Context) : View(ctx) {
                 }.filter { it.podium.isNotEmpty() })
             }.filter { it.epreuves.isNotEmpty() }
         }
-        val musique = j.optString("musique", "")
         val reglages = j.optJSONObject("reglages") ?: JSONObject()
         val theme = reglages.optString("theme", "Beige")
         val nuit = reglages.optString("nuit", "")
@@ -261,7 +260,6 @@ class VeilleView(ctx: Context) : View(ctx) {
 
     // eSport : les logos, et les résultats déjà montrés (pour fêter seulement les nouveaux).
     private val logos = Logos(ctx)
-    private val musique = Musique(ctx)
     private val prefs = ctx.getSharedPreferences("veille", Context.MODE_PRIVATE)
     private var nouveaux: Set<String> = emptySet()
     private var nouveauxPour = -1L
@@ -440,9 +438,6 @@ class VeilleView(ctx: Context) : View(ctx) {
         soutien.arreter()
         web?.arreter()
         couverte = false
-        musique.arreter()
-        // 1.91.0 (retour d'essai) : la musique lancée par la veille s'arrête TOUJOURS en sortie de veille.
-        VeilleAudio.fin(context)
         cameras?.cacher()
         actif = false
         removeCallbacks(tic)
@@ -501,22 +496,15 @@ class VeilleView(ctx: Context) : View(ctx) {
         return if (debut <= fin) now in debut until fin else now >= debut || now < fin
     }
 
-    /** Thème du moment : celui choisi, ou « Sombre » pendant la nuit (musique coupée aussi). */
+    /** Thème du moment : celui choisi, ou « Sombre » pendant la nuit. */
     private var versionReglages = -1
     private fun rafraichirTheme() {
-        // Tout vient de l'appareil : thème, couleurs à la carte, plage de nuit, radio.
+        // Tout vient de l'appareil : thème, couleurs à la carte, plage de nuit.
         val nuit = Local.estNuit(context)
         nuitActive = nuit
         appliquerTheme(Local.themeEffectif(context, Palette.APPLI))
         pastille = Local.pastilleVeille(context)
         indicateur = IndicateurOuverture.reglages(context)
-        // Une autre appli joue déjà (Spotify, YouTube Music…) : l'écran de veille la laisse, il ne joue pas par-dessus.
-        val autre = try { Flux.paquets(context)?.isNotEmpty() == true || ((context.getSystemService(android.content.Context.AUDIO_SERVICE) as android.media.AudioManager).isMusicActive && !Musique.nous) } catch (_: Exception) { false }
-        // 1.91.0 (retour d'essai) : une playlist favorite choisie pour la veille remplace la radio (lecteur « · Vision », via HA).
-        if (VeilleAudio.choisie(context) != null) {
-            musique.jouer("")
-            if (nuit) VeilleAudio.fin(context) else VeilleAudio.debut(context, nuit, autre)
-        } else musique.jouer(if (nuit || donnees == null || autre) "" else Local.musique(context))
         versionReglages = Local.version
     }
 
@@ -921,8 +909,8 @@ class VeilleView(ctx: Context) : View(ctx) {
         val h24 = android.text.format.DateFormat.is24HourFormat(context)
         val hh = if (h24) String.format(Locale.getDefault(), "%02d", cal.get(Calendar.HOUR_OF_DAY)) else String.format(Locale.getDefault(), "%d", (cal.get(Calendar.HOUR) + 11) % 12 + 1); val mm = String.format(Locale.getDefault(), "%02d", cal.get(Calendar.MINUTE))
         val lMin = largeur(mm, taille, fin); val lDeux = largeur(":", taille, fin)
-        // 1.93.05 (retour 39) : décalée vers la gauche quand le coin du haut à droite est pris (QR, logo, bandeau).
-        val droite = CoinsVeille.Coins.bordDroit(OptionsVeille.HD, OptionsVeille.qr(context), OptionsVeille.logo(context), OptionsVeille.lecteur(context), w, h, w * 0.92f, CoinsVeille.coteQr(context, h), CoinsVeille.largeurLegende(context, h))
+        // 1.93.05 (retour 39) : décalée vers la gauche quand le logo occupe le coin du haut à droite.
+        val droite = CoinsVeille.bordDroit(OptionsVeille.HD, OptionsVeille.logo(context), w, h, w * 0.92f)
         ecrire(c, mm, droite, h * 0.17f, taille, encre, 0.9f, fin, Paint.Align.RIGHT)
         ecrire(c, ":", droite - lMin, h * 0.17f, taille, pourpre, 0.9f * batt, fin, Paint.Align.RIGHT)
         ecrire(c, hh, droite - lMin - lDeux, h * 0.17f, taille, encre, 0.9f, fin, Paint.Align.RIGHT)
@@ -963,7 +951,7 @@ class VeilleView(ctx: Context) : View(ctx) {
         regardX += (cibleX - regardX) * 0.18f; regardY += (cibleY - regardY) * 0.18f
 
         // En bas à gauche (sa place d'avant), sous la zone des cartes (qui s'arrête à 89 %) ; ailleurs, en miroir.
-        val (cx, cy) = CoinsVeille.Coins.oeil(coin, w, h)
+        val (cx, cy) = CoinsVeille.oeil(coin, w, h)
         val demiL = h * 0.03f; val demiH = h * 0.017f
         val ouverture = demiH * (1f - fermeture * 0.96f)
         // L'amande de l'œil : deux arcs, la paupière du haut descend quand il cligne.
@@ -993,7 +981,7 @@ class VeilleView(ctx: Context) : View(ctx) {
         chemin.reset(); chemin.moveTo(cx - demiL, cy); chemin.quadTo(cx, cy + demiH * 2f * (1f - fermeture * 0.5f), cx + demiL, cy)
         c.drawPath(chemin, pForme)
         pForme.alpha = 255; pForme.style = Paint.Style.FILL
-        if (CoinsVeille.Coins.gauche(coin)) ecrire(c, "Vision", cx + demiL + h * 0.016f, cy + h * 0.009f, h * 0.026f, encre3, 0.9f, gras, espacement = 0.12f)
+        if (CoinsVeille.gauche(coin)) ecrire(c, "Vision", cx + demiL + h * 0.016f, cy + h * 0.009f, h * 0.026f, encre3, 0.9f, gras, espacement = 0.12f)
         else ecrire(c, "Vision", cx - demiL - h * 0.016f, cy + h * 0.009f, h * 0.026f, encre3, 0.9f, gras, Paint.Align.RIGHT, 0.12f)
     }
 
@@ -2014,8 +2002,8 @@ class VeilleView(ctx: Context) : View(ctx) {
         val texte = context.getString(R.string.lanceur_demande_quoi, d.prenom, d.libelle) + (if (liste.size > 1) "  +${liste.size - 1}" else "") + "  ·  " + ilYA(d.ts)
         val taille = h * 0.024f
         val l = largeur(texte, taille, normal) + h * 0.07f
-        // 1.93.05 (retour 39) : à gauche du QR, du logo ou du bandeau posé en bas à droite (jamais dessus).
-        val droite = CoinsVeille.Coins.bordDroit(OptionsVeille.BD, OptionsVeille.qr(context), OptionsVeille.logo(context), OptionsVeille.lecteur(context), w, h, w * 0.92f, CoinsVeille.coteQr(context, h), CoinsVeille.largeurLegende(context, h))
+        // 1.93.05 (retour 39) : à gauche du logo posé en bas à droite (jamais dessus).
+        val droite = CoinsVeille.bordDroit(OptionsVeille.BD, OptionsVeille.logo(context), w, h, w * 0.92f)
         val rect = RectF(droite - l, h * 0.905f, droite, h * 0.95f)  // 1.93.06 : dans la marge (avant : jusqu'à 97,5 %)
         pForme.style = Paint.Style.FILL; pForme.color = carte; pForme.alpha = (Color.alpha(carte) * 0.9f).toInt()
         c.drawRoundRect(rect, rect.height() / 2, rect.height() / 2, pForme)

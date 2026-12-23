@@ -25,8 +25,6 @@ object Decouverte {
     @Volatile var trouve: Liaison.Serveur? = null
     /** La recherche est allée au bout du délai sans rien trouver (APP-05 : l'écran propose Réessayer / Autres méthodes). */
     @Volatile var finie = false
-    /** 1.90.3 : l'IP du Home Assistant trouvé (retenue comme adresse locale si on s'y relie). */
-    @Volatile var ipTrouvee = ""
 
     private val attentes = ArrayList<(Liaison.Serveur?) -> Unit>()
     private fun rendre(s: Liaison.Serveur?) {
@@ -48,7 +46,7 @@ object Decouverte {
         val app = ctx.applicationContext
         if (Config(app).inscrit) { fin(null); return }
         synchronized(attentes) { attentes.add(fin); if (enCours) return }
-        enCours = true; finie = false; trouve = null; ipTrouvee = ""; etat = Tr.s(R.string.decouverte_recherche_delai, (DELAI_MS / 1000).toInt())
+        enCours = true; finie = false; trouve = null; etat = Tr.s(R.string.decouverte_recherche_delai, (DELAI_MS / 1000).toInt())
         val nsd = app.getSystemService(Context.NSD_SERVICE) as? NsdManager
         if (nsd == null) { enCours = false; finie = true; etat = Tr.s(R.string.decouverte_impossible); rendre(null); return }
         val urls = LinkedHashSet<String>()
@@ -79,7 +77,6 @@ object Decouverte {
             // 1.90.3 (télé d'essai : « http://10.1.1.11:8123 » proposé, alors que HA n'écoute qu'en HTTPS) : sans
             // adresse https annoncée, et si l'IP ne répond pas en http, l'adresse HTTPS vérifiée du certificat de HA.
             val (ipVue, portVu) = ip to port
-            ipTrouvee = ipVue
             if (ipVue.isEmpty() || urls.any { it.startsWith("https://") }) { finir(); return }
             Thread {
                 val brute = "http://$ipVue:$portVu"
@@ -129,7 +126,6 @@ object Decouverte {
         val app = ctx.applicationContext
         val cfg = Config(app)
         cfg.urlExterne = s.externe; cfg.urlInterne = s.interne
-        if (ipTrouvee.isNotEmpty() && Reseau.estPrivee("http://$ipTrouvee")) cfg.hoteLocal = ipTrouvee
         cfg.cleInscription = ""
         cfg.sansCle = true
         trouve = null

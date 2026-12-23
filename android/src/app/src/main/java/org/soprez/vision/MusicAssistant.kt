@@ -2,13 +2,10 @@
 package org.soprez.vision
 
 import android.app.Activity
-import android.app.Application
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.os.Bundle
 import org.json.JSONObject
-import java.lang.ref.WeakReference
 
 /**
  * 1.94 (demande de l'auteur : « ajouter Music Assistant à l'accueil ») : une tuile qui ouvre l'interface de Music Assistant.
@@ -120,40 +117,5 @@ object MusicAssistant {
         if (ReglagesTvActivity.estTele(act)) { act.startActivity(Intent(act, MaQrActivity::class.java).putExtra("url", o.url)); return true }
         act.startActivity(Intent(act, MaWebActivity::class.java).putExtra("url", o.url))
         return true
-    }
-
-    // ------------------------------------------------------------------ « À faire dans Music Assistant » cliquable
-
-    @Volatile private var visible: WeakReference<Activity>? = null
-    private var dialogueOuvert = false
-
-    /** Suit l'écran de Vision au premier plan (la phrase venue de Home Assistant peut arriver de n'importe quel écran). */
-    fun suivre(app: Application) {
-        app.registerActivityLifecycleCallbacks(object : Application.ActivityLifecycleCallbacks {
-            override fun onActivityResumed(a: Activity) { visible = WeakReference(a) }
-            override fun onActivityPaused(a: Activity) { if (visible?.get() === a) visible = null }
-            override fun onActivityCreated(a: Activity, b: Bundle?) {}
-            override fun onActivityStarted(a: Activity) {}
-            override fun onActivityStopped(a: Activity) {}
-            override fun onActivitySaveInstanceState(a: Activity, b: Bundle) {}
-            override fun onActivityDestroyed(a: Activity) {}
-        })
-    }
-
-    /**
-     * Une réponse de Home Assistant porte `ouvrir_ma` : la phrase « à faire dans Music Assistant » reste dite à l'endroit où elle
-     * s'affiche, et un geste mène à Music Assistant. Sans le droit ou sans Music Assistant (pas de bloc), rien de plus que la phrase.
-     */
-    fun proposer(message: String) {
-        val a = visible?.get() ?: return
-        android.os.Handler(android.os.Looper.getMainLooper()).post {
-            if (a.isFinishing || dialogueOuvert || info(a) == null) return@post
-            dialogueOuvert = true
-            Ui.dialogue(a).setTitle(R.string.ma_titre).setMessage(message)
-                .setNegativeButton(R.string.commun_fermer, null)
-                .setPositiveButton(R.string.ma_ouvrir) { _, _ -> if (!ouvrir(a)) Ui.toast(a, a.getString(R.string.ma_indisponible), genre = OeilModele.Genre.ERREUR) }
-                .setOnDismissListener { dialogueOuvert = false }
-                .show()
-        }
     }
 }

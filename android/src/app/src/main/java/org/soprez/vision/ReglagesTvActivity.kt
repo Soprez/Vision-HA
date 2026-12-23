@@ -8,16 +8,12 @@ import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.app.UiModeManager
 import android.graphics.drawable.GradientDrawable
-import android.net.Uri
-import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.provider.Settings
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
-import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -32,8 +28,8 @@ import java.util.Locale
  *
  * Tableaux de l'écran de veille : ceux de l'appli, ceux composés dans Home
  * Assistant et ceux composés ici (bouton « + Tableau »), chacun avec son
- * interrupteur et sa durée. Source du son, mode nuit, thème, couleurs à la
- * carte, bulle, applications visibles.
+ * interrupteur et sa durée. Mode nuit, thème, couleurs à la carte,
+ * applications visibles.
  *
  * Au pavé : chaque interrupteur, chaque − et chaque + est une case à part,
  * gauche et droite passent de l'une à l'autre, puis à la colonne de droite.
@@ -63,7 +59,7 @@ class ReglagesTvActivity : Activity(), ZoneSure.Geree {
     private var decideursJusqua = 0L
     /**
      * 15-10 (l'auteur : page presque obsolète) : sur le téléphone et la tablette, cette page ne montre plus qu'une section, celle
-     * demandée à l'ouverture — l'écran de veille (tablette) ou la musique ; ses autres réglages ont rejoint les menus de
+     * demandée à l'ouverture — l'écran de veille (tablette) ; ses autres réglages ont rejoint les menus de
      * l'appli (Couleurs, Disposition, Réglages : ReglagesPartages). Sans section : on va aux Réglages de l'appli.
      */
     private var sectionTelephone: String? = null
@@ -71,7 +67,7 @@ class ReglagesTvActivity : Activity(), ZoneSure.Geree {
     private var enConstruction = false
 
     companion object {
-        /** La section à montrer à l'ouverture : « s_apparence », « s_accueil », « s_veille » ou « s_musique ». */
+        /** La section à montrer à l'ouverture : « s_apparence », « s_accueil » ou « s_veille ». */
         const val EXTRA_SECTION = "section"
         fun ouvrir(ctx: Context, section: String) = ctx.startActivity(Intent(ctx, ReglagesTvActivity::class.java).putExtra(EXTRA_SECTION, section))
 
@@ -111,7 +107,7 @@ class ReglagesTvActivity : Activity(), ZoneSure.Geree {
         val demandee = if (tele) intent?.getStringExtra(EXTRA_SECTION) else null
         if (demandee != null) {
             intent.removeExtra(EXTRA_SECTION)
-            sectionTv = when (demandee) { "s_apparence" -> "affichage"; "s_accueil" -> "accueil"; "s_veille" -> "veille"; ReglagesMusique.SECTION -> "musique"; "parametres" -> "parametres"; else -> sectionTv }
+            sectionTv = when (demandee) { "s_apparence" -> "affichage"; "s_accueil" -> "accueil"; "s_veille" -> "veille"; "parametres" -> "parametres"; else -> sectionTv }
             focusTag = "r_$sectionTv"; sousPage = null; sectionImposee = true
         }
         construire()
@@ -198,7 +194,7 @@ class ReglagesTvActivity : Activity(), ZoneSure.Geree {
     private fun construire() {
         if (tele) { construireTele(); return }
         val sansVeillePage = Identite.telephone(this) || !Modules.actif(this, Modules.VEILLE)
-        val seule = sectionTelephone.takeIf { it == ReglagesMusique.SECTION || (it == "s_veille" && !sansVeillePage) }
+        val seule = sectionTelephone.takeIf { it == "s_veille" && !sansVeillePage }
         if (seule == null) { SetupActivity.ouvrir(this, Espaces.REGLAGES); finish(); return }
         contenu.removeAllViews()
         racine.setBackgroundColor(theme.fond)
@@ -212,7 +208,7 @@ class ReglagesTvActivity : Activity(), ZoneSure.Geree {
         marque.addView(texte("VISION", t(22f), theme.or, Polices.gras(this), 0.28f).apply { setPadding(px(8f), 0, 0, 0) })
         contenu.addView(marque, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         val tete = LinearLayout(this).apply { gravity = Gravity.BOTTOM; setPadding(0, px(10f), 0, 0) }
-        tete.addView(texte(getString(if (seule == ReglagesMusique.SECTION) R.string.musrech_section else R.string.reglages_section_veille), t(44f), theme.encre, Polices.outfit(this)).apply { includeFontPadding = false }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        tete.addView(texte(getString(R.string.reglages_section_veille), t(44f), theme.encre, Polices.outfit(this)).apply { includeFontPadding = false }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         val liste = listeTableaux()
         var total = 0; var actifs = 0
         liste.forEach { if (it.actif) { total += it.duree; actifs++ } }
@@ -235,8 +231,8 @@ class ReglagesTvActivity : Activity(), ZoneSure.Geree {
         // --- Écran de veille : ce qu'il montre, comment, quand -------------------------------
         // Sans objet sur un téléphone : masqué (matrice réglages × type d'appareil, Vision 1.72.0).
         if (!sansVeille && seule == "s_veille") {
-        // l'auteur (15/10) : UNE section « Veille » pour tous les réglages de la veille — ce qu'elle montre, sa musique
-        // (son, playlist de Music Assistant et ses favoris), les cartes et le voyant des ouvertures.
+        // l'auteur (15/10) : UNE section « Veille » pour tous les réglages de la veille — ce qu'elle montre,
+        // les cartes et le voyant des ouvertures.
         gauche.addView(section(getString(R.string.reglages_section_veille)).apply { tag = "s_veille" })
         if (tableaux) {
         if (liste.isEmpty()) gauche.addView(texte(getString(R.string.choixmusique_chargement), t(20f), theme.encre3))
@@ -276,17 +272,8 @@ class ReglagesTvActivity : Activity(), ZoneSure.Geree {
         }
         gauche.addView(ligne(getString(R.string.reglagestv_applis_fond), resources.getQuantityString(R.plurals.reglagestv_choisies, Local.fond(this).size, Local.fond(this).size), "fond") { choisirFond() })
         gauche.addView(ligne(getString(R.string.reglagestv_voir_veille), getString(R.string.reglagestv_maintenant), "veille") { Veille.ouvrir(this, demande = true) })
-        sousTitreSection(gauche, getString(R.string.reglages_veille_musique))
-        lignesMusiqueVeille({ gauche.addView(it) }) { t -> gauche.addView(texte(t, tl(17f), theme.encre3).apply { setPadding(px(4f), 0, 0, px(6f)) }) }
         sousTitreSection(gauche, getString(R.string.reglages_veille_cartes))
         lignesCartesVeille({ gauche.addView(it) }) { t -> gauche.addView(texte(t, tl(17f), theme.encre3).apply { setPadding(px(4f), 0, 0, px(6f)) }) }
-        }
-
-        // 15-10 : Apparence, Son, Accueil, Vision et À propos ont rejoint les menus de l'appli (Couleurs, Disposition,
-        // Réglages) ; ici ne reste que la musique, ouverte seule (depuis l'appli Musique ou les Réglages).
-        if (seule == ReglagesMusique.SECTION) {
-            droite.addView(section(getString(R.string.musrech_section)).apply { tag = ReglagesMusique.SECTION })
-            ReglagesMusique.lignes(this, { titre, valeur, tag, action -> droite.addView(ligne(titre, valeur, tag) { action() }) }, { repeindre() }, { v -> droite.addView(v) }, theme, tl(18f, 14f))
         }
 
         contenu.addView(texte(if (tele && !sansVeille) getString(R.string.reglagestv_aide_tele) else if (tele) getString(R.string.reglagestv_retour_fermer) else "", maxOf(t(18f), 14f), theme.encre3).apply { setPadding(0, px(18f), 0, 0) })
@@ -306,9 +293,8 @@ class ReglagesTvActivity : Activity(), ZoneSure.Geree {
         l.add(SectionTv("affichage", getString(R.string.reglagestv_affichage)))
         if (Modules.actif(this, Modules.VEILLE)) l.add(SectionTv("veille", getString(R.string.reglages_section_veille)))
         l.add(SectionTv("accueil", getString(R.string.reglagestv_accueil)))
-        // La page Son ne garde que le son des messages (l'auteur, 15/10 : la musique de la veille est dans « Veille ») : sans messages, elle n'a plus d'objet.
+        // La page Son ne garde que le son des messages : sans messages, elle n'a plus d'objet.
         if (Modules.actif(this, Modules.MESSAGES)) l.add(SectionTv("son", getString(R.string.reglagestv_son_messages)))
-        l.add(SectionTv("musique", getString(R.string.musrech_section)))
         // 1.86.0 (retour d'essai) : « Paramètres » regroupe l'appareil, la personne, la connexion et la version.
         l.add(SectionTv("parametres", getString(R.string.reglagestv_parametres)))
         l.add(SectionTv("decideurs", getString(R.string.reglagestv_decideurs_cadenas, Vocabulaire.Decideurs())))
@@ -423,7 +409,6 @@ class ReglagesTvActivity : Activity(), ZoneSure.Geree {
                 "veille" -> pageVeille()
                 "accueil" -> pageAccueil()
                 "son" -> pageSon()
-                "musique" -> pageMusique()
                 "parametres" -> pageParametres()
                 "decideurs" -> pageDecideurs()
             }
@@ -487,15 +472,8 @@ class ReglagesTvActivity : Activity(), ZoneSure.Geree {
         val libelle = libelleDelai(delai)
         contenu.addView(ligne(getString(R.string.reglagestv_demarre_apres), libelle, "delai") { choisirDelai() })
         contenu.addView(ligne(getString(R.string.horloge_style_veille), StylesHorloge.nom(this, Local.styleHorlogeVeille(this)) + "  ›", "horloge_veille") { choisirHorlogeVeille() })
-        // 1.93.05 (l'auteur, retour 36) : le bandeau « Lecteur musique » dans la veille, pour cet appareil (non par défaut).
-        contenu.addView(ligne(getString(R.string.veille_option_lecteur), getString(if (OptionsVeille.lecteur(this)) R.string.mus_oui else R.string.mus_non), "veille_lecteur") {
-            OptionsVeille.poserLecteur(this, !OptionsVeille.lecteur(this)); repeindre()
-        })
-        // 1.93.05 (l'auteur, retour 39) : le coin du QR des invités et celui du logo (ou masqués) ; un coin pris est refusé.
-        contenu.addView(ligne(getString(R.string.veille_option_qr), nomCoin(OptionsVeille.qr(this)), "veille_qr") { choisirCoin(qr = true) })
-        // 1.93.06 (retour d'essai) : la taille du QR des invités (veille et lecteur), avec la distance de scan.
-        contenu.addView(ligne(getString(R.string.qr_taille_titre), QrInvites.libelle(this, OptionsVeille.qrTaille(this)), "veille_qr_taille") { choisirTailleQr() })
-        contenu.addView(ligne(getString(R.string.veille_option_logo), nomCoin(OptionsVeille.logo(this)), "veille_logo") { choisirCoin(qr = false) })
+        // 1.93.05 (l'auteur, retour 39) : le coin du logo (ou masqué).
+        contenu.addView(ligne(getString(R.string.veille_option_logo), nomCoin(OptionsVeille.logo(this)), "veille_logo") { choisirLogo() })
         // Veille-lot (point 5) : la ligne dit le chemin de CETTE télé (déjà Vision, un appui, le réglage, ou la commande ADB).
         val vision = EconomiseurTv.plan(this).chemin == ReglesVeille.Chemin.DEJA_VISION
         contenu.addView(ligne(getString(R.string.reglagestv_economiseur_tele), EconomiseurTv.libelle(this), "economiseur") { EconomiseurTv.proposer(this) { repeindre() } })
@@ -513,8 +491,6 @@ class ReglagesTvActivity : Activity(), ZoneSure.Geree {
             if (cfg.inscrit) contenu.addView(ligne(getString(R.string.reglagestv_cartes_ha), (if (web) getString(R.string.reglagestv_affichees_style, style) else getString(R.string.reglagestv_dessin_simplifie)) + "  ›", "sp_cartes") { ouvrirSousPage("cartes") })
         }
         contenu.addView(ligne(getString(R.string.reglagestv_applis_fond), resources.getQuantityString(R.plurals.reglagestv_choisies, Local.fond(this).size, Local.fond(this).size) + "  ›", "fond") { choisirFond() })
-        sousTitre(getString(R.string.reglages_veille_musique))
-        lignesMusiqueVeille({ contenu.addView(it) }) { note(it) }
         sousTitre(getString(R.string.reglages_veille_cartes))
         lignesCartesVeille({ contenu.addView(it) }) { note(it) }
     }
@@ -527,30 +503,13 @@ class ReglagesTvActivity : Activity(), ZoneSure.Geree {
         else -> R.string.veille_coin_cache
     })
 
-    /** 1.93.06 (retour d'essai) : Petit (par défaut), Moyen ou Grand ; [choix] pour les essais. */
-    internal fun choisirTailleQr(choix: Int? = null) {
-        val tailles = QrInvites.TAILLES
-        fun poser(k: Int) { OptionsVeille.poserQrTaille(this, tailles[k]); repeindre() }
-        if (choix != null) { poser(choix); return }
-        Ui.dialogue(this).setTitle(getString(R.string.qr_taille_titre))
-            .setSingleChoiceItems(tailles.map { QrInvites.libelle(this, it) }.toTypedArray(), tailles.indexOf(OptionsVeille.qrTaille(this))) { d, k -> d.dismiss(); poser(k) }
-            .setNegativeButton(getString(R.string.commun_lot2_annuler), null).show()
-    }
-
-    /** 1.93.05 (retour 39) : le coin du QR ([qr]) ou du logo ; le coin de l'autre est marqué, et refusé s'il est choisi. */
-    internal fun choisirCoin(qr: Boolean, choix: Int? = null) {
-        val actuel = if (qr) OptionsVeille.qr(this) else OptionsVeille.logo(this)
-        val autre = if (qr) OptionsVeille.logo(this) else OptionsVeille.qr(this)
-        val nomAutre = getString(if (qr) R.string.veille_option_logo else R.string.veille_option_qr)
+    /** 1.93.05 (retour 39) : le coin du logo sur la veille, ou masqué ; [choix] pour les essais. */
+    internal fun choisirLogo(choix: Int? = null) {
         val coins = OptionsVeille.COINS + OptionsVeille.CACHE
-        val libelles = coins.map { c -> nomCoin(c) + if (c == autre && c != OptionsVeille.CACHE) " ($nomAutre)" else "" }
-        fun poser(k: Int) {
-            val ok = if (qr) OptionsVeille.poserQr(this, coins[k]) else OptionsVeille.poserLogo(this, coins[k])
-            if (!ok) Ui.toast(this, getString(R.string.veille_coin_pris, nomAutre)) else repeindre()
-        }
+        fun poser(k: Int) { OptionsVeille.poserLogo(this, coins[k]); repeindre() }
         if (choix != null) { poser(choix); return }
-        Ui.dialogue(this).setTitle(getString(if (qr) R.string.veille_option_qr else R.string.veille_option_logo))
-            .setSingleChoiceItems(libelles.toTypedArray(), coins.indexOf(actuel)) { d, k -> d.dismiss(); poser(k) }
+        Ui.dialogue(this).setTitle(getString(R.string.veille_option_logo))
+            .setSingleChoiceItems(coins.map { nomCoin(it) }.toTypedArray(), coins.indexOf(OptionsVeille.logo(this))) { d, k -> d.dismiss(); poser(k) }
             .setNegativeButton(getString(R.string.commun_lot2_annuler), null).show()
     }
 
@@ -584,10 +543,6 @@ class ReglagesTvActivity : Activity(), ZoneSure.Geree {
     private fun pageAccueil() {
         val toutes = Accueil.applicationsInstallees(this).size
         entetePage(getString(R.string.reglagestv_accueil), getString(R.string.reglagestv_accueil_phrase), getString(R.string.reglagestv_choisir_applis_n, toutes - Accueil.masquees(this).size, toutes), "applis") { choisirApplis() }
-        if (Modules.actif(this, Modules.VEILLE)) contenu.addView(ligne(getString(R.string.reglagestv_bulle), if (!Bulle.activee(this)) getString(R.string.reglagestv_rangee) else if (Bulle.permise(this)) getString(R.string.reglagestv_active) else getString(R.string.reglagestv_permission), "bulle") {
-            if (!Bulle.permise(this)) { try { startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))) } catch (_: Exception) {} }
-            else { Bulle.poser(this, !Bulle.activee(this)); repeindre() }
-        })
         if (Modules.actif(this, Modules.ACCUEIL)) contenu.addView(ligne(getString(R.string.reglagestv_vision_place_accueil), if (Local.accueilForce(this)) getString(R.string.reglagestv_oui_touche_accueil) else getString(R.string.reglagestv_non_accueil_tele), "accueil_force") {
             AccueilDefaut.basculerForce(this) { repeindre() }
         })
@@ -647,39 +602,6 @@ class ReglagesTvActivity : Activity(), ZoneSure.Geree {
         if (Modules.actif(this, Modules.MESSAGES)) entetePage(getString(R.string.reglagestv_son_messages), getString(R.string.reglagestv_son_phrase), getString(R.string.reglagestv_son_messages_n, MessagesV2.nomSon(MessagesV2.sonAppareil(this))), "son_messages") {
             choisirSonMessages()
         } else entetePage(getString(R.string.reglagestv_son_messages), getString(R.string.reglagestv_son_phrase))
-    }
-
-    /** Retours de l'auteur (15-10) : la page Musique de la télé (contenu : ReglagesMusique). */
-    private fun pageMusique() {
-        entetePage(getString(R.string.musrech_section), getString(R.string.musrech_section_phrase))
-        ReglagesMusique.lignes(this, { titre, valeur, tag, action -> contenu.addView(ligne(titre, valeur, tag) { action() }) }, { repeindre() }, { v -> contenu.addView(v) }, theme, tl(18f, 14f))
-        // l'auteur (16/10) : choisir la sortie (le moteur du lecteur) ne demande plus le code — avant (15-10), réservé aux
-        // Décideurs. La soirée suit d'elle-même le nouveau lecteur (Home Assistant 2.5.8).
-        lignesMoteur()
-    }
-
-    /** Client Sendspin natif (GO de l'auteur, 2026-10-12) : l'interrupteur entre l'ancien lecteur et Sendspin, et l'appairage. */
-    private fun lignesMoteur() {
-        val sendspin = LecteurMusique.moteur(this) == LecteurMusique.SENDSPIN
-        contenu.addView(ligne(getString(R.string.reglagestv_lecteur_musique), getString(if (sendspin) R.string.reglagestv_lecteur_sendspin else R.string.reglagestv_lecteur_classique), "lecteur_moteur") {
-            LecteurMusique.poserMoteur(this, if (sendspin) LecteurMusique.SLIM else LecteurMusique.SENDSPIN); repeindre()
-        })
-        note(getString(R.string.reglagestv_lecteur_note))
-        // 1.90.2 (l'auteur : « jamais le code à l'écran ») : l'état de l'appairage, sans code ; à la main seulement ici.
-        if (sendspin) {
-            val st = LecteurSendspin.statut()
-            contenu.addView(ligne(getString(R.string.reglagestv_appairage_musique), getString(when (st) {
-                SendspinAppairageAuto.Statut.APPAIRE -> R.string.reglagestv_appairage_ok
-                SendspinAppairageAuto.Statut.CONNEXION -> R.string.appairage_connexion
-                SendspinAppairageAuto.Statut.ECHEC -> R.string.reglagestv_appairage_echec
-            }), "appairage_etat") { repeindre() })
-            if (st != SendspinAppairageAuto.Statut.APPAIRE) {
-                if (st == SendspinAppairageAuto.Statut.ECHEC) note(getString(R.string.reglagestv_appairage_echec_note))
-                contenu.addView(ligne(getString(R.string.reglagestv_appairer_main), getString(R.string.reglagestv_ouvrir_fleche), "appairage_main") {
-                    LecteurSendspin.appairerALaMain(this)
-                })
-            }
-        }
     }
 
     private fun sousTitre(t: String) = contenu.addView(texte(t.uppercase(Locale.getDefault()), tl(15f, 13f), theme.encre3, Polices.gras(this), 0.12f).apply { setPadding(px(4f), px(14f), 0, px(6f)) })
@@ -958,21 +880,6 @@ class ReglagesTvActivity : Activity(), ZoneSure.Geree {
 
     private fun choisirModeSombre() = ReglagesPartages.choisirModeSombre(this) { appliquerTheme(); repeindre() }
 
-    /**
-     * l'auteur (15/10) : la musique de la veille, dans la section « Veille » — le son (radio, flux, silence) et la playlist de
-     * Music Assistant (favorites en tête, cœur pour les favoris, recherche : ChoixPlaylistVeille).
-     */
-    private fun lignesMusiqueVeille(ajouter: (View) -> Unit, note: (String) -> Unit) {
-        val musique = Local.musique(this)
-        val radioCourante = Local.RADIOS.firstOrNull { it.second == musique }
-        val perso = getSharedPreferences("local", MODE_PRIVATE).getString("flux_perso", "") ?: ""
-        if (musique.isNotEmpty() && radioCourante == null && musique != perso) getSharedPreferences("local", MODE_PRIVATE).edit().putString("flux_perso", musique).apply()
-        ajouter(ligne(getString(R.string.reglagestv_son_veille), when { musique.isEmpty() -> getString(R.string.reglagestv_silence); radioCourante != null -> radioCourante.first.substringBefore(" ·"); else -> getString(R.string.reglagestv_flux_perso) }, "son") { choisirSon() })
-        note(getString(R.string.reglagestv_autre_appli_joue))
-        ajouter(ligne(getString(R.string.veilleaudio_playlist), VeilleAudio.choisie(this)?.nom ?: getString(R.string.veilleaudio_desactivee), "veille_playlist") { choisirPlaylistVeille() })
-        note(getString(R.string.veilleaudio_note))
-    }
-
     /** l'auteur (15/10) : les cartes de la veille et le voyant des ouvertures, dans la section « Veille ». */
     private fun lignesCartesVeille(ajouter: (View) -> Unit, note: (String) -> Unit) {
         ajouter(ligne(getString(R.string.reg_pastille), getString(if (Local.pastilleVeille(this)) R.string.oui else R.string.non), "pastille") { Local.poserPastilleVeille(this, !Local.pastilleVeille(this)); repeindre() })
@@ -1015,35 +922,6 @@ class ReglagesTvActivity : Activity(), ZoneSure.Geree {
             .setSingleChoiceItems(noms.map { Themes.libelle(it) }.toTypedArray(), noms.indexOf(Local.theme(this)).coerceAtLeast(0)) { d, k -> Local.poserTheme(this, noms[k]); appliquerTheme(); d.dismiss(); repeindre() }
             .setNegativeButton(getString(R.string.commun_lot2_annuler), null).show()
     }
-
-    /** Le son de la veille : une radio, un flux à soi, ou le silence. */
-    private fun choisirSon() {
-        val musique = Local.musique(this)
-        val perso = getSharedPreferences("local", MODE_PRIVATE).getString("flux_perso", "") ?: ""
-        val noms = listOf(getString(R.string.reglagestv_silence)) + Local.RADIOS.map { it.first } + listOf(if (perso.isEmpty()) getString(R.string.reglagestv_flux_perso_points) else getString(R.string.reglagestv_flux_perso_adresse, perso.take(40)))
-        val courant = when { musique.isEmpty() -> 0; else -> Local.RADIOS.indexOfFirst { it.second == musique }.let { if (it >= 0) it + 1 else noms.size - 1 } }
-        Ui.dialogue(this).setTitle(getString(R.string.reglagestv_son_veille))
-            .setSingleChoiceItems(noms.toTypedArray(), courant) { d, k ->
-                d.dismiss()
-                when {
-                    k == 0 -> { Local.poserMusique(this, ""); repeindre() }
-                    k <= Local.RADIOS.size -> { Local.poserMusique(this, Local.RADIOS[k - 1].second); repeindre() }
-                    else -> {
-                        val champ = EditText(this).also { ClavierTele.brancher(it) }.apply { setText(perso); hint = "https://…" }
-                        Ui.dialogue(this).setTitle(getString(R.string.reglagestv_adresse_flux)).setView(champ)
-                            .setPositiveButton(getString(R.string.choixmusique_jouer)) { _, _ -> val u = champ.text.toString().trim(); if (u.startsWith("http")) { getSharedPreferences("local", MODE_PRIVATE).edit().putString("flux_perso", u).apply(); Local.poserMusique(this, u); repeindre() } }
-                            .setNegativeButton(getString(R.string.commun_lot2_annuler), null).show()
-                    }
-                }
-            }
-            .setNegativeButton(getString(R.string.commun_lot2_annuler), null).show()
-    }
-
-    /**
-     * La playlist de la veille (l'auteur, 15/10) : favorites de Music Assistant en tête, toute la bibliothèque en dessous, une
-     * recherche chez tous les fournisseurs et un cœur sur chaque ligne (ChoixPlaylistVeille). « Désactivée » en tête.
-     */
-    private fun choisirPlaylistVeille() = ChoixPlaylistVeille.ouvrir(this) { repeindre() }
 
     /** Le mode de l'appareil, comme l'accueil le connaît (profil du relevé : parent, enfant, affichage). */
 

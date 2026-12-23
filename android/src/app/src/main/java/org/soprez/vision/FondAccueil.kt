@@ -52,7 +52,7 @@ object FondAccueil {
     /** Renfort du voile choisi par le Décideur : 0, 0,15 ou 0,30 de plus. */
     fun renfort(ctx: Context): Float = p(ctx).getFloat("fond_renfort", 0f)
     fun permisDemandeur(ctx: Context): Boolean = p(ctx).getBoolean("fond_demandeur", false)
-    /** Le style du fond animé de l'accueil (à part de celui de l'écran Musique). */
+    /** Le style du fond animé de l'accueil. */
     fun styleAnime(ctx: Context): FondLecteur.Style = FondLecteur.style(p(ctx).getString("fond_anime_style", FondLecteur.Style.ONDES.cle))
     fun poserStyleAnime(ctx: Context, st: FondLecteur.Style) { p(ctx).edit().putString("fond_anime_style", st.cle).putString("fond_sorte", Sorte.ANIME.cle).apply(); Local.toucher() }
 

@@ -86,9 +86,8 @@ class RecetteVisuelleTest : InstrumentationTestCase() {
                     })
                 }
             } else {
-                // 15-10 : la page est répartie ; les Réglages de l'appli (☕ en tête) et la page Musique.
+                // 15-10 : la page est répartie ; les Réglages de l'appli (☕ en tête).
                 ecran("reglages_appareil$badge", EcransReglages.reglages(ctx), defiler = true)
-                ecran("reglages_musique$badge", EcransReglages.hote(ctx), defiler = true)
             }
         }
         ecran("soutien_explication", EcransReglages.hote(ctx), boite = { a -> Soutien.expliquer(a, tele); null })

@@ -67,7 +67,7 @@ class AnimTest {
     /** Une seule famille : les écrans de message passent par Anim, et Anim n'anime que alpha, translation, échelle. */
     @Test fun ecrans_de_message_passent_par_anim() {
         val racine = listOf(File("src/main/java/org/soprez/vision"), File("app/src/main/java/org/soprez/vision")).first { it.isDirectory }
-        for (f in listOf("MessageActivity.kt", "MessagesRiches.kt", "Bulle.kt"))
+        for (f in listOf("MessageActivity.kt", "MessagesRiches.kt"))
             assertTrue("$f n'utilise pas Anim", File(racine, f).readText().contains("Anim.entrer("))
         val anim = File(racine, "Anim.kt").readText()
         assertTrue(anim.contains("withLayer()"))
