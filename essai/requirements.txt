@@ -5,4 +5,4 @@ pytest-homeassistant-custom-component==0.13.375
 pyqrcode==1.2.1
 # habluetooth 10 (21/12/2026) retire habluetooth.util.recover_adapter, que le banc de HA 2026.10 remplace encore :
 # tous les essais tombaient à la mise en place. Gardé sur la 9 tant que le banc suit HA 2026.10.
-habluetooth>=4.0,<10
+habluetooth>=9.0.0,<10
