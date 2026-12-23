@@ -425,8 +425,12 @@ def toutes_entites() -> list[str]:
     return ids[:TOUT_VOIR_MAX]
 
 
-def visibles(store, pc: dict[str, Any] | None) -> list[str]:
-    """Les entités que cet appareil peut voir : (sa personne ∪ plus) − moins. Sans le rôle : voir `peut_voir`."""
+def visibles(store, pc: dict[str, Any] | None, tout: bool = True) -> list[str]:
+    """Les entités que cet appareil peut voir : (sa personne ∪ plus) − moins. Sans le rôle : voir `peut_voir`.
+
+    2.5.12.85 : `tout=False` laisse de côté les entités de « tout voir » (catalogue seulement) : le flux en direct, la
+    version des droits et le relevé complet ne portent que les entités partagées. Avant, chaque changement d'état de
+    1 500 entités partait à chaque appareil et Home Assistant ne répondait plus."""
     if pc is None:
         return []
     personne = str(pc.get("person") or "")
@@ -434,7 +438,7 @@ def visibles(store, pc: dict[str, Any] | None) -> list[str]:
     base += list(store.entites_personnes.get(personne) or []) if personne else []
     exc = store.entites_appareils.get(str(pc.get("id") or "")) or {}
     moins = set(exc.get("moins") or [])
-    tout = toutes_entites() if getattr(store, "entites_tout_voir", False) else []
+    tout = toutes_entites() if tout and getattr(store, "entites_tout_voir", False) else []
     return [e for e in _propre(base + list(exc.get("plus") or []) + tout) if e not in moins]
 
 
@@ -470,8 +474,9 @@ def peut_agir(store, pc: dict[str, Any] | None, eid: str) -> bool:
 
 def version(store, pc: dict[str, Any] | None) -> int:
     """Un entier qui change quand les droits de cet appareil changent (le relevé le porte)."""
-    vis = visibles(store, pc)
+    vis = visibles(store, pc, tout=False)
     empreinte = {
+        "tout_voir": bool(getattr(store, "entites_tout_voir", False)),
         "voir": peut_voir(store, pc),
         "piloter": peut_piloter(store, pc),
         "module": modules.actif(store, MODULE),
@@ -957,7 +962,9 @@ class PcParentalWidgetsEntitesView(_Porte):
         if err is not None:
             return err
         store = coord.store
-        entites = [await avec_detail(self.hass, store, e, fiche(self.hass, store, pc, e)) for e in visibles(store, pc)]
+        partagees = set(visibles(store, pc, tout=False))
+        entites = [await avec_detail(self.hass, store, e, fiche(self.hass, store, pc, e)) if e in partagees else fiche(self.hass, store, pc, e)
+                   for e in visibles(store, pc)]
         sortie: dict[str, Any] = {"ok": True, "version": version(store, pc), "entites": entites}
         # 2.4.3 : les vues de Home Assistant, pour l'éditeur de l'appli d'un Décideur (« Au toucher » › vue).
         if peut_piloter(store, pc):
@@ -973,8 +980,9 @@ class PcParentalWidgetsEtatsView(_Porte):
         coord, pc, corps, err = await self._ouvrir(request)
         if err is not None:
             return err
-        permises = visibles(coord.store, pc)
         voulues = corps.get("entites")
+        # 2.5.12.85 : sans liste demandée, seulement les entités partagées (pas les 1 500 de « tout voir »).
+        permises = visibles(coord.store, pc, tout=isinstance(voulues, list))
         if isinstance(voulues, list):
             demandees = {str(e) for e in voulues[:500]}
             choisies = [e for e in permises if e in demandees]
@@ -1104,7 +1112,7 @@ class PcParentalWidgetsFluxView(_Porte):
         permises: dict[str, Any] = {"ens": set(), "quand": 0.0, "liens": {}}
 
         def _ensemble() -> set[str]:
-            permises["ens"], permises["quand"] = set(visibles(coord.store, coord.store.pcs.get(pc_id))), time.monotonic()
+            permises["ens"], permises["quand"] = set(visibles(coord.store, coord.store.pcs.get(pc_id), tout=False)), time.monotonic()
             permises["liens"] = liens_texte(coord.store, permises["ens"])
             return permises["ens"]
 
