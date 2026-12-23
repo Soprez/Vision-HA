@@ -146,6 +146,12 @@ async def test_droits_personne_et_exceptions(hass, integrations, hass_storage, h
     assert w.visibles(store, store.pcs["e2"]) == []  # Noa : pas de liste, pas d'exception
     assert w.visibles(store, store.pcs["t1"]) == ["sensor.temp"]  # sans personne : « plus » seulement
     assert "lock.porte" in w.visibles(store, store.pcs["p1"])
+    # 2.5.12.85 : « tout voir » ajoute les entités au catalogue, jamais au flux en direct (tout=False).
+    store.entites_tout_voir = True
+    assert "sensor.temp" not in w.visibles(store, store.pcs["e2"], tout=False)
+    assert w.visibles(store, store.pcs["e2"], tout=False) == []
+    assert len(w.visibles(store, store.pcs["e2"])) > 0
+    store.entites_tout_voir = False
     # Serrure : jamais d'action, même inscrite à la main ; lecture seule pour qui n'a pas « piloter ».
     assert w.actions_permises(store, store.pcs["p1"], "lock.porte") == []
     assert w.actions_permises(store, store.pcs["p1"], "light.salon") == ["toggle", "turn_on", "turn_off"]

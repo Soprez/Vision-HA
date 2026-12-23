@@ -1,0 +1,45 @@
+{
+  "version": "2.5.12.85",
+  "date": "2026-12-23",
+  "points": [
+    {
+      "cibles": [
+        "ha"
+      ],
+      "texte": {
+        "fr": "« Tout voir » ne surcharge plus Home Assistant : seules les entités partagées partent en direct aux appareils.",
+        "en": "“See everything” no longer overloads Home Assistant: only shared entities are streamed live to devices.",
+        "de": "„Alles sehen“ überlastet Home Assistant nicht mehr: nur geteilte Entitäten gehen live an die Geräte.",
+        "es": "«Ver todo» ya no sobrecarga Home Assistant: solo las entidades compartidas van en directo a los dispositivos.",
+        "it": "«Vedi tutto» non sovraccarica più Home Assistant: solo le entità condivise vanno in diretta ai dispositivi.",
+        "nl": "‘Alles zien’ overbelast Home Assistant niet meer: alleen gedeelde entiteiten gaan live naar apparaten."
+      }
+    },
+    {
+      "cibles": [
+        "ha"
+      ],
+      "texte": {
+        "fr": "Les entités de « tout voir » restent au catalogue et se mettent à jour chaque minute quand un widget les affiche.",
+        "en": "“See everything” entities stay in the catalogue and refresh every minute when a widget shows them.",
+        "de": "Entitäten aus „Alles sehen“ bleiben im Katalog und aktualisieren sich jede Minute, wenn ein Widget sie zeigt.",
+        "es": "Las entidades de «ver todo» siguen en el catálogo y se actualizan cada minuto cuando un widget las muestra.",
+        "it": "Le entità di «vedi tutto» restano nel catalogo e si aggiornano ogni minuto quando un widget le mostra.",
+        "nl": "Entiteiten uit ‘alles zien’ blijven in de catalogus en verversen elke minuut als een widget ze toont."
+      }
+    },
+    {
+      "cibles": [
+        "ha"
+      ],
+      "texte": {
+        "fr": "Le relevé complet des états ne renvoie plus que les entités partagées ; un widget demande toujours les siennes.",
+        "en": "The full state read now returns only shared entities; a widget still asks for its own.",
+        "de": "Der vollständige Zustandsabruf liefert nur noch geteilte Entitäten; ein Widget fragt weiter nach seinen.",
+        "es": "La lectura completa de estados solo devuelve las entidades compartidas; un widget sigue pidiendo las suyas.",
+        "it": "La lettura completa degli stati restituisce solo le entità condivise; un widget chiede ancora le sue.",
+        "nl": "Het volledige statusoverzicht geeft alleen gedeelde entiteiten; een widget vraagt nog steeds de zijne op."
+      }
+    }
+  ]
+}
