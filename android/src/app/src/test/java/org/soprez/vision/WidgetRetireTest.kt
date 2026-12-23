@@ -8,9 +8,11 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /** 1.115.0 : la tuile « Music Assistant » n'existe plus ; déjà posée sur un accueil, elle s'en va toute seule (téléphone et télé). */
 @RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
 class WidgetRetireTest {
     private val ctx = ApplicationProvider.getApplicationContext<Application>()
 
