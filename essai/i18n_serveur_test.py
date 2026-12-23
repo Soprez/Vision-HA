@@ -109,6 +109,11 @@ EXCEPTIONS: dict[str, set[str]] = {
     # 2.5.12 : le marqueur de la raison venue du magasin (lot A2), comparé, jamais affiché (repris de sensor.py).
     "listes.py": {"sur cet appareil", ", sur cet appareil"},
     "labels.py": {"toujours autorisé"},
+    "nouveautes.py": {"version ou points manquants"},  # erreur interne, rattrapée aussitôt et écrite au journal
+    "processus_catalogue.py": {"advanced micro devices", "killer networking", "rivet networks", "microsoft windows",
+                               "easy anti-cheat", "ha parental"},  # éditeurs et noms comparés aux données
+    "veille_page.py": {"Vision affichage"},  # nom de l'utilisateur Home Assistant créé (identifiant)
+    "veille_passerelle.py": {"Vision affichage (lecture)"},
     "apparence.py": {"Bleu nuit", "Rose poudré", "Écrin", "Rétro 85", "Féerie", "Étincelle"},  # palettes (= appli)
     # Données lues telles quelles chez la maison (Météo-France, Pronote, états de capteurs écrits en français).
     "veille.py": {"Vent violent", "allumé"},

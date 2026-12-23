@@ -1038,14 +1038,6 @@
        "type": "tile"
       },
       {
-       "entity": "select.x",
-       "type": "tile"
-      },
-      {
-       "entity": "text.x",
-       "type": "tile"
-      },
-      {
        "entity": "text.x",
        "type": "tile"
       },

@@ -1,0 +1,60 @@
+{
+  "version": "2.5.12.86",
+  "date": "2026-12-23",
+  "points": [
+    {
+      "cibles": [
+        "telephone"
+      ],
+      "texte": {
+        "fr": "La tuile Music Assistant s'ouvre dans Vision : toute la musique se pilote là.",
+        "en": "The Music Assistant tile opens inside Vision: all music is controlled there.",
+        "de": "Die Kachel Music Assistant öffnet sich in Vision: Die ganze Musik wird dort gesteuert.",
+        "es": "El mosaico Music Assistant se abre en Vision: toda la música se controla ahí.",
+        "it": "Il riquadro Music Assistant si apre in Vision: tutta la musica si comanda da lì.",
+        "nl": "De tegel Music Assistant opent in Vision: alle muziek bedien je daar."
+      }
+    },
+    {
+      "cibles": [
+        "tele"
+      ],
+      "texte": {
+        "fr": "La tuile Music Assistant ouvre son appli si elle est installée, sinon un QR code à scanner.",
+        "en": "The Music Assistant tile opens its app if installed, otherwise a QR code to scan.",
+        "de": "Die Kachel Music Assistant öffnet ihre App, falls installiert, sonst einen QR-Code zum Scannen.",
+        "es": "El mosaico Music Assistant abre su aplicación si está instalada; si no, un código QR.",
+        "it": "Il riquadro Music Assistant apre la sua app se installata, altrimenti un codice QR.",
+        "nl": "De tegel Music Assistant opent zijn app als die er is, anders een QR-code om te scannen."
+      }
+    },
+    {
+      "cibles": [
+        "ha",
+        "telephone",
+        "tele"
+      ],
+      "texte": {
+        "fr": "L'ancienne musique de Vision est retirée : écran Musique, Party, invités et musique de veille.",
+        "en": "Vision's old music is gone: Music screen, Party, guests and screensaver music.",
+        "de": "Die alte Musik von Vision ist weg: Musikseite, Party, Gäste und Musik des Bildschirmschoners.",
+        "es": "La antigua música de Vision se retira: pantalla Música, Party, invitados y salvapantallas.",
+        "it": "La vecchia musica di Vision è rimossa: schermata Musica, Party, ospiti e salvaschermo.",
+        "nl": "De oude muziek van Vision is weg: muziekscherm, Party, gasten en muziek bij schermbeveiliging."
+      }
+    },
+    {
+      "cibles": [
+        "ha"
+      ],
+      "texte": {
+        "fr": "Actions party_lancer, party_arreter et musique_regler retirées : revoyez vos automatisations.",
+        "en": "Actions party_lancer, party_arreter and musique_regler removed: check your automations.",
+        "de": "Aktionen party_lancer, party_arreter und musique_regler entfernt: Automationen prüfen.",
+        "es": "Acciones party_lancer, party_arreter y musique_regler retiradas: revise sus automatizaciones.",
+        "it": "Azioni party_lancer, party_arreter e musique_regler rimosse: controlla le automazioni.",
+        "nl": "Acties party_lancer, party_arreter en musique_regler verwijderd: controleer je automatiseringen."
+      }
+    }
+  ]
+}
