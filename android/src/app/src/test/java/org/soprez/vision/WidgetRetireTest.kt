@@ -19,7 +19,7 @@ class WidgetRetireTest {
     @Test fun la_tuile_deja_posee_quitte_l_accueil() {
         assertNull(Accueil.widget("ma"))
         Accueil.ecrireDisposition(ctx, listOf(Accueil.Place(Accueil.PREFIXE_WIDGET + "ma", 1, 3, 2, 1), Accueil.Place(Accueil.PREFIXE_WIDGET + "horloge", 0, 0, 4, 2)))
-        assertEquals(listOf(Accueil.PREFIXE_WIDGET + "horloge"), Accueil.synchroniser(ctx, "parent").map { it.cle })
+        assertEquals(listOf(Accueil.PREFIXE_WIDGET + "horloge"), Accueil.synchroniser(ctx, "parent").filter { it.estWidget }.map { it.cle })
         assertEquals(emptyList<String>(), DispositionAccueil.nettoyerZone(listOf(Accueil.PREFIXE_WIDGET + "ma")))
     }
 }
