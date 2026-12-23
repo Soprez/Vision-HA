@@ -1140,38 +1140,10 @@ veille_regler:
       required: true
       selector:
         text: null
-    lecteur:
-      selector:
-        boolean: null
-    qr:
-      selector:
-        select:
-          options: [haut_gauche, haut_droite, bas_gauche, bas_droite, cache]
     logo:
       selector:
         select:
           options: [haut_gauche, haut_droite, bas_gauche, bas_droite, cache]
-    qr_taille:
-      selector:
-        select:
-          options: [petit, moyen, grand]
-musique_regler:
-  fields:
-    pc:
-      required: true
-      selector:
-        text: null
-    focus:
-      selector:
-        select:
-          options: [toujours, applis, jamais]
-    applis:
-      selector:
-        text:
-          multiple: true
-    reprise:
-      selector:
-        boolean: null
 giphy_regler:
   fields:
     actif:
@@ -1452,18 +1424,6 @@ son_regler:
           max: 600
           unit_of_measurement: s
           mode: box
-party_lancer:
-  fields:
-    ecran:
-      required: true
-      selector:
-        text: null
-    lecteur:
-      selector:
-        entity:
-          domain: media_player
-party_arreter:
-  fields: {}
 depannage_autoriser:
   fields:
     pc:

@@ -24,7 +24,7 @@ from __future__ import annotations
 
 import copy
 
-from party_musique_test import expected_lingering_tasks, expected_lingering_timers  # noqa: F401  (banc : custom_components)
+from deverrouillage_test import expected_lingering_tasks, expected_lingering_timers  # noqa: F401  (banc : custom_components)
 
 
 async def _magasin(hass, hass_storage, monkeypatch):

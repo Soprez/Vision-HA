@@ -419,11 +419,6 @@ class PcStore:
         self.entites_reduites: bool = False
         # 1.81.0 : le nom du lieu (lieu.py) ; vide = le mot neutre par défaut (« Lieu », lieu.DEFAUTS).
         self.lieu: str = ""
-        # 2.2.5 (retour d'essai) : Musique — les lecteurs Music Assistant proposés comme enceintes (None = tous, réglage par défaut)
-        # et les lecteurs hors ligne masqués ou montrés grisés.
-        # 2.5.9 (l'auteur, point 16) : « invites_mode », le mode des invités de la Party une fois choisi, est gardé ici aussi ;
-        # avant, il ne vivait qu'en mémoire et un redémarrage de HA le remettait en silence sur « en fin de file ».
-        self.musique: dict = {"enceintes": None, "masquer_hors_ligne": False}
         # Chantier « Générique » : ce qui était propre à une maison devient un réglage (réglages généraux).
         # Vide = découverte : les personnes nommées « Affichage ».
         self.personnes_affichage: list[str] = []
@@ -554,8 +549,6 @@ class PcStore:
         self.veille_cameras: list[str] = []
         # Suffixe du flux secondaire des caméras pour la télé (« _sub » chez Frigate) ; vide = flux normal.
         self.veille_flux_suffixe: str = ""
-        # Adresse d'un flux audio (radio sans publicité) joué par l'écran de veille ; vide = silence.
-        self.veille_musique: str = ""
         # Thème de couleurs de l'écran de veille, et plage horaire du mode nuit (« 23:00-07:00 », vide = jamais).
         self.veille_theme: str = "Beige"
         self.veille_nuit: str = "23:00-07:00"
@@ -600,12 +593,6 @@ class PcStore:
         self.vocabulaire_neutre = bool(data.get("vocabulaire_neutre", False))
         self.entites_reduites = bool(data.get("entites_reduites", False))
         self.lieu = str(data.get("lieu") or "")
-        m = data.get("musique") if isinstance(data.get("musique"), dict) else {}
-        enc = m.get("enceintes")
-        self.musique = {"enceintes": [str(x) for x in enc] if isinstance(enc, list) else None,
-                        "masquer_hors_ligne": bool(m.get("masquer_hors_ligne"))}
-        if m.get("invites_mode") in ("validation", "ensuite", "direct"):
-            self.musique["invites_mode"] = m["invites_mode"]
         self.personnes_affichage = [str(p) for p in (data.get("personnes_affichage") or []) if p]
         self.appareils_essai = [str(p) for p in (data.get("appareils_essai") or []) if p]
         accueil = data.get("accueil")
@@ -759,7 +746,6 @@ class PcStore:
             str(v).strip() for v in (data.get("veille_cameras") or []) if str(v).strip().startswith("camera.")
         ]
         self.veille_flux_suffixe = str(data.get("veille_flux_suffixe") or "").strip()
-        self.veille_musique = str(data.get("veille_musique") or "").strip()
         self.veille_theme = str(data.get("veille_theme") or "Beige")
         self.veille_nuit = str(data.get("veille_nuit") if data.get("veille_nuit") is not None else "23:00-07:00")
         self.veille_tableaux = [t for t in (data.get("veille_tableaux") or []) if isinstance(t, dict)]
@@ -949,7 +935,6 @@ class PcStore:
                 "vocabulaire_neutre": self.vocabulaire_neutre,
                 "entites_reduites": self.entites_reduites,
                 "lieu": self.lieu,
-                "musique": getattr(self, "musique", {"enceintes": None, "masquer_hors_ligne": False}),
                 "personnes_affichage": self.personnes_affichage,
                 "appareils_essai": self.appareils_essai,
                 "accueil": self.accueil,
@@ -1020,7 +1005,6 @@ class PcStore:
                 "veille_courbe": self.veille_courbe,
                 "veille_cameras": self.veille_cameras,
                 "veille_flux_suffixe": self.veille_flux_suffixe,
-                "veille_musique": self.veille_musique,
                 "veille_theme": self.veille_theme,
                 "veille_nuit": self.veille_nuit,
                 "veille_tableaux": self.veille_tableaux,

@@ -16,7 +16,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt as dt_util
 
-from . import langues, listes
+from . import listes
 from .const import (
     DOMAIN,
     ORIGINE_JAMAIS,
@@ -47,7 +47,6 @@ async def async_setup_entry(
     entites.append(AClasserSensor(coordinator))
     entites.append(DemandesEnAttenteSensor(coordinator))
     entites.append(ProcessusAValiderSensor(coordinator))
-    entites.append(MusiqueDerniereCommandeSensor(coordinator))
     entites.append(ExceptionsSensor(coordinator))
     entites.append(ListeNoireSensor(coordinator))
     entites.append(BloquesSensor(coordinator))
@@ -93,7 +92,7 @@ async def async_setup_entry(
     from . import reveil_entites
 
     valides |= reveil_entites.valides(coordinator.store, "sensor")
-    # 1.94 (entités pour les automatisations) : prochain réveil, temps restant, état de la Party.
+    # 1.94 (entités pour les automatisations) : prochain réveil, temps restant.
     from . import entites_auto
 
     valides |= entites_auto.uids_valides(coordinator, "sensor")
@@ -359,36 +358,6 @@ class PcTempsEcranSensor(PcEntity, SensorEntity):
             or "",
             "par_jour": jours,
         }
-
-
-class MusiqueDerniereCommandeSensor(HubEntity, SensorEntity):
-    """2.2.11 (retour d'essai) : la dernière commande Musique (qui, quoi, d'où) ; tout le journal est dans les options."""
-
-    _attr_translation_key = "musique_derniere_commande"
-    _attr_icon = "mdi:playlist-music"
-
-    def __init__(self, coordinator: PcParentalCoordinator) -> None:
-        super().__init__(coordinator)
-        self._attr_unique_id = f"{DOMAIN}_musique_derniere_commande"
-
-    async def async_added_to_hass(self) -> None:
-        await super().async_added_to_hass()
-        from homeassistant.helpers.dispatcher import async_dispatcher_connect
-
-        from . import journal_musique
-        self.async_on_remove(async_dispatcher_connect(self.hass, journal_musique.SIGNAL, self.async_write_ha_state))
-
-    @property
-    def native_value(self) -> str | None:
-        from . import journal_musique
-        d = journal_musique.derniere(self.hass)
-        return journal_musique.phrase(d, langues.langue_hass(self.hass))[:250] if d else None
-
-    @property
-    def extra_state_attributes(self) -> dict[str, Any]:
-        from . import journal_musique
-        d = journal_musique.derniere(self.hass) or {}
-        return {k: v for k, v in d.items() if k in ("appareil", "personne", "profil", "action", "uri", "type", "mode", "nb", "paquet", "resultat")}
 
 
 class AClasserSensor(HubEntity, SensorEntity):

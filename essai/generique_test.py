@@ -13,7 +13,7 @@ import ipaddress
 from deverrouillage_test import (  # noqa: F401  (fixtures du banc)
     DOMAIN, ENFANT, ENFANT2, PARENT, _fiche, _integrations, expected_lingering_tasks, expected_lingering_timers,
 )
-from party_test import _monter
+from pochettes_test import _monter
 
 
 async def test_ecran_commun(hass, hass_storage):

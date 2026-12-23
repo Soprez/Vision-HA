@@ -111,14 +111,11 @@ actions, `pc_parental.fermer_categorie` and `pc_parental.ouvrir_categorie`, to c
 example is in [docs/regle-de-moyenne-par-automatisation.md](docs/regle-de-moyenne-par-automatisation.md)
 (in French).
 
-## Party mode and automations
+## Music
 
-During a Party, Vision fires two Home Assistant events: `vision_party_started` when it starts and
-`vision_party_stopped` when it stops, with the screen, the speaker, the device and the person that triggered it
-(`ecran`, `lecteur`, `appareil`, `personne`).
-Hook your own automations onto them (lights, camera alerts, a celebration scene…): Vision itself touches none of
-your entities.
-Example trigger: `trigger: event` with `event_type: vision_party_started`.
+Music is controlled in [Music Assistant](https://www.music-assistant.io/). When its integration is installed in Home
+Assistant, Vision offers a “Music Assistant” tile to the people allowed to use it: it opens inside Vision on a phone,
+and in the TV app or through a QR code on a television.
 
 ## Android app signature
 

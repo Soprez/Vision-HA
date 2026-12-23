@@ -242,9 +242,6 @@ def suivi(store, n: int = 10, langue: str | None = None) -> list[dict[str, Any]]
 async def reponse_recue(hass: HomeAssistant, coord, pc: dict[str, Any], suivi_msg: dict[str, Any], reponse: str) -> None:
     """Une réponse arrive : elle est notée, et l'expéditeur est prévenu (son appli, ou Home Assistant)."""
     suivi_msg["reponse"] = reponse
-    from . import musique_arret
-    if musique_arret.reponse(suivi_msg):  # 2.4.0 : « Continuer » sur l'avertissement d'arrêt de la musique
-        return
     nom = str(pc.get("name") or pc["id"])
     personne = str(pc.get("person") or "")
     if personne:

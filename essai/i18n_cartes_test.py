@@ -182,7 +182,6 @@ EXCEPTIONS_JS = {
     "Vision",            # nom propre (glossaire), jamais traduit
     "Home Assistant",    # nom propre
     "Music Assistant",   # nom propre
-    "Party",             # nom propre (le mode musique partagé)
     "Android",           # nom propre
     "Roboto",            # nom de police
     "Helvetica Neue",    # nom de police

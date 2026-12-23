@@ -209,16 +209,6 @@ def test_plus_de_client_interne_de_music_assistant():
     assert not fautes, fautes
 
 
-def test_arret_automatique_desactive_par_defaut_et_limite_a_vision():
-    from custom_components.pc_parental import musique_arret
-
-    assert musique_arret.DEFAUT_MIN == 0
-    assert musique_arret.delai_min(type("S", (), {"musique": {}})()) == 0  # rien de réglé : désactivé
-    assert musique_arret.delai_min(type("S", (), {"musique": {"arret_auto_min": 60}})()) == 60  # activé exprès
-    src = (RACINE / "musique_arret.py").read_text(encoding="utf-8")
-    assert "musique.est_lecteur_vision(hass, lecteur)" in src  # la boucle ignore les lecteurs qui ne sont pas à Vision
-
-
 # ------------------------------------------------------------------ 9 (suite, 2.5.12.14.4) : les appelants synchrones ne calculent plus
 
 def _garde_sans_calcul_synchrone(store, monkeypatch):

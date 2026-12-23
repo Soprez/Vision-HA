@@ -394,27 +394,6 @@
           "confirmer": "Ich ersetze die aktuelle Konfiguration durch diese Sicherung"
         }
       },
-      "musique": {
-        "title": "🎵 Musik",
-        "description": "Music Assistant-Player, die in Musik als Lautsprecher angeboten werden. Standardmäßig sind alle ausgewählt.",
-        "data": {
-          "enceintes": "Angebotene Lautsprecher",
-          "masquer_hors_ligne": "Offline-Lautsprecher ausblenden (sonst: ausgegraut)",
-          "arret_auto": "Automatisches Wiedergabe-Ende",
-          "arret_auto_perso": "Eigene Dauer (Min.)"
-        },
-        "data_description": {
-          "arret_auto": "Ohne Aktion an der Musik oder am Gerät in dieser Zeit stoppt die Wiedergabe (Hinweis 1 Min. vorher).",
-          "arret_auto_perso": "Gilt, wenn Sie „Eigene“ wählen."
-        }
-      },
-      "journal_musique": {
-        "title": "📜 Musik-Protokoll",
-        "description": "Letzte Musik-Befehle (wer, was, von wo):\n\n{journal}",
-        "data": {
-          "jours": "Protokoll aufbewahren für"
-        }
-      },
       "appareils_essai": {
         "title": "🧪 Android-Testgeräte",
         "description": "Testwerkzeug: Diese Android-Geräte bekommen die Testversion der App vor allen anderen. Leer lassen, wenn du die App nicht testest.",
@@ -477,8 +456,6 @@
           "entites": "🧩 Home Assistant-Entitäten",
           "general": "⚙️ Allgemeine Einstellungen",
           "accueil": "👋 Begrüßungstexte",
-          "musique": "🎵 Musik",
-          "journal_musique": "📜 Musik-Protokoll",
           "appareils_essai": "🧪 Android-Testgeräte",
           "giphy": "🎞️ Giphy-GIFs (Nachrichten)"
         }
@@ -790,13 +767,6 @@
         "moment": "Je nach Tageszeit"
       }
     },
-    "jours_journal_musique": {
-      "options": {
-        "1": "1 Tag",
-        "7": "7 Tage",
-        "30": "30 Tage"
-      }
-    },
     "code_gestion_action": {
       "options": {
         "changer": "Neuen Code wählen",
@@ -819,16 +789,6 @@
         "manuel": "Nur auf Befehl",
         "modele": "Uhrzeit aus einer Vorlage",
         "ponctuel": "Einmalig (Datum)"
-      }
-    },
-    "arret_auto": {
-      "options": {
-        "0": "Aus",
-        "30": "30 Min.",
-        "60": "1 Std.",
-        "120": "2 Std.",
-        "240": "4 Std.",
-        "perso": "Eigene"
       }
     },
     "reprise_action": {
@@ -2137,43 +2097,9 @@
           "name": "Gerät",
           "description": "Name des Geräts."
         },
-        "lecteur": {
-          "name": "Musikplayer-Leiste",
-          "description": "Zeigt Cover, Titel, Interpret und Wiedergabe/Pause der Musik dieses Geräts während der Wiedergabe (standardmäßig aus)."
-        },
-        "qr": {
-          "name": "QR-Code für Gäste",
-          "description": "Ecke des QR-Codes für Gäste (Partymodus offen): haut_gauche (oben links), haut_droite (oben rechts), bas_gauche (unten links), bas_droite (unten rechts) oder cache (ausgeblendet). Standard: unten rechts."
-        },
         "logo": {
           "name": "Vision-Logo",
-          "description": "Ecke des Vision-Auges: gleiche Werte; standardmäßig unten links (sein gewohnter Platz). QR-Code und Logo teilen sich nie eine Ecke."
-        },
-        "qr_taille": {
-          "name": "Größe des Gäste-QR-Codes",
-          "description": "petit (klein, aus der Nähe ≈ 1 m, Standard), moyen (mittel, ≈ 1,5 m) oder grand (groß, ≈ 2 m). Gilt auch für den Musikplayer."
-        }
-      }
-    },
-    "musique_regler": {
-      "name": "Musik — Ton anderer Apps",
-      "description": "Was die Musik von Vision auf einem Gerät tut, wenn eine andere App Ton abspielt (nur Administratoren und Automatisierungen). Das Gerät übernimmt die neueste Einstellung, aus Home Assistant oder vom Fernseher selbst.",
-      "fields": {
-        "pc": {
-          "name": "Gerät",
-          "description": "Name des Geräts."
-        },
-        "focus": {
-          "name": "Musik pausieren",
-          "description": "toujours (Standard): Pause, sobald eine andere App Ton abspielt; applis: nur bei den Apps der Liste; jamais: die Musik läuft weiter. Ein Wechsel auf einen TV-Eingang (HDMI, Live-TV) zählt wie eine andere App."
-        },
-        "applis": {
-          "name": "Apps, die pausieren",
-          "description": "Android-Paketnamen (zum Beispiel com.google.android.youtube.tv), für „applis“. vision.entrees_tele steht für die TV-Eingänge (HDMI, Live-TV)."
-        },
-        "reprise": {
-          "name": "Automatisch fortsetzen",
-          "description": "Die Musik läuft von selbst weiter, wenn der andere Ton aufhört (standardmäßig aus)."
+          "description": "Ecke des Vision-Auges: haut_gauche (oben links), haut_droite (oben rechts), bas_gauche (unten links, sein gewohnter Platz, Standard), bas_droite (unten rechts) oder cache (ausgeblendet)."
         }
       }
     },
@@ -2390,24 +2316,6 @@
           "description": "Höchstens eine Animation pro so vielen Sekunden (10 bis 600)."
         }
       }
-    },
-    "party_lancer": {
-      "name": "Party: starten",
-      "description": "Startet den Party-Modus auf einem Bildschirm (nur Administratoren und Automationen). Der Player ist der Standard-Player des Bildschirms.",
-      "fields": {
-        "ecran": {
-          "name": "Bildschirm",
-          "description": "Kennung oder Name des Party-Bildschirms."
-        },
-        "lecteur": {
-          "name": "Player",
-          "description": "Zu verwendender Media-Player (optional)."
-        }
-      }
-    },
-    "party_arreter": {
-      "name": "Party: beenden",
-      "description": "Beendet den laufenden Party-Modus (nur Administratoren und Automationen)."
     },
     "depannage_autoriser": {
       "name": "Fernwartung öffnen",
@@ -2742,9 +2650,6 @@
       "destinataire_du_message": {
         "name": "Empfänger der Nachricht"
       },
-      "ecran_de_veille_radio": {
-        "name": "Bildschirmschoner: Radio"
-      },
       "ecran_de_veille_theme": {
         "name": "Bildschirmschoner: Design"
       },
@@ -2844,9 +2749,6 @@
       "liste_noire": {
         "name": "Sperrliste"
       },
-      "musique_derniere_commande": {
-        "name": "Musik — letzter Befehl"
-      },
       "plages": {
         "name": "Zeitfenster"
       },
@@ -2915,9 +2817,6 @@
       },
       "temps_restant": {
         "name": "Verbleibende Zeit"
-      },
-      "party": {
-        "name": "Party-Modus"
       }
     },
     "switch": {
@@ -2982,9 +2881,6 @@
       },
       "ecran_de_veille_flux_secondaire": {
         "name": "Bildschirmschoner: zweiter Stream"
-      },
-      "ecran_de_veille_musique": {
-        "name": "Bildschirmschoner: Musik"
       },
       "ecran_de_veille_nuit": {
         "name": "Bildschirmschoner: Nacht"

@@ -42,7 +42,6 @@ async def async_setup_entry(
         VeilleCourbeText(coordinator),
         VeilleCamerasText(coordinator),
         VeilleFluxText(coordinator),
-        VeilleMusiqueText(coordinator),
         VeilleNuitText(coordinator),
     ]
     for pc_id in coordinator.pcs:
@@ -75,6 +74,8 @@ async def async_setup_entry(
     # 1.61.0 : la clé d'inscription n'est plus une entité (lisible et modifiable
     # par tout compte). Elle vit dans les options de l'intégration.
     prune_stale(hass, coordinator, "text", f"{DOMAIN}_cle_inscription", set())
+    # 2.5.12.86 : la musique de l'écran de veille est partie avec la musique de Vision.
+    prune_stale(hass, coordinator, "text", f"{DOMAIN}_veille_musique", set())
     prune_stale(
         hass,
         coordinator,
@@ -499,38 +500,8 @@ class VeilleFluxText(HubEntity, TextEntity):
         await appliquer(self.coordinator, _faire)
 
 
-class VeilleMusiqueText(HubEntity, TextEntity):
-    """La musique de l'écran de veille : l'adresse d'un flux audio (radio sans publicité).
-
-    Vide, l'écran de veille reste silencieux. Le volume se règle à la télécommande.
-    """
-
-    _attr_translation_key = "ecran_de_veille_musique"
-    _attr_icon = "mdi:music-note"
-    _attr_native_max = 255
-    _attr_mode = "text"
-
-    def __init__(self, coordinator: PcParentalCoordinator) -> None:
-        super().__init__(coordinator)
-        self._attr_unique_id = f"{DOMAIN}_veille_musique"
-
-    @property
-    def native_value(self) -> str:
-        return self.coordinator.store.veille_musique
-
-    async def async_set_value(self, value: str) -> None:
-        adresse = value.strip()
-        if adresse and not adresse.startswith(("http://", "https://")):
-            raise erreur("adresse_http")
-
-        def _faire() -> None:
-            self.coordinator.store.veille_musique = adresse
-
-        await appliquer(self.coordinator, _faire)
-
-
 class VeilleNuitText(HubEntity, TextEntity):
-    """La plage du mode nuit de l'écran de veille : fond sombre, musique coupée.
+    """La plage du mode nuit de l'écran de veille : fond sombre.
 
     Au format « 23:00-07:00 » ; vide = jamais.
     """

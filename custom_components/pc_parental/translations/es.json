@@ -394,27 +394,6 @@
           "confirmer": "Sustituyo la configuración actual por esta copia"
         }
       },
-      "musique": {
-        "title": "🎵 Música",
-        "description": "Reproductores de Music Assistant ofrecidos como altavoces en Música. Todos están seleccionados por defecto.",
-        "data": {
-          "enceintes": "Altavoces disponibles",
-          "masquer_hors_ligne": "Ocultar los altavoces sin conexión (si no: atenuados)",
-          "arret_auto": "Parada automática de la reproducción",
-          "arret_auto_perso": "Duración personalizada (min)"
-        },
-        "data_description": {
-          "arret_auto": "Sin ninguna acción en la música ni en el dispositivo durante este tiempo, la reproducción se detiene (aviso 1 min antes).",
-          "arret_auto_perso": "Se usa si elige «Personalizado»."
-        }
-      },
-      "journal_musique": {
-        "title": "📜 Registro de Música",
-        "description": "Últimos comandos de Música (quién, qué, desde dónde):\n\n{journal}",
-        "data": {
-          "jours": "Conservar el registro durante"
-        }
-      },
       "appareils_essai": {
         "title": "🧪 Dispositivos Android de prueba",
         "description": "Herramienta de prueba: estos dispositivos Android reciben la versión de prueba de la app antes que los demás. Déjalo vacío si no pruebas la app.",
@@ -477,8 +456,6 @@
           "entites": "🧩 Entidades de Home Assistant",
           "general": "⚙️ Ajustes generales",
           "accueil": "👋 Mensajes de bienvenida",
-          "musique": "🎵 Música",
-          "journal_musique": "📜 Registro de Música",
           "appareils_essai": "🧪 Dispositivos Android de prueba",
           "giphy": "🎞️ GIF de Giphy (mensajes)"
         }
@@ -790,13 +767,6 @@
         "moment": "Según el momento del día"
       }
     },
-    "jours_journal_musique": {
-      "options": {
-        "1": "1 día",
-        "7": "7 días",
-        "30": "30 días"
-      }
-    },
     "code_gestion_action": {
       "options": {
         "changer": "Elegir un nuevo código",
@@ -819,16 +789,6 @@
         "manuel": "Solo bajo orden",
         "modele": "Hora generada por una plantilla",
         "ponctuel": "Una sola vez (fecha)"
-      }
-    },
-    "arret_auto": {
-      "options": {
-        "0": "Desactivado",
-        "30": "30 min",
-        "60": "1 h",
-        "120": "2 h",
-        "240": "4 h",
-        "perso": "Personalizado"
       }
     },
     "reprise_action": {
@@ -2137,43 +2097,9 @@
           "name": "Dispositivo",
           "description": "Nombre del dispositivo."
         },
-        "lecteur": {
-          "name": "Banda del reproductor de música",
-          "description": "Muestra la carátula, el título, el artista y reproducir/pausa de la música de este dispositivo mientras suena (desactivado por defecto)."
-        },
-        "qr": {
-          "name": "Código QR de invitados",
-          "description": "Esquina del código QR de invitados (modo fiesta abierto): haut_gauche (arriba izquierda), haut_droite (arriba derecha), bas_gauche (abajo izquierda), bas_droite (abajo derecha) o cache (oculto). Abajo a la derecha por defecto."
-        },
         "logo": {
           "name": "Logo de Vision",
-          "description": "Esquina del ojo de Vision: mismos valores; abajo a la izquierda (su sitio habitual) por defecto. El código QR y el logo nunca comparten esquina."
-        },
-        "qr_taille": {
-          "name": "Tamaño del QR de los invitados",
-          "description": "petit (pequeño, de cerca ≈ 1 m, por defecto), moyen (mediano, ≈ 1,5 m) o grand (grande, ≈ 2 m). También para el reproductor de música."
-        }
-      }
-    },
-    "musique_regler": {
-      "name": "Música — sonido de otras apps",
-      "description": "Qué hace la música de Vision en un dispositivo cuando otra app reproduce sonido (solo administradores y automatizaciones). El dispositivo aplica el ajuste más reciente, de Home Assistant o del propio televisor.",
-      "fields": {
-        "pc": {
-          "name": "Dispositivo",
-          "description": "Nombre del dispositivo."
-        },
-        "focus": {
-          "name": "Pausar la música",
-          "description": "toujours (predeterminado): pausa en cuanto otra app reproduce sonido; applis: solo con las apps de la lista; jamais: la música sigue. Cambiar a una entrada de la tele (HDMI, TV en directo) cuenta como otra app."
-        },
-        "applis": {
-          "name": "Apps que pausan",
-          "description": "Nombres de paquete de Android (por ejemplo com.google.android.youtube.tv), para «applis». vision.entrees_tele representa las entradas de la tele (HDMI, TV en directo)."
-        },
-        "reprise": {
-          "name": "Reanudar automáticamente",
-          "description": "La música vuelve a sonar sola cuando el otro sonido termina (desactivado por defecto)."
+          "description": "Esquina del ojo de Vision: haut_gauche (arriba izquierda), haut_droite (arriba derecha), bas_gauche (abajo izquierda, su sitio habitual, por defecto), bas_droite (abajo derecha) o cache (oculto)."
         }
       }
     },
@@ -2390,24 +2316,6 @@
           "description": "Como mucho una animación por este número de segundos (10 a 600)."
         }
       }
-    },
-    "party_lancer": {
-      "name": "Fiesta: iniciar",
-      "description": "Inicia el modo fiesta en una pantalla (solo administradores y automatizaciones). El reproductor es el predeterminado de la pantalla.",
-      "fields": {
-        "ecran": {
-          "name": "Pantalla",
-          "description": "Identificador o nombre de la pantalla de la fiesta."
-        },
-        "lecteur": {
-          "name": "Reproductor",
-          "description": "Reproductor multimedia que usar (opcional)."
-        }
-      }
-    },
-    "party_arreter": {
-      "name": "Fiesta: detener",
-      "description": "Detiene el modo fiesta en curso (solo administradores y automatizaciones)."
     },
     "depannage_autoriser": {
       "name": "Abrir la asistencia remota",
@@ -2742,9 +2650,6 @@
       "destinataire_du_message": {
         "name": "Destinatario del mensaje"
       },
-      "ecran_de_veille_radio": {
-        "name": "Salvapantallas: radio"
-      },
       "ecran_de_veille_theme": {
         "name": "Salvapantallas: tema"
       },
@@ -2844,9 +2749,6 @@
       "liste_noire": {
         "name": "Lista de bloqueo"
       },
-      "musique_derniere_commande": {
-        "name": "Música — último comando"
-      },
       "plages": {
         "name": "Franjas horarias"
       },
@@ -2915,9 +2817,6 @@
       },
       "temps_restant": {
         "name": "Tiempo restante"
-      },
-      "party": {
-        "name": "Modo fiesta"
       }
     },
     "switch": {
@@ -2982,9 +2881,6 @@
       },
       "ecran_de_veille_flux_secondaire": {
         "name": "Salvapantallas: flujo secundario"
-      },
-      "ecran_de_veille_musique": {
-        "name": "Salvapantallas: música"
       },
       "ecran_de_veille_nuit": {
         "name": "Salvapantallas: noche"

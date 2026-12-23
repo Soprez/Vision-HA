@@ -3,14 +3,13 @@
 from __future__ import annotations
 
 import logging
-import time as _horloge  # « time » seul serait écrasé par la plateforme time.py du paquet
 from datetime import timedelta
 
 import voluptuous as vol
 from homeassistant.util import dt as dt_util
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import EVENT_STATE_CHANGED, Platform
-from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse, SupportsResponse, callback
+from homeassistant.const import Platform
+from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse, SupportsResponse
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import label_registry as lr
@@ -326,42 +325,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     )
     await coordinator.async_config_entry_first_refresh()
 
-    # 2.2.13 : les lecteurs « · Vision » de Music Assistant en MP3 (le FLAC par défaut coupait après 5 s).
-    from . import musique as _mus
-
-    async def _codec_vision(_maintenant=None) -> None:
-        await _mus.regler_lecteurs_vision(hass)
-
-    entry.async_on_unload(async_track_time_interval(hass, _codec_vision, timedelta(minutes=1)))
-    # 2.4.0 : dès le démarrage, et à chaque changement d'un lecteur « · Vision » (nouvel identifiant), il est repéré sans
-    # attendre la minute suivante (2.5.12.30 : son volume n'est plus touché).
-    hass.async_create_task(_codec_vision())
-
-    @callback
-    def _volume_vision(event) -> None:
-        nouveau = event.data.get("new_state")
-        if nouveau is None or not str(event.data.get("entity_id") or "").startswith("media_player."):
-            return
-        # 2.5.12.2 : la position au moment d'une pause (tout lecteur), pour reprendre là après un arrêt de Music Assistant.
-        from . import party as _party
-        _party.noter_pause(nouveau.entity_id, nouveau.state, dict(nouveau.attributes), _horloge.time())
-        if not str(nouveau.attributes.get("friendly_name") or "").endswith(_mus.SUFFIXE_VISION):
-            return
-        # 2.5.12.30 : plus de volume remis à 100 % ici. Ce volume peut être celui de la télé elle-même (Music Assistant) :
-        # le remonter mettait la télé à fond à chaque baisse et à l'allumage (boucle toutes les 0,3 s).
-        # 2.4.6 (l'auteur : « Play a ajouté 28 titres ») : nouveau lecteur « · Vision » (ou nouvelle file) : l'ajout
-        # automatique de Music Assistant y est coupé dès sa création, comme le volume à 100 %.
-        ancien = event.data.get("old_state")
-        # Banc Musique (2026-10-12) : le lecteur de la Party revenu après une coupure en pleine lecture repart.
-        from . import party as _party
-        if _party.reprise_apres_coupure(hass, nouveau.entity_id, ancien.state if ancien else None, nouveau.state, _horloge.time()):
-            hass.async_create_task(_party.reprendre_apres_coupure(hass, nouveau.entity_id))
-        file = nouveau.attributes.get("active_queue")
-        if file and (ancien is None or ancien.attributes.get("active_queue") != file):
-            hass.async_create_task(_mus.couper_ajout_auto(hass, nouveau.entity_id))
-
-    entry.async_on_unload(hass.bus.async_listen(EVENT_STATE_CHANGED, _volume_vision))
-
     # Lot 2 (« À décider ») : réponses depuis les notifications de l'appli Compagnon.
     from . import a_decider as _adec
     entry.async_on_unload(_adec.installer(hass))
@@ -374,23 +337,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     from . import son as _son_migr
     if _son_migr.actif_module(coordinator.store) and _son_migr.migrer(coordinator.store):
         await coordinator.store.async_save()
-
-    # 2.4.0 (retour d'essai) : arrêt automatique de la lecture après inactivité (Configurer › Musique).
-    from . import musique_arret as _arret
-
-    async def _arret_auto(_maintenant=None) -> None:
-        try:
-            await _arret.tour(hass, coordinator)
-            # 2.4.8 : une musique de veille sans nouvelles de son appareil s'arrête.
-            from . import veille_musique as _veille_mus
-            await _veille_mus.tour(hass)
-        except Exception:  # noqa: BLE001 - la musique ne doit jamais faire tomber Vision
-            _LOGGER.exception("Musique : arrêt automatique")
-
-    entry.async_on_unload(async_track_time_interval(hass, _arret_auto, timedelta(seconds=30)))
-    # 2.5.12 (incidents du salon, 18/10) : une musique de veille reprise à la main n'est plus arrêtée à l'expiration.
-    from . import veille_musique as _veille_reprise
-    entry.async_on_unload(_veille_reprise.ecouter(hass))
 
     # 2.5.12.72 : agenda et tâches (sources.py) — une connexion finie est rattachée à sa personne ; les sources
     # externes (Google) relevées toutes les 5 min au lieu de 15 ou 30.
@@ -447,9 +393,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     from . import journal_gestes
 
     await journal_gestes.charger(hass)  # 1.94 : le journal « qui a fait quoi » des gestes d'autorisation
-    from . import party as _party_etat
-
-    await _party_etat.charger(hass)  # 1.94 : la soirée survit à un redémarrage de Home Assistant
     # Appairage par QR (1.62.0) : l'appareil demande, un administrateur valide.
     from . import appairage
 
@@ -649,10 +592,9 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             from . import reveil_services
 
             reveil_services.retirer(hass)
-            from . import diag, entites_auto
+            from . import diag
 
             diag.retirer(hass)
-            entites_auto.retirer_services(hass)
     return decharge
 
 
@@ -1332,31 +1274,12 @@ def _async_register_services(hass: HomeAssistant) -> None:
     }), supports_response=SupportsResponse.OPTIONAL)
 
     async def _veille_regler(call: ServiceCall) -> dict:
-        """1.93.05 (l'auteur, retours 36 et 39) : la veille d'un appareil — bandeau « Lecteur musique », coins du QR et du logo ;
-        1.93.06 : taille du QR des invités (petit, moyen, grand)."""
+        """1.93.05 (l'auteur, retours 36 et 39) : la veille d'un appareil — le coin du logo."""
         from . import veille_options as _vo
 
         coord = _coordinator()
         pc = _pc(coord, call.data["pc"])
-        try:
-            reglages = _vo.regler(pc, {k: v for k, v in call.data.items() if k != "pc"})
-        except _vo.CoinPris as exc:
-            # 1.93.05 (retour 39) : deux éléments dans un même coin — refusé, rien ne change.
-            raise HomeAssistantError(textes.t("veille.coin_pris", textes.ha(hass))) from exc
-        await coord.store.async_save()
-        coord.async_update_listeners()
-        return {"pc": pc["id"], "reglages": reglages}
-
-    async def _musique_regler(call: ServiceCall) -> dict:
-        """1.93.06 (retour d'essai) : la musique d'un appareil face au son des autres applis (focus audio) et la reprise."""
-        from . import musique_options as _mo
-
-        coord = _coordinator()
-        pc = _pc(coord, call.data["pc"])
-        try:
-            reglages = _mo.regler(pc, {k: v for k, v in call.data.items() if k != "pc"})
-        except _mo.PaquetInvalide as exc:
-            raise HomeAssistantError(textes.t("musique.paquet_invalide", textes.ha(hass), nom=str(exc))) from exc
+        reglages = _vo.regler(pc, {k: v for k, v in call.data.items() if k != "pc"})
         await coord.store.async_save()
         coord.async_update_listeners()
         return {"pc": pc["id"], "reglages": reglages}
@@ -1493,17 +1416,7 @@ def _async_register_services(hass: HomeAssistant) -> None:
 
     service_admin(hass, "veille_regler", _veille_regler, schema=vol.Schema({
         vol.Required("pc"): cv.string,
-        vol.Optional("lecteur"): cv.boolean,
-        vol.Optional("qr"): vol.In(["haut_gauche", "haut_droite", "bas_gauche", "bas_droite", "cache"]),
         vol.Optional("logo"): vol.In(["haut_gauche", "haut_droite", "bas_gauche", "bas_droite", "cache"]),
-        vol.Optional("qr_taille"): vol.In(["petit", "moyen", "grand"]),
-    }), supports_response=SupportsResponse.OPTIONAL)
-
-    service_admin(hass, "musique_regler", _musique_regler, schema=vol.Schema({
-        vol.Required("pc"): cv.string,
-        vol.Optional("focus"): vol.In(["toujours", "applis", "jamais"]),
-        vol.Optional("applis"): vol.Any(cv.string, [cv.string]),
-        vol.Optional("reprise"): cv.boolean,
     }), supports_response=SupportsResponse.OPTIONAL)
 
     service_admin(hass, "delai_redemande_regler", _delai_redemande_regler, schema=vol.Schema({
@@ -1598,6 +1511,4 @@ def _async_register_services(hass: HomeAssistant) -> None:
     from . import reveil_services
 
     reveil_services.enregistrer(hass, _coordinator)
-    from . import entites_auto
 
-    entites_auto.enregistrer_services(hass, _coordinator)  # 1.94 : party_lancer, party_arreter

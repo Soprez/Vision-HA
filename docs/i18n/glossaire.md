@@ -19,7 +19,7 @@ cartes et tableau de bord, appli Android et télé, agent PC, notes de version e
 
 ## Noms propres — jamais traduits
 
-Vision, Home Assistant, Party (le mode musique partagé), Music Assistant, Android, Windows, PEGI, VirusTotal,
+Vision, Home Assistant, Music Assistant, Android, Windows, PEGI, VirusTotal,
 Discord, Google, YouTube, Roblox.
 
 ## Mots interdits (règle permanente)
@@ -125,16 +125,6 @@ freigeben, bloquear / permitir, bloccare / consentire, blokkeren / toestaan), ja
 | site dangereux | dangerous site | gefährliche Website | sitio peligroso | sito pericoloso | gevaarlijke site |
 | contournement | bypass | Umgehung | elusión | aggiramento | omzeiling |
 | module (activable) | module | Modul | módulo | modulo | module |
-
-## Party et musique
-
-| Français | English | Deutsch | Español | Italiano | Nederlands |
-|---|---|---|---|---|---|
-| Mode Party | Party mode | Party-Modus | Modo Party | Modalità Party | Party-modus |
-| Mode Fête (interrupteur du Lieu) | Celebration mode | Feiermodus | Modo fiesta | Modalità festa | Feestmodus |
-| enceinte | speaker | Lautsprecher | altavoz | altoparlante | speaker |
-| invité | guest | Gast | invitado | ospite | gast |
-| proposer un titre | suggest a song | Titel vorschlagen | proponer una canción | proponi un brano | nummer voorstellen |
 
 ## Catégories (étiquettes du Lieu)
 

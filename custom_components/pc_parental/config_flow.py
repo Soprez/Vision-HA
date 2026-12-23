@@ -309,7 +309,7 @@ class PcParentalOptionsFlow(_Assistant, OptionsFlow):
     async def async_step_autres(self, user_input: dict[str, Any] | None = None) -> "ConfigFlowResult":
         """Les réglages d'avant, tous, le temps que le panneau Réglages (lot 5) les accueille."""
         return self.async_show_menu(step_id="autres", menu_options=[
-            "roles", "securite", "entites", "general", "accueil", "musique", "journal_musique", "appareils_essai", "giphy"])
+            "roles", "securite", "entites", "general", "accueil", "appareils_essai", "giphy"])
 
     async def async_step_giphy(self, user_input: dict[str, Any] | None = None) -> "ConfigFlowResult":
         """1.94 (point 4) : les GIF Giphy dans les messages : activer, votre clé API (jamais montrée), la classification (g par défaut)."""
@@ -714,69 +714,6 @@ class PcParentalOptionsFlow(_Assistant, OptionsFlow):
         return self.async_show_form(step_id="entites_actions", data_schema=vol.Schema(schema),
                                     description_placeholders={"nombre": str(len(pilotables)),
                                                               "pilotables": self._n("entites_pilotables", len(pilotables))})
-
-    async def async_step_journal_musique(self, user_input: dict[str, Any] | None = None) -> "ConfigFlowResult":
-        """2.2.11 (retour d'essai) : les dernières commandes Musique (qui, quoi, d'où), et combien de jours on les garde."""
-        from . import journal_musique
-
-        if user_input is not None:
-            journal_musique.poser_jours(self.hass, int(user_input.get("jours") or journal_musique.JOURS_DEFAUT))
-            return self.async_create_entry(data=dict(self.config_entry.options))
-        from homeassistant.util import dt as dt_util
-        lg = langues.langue_hass(self.hass)
-        l = journal_musique.lignes(self.hass, 40)
-        texte = "\n".join("- " + dt_util.as_local(dt_util.utc_from_timestamp(float(d["ts"]))).strftime("%d/%m %H:%M")
-                           + " — " + journal_musique.phrase(d, lg) for d in l) or self._t("journal_musique_vide")
-        from homeassistant.helpers import selector
-        return self.async_show_form(step_id="journal_musique", data_schema=vol.Schema({
-            vol.Required("jours", default=str(journal_musique.jours(self.hass))): selector.SelectSelector(selector.SelectSelectorConfig(
-                options=[str(j) for j in journal_musique.JOURS_POSSIBLES], translation_key="jours_journal_musique",
-                mode=selector.SelectSelectorMode.LIST)),
-        }), description_placeholders={"journal": texte})
-
-    async def async_step_musique(self, user_input: dict[str, Any] | None = None) -> "ConfigFlowResult":
-        """2.2.5 (retour d'essai) : les lecteurs Music Assistant proposés comme enceintes dans Musique (tous par défaut)."""
-        from homeassistant.helpers import selector
-
-        from . import musique, musique_arret
-
-        coord = self._coord()
-        if coord is None:
-            return self.async_abort(reason="not_loaded")
-        tous = sorted(musique.lecteurs_ma(self.hass))
-        noms = {e: str((self.hass.states.get(e).attributes.get("friendly_name") if self.hass.states.get(e) else None) or e) for e in tous}
-        m = coord.store.musique
-        if user_input is not None:
-            choisis = [e for e in user_input.get("enceintes", []) if e in tous]
-            # Tout coché = « tous », y compris les lecteurs ajoutés plus tard à Music Assistant.
-            m["enceintes"] = None if set(choisis) == set(tous) else choisis
-            m["masquer_hors_ligne"] = bool(user_input.get("masquer_hors_ligne"))
-            # 2.4.0 (retour d'essai) : arrêt automatique après inactivité ; « perso » = la durée saisie (minutes).
-            choix = str(user_input.get("arret_auto") or str(musique_arret.DEFAUT_MIN))
-            if choix == "perso":
-                m["arret_auto_min"] = max(musique_arret.ARRET_PERSO_MIN, min(musique_arret.ARRET_PERSO_MAX,
-                                                                              int(user_input.get("arret_auto_perso") or 60)))
-            else:
-                m["arret_auto_min"] = int(choix)
-            _LOGGER.warning("%s : enceintes de Musique → %s (par %s).", PRODUIT_AFFICHE,
-                            "toutes" if m["enceintes"] is None else ", ".join(m["enceintes"]) or "aucune", await self._qui())
-            await coord.store.async_save()
-            return self.async_create_entry(data=dict(self.config_entry.options))
-        coches = tous if m.get("enceintes") is None else [e for e in m["enceintes"] if e in tous]
-        actuel = musique_arret.delai_min(coord.store)
-        choix_arret = [str(v) for v in musique_arret.CHOIX_MIN] + ["perso"]
-        options = [selector.SelectOptionDict(value=e, label=noms[e]) for e in sorted(tous, key=lambda x: noms[x].lower())]
-        return self.async_show_form(step_id="musique", data_schema=vol.Schema({
-            vol.Optional("enceintes", default=coches): selector.SelectSelector(selector.SelectSelectorConfig(
-                options=options, multiple=True, mode=selector.SelectSelectorMode.LIST)),
-            vol.Optional("masquer_hors_ligne", default=bool(m.get("masquer_hors_ligne"))): bool,
-            vol.Optional("arret_auto", default=str(actuel) if actuel in musique_arret.CHOIX_MIN else "perso"):
-                selector.SelectSelector(selector.SelectSelectorConfig(
-                    options=choix_arret, mode=selector.SelectSelectorMode.DROPDOWN, translation_key="arret_auto")),
-            vol.Optional("arret_auto_perso", default=actuel or 60): selector.NumberSelector(
-                selector.NumberSelectorConfig(min=musique_arret.ARRET_PERSO_MIN, max=musique_arret.ARRET_PERSO_MAX, step=5,
-                                              unit_of_measurement="min", mode=selector.NumberSelectorMode.BOX)),
-        }))
 
     async def async_step_general(self, user_input: dict[str, Any] | None = None) -> "ConfigFlowResult":
         """Réglages généraux : les personnes qui tiennent lieu d'écran commun, les téléphones notifiés. Le nom du lieu

@@ -6,7 +6,7 @@
 
 Réglé par le service ``pc_parental.accueil_regler`` (administrateurs et automatisations), ou sur l'appareil lui-même
 (Réglages) ; envoyé dans le bloc ``accueil_options`` du relevé avec ``depuis`` (l'heure du réglage) : comme
-``musique_options``, l'appareil applique un réglage de Home Assistant plus récent que le dernier reçu, et garde sinon le
+``veille_options``, l'appareil applique un réglage de Home Assistant plus récent que le dernier reçu, et garde sinon le
 sien.
 """
 from __future__ import annotations

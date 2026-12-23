@@ -1,7 +1,7 @@
 """1.94 · « Signaler un problème » (partie Home Assistant) : le journal d'une période, anonymisé avant de sortir.
 
 - un `logging.Handler` garde les derniers enregistrements de l'intégration (INFO et plus) et les événements
-  `pc_parental_*` / `vision_musique_commande` ;
+  `pc_parental_*` ;
 - `GET`-like `POST /api/pc_parental/diag/periode` (appareil d'un responsable, id et secret dans le corps, jamais dans
   l'adresse) rend les lignes de la période, **déjà anonymisées**, avec le nombre de remplacements ;
 - l'anonymisation est un module sans dépendance (`Anonymiseur`) : les mêmes règles et le même corpus d'essai
@@ -30,7 +30,7 @@ CLE = "pc_parental_diag"
 MAX_TAMPON = 3000
 MAX_OCTETS = 1_000_000  # 1 Mo au plus dans la réponse
 MAX_PERIODE_S = 3600  # une période au plus d'une heure (l'enregistrement dure 10 min)
-EVENEMENTS_SUIVIS = ("pc_parental_", "vision_musique_commande")
+EVENEMENTS_SUIVIS = ("pc_parental_",)
 # Les domaines de Vision restent lisibles ; tout autre domaine devient [site].
 DOMAINES_GARDES = ("soprez.org", "github.com/soprez")
 
@@ -190,12 +190,7 @@ def periode(hass: HomeAssistant, depuis: float, jusqua: float, anonymiseur: Anon
     for ts, niveau, texte in (tampon.lignes if tampon else ()):
         if depuis <= ts <= jusqua:
             sortie.append(f"{_horodatage(ts)} {niveau} {anonymiseur.ligne(texte)}")
-    # Le journal musique est lu à la volée ; ses titres, artistes et albums sont masqués comme le reste (titre-N).
-    from . import journal_musique
-
-    musique = [l for l in journal_musique._etat(hass)["lignes"] if depuis <= float(l.get("ts") or 0) <= jusqua]
-    texte_musique = [f"{_horodatage(float(l['ts']))} M {anonymiseur.ligne(journal_musique.phrase(l, 'fr'))}" for l in musique]
-    tout = sorted(sortie + texte_musique)
+    tout = sorted(sortie)
     total, gardees = 0, []
     for l in reversed(tout):  # on garde la fin (le plus récent) quand ça dépasse
         total += len(l.encode("utf-8")) + 1
@@ -206,24 +201,18 @@ def periode(hass: HomeAssistant, depuis: float, jusqua: float, anonymiseur: Anon
     return {"lignes": gardees, "tronque": len(gardees) < len(tout), "remplacements": anonymiseur.remplacements}
 
 
-def titres_musique(hass: HomeAssistant, depuis: float = 0.0, jusqua: float = float("inf")) -> list[str]:
-    """Titres, artistes et albums à masquer : ceux du journal musique de la période (champs « titre », « artiste »,
-    « album ») et ceux que les lecteurs de Home Assistant jouent en ce moment. Sans doublon, dans l'ordre d'apparition."""
-    from . import journal_musique
-
+def titres_musique(hass: HomeAssistant) -> list[str]:
+    """Titres, artistes et albums à masquer : ceux que les lecteurs de Home Assistant jouent en ce moment. Sans doublon."""
     vus: list[str] = []
-    for ligne in journal_musique._etat(hass)["lignes"]:
-        if depuis <= float(ligne.get("ts") or 0) <= jusqua:
-            vus += [str(ligne.get(k) or "") for k in ("titre", "artiste", "album")]
     for etat in hass.states.async_all("media_player"):
         vus += [str(etat.attributes.get(k) or "") for k in ("media_title", "media_artist", "media_album_name")]
     return [n for n in dict.fromkeys(vus) if n]
 
 
-def _anonymiseur(hass: HomeAssistant, store, depuis: float = 0.0, jusqua: float = float("inf")) -> Anonymiseur:
+def _anonymiseur(hass: HomeAssistant, store) -> Anonymiseur:
     personnes = [str(e.name or "") for e in hass.states.async_all("person")]
     appareils = [str(pc.get("name") or "") for pc in store.pcs.values()]
-    return Anonymiseur(personnes, appareils, titres_musique(hass, depuis, jusqua))
+    return Anonymiseur(personnes, appareils, titres_musique(hass))
 
 
 def versions(hass: HomeAssistant) -> dict[str, str]:
@@ -274,13 +263,13 @@ class PcParentalDiagView(HomeAssistantView):
         if jusqua < depuis:
             return self.json({"ok": False, "error": "periode"}, status_code=400)
         depuis = max(depuis, jusqua - MAX_PERIODE_S)
-        anon = _anonymiseur(self.hass, coord.store, depuis, jusqua)
+        anon = _anonymiseur(self.hass, coord.store)
         res = periode(self.hass, depuis, jusqua, anon)
         # La table d'anonymisation n'est PAS rendue : l'appli applique ses propres règles (adresses, secrets)
         # et reçoit ici la liste des noms à masquer, utile seulement pour son propre journal.
         noms = {"personnes": [str(e.name or "") for e in self.hass.states.async_all("person") if len(str(e.name or "")) >= 3],
                 "appareils": [str(pc.get("name") or "") for pc in coord.store.pcs.values() if len(str(pc.get("name") or "")) >= 3],
-                "titres": titres_musique(self.hass, depuis, jusqua)}
+                "titres": titres_musique(self.hass)}
         return self.json({"ok": True, **res, "versions": versions(self.hass), "noms": noms,
                           "depuis": _horodatage(depuis), "jusqua": _horodatage(jusqua)})
 

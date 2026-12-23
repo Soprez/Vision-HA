@@ -298,7 +298,6 @@ def test_readme_et_notes_de_version():
     fr = (RACINE / "README.fr.md").read_text(encoding="utf-8")
     assert "[Français](README.fr.md)" in en and "[English](README.md)" in fr
     for texte in (en, fr):
-        assert "vision_party_started" in texte and "vision_party_stopped" in texte
         propre = _sans_noms_propres(texte).replace("pc_parental", "")
         assert not MOTS_INTERDITS.search(propre), MOTS_INTERDITS.search(propre)
     notes = RACINE / "docs" / "notes-de-version"

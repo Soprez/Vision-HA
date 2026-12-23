@@ -63,7 +63,7 @@ def test_composants_importes_declares():
         trouves = set(re.findall(r"homeassistant\.components\.(\w+)", texte))
         trouves |= {m for ligne in re.findall(r"from homeassistant\.components import ([\w, ]+)", texte)
                     for m in re.split(r"\s*,\s*", ligne.strip())}
-        importes |= trouves - {f.stem}  # plate-forme (logbook.py) : importer son composant est permis
+        importes |= trouves - {f.stem}  # plate-forme du même nom : importer son composant est permis
     # Ce que hassfest ne demande pas de déclarer (ALLOWED_USED_COMPONENTS de script/hassfest/dependencies.py) :
     # composants du cœur, plates-formes d'entités et composants internes.
     from homeassistant.bootstrap import CORE_INTEGRATIONS

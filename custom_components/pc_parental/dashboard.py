@@ -966,10 +966,10 @@ def _vue_veille(hass: HomeAssistant, coord: PcParentalCoordinator) -> dict[str, 
     """Refonte lot 3 (B3, HA-18) : l'apparence, la veille et le son au même endroit (« Pour tous »).
 
     Le thème du tableau (carte Apparence, venue de l'onglet Appareils), les tableaux de l'écran de veille des télés et
-    des appareils Android (module Veille), et les réglages par défaut des appareils (thème, radio, mode nuit, musique),
+    des appareils Android (module Veille), et les réglages par défaut des appareils (thème, mode nuit),
     que chaque appareil peut changer pour lui seul dans Vision → Réglages. Le chemin « veille » ne change pas (liens)."""
     reglages = []
-    for plateforme, uid in (("select", "veille_theme"), ("select", "veille_radio"), ("text", "veille_nuit"), ("text", "veille_musique"),
+    for plateforme, uid in (("select", "veille_theme"), ("text", "veille_nuit"),
                             ("text", "veille_entites"), ("text", "veille_courbe"), ("text", "veille_flux_suffixe")):
         if eid := _eid(hass, plateforme, f"{DOMAIN}_{uid}"):
             reglages.append(eid)

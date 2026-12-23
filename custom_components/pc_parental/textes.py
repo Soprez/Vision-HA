@@ -115,27 +115,6 @@ def normaliser_corps(corps: dict[str, Any] | None, hass: Any = None) -> str:
     return langues.normaliser((corps or {}).get("langue") if isinstance(corps, dict) else None) or ha(hass)
 
 
-def langue_requete(request: Any, hass: Any = None) -> str:
-    """La langue d'une page vue par quelqu'un sans compte (invité d'une Party) : la première de son navigateur
-    (en-tête Accept-Language) que Vision parle, sinon celle de Home Assistant."""
-    try:
-        entete = str(request.headers.get("Accept-Language") or "")
-    except AttributeError:
-        entete = ""
-    choix: list[tuple[float, int, str]] = []
-    for i, morceau in enumerate(entete.split(",")):
-        code, _, poids = morceau.strip().partition(";q=")
-        langue = langues.normaliser(code)
-        if langue is None:
-            continue
-        try:
-            q = float(poids) if poids else 1.0
-        except ValueError:
-            q = 0.0
-        choix.append((-q, i, langue))
-    return sorted(choix)[0][2] if choix else ha(hass)
-
-
 def ha(hass: Any = None) -> str:
     """La langue de Home Assistant."""
     instance = hass if hass is not None else _HASS

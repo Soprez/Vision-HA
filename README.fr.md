@@ -114,14 +114,11 @@ Pour une règle qui dépend d'autre chose que l'heure (une moyenne scolaire, une
 actions, `pc_parental.fermer_categorie` et `pc_parental.ouvrir_categorie`, à appeler depuis une automatisation. Un
 modèle complet est dans [docs/regle-de-moyenne-par-automatisation.md](docs/regle-de-moyenne-par-automatisation.md).
 
-## Mode Party et automatisations
+## Musique
 
-Pendant une Party, Vision émet deux événements Home Assistant : `vision_party_started` au lancement et
-`vision_party_stopped` à l'arrêt, avec l'écran, l'enceinte, l'appareil et la personne qui l'ont déclenché
-(`ecran`, `lecteur`, `appareil`, `personne`).
-Branchez-y vos propres automatisations (lumières, alertes de caméras, scène de fête…) : Vision ne touche lui-même
-à aucune de vos entités.
-Exemple de déclencheur : `trigger: event` avec `event_type: vision_party_started`.
+La musique se pilote dans [Music Assistant](https://www.music-assistant.io/). Quand son intégration est installée dans
+Home Assistant, Vision propose une tuile « Music Assistant » aux personnes qui en ont le droit : elle s'ouvre dans
+Vision sur un téléphone, et dans l'appli de la télé ou par un QR code sur un téléviseur.
 
 ## Signature de l'application Android
 

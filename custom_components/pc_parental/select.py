@@ -52,6 +52,8 @@ async def async_setup_entry(
     for prefixe in ("msg_position_", "msg_taille_", "role_"):
         prune_stale(hass, coordinator, "select", f"{DOMAIN}_{prefixe}",
                     {f"{DOMAIN}_{prefixe}{pc}" for pc in coordinator.pcs})
+    # 2.5.12.86 : la radio de l'écran de veille est partie avec la musique de Vision.
+    prune_stale(hass, coordinator, "select", f"{DOMAIN}_veille_radio", set())
 
     portees = {
         f"{DOMAIN}_ruleportee_{pc}_{r['id']}"
@@ -88,7 +90,6 @@ async def async_setup_entry(
         TaillePageSelect(coordinator),
         DnsFiltrantSelect(coordinator),
         VeilleThemeSelect(coordinator),
-        VeilleRadioSelect(coordinator),
     ]
     entites += [PersonSelect(coordinator, pc_id) for pc_id in coordinator.pcs]
     entites += [RoleSelect(coordinator, pc_id) for pc_id in coordinator.pcs]
@@ -1110,41 +1111,6 @@ class VeilleThemeSelect(HubEntity, SelectEntity):
 
         def _faire() -> None:
             coord.store.veille_theme = option
-
-        await appliquer(coord, _faire)
-
-
-class VeilleRadioSelect(HubEntity, SelectEntity):
-    """La radio de l'écran de veille, parmi des stations sans publicité.
-
-    « Personnalisée » apparaît quand l'adresse (Écran de veille : musique) n'est pas dans la liste.
-    """
-
-    _attr_translation_key = "ecran_de_veille_radio"
-    _attr_icon = "mdi:radio"
-
-    def __init__(self, coordinator: PcParentalCoordinator) -> None:
-        super().__init__(coordinator)
-        from .veille_plus import RADIOS, RADIO_PERSONNALISEE
-
-        self._radios = dict(RADIOS)
-        self._attr_options = [n for n, _ in RADIOS] + [RADIO_PERSONNALISEE]
-        self._attr_unique_id = f"{DOMAIN}_veille_radio"
-
-    @property
-    def current_option(self) -> str:
-        from .veille_plus import radio_nom
-
-        return radio_nom(self.coordinator.store.veille_musique)
-
-    async def async_select_option(self, option: str) -> None:
-        if option not in self._radios:
-            return  # « Personnalisée » : l'adresse se tape dans le champ texte
-        coord = self.coordinator
-        url = self._radios[option]
-
-        def _faire() -> None:
-            coord.store.veille_musique = url
 
         await appliquer(coord, _faire)
 

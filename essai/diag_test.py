@@ -95,15 +95,12 @@ async def test_periode_bornee_a_un_mega(hass, hass_storage, hass_client):
 
 
 async def test_les_titres_de_musique_sont_masques_dans_le_journal_et_dans_les_noms_rendus(hass, hass_storage, hass_client):
-    from custom_components.pc_parental import journal_musique
-
     client = await hass_client()
     await _monter(hass, hass_storage)
     debut = time.time() - 1
-    journal_musique.noter(hass, appareil="TEL-LOU", personne="Lou", action="jouer", type="track",
-                          titre="Bohemian Rhapsody", artiste="Queen", mode="remplacer", resultat="ok")
+    hass.states.async_set("media_player.chambre", "playing", {"media_title": "Bohemian Rhapsody", "media_artist": "Queen"})
     hass.states.async_set("media_player.salon", "playing", {"media_title": "Abbey Road", "media_artist": "The Beatles"})
-    logging.getLogger("custom_components.pc_parental.essai").warning("lecture : Abbey Road puis Bohemian Rhapsody")
+    logging.getLogger("custom_components.pc_parental.essai").warning("lecture : Abbey Road (The Beatles) puis Bohemian Rhapsody (Queen)")
     await hass.async_block_till_done()
     r = await client.post("/api/pc_parental/diag/periode", json={**PARENT, "depuis": debut, "jusqua": time.time() + 5})
     d = await r.json()

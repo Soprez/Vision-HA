@@ -32,12 +32,9 @@ caméras : ticket de l'appareil, jamais de jeton Home Assistant sur l'appareil).
 - **Dates lisibles** : une valeur qui est une date ISO part déjà formatée (« 9 oct., 08:00 »).
 - **Défauts sûrs** : rien en dur (aucune entité, aucun lieu) ; ce qui n'est pas configuré n'est pas envoyé.
 
-## 3. Musique de fond de la veille (télé)
+## 3. Musique de fond de la veille (retirée)
 
-Son seul, jamais d'image : la télé ne doit pas devenir son propre lecteur Cast (l'appli Music Assistant prendrait
-l'écran). Le choix (rien par défaut) se fait dans les réglages de la veille de l'appareil ; Home Assistant fournit la
-liste et l'adresse du flux audio à lire par le lecteur de Vision, ou dit « indisponible » si Music Assistant n'est
-pas là.
+Retirée en 2.5.12.86 avec toute la musique de Vision : Music Assistant la remplace.
 
 ## 4. Format exact (côté Home Assistant, branche `veille-lot`)
 
@@ -118,23 +115,9 @@ relayée.
   dans la langue (« 9 oct., 08:00 » ; « Oct 9, 08:00 » ; autres langues : « 2026-10-09 08:00 »), heure locale,
   année seulement si ce n'est pas l'année en cours.
 
-### 4.5 Musique de fond (télé) : `POST /api/pc_parental/veille/musique`
+### 4.5 Musique de fond (retirée)
 
-Authentification : `{"id", "secret"}` de la télé (comme le relevé). Réservé aux télés (`type` télé).
-
-| `action` | Corps en plus | Réponse |
-|---|---|---|
-| `choix` | — | `{ok, disponible, raison, lecteur, choix: [{uri, nom, type, source}]}` (playlists puis radios de la bibliothèque Music Assistant, ≤ 40, gardé 10 min) |
-| `jouer` | `uri`, `type` (`playlist` / `radio`) | `{ok, lecteur}` ou `{ok: false, error: "indisponible" \| "lecteur" \| "choix"}` |
-| `arreter` | — | `{ok}` (pause du lecteur, seulement si c'est la veille qui l'a lancé) |
-
-**Comment le son arrive sans Cast** : Music Assistant ne donne pas d'adresse de flux audio sans lecteur. Home
-Assistant joue donc le choix sur le lecteur Music Assistant **de Vision sur cette télé** (« <nom de la télé> ·
-Vision », celui où l'appli joue déjà le son elle-même), jamais sur le lecteur Cast. `disponible: false` avec
-`raison` (`music_assistant` absent, `lecteur` absent ou hors ligne) : l'appli retombe sur ses radios / flux
-(`reglages.radios`, `reglages.musique`). Rien n'est joué tant que la télé ne demande pas `jouer` (rien par défaut).
-Une lecture lancée par la veille ne compte pas comme « musique en cours » (elle n'empêche pas la veille) ;
-`arreter` à la sortie de veille.
+`POST /api/pc_parental/veille/musique`, `reglages.musique` et `reglages.radios` n'existent plus depuis la 2.5.12.86.
 
 ### 4.6 Info TV éphémère, styles d'horloge
 

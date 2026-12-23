@@ -22,7 +22,7 @@ from homeassistant.components.http import HomeAssistantView
 from homeassistant.core import HomeAssistant
 
 from . import android_maj, client_files, installation, labels, listes, messages
-from . import accueil_options, ecran_verrou, lieu, messages_v2, modules, musique_options, nouveautes, party, preavis, roles, soutien, textes, veille_options, veille_pc, widgets
+from . import accueil_options, ecran_verrou, lieu, messages_v2, modules, nouveautes, preavis, roles, soutien, textes, veille_options, veille_pc, widgets
 from .parent import PcParentalMaisonView, PcParentalParentView
 from .demandes import PcParentalDemandeView
 from .veille import PcParentalVeilleEntitesView, PcParentalVeilleFluxView, PcParentalVeilleImageView, PcParentalVeilleView
@@ -266,11 +266,9 @@ class PcParentalPollView(HomeAssistantView):
         if _charge:
             pc["agent"]["charge"] = _charge
         pc["agent"]["platform"] = str(corps.get("platform") or "")[:16]
-        # 2.4.0 (retour d'essai) : écran éteint (appli Vision, DisplayManager) → la lecture du lecteur « · Vision » se met en pause.
+        # 2.4.0 (retour d'essai) : écran allumé ou éteint (appli Vision, DisplayManager).
         if str(corps.get("ecran") or "") in ("eteint", "allume"):
             pc["ecran_releve"] = {"etat": str(corps["ecran"]), "ts": time.time()}  # 1.94 : binary_sensor « écran »
-            from . import musique_arret
-            await musique_arret.ecran(self.hass, coord.store, pc, str(corps["ecran"]))
         # L'app a fait choisir la personne : ce n'est qu'une proposition. Seul un
         # administrateur la fixe (sélecteur « Utilisateur ») : un enfant qui se
         # dirait parent hériterait sinon de ses exceptions et de ses tableaux.
@@ -322,10 +320,6 @@ class PcParentalPollView(HomeAssistantView):
         coord.store.compter_usage(pc, presence, ecart)
 
         focus = str(corps.get("focus") or "")
-        # 2.5.12 (incident du salon) : autre chose joue sur l'appareil (pas de relance de soirée par-dessus).
-        from . import party as _party_son
-
-        _party_son.noter_autre_son(pc_id, bool(corps.get("autre_son")), maintenant_ts)
         if focus and presence == PRESENCE_ACTIF:
             # Le temps ne se compte que sur le logiciel réellement utilisé.
             coord.store.noter_app(pc, focus, ecart)
@@ -489,12 +483,8 @@ class PcParentalPollView(HomeAssistantView):
             "modules": veille_pc.modules_pour(pc, modules.public(coord.store)),
             # Widgets Home Assistant (docs/widgets-ha.md) : l'appli recharge sa liste quand ce nombre change.
             "widgets": {"version": widgets.version(coord.store, pc)},
-            # 1.98.0 (point 14 bis) : la tuile Mode Party et l'écran Party de la télé choisie.
-            "party": party.pour_releve(self.hass, coord.store, pc),
             # 1.93.05 (l'auteur, retour 36) : les options de la veille de cet appareil (pc_parental.veille_regler), si réglées.
             "veille_options": veille_options.pour_releve(pc),
-            # 1.93.06 : la musique de cet appareil face au son des autres applis (pc_parental.musique_regler), si réglé.
-            "musique_options": musique_options.pour_releve(pc),
             # 1.93.06.1 : « Afficher la liste des applications » de cet appareil (pc_parental.accueil_regler), si réglé.
             "accueil_options": accueil_options.pour_releve(pc),
             # Soutien du projet (docs/soutien.md) : badge et animation, rien d'autre.
@@ -1281,13 +1271,8 @@ def async_register(hass: HomeAssistant) -> None:
     veille_page.installer(hass)
     hass.http.register_view(PcParentalVeilleTableauxView(hass))
     widgets.enregistrer_vues(hass)
-    # 2.4.5 : l'appairage Sendspin automatique (PIN transmis par l'appareil, soumis à Music Assistant par HA).
-    from . import sendspin_appairage
-    sendspin_appairage.enregistrer_vues(hass)
-    # 1.98.0 (point 14 bis) : le Mode Party.
-    party.enregistrer_vues(hass)
-    from . import veille_musique
-    veille_musique.enregistrer_vues(hass)
+    from . import pochettes
+    hass.http.register_view(pochettes.PcParentalPochetteView(hass))
     from . import reveil_http
 
     reveil_http.enregistrer_vues(hass)

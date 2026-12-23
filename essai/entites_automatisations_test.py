@@ -1,5 +1,5 @@
 """1.94 · Entités pour les automatisations (lot E1) : réveil (boutons et prochain réveil par personne), concentration,
-temps restant, écran des télés, état de la Party (gardé au redémarrage) et ses services, événement des widgets, seuil de
+temps restant, écran des télés, événement des widgets, seuil de
 nuit du niveau sonore en dBFS.
 
     python -m pytest essai/entites_automatisations_test.py -q -o asyncio_mode=auto
@@ -148,59 +148,6 @@ async def test_ecran_de_la_tele_depuis_le_releve(hass, hass_storage, hass_client
     await hass.async_block_till_done()
     assert hass.states.get(eid).state == "off"
     assert coord.store.pcs["t1"]["ecran_releve"]["etat"] == "eteint"
-
-
-# ------------------------------------------------------------------ Party
-
-
-async def test_etat_de_la_party_gardé_au_redemarrage_et_services(hass, hass_storage):
-    from custom_components.pc_parental import party
-
-    coord = await _monter(hass, hass_storage)
-    eid = _eid(hass, "sensor", "party")
-    assert hass.states.get(eid).state == "inactive"
-    hass.states.async_set("media_player.salon_vision", "playing",
-                          {"friendly_name": "Salon · Vision", "media_title": "Titre d'essai", "media_artist": "Artiste d'essai"})
-    st = party.etat(hass)
-    st.update({"actif": True, "ecran": "t1", "lecteur": "media_player.salon_vision", "par": "Nolan", "depuis": int(time.time())})
-    party.sauver(hass)
-    await hass.async_block_till_done()
-    etat = hass.states.get(eid)
-    assert etat.state == "active" and etat.attributes["lecteur_nom"] == "Salon · Vision" and etat.attributes["titre"] == "Titre d'essai"
-    assert etat.attributes["ecran_nom"] == "TV-ALEX" and etat.attributes["par"] == "Nolan" and etat.attributes["invites_ouverts"] is True
-    # Gardée sur disque…
-    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=5))
-    await hass.async_block_till_done()
-    garde = hass_storage["pc_parental_party"]["data"]
-    assert garde["actif"] is True and garde["lecteur"] == "media_player.salon_vision" and garde["par"] == "Nolan"
-    # … et relue après un redémarrage : la soirée est toujours là.
-    party.etat(hass).update({"actif": False, "ecran": "", "lecteur": "", "par": "", "depuis": 0})
-    assert party.etat(hass)["actif"] is False
-    await party.charger(hass)
-    assert party.etat(hass)["actif"] is True and party.etat(hass)["ecran"] == "t1"
-    # Le service d'arrêt (automatisation : « dîner : arrêter la soirée »).
-    vus = []
-    hass.bus.async_listen(party.EVENEMENT_FIN, lambda e: vus.append(dict(e.data)))
-    await hass.services.async_call(DOMAIN, "party_arreter", {}, blocking=True)
-    await hass.async_block_till_done()
-    assert hass.states.get(eid).state == "inactive" and vus and party.etat(hass)["actif"] is False
-    # Le service de lancement : écran par son nom, lecteur donné.
-    await hass.services.async_call(DOMAIN, "party_lancer", {"ecran": "TV-ALEX", "lecteur": "media_player.salon_vision"}, blocking=True)
-    await hass.async_block_till_done()
-    assert hass.states.get(eid).state == "active" and party.etat(hass)["par"] == "automatisation"
-
-
-async def test_party_services_reserves_aux_administrateurs(hass, hass_storage):
-    from homeassistant.exceptions import Unauthorized
-    from homeassistant.core import Context
-    import pytest
-
-    await _monter(hass, hass_storage)
-    await hass.auth.async_create_user("Proprietaire", group_ids=["system-admin"])   # le premier compte créé est le propriétaire
-    simple = await hass.auth.async_create_user("Simple", group_ids=["system-users"])
-    assert not simple.is_admin
-    with pytest.raises(Unauthorized):
-        await hass.services.async_call(DOMAIN, "party_arreter", {}, blocking=True, context=Context(user_id=simple.id))
 
 
 # ------------------------------------------------------------------ gestes sur les widgets

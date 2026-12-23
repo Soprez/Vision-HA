@@ -3,7 +3,6 @@
 Par personne : `sensor.<personne>_prochain_reveil`, `binary_sensor.<personne>_concentration`,
 `sensor.<personne>_temps_restant`, `button.<personne>_reveil_reporter`, `button.<personne>_reveil_arreter`.
 Par appareil : `sensor.<appareil>_temps_restant`, `binary_sensor.<tv>_ecran` (télé et tablette qui le disent).
-Global : `sensor.vision_party` (état de la soirée, gardé au redémarrage), voir `party.py`.
 
 Une entité par chose à surveiller, `unique_id` stable, catégorie `diagnostic` pour les capteurs d'état, noms traduits en six
 langues (translations/), vocabulaire neutre. Les calculs sont ici, sans Home Assistant : les essais les couvrent.
@@ -20,7 +19,6 @@ from homeassistant.components.button import ButtonEntity
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity
 from homeassistant.const import EntityCategory, UnitOfTime
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.util import dt as dt_util
 
@@ -297,51 +295,6 @@ class EcranBinarySensor(PcEntity, BinarySensorEntity):
         return ecran_tele(self.pc)
 
 
-class PartySensor(HubEntity, SensorEntity):
-    """L'état de la soirée (Mode Party) : `active` ou `inactive`, gardé au redémarrage de Home Assistant.
-    Attributs : écran, lecteur (et leurs noms), depuis quand, par qui, invités ouverts, titre et artiste en cours."""
-
-    _attr_translation_key = "party"
-    _attr_device_class = SensorDeviceClass.ENUM
-    _attr_options = ["active", "inactive"]
-    _attr_entity_category = EntityCategory.DIAGNOSTIC
-    _attr_icon = "mdi:party-popper"
-
-    def __init__(self, coordinator) -> None:
-        super().__init__(coordinator)
-        self._attr_unique_id = f"{DOMAIN}_party"
-
-    async def async_added_to_hass(self) -> None:
-        await super().async_added_to_hass()
-        from . import party
-
-        self.async_on_remove(async_dispatcher_connect(self.hass, party.SIGNAL_PARTY, self.async_write_ha_state))
-
-    @property
-    def native_value(self) -> str:
-        from . import party
-
-        return "active" if party.etat(self.coordinator.hass).get("actif") else "inactive"
-
-    @property
-    def extra_state_attributes(self) -> dict[str, Any]:
-        from . import party
-
-        hass = self.coordinator.hass
-        st = party.etat(hass)
-        noms = {e["id"]: e["nom"] for e in party.ecrans(self.coordinator.store)}
-        lecteur = hass.states.get(st.get("lecteur") or "") if st.get("actif") else None
-        a = lecteur.attributes if lecteur is not None else {}
-        actif = bool(st.get("actif"))
-        return {
-            "ecran": st.get("ecran") or None, "ecran_nom": noms.get(st.get("ecran") or "") if actif else None,
-            "lecteur": st.get("lecteur") or None, "lecteur_nom": a.get("friendly_name") if actif else None,
-            "depuis": dt_util.utc_from_timestamp(st["depuis"]).isoformat() if st.get("depuis") else None,
-            "par": st.get("par") or None, "invites_ouverts": bool(st.get("invites_ouverts", True)),
-            "titre": a.get("media_title") if actif else None, "artiste": a.get("media_artist") if actif else None,
-        }
-
-
 class _BoutonReveil(_Personne, ButtonEntity):
     PLATEFORME = "button"
     SERVICE = ""
@@ -375,54 +328,6 @@ class ReveilArreterButton(_BoutonReveil):
         super().__init__(coordinator, personne, "reveil_arreter")
 
 
-# ----------------------------------------------------------------------------- Services de la Party
-
-
-def _ecran_resolu(store, valeur: str) -> str:
-    """L'identifiant d'un écran de Party, donné par son identifiant ou par son nom."""
-    from . import party
-
-    bas = valeur.strip().lower()
-    for e in party.ecrans(store):
-        if bas in (str(e["id"]).lower(), str(e["nom"]).lower()):
-            return str(e["id"])
-    return valeur
-
-
-def enregistrer_services(hass: HomeAssistant, coordinateur) -> None:
-    """`party_lancer` (écran, lecteur facultatif) et `party_arreter` : la soirée en automatisation (« dîner : arrêter la soirée »),
-    sans passer par un appareil décideur. Réservés aux administrateurs et aux automatisations."""
-    import voluptuous as vol
-    from homeassistant.helpers import config_validation as cv
-
-    from . import party
-    from .entity import service_admin
-
-    if hass.services.has_service(DOMAIN, "party_lancer"):
-        return
-
-    async def _lancer(call) -> None:
-        coord = coordinateur()
-        store = coord.store
-        ecran = _ecran_resolu(store, str(call.data["ecran"]))
-        lecteur = str(call.data.get("lecteur") or "") or party.lecteur_par_defaut(hass, store, None)
-        await party.lancer(hass, store, ecran, lecteur, "automatisation", None)
-
-    async def _arreter(call) -> None:
-        await party.arreter(hass, "automatisation", None)
-
-    service_admin(hass, "party_lancer", _lancer, schema=vol.Schema({
-        vol.Required("ecran"): cv.string,
-        vol.Optional("lecteur"): cv.entity_id,
-    }))
-    service_admin(hass, "party_arreter", _arreter, schema=vol.Schema({}))
-
-
-def retirer_services(hass: HomeAssistant) -> None:
-    for nom in ("party_lancer", "party_arreter"):
-        hass.services.async_remove(DOMAIN, nom)
-
-
 # ----------------------------------------------------------------------------- Branchement des plateformes
 
 
@@ -432,7 +337,7 @@ def uids_valides(coordinator, plateforme: str) -> set[str]:
     personnes = store.personnes_suivies()
     if plateforme == "sensor":
         return ({f"{DOMAIN}_prochain_reveil_{slug(p)}" for p in personnes} | {f"{DOMAIN}_temps_restant_{slug(p)}" for p in personnes}
-                | {f"{DOMAIN}_temps_restant_{pc}" for pc in coordinator.pcs} | {f"{DOMAIN}_party"})
+                | {f"{DOMAIN}_temps_restant_{pc}" for pc in coordinator.pcs})
     if plateforme == "binary_sensor":
         return {f"{DOMAIN}_concentration_{slug(p)}" for p in personnes} | {f"{DOMAIN}_ecran_{pc}" for pc, f in coordinator.store.pcs.items() if est_android(f)}
     if plateforme == "button":
@@ -445,7 +350,7 @@ def entites(coordinator, plateforme: str) -> list[Any]:
     personnes = store.personnes_suivies()
     if plateforme == "sensor":
         return ([ProchainReveilSensor(coordinator, p) for p in personnes] + [TempsRestantPersonneSensor(coordinator, p) for p in personnes]
-                + [TempsRestantPcSensor(coordinator, pc) for pc in coordinator.pcs] + [PartySensor(coordinator)])
+                + [TempsRestantPcSensor(coordinator, pc) for pc in coordinator.pcs])
     if plateforme == "binary_sensor":
         return [ConcentrationBinarySensor(coordinator, p) for p in personnes] + [EcranBinarySensor(coordinator, pc) for pc, f in store.pcs.items() if est_android(f)]
     if plateforme == "button":

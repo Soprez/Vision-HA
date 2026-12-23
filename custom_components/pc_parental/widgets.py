@@ -454,10 +454,6 @@ def actions_permises(store, pc: dict[str, Any] | None, eid: str) -> list[str]:
         return []
     proposes = services_proposes(eid)
     blanche = set(store.entites_actions.get(eid) or [])
-    # 2.4.0 (l'auteur : « l'appli ne gère pas le volume ») : jamais de volume sur un lecteur « · Vision » (la télé le règle).
-    from . import musique
-    if eid in musique.lecteurs_vision():
-        blanche.discard("volume_set")
     return [s for s in proposes if s in blanche]
 
 
@@ -522,14 +518,6 @@ def attributs_utiles(etat: State | None, hass: HomeAssistant | None = None) -> d
         ]
     if domaine(etat.entity_id) == "media_player":
         img = str(a.get("entity_picture") or "")
-        if not img and hass is not None:
-            # 2.4.0 (l'auteur : la pochette du widget Musique ne changeait plus) : un lecteur « · Vision » ne donne pas
-            # d'image ; l'empreinte suit alors le titre en cours dans la file de Music Assistant (comme la Party).
-            from . import musique
-            try:
-                img = musique.image_en_cours(hass, etat.entity_id)
-            except Exception:  # noqa: BLE001 - une file illisible : pas de pochette, comme avant
-                img = ""
         # Une empreinte qui change avec le morceau ; l'image se lit par /api/pc_parental/party/pochette.
         sortie["pochette"] = format(zlib.crc32(img.encode()) & 0xFFFFFFFF, "x") if img else ""
     return sortie

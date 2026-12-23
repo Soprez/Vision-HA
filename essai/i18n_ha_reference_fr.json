@@ -307,10 +307,6 @@
   "select.pc_alex_taille_des_messages",
   "PC-ALEX Taille des messages"
  ],
- "pc_parental_musique_derniere_commande": [
-  "sensor.vision_musique_derniere_commande",
-  "Vision Musique — dernière commande"
- ],
  "pc_parental_new_rule_debut": [
   "time.vision_debut_de_la_nouvelle_plage",
   "Vision Début de la nouvelle plage"
@@ -358,10 +354,6 @@
  "pc_parental_page_suivante": [
   "button.vision_page_suivante",
   "Vision Page suivante"
- ],
- "pc_parental_party": [
-  "sensor.vision_soiree_party",
-  "Vision Soirée Party"
  ],
  "pc_parental_pause_generale": [
   "binary_sensor.vision_pause_generale_en_cours",
@@ -671,17 +663,9 @@
   "text.vision_ecran_de_veille_flux_secondaire",
   "Vision Écran de veille : flux secondaire"
  ],
- "pc_parental_veille_musique": [
-  "text.vision_ecran_de_veille_musique",
-  "Vision Écran de veille : musique"
- ],
  "pc_parental_veille_nuit": [
   "text.vision_ecran_de_veille_nuit",
   "Vision Écran de veille : nuit"
- ],
- "pc_parental_veille_radio": [
-  "select.vision_ecran_de_veille_radio",
-  "Vision Écran de veille : radio"
  ],
  "pc_parental_veille_rendu": [
   "switch.vision_veille_vrai_rendu_des_cartes",

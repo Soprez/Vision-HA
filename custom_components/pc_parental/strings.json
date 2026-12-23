@@ -394,27 +394,6 @@
           "confirmer": "Replace the current configuration with this backup"
         }
       },
-      "musique": {
-        "title": "🎵 Music",
-        "description": "Music Assistant players offered as speakers in Music. All are selected by default.",
-        "data": {
-          "enceintes": "Offered speakers",
-          "masquer_hors_ligne": "Hide offline speakers (otherwise: greyed out)",
-          "arret_auto": "Automatic playback stop",
-          "arret_auto_perso": "Custom duration (min)"
-        },
-        "data_description": {
-          "arret_auto": "With no action on the music or the device for this long, playback stops (warning 1 min before).",
-          "arret_auto_perso": "Used if you choose “Custom”."
-        }
-      },
-      "journal_musique": {
-        "title": "📜 Music log",
-        "description": "Latest Music commands (who, what, from where):\n\n{journal}",
-        "data": {
-          "jours": "Keep the log for"
-        }
-      },
       "appareils_essai": {
         "title": "🧪 Android test devices",
         "description": "Testing tool: these Android devices get the test version of the app before the others. Leave empty if you don't test the app.",
@@ -477,8 +456,6 @@
           "entites": "🧩 Home Assistant entities",
           "general": "⚙️ General settings",
           "accueil": "👋 Welcome messages",
-          "musique": "🎵 Music",
-          "journal_musique": "📜 Music log",
           "appareils_essai": "🧪 Android test devices",
           "giphy": "🎞️ Giphy GIFs (messages)"
         }
@@ -790,13 +767,6 @@
         "moment": "Depending on the time of day"
       }
     },
-    "jours_journal_musique": {
-      "options": {
-        "1": "1 day",
-        "7": "7 days",
-        "30": "30 days"
-      }
-    },
     "reveil_type": {
       "options": {
         "hebdo": "Every week (time + days)",
@@ -819,16 +789,6 @@
         "garder": "Ne rien changer",
         "changer": "Choose a new code",
         "retirer": "Remove the code (then only Home Assistant and the safety limit release)"
-      }
-    },
-    "arret_auto": {
-      "options": {
-        "0": "Off",
-        "30": "30 min",
-        "60": "1 h",
-        "120": "2 h",
-        "240": "4 h",
-        "perso": "Custom"
       }
     },
     "reprise_action": {
@@ -2137,43 +2097,9 @@
           "name": "Device",
           "description": "Name of the device."
         },
-        "lecteur": {
-          "name": "Music player banner",
-          "description": "Shows the cover, title, artist and play/pause of the music of this device while it plays (off by default)."
-        },
-        "qr": {
-          "name": "Guests' QR code",
-          "description": "Corner of the guests' QR code (party mode open): haut_gauche (top left), haut_droite (top right), bas_gauche (bottom left), bas_droite (bottom right) or cache (hidden). Bottom right by default."
-        },
         "logo": {
           "name": "Vision logo",
-          "description": "Corner of the Vision eye: same values; bottom left (its usual place) by default. The QR code and the logo never share a corner."
-        },
-        "qr_taille": {
-          "name": "Guests' QR code size",
-          "description": "petit (small, scan up close ≈ 1 m, default), moyen (medium, ≈ 1.5 m) or grand (large, ≈ 2 m). Also used by the music player."
-        }
-      }
-    },
-    "musique_regler": {
-      "name": "Music — sound from other apps",
-      "description": "What Vision's music does on a device when another app plays sound (administrators and automations only). The device applies the most recent setting, from Home Assistant or from the TV itself.",
-      "fields": {
-        "pc": {
-          "name": "Device",
-          "description": "Name of the device."
-        },
-        "focus": {
-          "name": "Pause the music",
-          "description": "toujours (default): pause as soon as another app plays sound; applis: only for the apps in the list; jamais: the music keeps playing. Switching to a TV input (HDMI, live TV) counts as another app."
-        },
-        "applis": {
-          "name": "Apps that pause the music",
-          "description": "Android package names (for example com.google.android.youtube.tv), for “applis”. vision.entrees_tele stands for the TV inputs (HDMI, live TV)."
-        },
-        "reprise": {
-          "name": "Resume automatically",
-          "description": "The music starts again by itself when the other sound stops (off by default)."
+          "description": "Corner of the Vision eye: haut_gauche (top left), haut_droite (top right), bas_gauche (bottom left, its usual place, default), bas_droite (bottom right) or cache (hidden)."
         }
       }
     },
@@ -2390,24 +2316,6 @@
           "description": "At most one animation per this many seconds (10 to 600)."
         }
       }
-    },
-    "party_lancer": {
-      "name": "Party: start",
-      "description": "Starts Party mode on a screen (administrators and automations only). The player is the screen's default one.",
-      "fields": {
-        "ecran": {
-          "name": "Screen",
-          "description": "Identifier or name of the party screen."
-        },
-        "lecteur": {
-          "name": "Player",
-          "description": "Media player to use (optional)."
-        }
-      }
-    },
-    "party_arreter": {
-      "name": "Party: stop",
-      "description": "Stops the running Party mode (administrators and automations only)."
     },
     "depannage_autoriser": {
       "name": "Open remote troubleshooting",
@@ -2742,9 +2650,6 @@
       "destinataire_du_message": {
         "name": "Message recipient"
       },
-      "ecran_de_veille_radio": {
-        "name": "Screensaver: radio"
-      },
       "ecran_de_veille_theme": {
         "name": "Screensaver: theme"
       },
@@ -2844,9 +2749,6 @@
       "liste_noire": {
         "name": "Blocklist"
       },
-      "musique_derniere_commande": {
-        "name": "Music — last command"
-      },
       "plages": {
         "name": "Time slots"
       },
@@ -2915,9 +2817,6 @@
       },
       "temps_restant": {
         "name": "Time left"
-      },
-      "party": {
-        "name": "Party mode"
       }
     },
     "switch": {
@@ -2982,9 +2881,6 @@
       },
       "ecran_de_veille_flux_secondaire": {
         "name": "Screensaver: secondary stream"
-      },
-      "ecran_de_veille_musique": {
-        "name": "Screensaver: music"
       },
       "ecran_de_veille_nuit": {
         "name": "Screensaver: night"

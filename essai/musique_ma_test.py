@@ -4,7 +4,6 @@
 - installé : le bloc (port, panneau d'ingress, jamais d'adresse interne) et le widget, pour un Décideur seulement ;
 - le droit « Ouvrir Music Assistant » : un Demandeur ne l'a pas d'office, un administrateur peut le lui donner ; module Accueil coupé : rien ;
 - les installations d'avant : le rôle Décideur déjà enregistré le reçoit une fois ;
-- les réponses « à faire dans Music Assistant » portent `ouvrir_ma` (l'appli les rend cliquables).
 
     python -m pytest essai/musique_ma_test.py -q -o asyncio_mode=auto
 """
@@ -16,9 +15,8 @@ from types import SimpleNamespace
 
 import pytest
 from giphy_test import _installer  # noqa: F401  (une installation d'essai : un Demandeur e1, un Décideur p1)
-from party_soir_test import A_FAIRE, _party  # noqa: F401
-from party_musique_test import (  # noqa: F401  (fixtures du banc)
-    ENFANT, PARENT, TELE, _integrations, _post, expected_lingering_tasks, expected_lingering_timers,
+from deverrouillage_test import (  # noqa: F401  (fixtures du banc)
+    ENFANT, PARENT, _integrations, expected_lingering_tasks, expected_lingering_timers,
 )
 
 DOMAINE = "pc_parental"
@@ -30,9 +28,9 @@ def _ma_installe(monkeypatch, url="http://d5369777-music-assistant:8095"):
     """Music Assistant « chargé » sans en monter l'intégration (une vraie entrée serait déchargée à la fin de l'essai)."""
     import importlib
 
-    musique = importlib.import_module("custom_components.pc_parental.musique")
+    musique_ma = importlib.import_module("custom_components.pc_parental.musique_ma")
     entree = SimpleNamespace(data={"url": url}, state=SimpleNamespace(value="loaded"), domain="music_assistant")
-    monkeypatch.setattr(musique, "entree", lambda hass: entree)
+    monkeypatch.setattr(musique_ma, "entree", lambda hass: entree)
 
 
 async def _etat(hass, coord, pc_id):
@@ -124,23 +122,10 @@ async def test_installation_d_avant_le_decideur_recoit_le_droit_une_fois(hass, h
     assert roles.fonctions_ma(s) is False and "musique_ma" not in s.roles[roles.PARENT]["fonctions"]
 
 
-async def test_les_reponses_a_faire_dans_ma_sont_cliquables(hass, hass_storage, hass_client, monkeypatch):
-    from custom_components.pc_parental import musique, musique_ma, textes
-
-    r = musique_ma.reponse_erreur(musique.a_faire_dans_ma(), "fr")
-    assert r["ouvrir_ma"] is True and A_FAIRE in r["retour"]
-    autre = musique_ma.reponse_erreur(textes.Erreur("commun.message_vide"), "fr")
-    assert "ouvrir_ma" not in autre and autre["retour"]
-    # De bout en bout : la commande « titres similaires » de la télé.
-    _c, _appels, _files, client = await _party(hass, hass_storage, hass_client, monkeypatch)
-    s, r = await _post(client, "commande", TELE, action="similaires", actif=True)
-    assert s == 400 and A_FAIRE in r["retour"] and r["ouvrir_ma"] is True
-
-
 def test_textes_serveur_six_langues():
     for lg in LANGUES:
         srv = json.loads((RACINE / "i18n" / "serveur" / f"{lg}.json").read_text(encoding="utf-8"))
-        assert "Music Assistant" in srv["roles.f_musique_ma"] and "Music Assistant" in srv["mus.a_faire_dans_ma"]
+        assert "Music Assistant" in srv["roles.f_musique_ma"]
 
 
 # ------------------------------------------------------------------ le choix par profil (décision de l'auteur)

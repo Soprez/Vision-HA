@@ -394,27 +394,6 @@
           "confirmer": "Je remplace la configuration actuelle par cette sauvegarde"
         }
       },
-      "musique": {
-        "title": "🎵 Musique",
-        "description": "Les lecteurs Music Assistant proposés comme enceintes dans Musique. Tous sont cochés par défaut.",
-        "data": {
-          "enceintes": "Enceintes proposées",
-          "masquer_hors_ligne": "Masquer les enceintes hors ligne (sinon : grisées)",
-          "arret_auto": "Arrêt automatique de la lecture",
-          "arret_auto_perso": "Durée personnalisée (min)"
-        },
-        "data_description": {
-          "arret_auto": "Sans aucune action sur la musique ni sur l'appareil pendant ce délai, la lecture s'arrête (avertissement 1 min avant).",
-          "arret_auto_perso": "Utilisée si vous choisissez « Personnalisé »."
-        }
-      },
-      "journal_musique": {
-        "title": "📜 Journal Musique",
-        "description": "Les dernières commandes Musique (qui, quoi, d'où) :\n\n{journal}",
-        "data": {
-          "jours": "Garder le journal"
-        }
-      },
       "appareils_essai": {
         "title": "🧪 Appareils Android d'essai",
         "description": "Outil de test : ces appareils Android reçoivent la version d'essai de l'appli avant les autres. Laisse vide si tu ne testes pas l'appli.",
@@ -477,8 +456,6 @@
           "entites": "🧩 Entités Home Assistant",
           "general": "⚙️ Réglages généraux",
           "accueil": "👋 Messages d'accueil",
-          "musique": "🎵 Musique",
-          "journal_musique": "📜 Journal Musique",
           "appareils_essai": "🧪 Appareils Android d'essai",
           "giphy": "🎞️ GIF Giphy (messages)"
         }
@@ -790,13 +767,6 @@
         "moment": "Selon le moment de la journée"
       }
     },
-    "jours_journal_musique": {
-      "options": {
-        "1": "1 jour",
-        "7": "7 jours",
-        "30": "30 jours"
-      }
-    },
     "reveil_type": {
       "options": {
         "hebdo": "Chaque semaine (heure + jours)",
@@ -819,16 +789,6 @@
         "garder": "Ne rien changer",
         "changer": "Choisir un nouveau code",
         "retirer": "Retirer le code (seuls Home Assistant et la limite de sécurité libèrent alors)"
-      }
-    },
-    "arret_auto": {
-      "options": {
-        "0": "Désactivé",
-        "30": "30 min",
-        "60": "1 h",
-        "120": "2 h",
-        "240": "4 h",
-        "perso": "Personnalisé"
       }
     },
     "reprise_action": {
@@ -2137,43 +2097,9 @@
           "name": "Appareil",
           "description": "Nom de l'appareil."
         },
-        "lecteur": {
-          "name": "Bandeau « Lecteur musique »",
-          "description": "Montre la pochette, le titre, l'artiste et lecture/pause de la musique de cet appareil pendant la lecture (non par défaut)."
-        },
-        "qr": {
-          "name": "QR code des invités",
-          "description": "Coin du QR code des invités (mode soirée ouvert) : haut_gauche, haut_droite, bas_gauche, bas_droite ou cache (masqué). En bas à droite par défaut."
-        },
         "logo": {
           "name": "Logo Vision",
-          "description": "Coin de l'œil de Vision : mêmes valeurs ; en bas à gauche (sa place habituelle) par défaut. Le QR code et le logo ne partagent jamais un coin."
-        },
-        "qr_taille": {
-          "name": "Taille du QR des invités",
-          "description": "petit (à scanner de près, ≈ 1 m, par défaut), moyen (≈ 1,5 m) ou grand (≈ 2 m). Vaut aussi pour le lecteur de musique."
-        }
-      }
-    },
-    "musique_regler": {
-      "name": "Musique — son des autres applis",
-      "description": "Ce que fait la musique de Vision sur un appareil quand une autre appli joue du son (administrateurs et automatisations seulement). L'appareil applique le réglage le plus récent, de Home Assistant ou de la télé elle-même.",
-      "fields": {
-        "pc": {
-          "name": "Appareil",
-          "description": "Nom de l'appareil."
-        },
-        "focus": {
-          "name": "Pause de la musique",
-          "description": "toujours (défaut) : pause dès qu'une autre appli joue du son ; applis : seulement pour les applis de la liste ; jamais : la musique continue. Passer sur une entrée de la télé (HDMI, TV en direct) compte comme une autre appli."
-        },
-        "applis": {
-          "name": "Applis qui mettent en pause",
-          "description": "Noms de paquets Android (par exemple com.google.android.youtube.tv), pour « applis ». vision.entrees_tele désigne les entrées de la télé (HDMI, TV en direct)."
-        },
-        "reprise": {
-          "name": "Reprise automatique",
-          "description": "La musique repart d'elle-même quand l'autre son s'arrête (non par défaut)."
+          "description": "Coin de l'œil de Vision : haut_gauche, haut_droite, bas_gauche (sa place habituelle, par défaut), bas_droite ou cache (masqué)."
         }
       }
     },
@@ -2390,24 +2316,6 @@
           "description": "Au plus une animation par ce nombre de secondes (10 à 600)."
         }
       }
-    },
-    "party_lancer": {
-      "name": "Soirée : lancer",
-      "description": "Lance le Mode Party sur un écran (réservé aux administrateurs et aux automatisations). Le lecteur est celui de l'écran par défaut.",
-      "fields": {
-        "ecran": {
-          "name": "Écran",
-          "description": "Identifiant ou nom de l'écran de la soirée."
-        },
-        "lecteur": {
-          "name": "Lecteur",
-          "description": "Lecteur multimédia à utiliser (facultatif)."
-        }
-      }
-    },
-    "party_arreter": {
-      "name": "Soirée : arrêter",
-      "description": "Arrête le Mode Party en cours (réservé aux administrateurs et aux automatisations)."
     },
     "depannage_autoriser": {
       "name": "Ouvrir le dépannage à distance",
@@ -2742,9 +2650,6 @@
       "destinataire_du_message": {
         "name": "Destinataire du message"
       },
-      "ecran_de_veille_radio": {
-        "name": "Écran de veille : radio"
-      },
       "ecran_de_veille_theme": {
         "name": "Écran de veille : thème"
       },
@@ -2844,9 +2749,6 @@
       "liste_noire": {
         "name": "Liste noire"
       },
-      "musique_derniere_commande": {
-        "name": "Musique — dernière commande"
-      },
       "plages": {
         "name": "Plages"
       },
@@ -2915,9 +2817,6 @@
       },
       "temps_restant": {
         "name": "Temps restant"
-      },
-      "party": {
-        "name": "Soirée Party"
       }
     },
     "switch": {
@@ -2982,9 +2881,6 @@
       },
       "ecran_de_veille_flux_secondaire": {
         "name": "Écran de veille : flux secondaire"
-      },
-      "ecran_de_veille_musique": {
-        "name": "Écran de veille : musique"
       },
       "ecran_de_veille_nuit": {
         "name": "Écran de veille : nuit"

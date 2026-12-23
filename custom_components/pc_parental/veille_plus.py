@@ -1,4 +1,4 @@
-"""Le reste de l'écran de veille : réglages (thème, nuit, radio), école (Pronote),
+"""Le reste de l'écran de veille : réglages (thème, nuit), école (Pronote),
 agenda, pluie dans l'heure, demandes des enfants, chauffage et fioul, photos.
 
 Tout est lu dans Home Assistant au moment de la demande ; rien n'est stocké
@@ -22,36 +22,11 @@ from homeassistant.util import dt as dt_util
 from .const import DOMAIN
 from .coordinator import PcParentalCoordinator
 
-# Des radios sans publicité : SomaFM et Radio Paradise vivent des dons, FIP est le service public.
-RADIOS: list[tuple[str, str]] = [
-    ("Silence", ""),
-    ("SomaFM Fluid · lofi, hip-hop instrumental", "https://ice1.somafm.com/fluid-128-mp3"),
-    ("SomaFM Groove Salad · ambient, downtempo", "https://ice1.somafm.com/groovesalad-128-mp3"),
-    ("SomaFM Lush · électro douce, voix", "https://ice1.somafm.com/lush-128-mp3"),
-    ("SomaFM Beat Blender · deep house", "https://ice1.somafm.com/beatblender-128-mp3"),
-    ("SomaFM Drone Zone · ambiance", "https://ice1.somafm.com/dronezone-128-mp3"),
-    ("SomaFM Secret Agent · lounge", "https://ice1.somafm.com/secretagent-128-mp3"),
-    ("Radio Paradise Mellow", "https://stream.radioparadise.com/mellow-128"),
-    ("Radio Paradise", "https://stream.radioparadise.com/mp3-128"),
-    ("FIP", "https://icecast.radiofrance.fr/fip-midfi.mp3"),
-    ("FIP Jazz", "https://icecast.radiofrance.fr/fipjazz-midfi.mp3"),
-    ("FIP Électro", "https://icecast.radiofrance.fr/fipelectro-midfi.mp3"),
-    ("FIP Groove", "https://icecast.radiofrance.fr/fipgroove-midfi.mp3"),
-    ("FIP Pop", "https://icecast.radiofrance.fr/fippop-midfi.mp3"),
-]
-RADIO_PERSONNALISEE = "Personnalisée"
 THEMES = ["Beige", "Sombre", "Bleu nuit", "Sauge", "Rose poudré"]
 THEME_DEFAUT = "Beige"
 NUIT_DEFAUT = "23:00-07:00"
 PHOTOS_DOSSIERS = ("/media/vision_photos",)
 PHOTOS_EXT = (".jpg", ".jpeg", ".png", ".webp")
-
-
-def radio_nom(url: str) -> str:
-    for nom, u in RADIOS:
-        if u == url:
-            return nom
-    return RADIO_PERSONNALISEE if url else "Silence"
 
 
 def _coordinateur(hass: HomeAssistant) -> PcParentalCoordinator | None:
@@ -72,8 +47,6 @@ def reglages(coord: PcParentalCoordinator) -> dict[str, Any]:
     return {
         "theme": str(getattr(s, "veille_theme", "") or THEME_DEFAUT),
         "nuit": str(getattr(s, "veille_nuit", NUIT_DEFAUT) or ""),
-        "musique": str(getattr(s, "veille_musique", "") or ""),
-        "radios": [{"nom": n, "url": u} for n, u in RADIOS],
         "themes": THEMES,
         "tableaux": _tableaux_legers(coord),
     }
@@ -461,7 +434,7 @@ class PcParentalVeillePhotoView(_VueVeille):
 
 
 class PcParentalVeilleReglagesView(_VueVeille):
-    """Les réglages que la télé peut changer elle-même : radio, thème, nuit."""
+    """Les réglages que la télé peut changer elle-même : thème, nuit."""
 
     url = "/api/pc_parental/veille/reglages"
     name = "api:pc_parental:veille_reglages"
@@ -477,11 +450,8 @@ class PcParentalVeilleReglagesView(_VueVeille):
             return self.json({"ok": False, "error": "parent"}, status_code=403)
         from .entity import appliquer
 
-        musique = corps.get("musique")
         theme = corps.get("theme")
         nuit = corps.get("nuit")
-        if musique is not None and str(musique) and not str(musique).startswith(("http://", "https://")):
-            return self.json({"ok": False, "error": "musique"}, status_code=400)
         if theme is not None and str(theme) not in THEMES:
             return self.json({"ok": False, "error": "theme"}, status_code=400)
         if nuit is not None and str(nuit) and not re.fullmatch(r"\d\d:\d\d-\d\d:\d\d", str(nuit)):
@@ -493,8 +463,6 @@ class PcParentalVeilleReglagesView(_VueVeille):
             return self.json({"ok": False, "error": "tableaux"}, status_code=400)
 
         def _faire() -> None:
-            if musique is not None:
-                coord.store.veille_musique = str(musique).strip()
             if theme is not None:
                 coord.store.veille_theme = str(theme)
             if nuit is not None:

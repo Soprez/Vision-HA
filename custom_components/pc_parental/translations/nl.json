@@ -394,27 +394,6 @@
           "confirmer": "Ik vervang de huidige configuratie door deze back-up"
         }
       },
-      "musique": {
-        "title": "🎵 Muziek",
-        "description": "Music Assistant-spelers die als luidsprekers in Muziek worden aangeboden. Standaard zijn ze allemaal geselecteerd.",
-        "data": {
-          "enceintes": "Aangeboden luidsprekers",
-          "masquer_hors_ligne": "Offline luidsprekers verbergen (anders: grijs weergegeven)",
-          "arret_auto": "Automatisch stoppen van het afspelen",
-          "arret_auto_perso": "Eigen duur (min)"
-        },
-        "data_description": {
-          "arret_auto": "Zonder actie op de muziek of het apparaat gedurende deze tijd stopt het afspelen (waarschuwing 1 min vooraf).",
-          "arret_auto_perso": "Gebruikt als je „Eigen” kiest."
-        }
-      },
-      "journal_musique": {
-        "title": "📜 Muzieklogboek",
-        "description": "Laatste Muziek-opdrachten (wie, wat, vanwaar):\n\n{journal}",
-        "data": {
-          "jours": "Logboek bewaren gedurende"
-        }
-      },
       "appareils_essai": {
         "title": "🧪 Android-testapparaten",
         "description": "Testhulpmiddel: deze Android-apparaten krijgen de testversie van de app eerder dan de andere. Laat leeg als je de app niet test.",
@@ -477,8 +456,6 @@
           "entites": "🧩 Home Assistant-entiteiten",
           "general": "⚙️ Algemene instellingen",
           "accueil": "👋 Welkomstberichten",
-          "musique": "🎵 Muziek",
-          "journal_musique": "📜 Muzieklogboek",
           "appareils_essai": "🧪 Android-testapparaten",
           "giphy": "🎞️ Giphy-GIF's (berichten)"
         }
@@ -790,13 +767,6 @@
         "moment": "Afhankelijk van het moment van de dag"
       }
     },
-    "jours_journal_musique": {
-      "options": {
-        "1": "1 dag",
-        "7": "7 dagen",
-        "30": "30 dagen"
-      }
-    },
     "code_gestion_action": {
       "options": {
         "changer": "Een nieuwe code kiezen",
@@ -819,16 +789,6 @@
         "manuel": "Alleen op commando",
         "modele": "Tijd berekend door een sjabloon",
         "ponctuel": "Eenmalig (datum)"
-      }
-    },
-    "arret_auto": {
-      "options": {
-        "0": "Uit",
-        "30": "30 min",
-        "60": "1 u",
-        "120": "2 u",
-        "240": "4 u",
-        "perso": "Eigen"
       }
     },
     "reprise_action": {
@@ -2137,43 +2097,9 @@
           "name": "Apparaat",
           "description": "Naam van het apparaat."
         },
-        "lecteur": {
-          "name": "Balk van de muziekspeler",
-          "description": "Toont hoes, titel, artiest en afspelen/pauze van de muziek van dit apparaat tijdens het afspelen (standaard uit)."
-        },
-        "qr": {
-          "name": "QR-code voor gasten",
-          "description": "Hoek van de QR-code voor gasten (feestmodus open): haut_gauche (linksboven), haut_droite (rechtsboven), bas_gauche (linksonder), bas_droite (rechtsonder) of cache (verborgen). Standaard rechtsonder."
-        },
         "logo": {
           "name": "Vision-logo",
-          "description": "Hoek van het Vision-oog: dezelfde waarden; standaard linksonder (zijn gewone plek). De QR-code en het logo delen nooit een hoek."
-        },
-        "qr_taille": {
-          "name": "Grootte van de gasten-QR-code",
-          "description": "petit (klein, van dichtbij ≈ 1 m, standaard), moyen (middel, ≈ 1,5 m) of grand (groot, ≈ 2 m). Geldt ook voor de muziekspeler."
-        }
-      }
-    },
-    "musique_regler": {
-      "name": "Muziek — geluid van andere apps",
-      "description": "Wat de muziek van Vision op een apparaat doet als een andere app geluid afspeelt (alleen beheerders en automatiseringen). Het apparaat neemt de nieuwste instelling over, uit Home Assistant of van de tv zelf.",
-      "fields": {
-        "pc": {
-          "name": "Apparaat",
-          "description": "Naam van het apparaat."
-        },
-        "focus": {
-          "name": "Muziek pauzeren",
-          "description": "toujours (standaard): pauze zodra een andere app geluid afspeelt; applis: alleen voor de apps in de lijst; jamais: de muziek speelt door. Overschakelen naar een tv-ingang (HDMI, live-tv) telt als een andere app."
-        },
-        "applis": {
-          "name": "Apps die pauzeren",
-          "description": "Android-pakketnamen (bijvoorbeeld com.google.android.youtube.tv), voor „applis”. vision.entrees_tele staat voor de tv-ingangen (HDMI, live-tv)."
-        },
-        "reprise": {
-          "name": "Automatisch hervatten",
-          "description": "De muziek speelt vanzelf verder als het andere geluid stopt (standaard uit)."
+          "description": "Hoek van het Vision-oog: haut_gauche (linksboven), haut_droite (rechtsboven), bas_gauche (linksonder, zijn gewone plek, standaard), bas_droite (rechtsonder) of cache (verborgen)."
         }
       }
     },
@@ -2390,24 +2316,6 @@
           "description": "Hoogstens één animatie per zoveel seconden (10 tot 600)."
         }
       }
-    },
-    "party_lancer": {
-      "name": "Feest: starten",
-      "description": "Start de feestmodus op een scherm (alleen beheerders en automatiseringen). De speler is de standaardspeler van het scherm.",
-      "fields": {
-        "ecran": {
-          "name": "Scherm",
-          "description": "Id of naam van het feestscherm."
-        },
-        "lecteur": {
-          "name": "Speler",
-          "description": "Te gebruiken mediaspeler (optioneel)."
-        }
-      }
-    },
-    "party_arreter": {
-      "name": "Feest: stoppen",
-      "description": "Stopt de lopende feestmodus (alleen beheerders en automatiseringen)."
     },
     "depannage_autoriser": {
       "name": "Hulp op afstand openen",
@@ -2742,9 +2650,6 @@
       "destinataire_du_message": {
         "name": "Ontvanger van het bericht"
       },
-      "ecran_de_veille_radio": {
-        "name": "Schermbeveiliging: radio"
-      },
       "ecran_de_veille_theme": {
         "name": "Schermbeveiliging: thema"
       },
@@ -2844,9 +2749,6 @@
       "liste_noire": {
         "name": "Blokkeerlijst"
       },
-      "musique_derniere_commande": {
-        "name": "Muziek — laatste opdracht"
-      },
       "plages": {
         "name": "Tijdvakken"
       },
@@ -2915,9 +2817,6 @@
       },
       "temps_restant": {
         "name": "Resterende tijd"
-      },
-      "party": {
-        "name": "Feestmodus"
       }
     },
     "switch": {
@@ -2982,9 +2881,6 @@
       },
       "ecran_de_veille_flux_secondaire": {
         "name": "Schermbeveiliging: tweede stream"
-      },
-      "ecran_de_veille_musique": {
-        "name": "Schermbeveiliging: muziek"
       },
       "ecran_de_veille_nuit": {
         "name": "Schermbeveiliging: nacht"

@@ -85,7 +85,6 @@ AUTRES_LOTS = {
     "config_flow.py", "entity.py", "sensor.py", "binary_sensor.py", "switch.py", "select.py", "text.py", "time.py",
     "number.py", "button.py", "update.py", "notify.py",  # lot A1
     "langues.py", "vocabulaire.py",  # socle commun (vocabulaire.py : termes par défaut du glossaire)
-    "party_invites.py",  # page des invités de la Party : en refonte dans une autre session
     # Lot Réveil : ses erreurs (ReveilInvalide) portent une clé, traduite par Home Assistant (exceptions.reveil_<clé>,
     # translations/*.json, essai/reveil_traductions_test.py) et rendue telle quelle à l'appli ; le texte n'est qu'un repli.
     "reveil.py", "reveil_calcul.py", "reveil_entites.py", "reveil_services.py",
@@ -110,24 +109,10 @@ EXCEPTIONS: dict[str, set[str]] = {
     # 2.5.12 : le marqueur de la raison venue du magasin (lot A2), comparé, jamais affiché (repris de sensor.py).
     "listes.py": {"sur cet appareil", ", sur cet appareil"},
     "labels.py": {"toujours autorisé"},
-    "musique.py": {"YouTube Music", "Apple Music", "Radio Browser", "Music Assistant",
-                   "Déplacer ", "À la fin ",  # libellés d'une action, pour le journal (_LOGGER) seulement
-                   "already played"},  # 2.5.11 : message d'erreur de Music Assistant, comparé (jamais affiché)
-    "nouveautes.py": {"version ou points manquants"},  # erreur interne, rattrapée aussitôt et écrite au journal
-    "processus_catalogue.py": {"advanced micro devices", "killer networking", "rivet networks", "microsoft windows",
-                               "easy anti-cheat", "ha parental"},  # éditeurs et noms comparés aux données
-    "veille_page.py": {"Vision affichage"},  # nom de l'utilisateur Home Assistant créé (identifiant)
-    "veille_passerelle.py": {"Vision affichage (lecture)"},
     "apparence.py": {"Bleu nuit", "Rose poudré", "Écrin", "Rétro 85", "Féerie", "Étincelle"},  # palettes (= appli)
-    "party_invites.py": {"Bleu nuit", "Rose poudré"},  # palettes de la page invité (clés = store.veille_theme)
     # Données lues telles quelles chez la maison (Météo-France, Pronote, états de capteurs écrits en français).
     "veille.py": {"Vent violent", "allumé"},
     "veille_plus.py": {
-        "SomaFM Fluid · lofi, hip-hop instrumental", "SomaFM Groove Salad · ambient, downtempo",
-        "SomaFM Lush · électro douce, voix", "SomaFM Beat Blender · deep house", "SomaFM Drone Zone · ambiance",
-        "SomaFM Secret Agent · lounge", "Radio Paradise Mellow", "Radio Paradise", "FIP Jazz", "FIP Électro",
-        "FIP Groove", "FIP Pop",  # noms des radios
-        "Personnalisée",  # option de la liste déroulante « Musique » (lot A1)
         "Bleu nuit", "Rose poudré",  # thèmes = palettes de l'appli
         "Français", "Histoire-géo", "allemand lv2", "anglais lv1", "espagnol lv2", "education musicale",
         "sciences vie & terre", "Arts plastiques", "arts plastiques", "education physique et sportive",  # Pronote

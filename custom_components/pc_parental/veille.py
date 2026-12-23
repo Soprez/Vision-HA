@@ -459,7 +459,6 @@ async def etat_veille(hass: HomeAssistant, coord: PcParentalCoordinator, moi: di
         "esports": esports(hass).demander(),
         "courses": esports(hass).courses_connues(),
         "avenir": esports(hass).avenir_connu(),
-        "musique": str(getattr(coord.store, "veille_musique", "") or ""),
         "reglages": plus.reglages(coord),
         "ecole": plus.ecole(hass),
         "agenda": await plus.agenda(hass, coord, moi),
