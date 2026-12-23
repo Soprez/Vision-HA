@@ -113,9 +113,8 @@ example is in [docs/regle-de-moyenne-par-automatisation.md](docs/regle-de-moyenn
 
 ## Music
 
-Music is controlled in [Music Assistant](https://www.music-assistant.io/). When its integration is installed in Home
-Assistant, Vision offers a “Music Assistant” tile to the people allowed to use it: it opens inside Vision on a phone,
-and in the TV app or through a QR code on a television.
+Music is controlled in [Music Assistant](https://www.music-assistant.io/mobile/): install its app on the device, it
+shows up in Vision's app list like any other and follows the same rules.
 
 ## Android app signature
 

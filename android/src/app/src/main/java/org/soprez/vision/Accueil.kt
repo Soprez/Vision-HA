@@ -356,9 +356,6 @@ object Accueil {
         // (widgets_disponibles) qu'avec un rendez-vous ou une liste de tâches réglée.
         Widget("agenda", Tr.s(R.string.accueil_widget_agenda), 4, 2),
         Widget("maison", Tr.s(R.string.accueil_widget_presents), 4, 1),
-        // 1.94 : ouvre l'interface de Music Assistant ; Home Assistant ne le propose (widgets_disponibles) que si Music Assistant
-        // est installé et que le rôle de l'appareil le permet.
-        Widget("ma", Tr.s(R.string.accueil_widget_ma), 2, 1),
     )
     fun widget(code: String): Widget? = WIDGETS.firstOrNull { it.code == code }
 
@@ -369,7 +366,7 @@ object Accueil {
      * personnes…) : proposés seulement si le lieu a ces données (l'auteur : Vision va dans d'autres foyers, rien en dur).
      * Les autres (horloge stylisée, temps d'écran, demandes) suivent seulement les modules.
      */
-    val DEPENDANTS = setOf("horloge", "chauffage", "fioul", "ecole", "infos", "devoirs", "camera", "batteries", "enfants", "maison", "ma", "questions", "agenda")
+    val DEPENDANTS = setOf("horloge", "chauffage", "fioul", "ecole", "infos", "devoirs", "camera", "batteries", "enfants", "maison", "questions", "agenda")
 
     /** Retient « widgets_disponibles » du dernier relevé /veille (absent : un ancien Home Assistant, rien ne change). */
     fun noterDisponibles(ctx: Context, r: JSONObject) {

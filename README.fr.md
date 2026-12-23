@@ -116,9 +116,8 @@ modèle complet est dans [docs/regle-de-moyenne-par-automatisation.md](docs/regl
 
 ## Musique
 
-La musique se pilote dans [Music Assistant](https://www.music-assistant.io/). Quand son intégration est installée dans
-Home Assistant, Vision propose une tuile « Music Assistant » aux personnes qui en ont le droit : elle s'ouvre dans
-Vision sur un téléphone, et dans l'appli de la télé ou par un QR code sur un téléviseur.
+La musique se pilote dans [Music Assistant](https://www.music-assistant.io/mobile/) : installez son application sur
+l'appareil, elle apparaît dans la liste d'applications de Vision comme les autres et suit les mêmes règles.
 
 ## Signature de l'application Android
 

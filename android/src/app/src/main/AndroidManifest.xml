@@ -2,13 +2,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <queries>
-        <!-- 1.94 : les applis Music Assistant d'une télé, pour les ouvrir depuis la tuile de l'accueil. -->
-        <package android:name="net.asksakis.massdroidv2.tv" />
-        <package android:name="io.music_assistant.companion" />
-        <package android:name="io.music_assistant.client" />
-    </queries>
-
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Empreinte / visage à la place du code parent (appareils des parents, si Home Assistant le permet). -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
@@ -114,18 +107,6 @@
             android:label="@string/manifeste_envoyer_message"
             android:windowSoftInputMode="adjustResize|stateHidden"
             android:theme="@android:style/Theme.Material.NoActionBar" />
-        <activity
-            android:name=".MaQrActivity"
-            android:exported="false"
-            android:label="@string/accueil_widget_ma"
-            android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen" />
-        <activity
-            android:name=".MaWebActivity"
-            android:exported="false"
-            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode"
-            android:windowSoftInputMode="adjustResize"
-            android:label="@string/accueil_widget_ma"
-            android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen" />
         <activity
             android:name=".ReglagesTvActivity"
             android:exported="false"

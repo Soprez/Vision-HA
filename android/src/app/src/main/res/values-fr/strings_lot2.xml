@@ -702,13 +702,6 @@
     <string name="cache_images_vider">Vider le cache</string>
     <string name="cache_images_vider_texte">Les images et les GIF gardés sur cet appareil seront supprimés ; ils se rechargent au besoin.</string>
     <string name="cache_images_vide">Cache vidé.</string>
-    <string name="accueil_widget_ma">Music Assistant</string>
-    <string name="ma_ouvrir">Ouvrir Music Assistant</string>
-    <string name="ma_detail">File d\'attente, favoris et réglages</string>
-    <string name="ma_indisponible">Music Assistant ne peut pas s\'ouvrir d\'ici.</string>
-    <string name="ma_qr_titre">Ouvre Music Assistant sur ton téléphone</string>
-    <string name="ma_qr_texte">Scanne ce code : la file d\'attente, les favoris et les réglages se gèrent là.</string>
-    <string name="ma_qr_description">QR code pour ouvrir Music Assistant sur un téléphone</string>
     <string name="gif_bouton">GIF</string>
     <string name="gif_retirer">Retirer le GIF</string>
     <string name="gif_choisi">GIF choisi</string>

@@ -85,7 +85,6 @@ object Modules {
         code == "horloge" -> true
         code == "questions" -> true   // 1.104.0 : Home Assistant décide (module du temps gagné, réponses déjà données)
         code == "agenda" -> true   // 1.106.0 : Home Assistant décide (un rendez-vous, ou une liste de tâches réglée)
-        code == "ma" -> true   // 1.94 : Home Assistant décide (Music Assistant installé, rôle de l'appareil) : widgets_disponibles
         code == "temps" -> horaires(a)
         code == "demandes" -> actifDans(a, DEMANDES)
         code == "enfants" -> regles(a)

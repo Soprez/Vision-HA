@@ -1,0 +1,47 @@
+{
+  "version": "2.5.12.87",
+  "date": "2026-12-23",
+  "points": [
+    {
+      "cibles": [
+        "telephone",
+        "tele"
+      ],
+      "texte": {
+        "fr": "Music Assistant n'est plus une tuile : installez son application, elle rejoint la liste d'applis.",
+        "en": "Music Assistant is no longer a tile: install its app, it joins the app list.",
+        "de": "Music Assistant ist keine Kachel mehr: Installieren Sie die App, sie erscheint in der App-Liste.",
+        "es": "Music Assistant ya no es un mosaico: instale su aplicación y aparecerá en la lista.",
+        "it": "Music Assistant non è più un riquadro: installa la sua app, compare nell'elenco delle app.",
+        "nl": "Music Assistant is geen tegel meer: installeer de app, die komt in de lijst met apps."
+      }
+    },
+    {
+      "cibles": [
+        "telephone",
+        "tele"
+      ],
+      "texte": {
+        "fr": "Le bouton « Ouvrir Music Assistant », qui ne marchait pas toujours, disparaît de l'accueil.",
+        "en": "The “Open Music Assistant” button, which did not always work, leaves the start screen.",
+        "de": "Die Schaltfläche „Music Assistant öffnen“, die nicht immer ging, verschwindet vom Startbildschirm.",
+        "es": "El botón «Abrir Music Assistant», que no siempre funcionaba, desaparece del inicio.",
+        "it": "Il pulsante «Apri Music Assistant», che non sempre funzionava, sparisce dalla schermata iniziale.",
+        "nl": "De knop ‘Music Assistant openen’, die niet altijd werkte, verdwijnt van het startscherm."
+      }
+    },
+    {
+      "cibles": [
+        "ha"
+      ],
+      "texte": {
+        "fr": "Le droit « Ouvrir Music Assistant » disparaît : l'application suit les règles des autres applis.",
+        "en": "The “Open Music Assistant” right is gone: the app follows the same rules as other apps.",
+        "de": "Das Recht „Music Assistant öffnen“ entfällt: Die App folgt den Regeln der anderen Apps.",
+        "es": "Desaparece el permiso «Abrir Music Assistant»: la aplicación sigue las reglas de las demás.",
+        "it": "Il diritto «Apri Music Assistant» sparisce: l'app segue le regole delle altre app.",
+        "nl": "Het recht ‘Music Assistant openen’ vervalt: de app volgt de regels van andere apps."
+      }
+    }
+  ]
+}

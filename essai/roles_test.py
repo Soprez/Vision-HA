@@ -209,3 +209,16 @@ async def test_reserve_aux_administrateurs_et_ecrans(hass, hass_storage, hass_cl
         assert r["type"] == FlowResultType.CREATE_ENTRY
         coord = next(iter(hass.data[DOMAIN].values()))
         assert (coord.store.pcs["e1"].get("validation") or {}).get("mode") == attendu
+
+
+def test_une_fonction_retiree_quitte_les_roles_enregistres():
+    """2.5.12.87 : « Ouvrir Music Assistant » n'existe plus ; un rôle enregistré avant la perd, le reste ne bouge pas."""
+    from types import SimpleNamespace
+
+    from custom_components.pc_parental import roles
+
+    store = SimpleNamespace(roles={roles.PARENT: {"nom": "Décideur", "fonctions": ["gerer", "musique_ma", "messages"]},
+                                   roles.ENFANT: {"nom": "Demandeur", "fonctions": ["temps"]}})
+    assert roles.fonctions_retirees(store) is True
+    assert store.roles[roles.PARENT]["fonctions"] == ["gerer", "messages"] and store.roles[roles.ENFANT]["fonctions"] == ["temps"]
+    assert roles.fonctions_retirees(store) is False

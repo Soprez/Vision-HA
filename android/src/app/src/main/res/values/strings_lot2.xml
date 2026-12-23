@@ -702,13 +702,6 @@
     <string name="cache_images_vider">Clear the cache</string>
     <string name="cache_images_vider_texte">The pictures and GIFs kept on this device will be deleted; they are downloaded again when needed.</string>
     <string name="cache_images_vide">Cache cleared.</string>
-    <string name="accueil_widget_ma">Music Assistant</string>
-    <string name="ma_ouvrir">Open Music Assistant</string>
-    <string name="ma_detail">Queue, favourites and settings</string>
-    <string name="ma_indisponible">Music Assistant cannot be opened from here.</string>
-    <string name="ma_qr_titre">Open Music Assistant on your phone</string>
-    <string name="ma_qr_texte">Scan this code: the queue, favourites and settings are managed there.</string>
-    <string name="ma_qr_description">QR code to open Music Assistant on a phone</string>
     <string name="gif_bouton">GIF</string>
     <string name="gif_retirer">Remove the GIF</string>
     <string name="gif_choisi">GIF chosen</string>

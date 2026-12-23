@@ -39,11 +39,6 @@ const TEXTES = /*i18n-json*/{
     "delai_titre": "Attente avant de redemander",
     "delai_aide": "{prenom} ne peut pas refaire la même demande avant ce délai. Réglage général : {general} min. Laissez vide pour le suivre.",
     "delai_champ": "Minutes (vide : le réglage général)",
-    "ma_titre": "Music Assistant",
-    "ma_aide": "Ouvrir Music Assistant (la tuile de l'accueil) change la musique, les comptes et les réglages du lieu. Par défaut, seul le rôle qui décide le peut ; ici, vous l'ouvrez ou le fermez pour {prenom}. Le code est demandé.",
-    "ma_role": "Suivre le rôle ({role})",
-    "ma_oui": "Oui",
-    "ma_non": "Non",
     "regles_mode_titre": "Règles de ses appareils",
     "regles_mode_aide": "Catégories, plages, exceptions et limites de temps : les mêmes sur tous les appareils de {prenom}, ou réglées sur chacun. Les règles selon le lieu et les automatisations visent toujours {prenom}.",
     "regles_mode_personne": "Par personne : les mêmes partout",
@@ -120,11 +115,6 @@ const TEXTES = /*i18n-json*/{
     "delai_titre": "Wait before asking again",
     "delai_aide": "{prenom} can't make the same request again before this delay. General setting: {general} min. Leave empty to follow it.",
     "delai_champ": "Minutes (empty: the general setting)",
-    "ma_titre": "Music Assistant",
-    "ma_aide": "Opening Music Assistant (the start-screen tile) changes the music, accounts and settings of the place. By default only the role that decides can; here you open or close it for {prenom}. The code is asked.",
-    "ma_role": "Follow the role ({role})",
-    "ma_oui": "Yes",
-    "ma_non": "No",
     "regles_mode_titre": "Rules on their devices",
     "regles_mode_aide": "Categories, time slots, exceptions and time limits: the same on all of {prenom}'s devices, or set on each one. Location rules and automations always apply to {prenom}.",
     "regles_mode_personne": "By person: the same everywhere",
@@ -201,11 +191,6 @@ const TEXTES = /*i18n-json*/{
     "delai_titre": "Wartezeit bis zur nächsten Anfrage",
     "delai_aide": "{prenom} kann dieselbe Anfrage erst nach dieser Zeit erneut stellen. Allgemeine Einstellung: {general} Min. Leer lassen, um ihr zu folgen.",
     "delai_champ": "Minuten (leer: allgemeine Einstellung)",
-    "ma_titre": "Music Assistant",
-    "ma_aide": "Music Assistant öffnen (die Kachel des Startbildschirms) ändert Musik, Konten und Einstellungen des Ortes. Standardmäßig darf es nur die Rolle, die entscheidet; hier öffnen oder schließen Sie es für {prenom}. Der Code wird verlangt.",
-    "ma_role": "Der Rolle folgen ({role})",
-    "ma_oui": "Ja",
-    "ma_non": "Nein",
     "regles_mode_titre": "Regeln der Geräte",
     "regles_mode_aide": "Kategorien, Zeitfenster, Ausnahmen und Zeitlimits: gleich auf allen Geräten von {prenom} oder für jedes Gerät einzeln. Ortsregeln und Automatisierungen gelten immer für {prenom}.",
     "regles_mode_personne": "Pro Person: überall gleich",
@@ -282,11 +267,6 @@ const TEXTES = /*i18n-json*/{
     "delai_titre": "Espera antes de volver a pedir",
     "delai_aide": "{prenom} no puede repetir la misma solicitud antes de este plazo. Ajuste general: {general} min. Déjelo vacío para seguirlo.",
     "delai_champ": "Minutos (vacío: el ajuste general)",
-    "ma_titre": "Music Assistant",
-    "ma_aide": "Abrir Music Assistant (el mosaico de la pantalla de inicio) cambia la música, las cuentas y los ajustes del lugar. Por defecto solo puede el rol que decide; aquí lo abre o lo cierra para {prenom}. Se pide el código.",
-    "ma_role": "Seguir el rol ({role})",
-    "ma_oui": "Sí",
-    "ma_non": "No",
     "regles_mode_titre": "Reglas de sus dispositivos",
     "regles_mode_aide": "Categorías, franjas, excepciones y límites de tiempo: iguales en todos los dispositivos de {prenom}, o ajustados en cada uno. Las reglas según el lugar y las automatizaciones siempre se aplican a {prenom}.",
     "regles_mode_personne": "Por persona: iguales en todos",
@@ -363,11 +343,6 @@ const TEXTES = /*i18n-json*/{
     "delai_titre": "Attesa prima di richiedere",
     "delai_aide": "{prenom} non può ripetere la stessa richiesta prima di questo tempo. Impostazione generale: {general} min. Lascia vuoto per seguirla.",
     "delai_champ": "Minuti (vuoto: l'impostazione generale)",
-    "ma_titre": "Music Assistant",
-    "ma_aide": "Aprire Music Assistant (il riquadro della schermata iniziale) cambia musica, account e impostazioni del luogo. Per impostazione predefinita può solo il ruolo che decide; qui lo apri o lo chiudi per {prenom}. Viene chiesto il codice.",
-    "ma_role": "Segui il ruolo ({role})",
-    "ma_oui": "Sì",
-    "ma_non": "No",
     "regles_mode_titre": "Regole dei suoi dispositivi",
     "regles_mode_aide": "Categorie, fasce orarie, eccezioni e limiti di tempo: uguali su tutti i dispositivi di {prenom}, oppure impostati su ciascuno. Le regole in base al luogo e le automazioni valgono sempre per {prenom}.",
     "regles_mode_personne": "Per persona: uguali ovunque",
@@ -444,11 +419,6 @@ const TEXTES = /*i18n-json*/{
     "delai_titre": "Wachttijd voor opnieuw vragen",
     "delai_aide": "{prenom} kan hetzelfde verzoek niet eerder herhalen dan na deze tijd. Algemene instelling: {general} min. Laat leeg om die te volgen.",
     "delai_champ": "Minuten (leeg: de algemene instelling)",
-    "ma_titre": "Music Assistant",
-    "ma_aide": "Music Assistant openen (de tegel van het startscherm) verandert de muziek, accounts en instellingen van de plek. Standaard mag alleen de rol die beslist dat; hier open of sluit je het voor {prenom}. De code wordt gevraagd.",
-    "ma_role": "De rol volgen ({role})",
-    "ma_oui": "Ja",
-    "ma_non": "Nee",
     "regles_mode_titre": "Regels van de apparaten",
     "regles_mode_aide": "Categorieën, tijdvakken, uitzonderingen en tijdslimieten: gelijk op alle apparaten van {prenom}, of per apparaat ingesteld. Locatieregels en automatiseringen gelden altijd voor {prenom}.",
     "regles_mode_personne": "Per persoon: overal gelijk",
@@ -835,7 +805,6 @@ class VisionPersonneCard extends HTMLElement {
       <div class="boutons"><button class="principal" data-action="role" ${this._occupe ? "disabled" : ""}>${esc(tr("enregistrer"))}</button></div>
       ${this._reglesMode()}
       ${this._delai()}
-      ${this._ma()}
     </section>`;
   }
 
@@ -871,26 +840,6 @@ class VisionPersonneCard extends HTMLElement {
         ${choixHtml("modele", tr("regles_modele"), x.appareils.map((a) => ({ cle: a.id, libelle: a.nom })), "")}
       </fieldset>` : ""}
       <div class="boutons"><button class="principal" data-action="regles_mode" ${this._occupe ? "disabled" : ""}>${esc(tr("enregistrer"))}</button></div>
-    </div>`;
-  }
-
-  // 1.94 : Music Assistant pour cette personne : suivre le rôle, oui, non (un administrateur ; le code est demandé).
-  _ma() {
-    const d = this._d;
-    const x = d.musique_ma;
-    if (!x) return "";
-    const actuel = x.personne === true ? "oui" : x.personne === false ? "non" : "role";
-    const options = [
-      { cle: "role", libelle: tr("ma_role", { role: x.role ? tr("ma_oui") : tr("ma_non") }) },
-      { cle: "oui", libelle: tr("ma_oui") }, { cle: "non", libelle: tr("ma_non") },
-    ];
-    return `<div class="formulaire">
-      <h3>${esc(tr("ma_titre"))}</h3>
-      <p class="aide">${esc(tr("ma_aide", { prenom: d.personne.prenom }))}</p>
-      <fieldset class="choix-liste"><legend>${esc(tr("ma_titre"))}</legend>
-        ${choixHtml("ma", tr("ma_titre"), options, actuel)}
-      </fieldset>
-      <div class="boutons"><button class="principal" data-action="ma" ${this._occupe ? "disabled" : ""}>${esc(tr("enregistrer"))}</button></div>
     </div>`;
   }
 
@@ -1036,7 +985,6 @@ class VisionPersonneCard extends HTMLElement {
     action("regles_mode", () => this._envoyer({ op: "regles_mode", valeur: radio("regles_mode"), modele: radio("modele") }));
     const app = groupe("appareil");
     if (app) app.addEventListener("vision-choix", () => { this._appareil = radio("appareil"); this._rendre(); });
-    action("ma", () => this._envoyer({ op: "musique_ma", valeur: radio("ma") }));
     action("recompense", () => this._envoyer({ op: "temps_gagne", liste: radio("liste"),
       minutes: Number(champ("minutes").value), max: Number(champ("max").value) }));
     action("recompense_retirer", () => this._envoyer({ op: "temps_gagne", liste: "", minutes: 0, max: 0 }));

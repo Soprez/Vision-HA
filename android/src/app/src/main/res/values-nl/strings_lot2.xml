@@ -702,13 +702,6 @@
     <string name="cache_images_vider">Cache wissen</string>
     <string name="cache_images_vider_texte">De afbeeldingen en GIF\'s op dit toestel worden verwijderd; ze worden zo nodig opnieuw geladen.</string>
     <string name="cache_images_vide">Cache gewist.</string>
-    <string name="accueil_widget_ma">Music Assistant</string>
-    <string name="ma_ouvrir">Music Assistant openen</string>
-    <string name="ma_detail">Wachtrij, favorieten en instellingen</string>
-    <string name="ma_indisponible">Music Assistant kan hier niet worden geopend.</string>
-    <string name="ma_qr_titre">Open Music Assistant op je telefoon</string>
-    <string name="ma_qr_texte">Scan deze code: wachtrij, favorieten en instellingen beheer je daar.</string>
-    <string name="ma_qr_description">QR-code om Music Assistant op een telefoon te openen</string>
     <string name="gif_bouton">GIF</string>
     <string name="gif_retirer">GIF verwijderen</string>
     <string name="gif_choisi">GIF gekozen</string>
