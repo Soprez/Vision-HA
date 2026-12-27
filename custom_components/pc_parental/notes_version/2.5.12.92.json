@@ -46,6 +46,22 @@
         "it": "Dopo un riavvio di Home Assistant, le fasce delle vacanze riprendono subito.",
         "nl": "Na een herstart van Home Assistant gelden de vakantieblokken meteen weer."
       }
+    },
+    {
+      "cibles": [
+        "ha",
+        "telephone",
+        "tele",
+        "pc"
+      ],
+      "texte": {
+        "fr": "Home Assistant ne se fige plus quand un appareil demande la liste des entités : les questions s'affichent sans attendre.",
+        "en": "Home Assistant no longer freezes when a device asks for the entity list: questions show without waiting.",
+        "de": "Home Assistant friert nicht mehr ein, wenn ein Gerät die Entitätenliste abruft: Fragen erscheinen ohne Warten.",
+        "es": "Home Assistant ya no se bloquea cuando un dispositivo pide la lista de entidades: las preguntas salen sin esperar.",
+        "it": "Home Assistant non si blocca più quando un dispositivo chiede l'elenco delle entità: le domande appaiono subito.",
+        "nl": "Home Assistant loopt niet meer vast als een apparaat de lijst met entiteiten vraagt: vragen verschijnen meteen."
+      }
     }
   ]
 }

@@ -400,12 +400,12 @@ def donnees_sures(eid: str, service: str, donnees: Any, etat: State | None = Non
 
 def _propre(liste: Any) -> list[str]:
     """Une liste d'entity_id sans doublon ni valeur bizarre, dans l'ordre."""
-    vus: list[str] = []
+    vus: dict[str, None] = {}  # un dictionnaire garde l'ordre ; chercher dans une liste coûtait 15 ms à 1 500 entités
     for e in liste or []:
         e = str(e or "").strip()
-        if "." in e and e not in vus and len(e) <= 255:
-            vus.append(e)
-    return vus
+        if "." in e and len(e) <= 255:
+            vus[e] = None
+    return list(vus)
 
 
 # 2.5.12.84 (l'auteur : « notre outil doit être capable d'accéder à toutes les entités par défaut ») : avec le réglage
@@ -450,9 +450,12 @@ def peut_piloter(store, pc: dict[str, Any] | None) -> bool:
     return roles.a(store, pc, "entites_piloter")
 
 
-def actions_permises(store, pc: dict[str, Any] | None, eid: str) -> list[str]:
-    """Ce que cet appareil peut faire sur cette entité (vide : lecture seule)."""
-    if eid not in visibles(store, pc) or not peut_agir(store, pc, eid):
+def actions_permises(store, pc: dict[str, Any] | None, eid: str, vues: set[str] | None = None) -> list[str]:
+    """Ce que cet appareil peut faire sur cette entité (vide : lecture seule).
+
+    2.5.12.92 : `vues`, les entités visibles déjà calculées, pour qui parcourt toute la liste. Les recalculer pour
+    chacune des 1 500 entités de « tout voir » bloquait Home Assistant plus de 20 s à chaque catalogue."""
+    if eid not in (visibles(store, pc) if vues is None else vues) or not peut_agir(store, pc, eid):
         return []
     if reglage(store, eid)["role"] == LECTURE:
         return []
@@ -471,13 +474,14 @@ def peut_agir(store, pc: dict[str, Any] | None, eid: str) -> bool:
 def version(store, pc: dict[str, Any] | None) -> int:
     """Un entier qui change quand les droits de cet appareil changent (le relevé le porte)."""
     vis = visibles(store, pc, tout=False)
+    vues = set(vis)
     empreinte = {
         "tout_voir": bool(getattr(store, "entites_tout_voir", False)),
         "voir": peut_voir(store, pc),
         "piloter": peut_piloter(store, pc),
         "module": modules.actif(store, MODULE),
         "entites": vis,
-        "actions": {e: actions_permises(store, pc, e) for e in vis},
+        "actions": {e: actions_permises(store, pc, e, vues) for e in vis},
         "reglages": {e: reglage(store, e) for e in vis},
     }
     return zlib.crc32(json.dumps(empreinte, sort_keys=True).encode()) & 0x7FFFFFFF
@@ -574,7 +578,7 @@ def _depuis(etat: State) -> str:
     return etat.last_changed.isoformat()
 
 
-def fiche(hass: HomeAssistant, store, pc: dict[str, Any], eid: str) -> dict[str, Any]:
+def fiche(hass: HomeAssistant, store, pc: dict[str, Any], eid: str, vues: set[str] | None = None) -> dict[str, Any]:
     etat = hass.states.get(eid)
     a = etat.attributes if etat is not None else {}
     r = reglage(store, eid)
@@ -600,7 +604,7 @@ def fiche(hass: HomeAssistant, store, pc: dict[str, Any], eid: str) -> dict[str,
         "etat": etat.state if etat is not None else "unavailable",
         "depuis": _depuis(etat) if etat is not None else "",
         "attributs_utiles": attributs_utiles(etat, hass),
-        "actions": actions_permises(store, pc, eid),
+        "actions": actions_permises(store, pc, eid, vues),
         "styles": styles(etat, eid),
         **({"texte": t} if (t := texte_lie(hass, store, eid)) is not None else {}),
     }
@@ -951,8 +955,10 @@ class PcParentalWidgetsEntitesView(_Porte):
             return err
         store = coord.store
         partagees = set(visibles(store, pc, tout=False))
-        entites = [await avec_detail(self.hass, store, e, fiche(self.hass, store, pc, e)) if e in partagees else fiche(self.hass, store, pc, e)
-                   for e in visibles(store, pc)]
+        liste = visibles(store, pc)
+        vues = set(liste)
+        entites = [await avec_detail(self.hass, store, e, fiche(self.hass, store, pc, e, vues)) if e in partagees
+                   else fiche(self.hass, store, pc, e, vues) for e in liste]
         sortie: dict[str, Any] = {"ok": True, "version": version(store, pc), "entites": entites}
         # 2.4.3 : les vues de Home Assistant, pour l'éditeur de l'appli d'un Décideur (« Au toucher » › vue).
         if peut_piloter(store, pc):
