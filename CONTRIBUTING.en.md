@@ -7,7 +7,7 @@ Thanks for your interest! Vision has three parts, all in this repository:
 | Part | Folder | Tests |
 |---|---|---|
 | Home Assistant integration | `custom_components/pc_parental/` | `pytest` in `essai/` |
-| Android app | `android/src/` | `gradle testDebugUnitTest` (Gradle 8.9, JDK 17+) |
+| Android app | `android/src/` | `gradle testDebugUnitTest` (Gradle 8.14.5, JDK 17+) |
 | Windows agent | `custom_components/pc_parental/client/` | `pytest` in `essai/`, `essai/desinstall_essai.ps1` |
 
 Website and documentation: https://soprez.org/vision
