@@ -45,6 +45,7 @@ from .const import (
     SERVICE_UPDATE_SCHEDULE,
     SOUNDS,
     SERVICE_UPDATE_AGENT,
+    UPDATE_INTERVAL,
     WEEKDAYS,
 )
 from . import android_maj, client_files, labels, textes
@@ -324,6 +325,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         )
     )
     await coordinator.async_config_entry_first_refresh()
+    # 2.5.12.92 : les relevés des appareils repoussent sans fin le tour prévu par Home Assistant ; celui-ci est garanti.
+    entry.async_on_unload(async_track_time_interval(hass, coordinator.async_tour_garanti, UPDATE_INTERVAL))
 
     # Lot 2 (« À décider ») : réponses depuis les notifications de l'appli Compagnon.
     from . import a_decider as _adec
