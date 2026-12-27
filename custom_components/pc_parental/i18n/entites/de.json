@@ -29,6 +29,8 @@
   "ligne_adresse_epargnee": "| ✅ | Adresse | **{adresse}** | ausgenommen |",
   "ligne_laissez_passer": "| ⏳ | Website | **{domaine}** | Ausnahme bis {heure} |",
   "maj_agent_injoignable": "Agent nicht erreichbar: Das Update wird angewendet, sobald sich dieses Gerät wieder meldet.",
+  "maj_ancienne_cle": "Mit dem alten Schlüssel signierte App: Sie kann nicht selbst auf {version} oder neuer wechseln. Deinstallieren und Vision neu installieren.",
+  "maj_appareil_muet": "Seit über 7 Tagen kein Lebenszeichen: Das Gerät zählt nicht mehr zu den Updates. Löschen Sie es, wenn es nicht mehr genutzt wird.",
   "maj_demandee": "Update angefordert: Es wird beim nächsten Kontakt des Agents verschickt.",
   "marque_a_classer": "• einzuordnen",
   "marque_autorise_categorie": "✅ erlaubt – Kategorie „{categorie}“",

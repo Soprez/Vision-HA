@@ -29,6 +29,8 @@
   "ligne_adresse_epargnee": "| ✅ | address | **{adresse}** | spared |",
   "ligne_laissez_passer": "| ⏳ | site | **{domaine}** | pass until {heure} |",
   "maj_agent_injoignable": "Agent unreachable: the update will be applied as soon as this device checks in again.",
+  "maj_ancienne_cle": "App signed with the old key: it cannot move to {version} or later on its own. Uninstall it, then reinstall Vision.",
+  "maj_appareil_muet": "No sign of life for over 7 days: the device is no longer counted in updates. Delete it if it is no longer used.",
   "maj_demandee": "Update requested: it goes out the next time the agent checks in.",
   "marque_a_classer": "• to sort",
   "marque_autorise_categorie": "✅ allowed — category “{categorie}”",

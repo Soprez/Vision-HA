@@ -1,0 +1,45 @@
+{
+  "version": "2.5.12.89",
+  "date": "2026-12-27",
+  "points": [
+    {
+      "cibles": [
+        "ha"
+      ],
+      "texte": {
+        "fr": "Les mises à jour ne comptent plus un appareil muet depuis plus de 7 jours, souvent une ancienne fiche.",
+        "en": "Updates no longer count a device silent for more than 7 days, often an old entry.",
+        "de": "Updates zählen kein Gerät mehr, das seit über 7 Tagen stumm ist, oft ein alter Eintrag.",
+        "es": "Las actualizaciones ya no cuentan un aparato mudo desde hace más de 7 días, a menudo una ficha antigua.",
+        "it": "Gli aggiornamenti non contano più un dispositivo muto da oltre 7 giorni, spesso una vecchia scheda.",
+        "nl": "Updates tellen geen apparaat meer dat al meer dan 7 dagen stil is, vaak een oude vermelding."
+      }
+    },
+    {
+      "cibles": [
+        "ha"
+      ],
+      "texte": {
+        "fr": "Une appli Android signée avec l'ancienne clé n'est plus comptée : elle doit être réinstallée.",
+        "en": "An Android app signed with the old key is no longer counted: it must be reinstalled.",
+        "de": "Eine mit dem alten Schlüssel signierte Android-App wird nicht mehr gezählt: Sie muss neu installiert werden.",
+        "es": "Una app Android firmada con la clave antigua ya no se cuenta: hay que reinstalarla.",
+        "it": "Un'app Android firmata con la vecchia chiave non viene più contata: va reinstallata.",
+        "nl": "Een Android-app met de oude sleutel telt niet meer mee: hij moet opnieuw worden geïnstalleerd."
+      }
+    },
+    {
+      "cibles": [
+        "ha"
+      ],
+      "texte": {
+        "fr": "Le résumé de la mise à jour dit pourquoi : appareil muet, ou réinstallation nécessaire.",
+        "en": "The update summary says why: silent device, or reinstall needed.",
+        "de": "Die Update-Zusammenfassung nennt den Grund: stummes Gerät oder Neuinstallation nötig.",
+        "es": "El resumen de la actualización dice por qué: aparato mudo o reinstalación necesaria.",
+        "it": "Il riepilogo dell'aggiornamento dice perché: dispositivo muto o reinstallazione necessaria.",
+        "nl": "De samenvatting van de update zegt waarom: stil apparaat, of opnieuw installeren nodig."
+      }
+    }
+  ]
+}

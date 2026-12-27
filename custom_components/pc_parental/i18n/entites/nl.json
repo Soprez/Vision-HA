@@ -29,6 +29,8 @@
   "ligne_adresse_epargnee": "| ✅ | adres | **{adresse}** | uitgezonderd |",
   "ligne_laissez_passer": "| ⏳ | site | **{domaine}** | uitzondering tot {heure} |",
   "maj_agent_injoignable": "Agent niet bereikbaar: de update wordt uitgevoerd zodra dit apparaat zich weer meldt.",
+  "maj_ancienne_cle": "App ondertekend met de oude sleutel: hij kan niet zelf naar {version} of later. Verwijder hem en installeer Vision opnieuw.",
+  "maj_appareil_muet": "Al meer dan 7 dagen geen teken van leven: het apparaat telt niet meer mee bij updates. Verwijder het als het niet meer wordt gebruikt.",
   "maj_demandee": "Update aangevraagd: die gaat mee bij het volgende contact van de agent.",
   "marque_a_classer": "• te sorteren",
   "marque_autorise_categorie": "✅ toegestaan — categorie “{categorie}”",

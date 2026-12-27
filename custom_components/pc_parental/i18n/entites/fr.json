@@ -29,6 +29,8 @@
   "ligne_adresse_epargnee": "| ✅ | adresse | **{adresse}** | épargnée |",
   "ligne_laissez_passer": "| ⏳ | site | **{domaine}** | laissez-passer jusqu'à {heure} |",
   "maj_agent_injoignable": "Agent injoignable : la mise à jour sera appliquée dès que cet appareil redonnera signe de vie.",
+  "maj_ancienne_cle": "Appli signée avec l'ancienne clé : elle ne peut pas passer seule en {version} ou plus. Désinstallez-la puis réinstallez Vision.",
+  "maj_appareil_muet": "Aucun signe de vie depuis plus de 7 jours : l'appareil n'est plus compté dans les mises à jour. Supprimez la fiche si elle ne sert plus.",
   "maj_demandee": "Mise à jour demandée, elle part au prochain appel de l'agent.",
   "marque_a_classer": "• à classer",
   "marque_autorise_categorie": "✅ autorisé — étiquette « {categorie} »",
