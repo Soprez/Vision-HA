@@ -378,6 +378,7 @@
   "parent.ferme_automatisation": "Bloqueado por una automatización.",
   "parent.ferme_pour": "{qui} ha bloqueado el acceso durante {minutes} min.",
   "parent.ferme_vision": "Bloqueado por Vision.",
+  "parent.filtrage_vpn_refuse": "Solo un {decideur} puede desactivar el filtrado DNS, y solo en su propio dispositivo Android.",
   "parent.geste_planning": "Acción desconocida en el horario.",
   "parent.heure_illisible": "No se entiende la hora: escribe 18:30.",
   "parent.heure_manquante": "Indica una hora, por ejemplo 18:30.",

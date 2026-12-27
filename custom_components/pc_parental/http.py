@@ -22,7 +22,7 @@ from homeassistant.components.http import HomeAssistantView
 from homeassistant.core import HomeAssistant
 
 from . import android_maj, client_files, installation, labels, listes, messages
-from . import accueil_options, ecran_verrou, lieu, messages_v2, modules, nouveautes, preavis, roles, soutien, textes, veille_options, veille_pc, widgets
+from . import accueil_options, ecran_verrou, filtrage_vpn, lieu, messages_v2, modules, nouveautes, preavis, roles, soutien, textes, veille_options, veille_pc, widgets
 from .parent import PcParentalMaisonView, PcParentalParentView
 from .demandes import PcParentalDemandeView
 from .veille import PcParentalVeilleEntitesView, PcParentalVeilleFluxView, PcParentalVeilleImageView, PcParentalVeilleView
@@ -468,7 +468,8 @@ class PcParentalPollView(HomeAssistantView):
         etat = coord.store.evaluate(pc)
         maintenant = coord.local_now()
         # 1.82.0 : les modules coupés n'agissent plus à partir de ce relevé (modules.py ; leurs réglages restent).
-        filtrage = not modules.coupe(coord.store, "filtrage")
+        # 2.5.12.88 : ou le filtrage de cet appareil, coupé par son Décideur (filtrage_vpn.py).
+        filtrage = not modules.coupe(coord.store, "filtrage") and not filtrage_vpn.coupe(coord.store, pc)
         _annoncer_modules(coord.store, pc)
         # 2.5.12.14.2 (revue de HACS) : ce que l'agent doit appliquer se calcule par tranches, sans bloquer la boucle.
         _effectif = await coord.store.async_effectif(pc)
@@ -480,7 +481,8 @@ class PcParentalPollView(HomeAssistantView):
             "attente": True,
             "lieu": lieu.nom(coord.store),
             # 2.4.2 : jamais de veille sur un PC Windows (retirée) ; les télés et téléphones gardent la leur.
-            "modules": veille_pc.modules_pour(pc, modules.public(coord.store)),
+            "modules": filtrage_vpn.modules_pour(coord.store, pc, veille_pc.modules_pour(pc, modules.public(coord.store))),
+            "filtrage_vpn": filtrage_vpn.pour_releve(coord.store, pc),
             # Widgets Home Assistant (docs/widgets-ha.md) : l'appli recharge sa liste quand ce nombre change.
             "widgets": {"version": widgets.version(coord.store, pc)},
             # 1.93.05 (l'auteur, retour 36) : les options de la veille de cet appareil (pc_parental.veille_regler), si réglées.

@@ -378,6 +378,7 @@
   "parent.ferme_automatisation": "Fermé par une automatisation.",
   "parent.ferme_pour": "{qui} a fermé l'accès pour {minutes} min.",
   "parent.ferme_vision": "Fermé par Vision.",
+  "parent.filtrage_vpn_refuse": "Seul un {decideur} peut couper le filtrage DNS, et seulement sur son appareil Android.",
   "parent.geste_planning": "Geste inconnu sur le planning.",
   "parent.heure_illisible": "Heure illisible : écris 18:30.",
   "parent.heure_manquante": "Indique une heure, par exemple 18:30.",

@@ -378,6 +378,7 @@
   "parent.ferme_automatisation": "Blocked by an automation.",
   "parent.ferme_pour": "{qui} blocked access for {minutes} min.",
   "parent.ferme_vision": "Blocked by Vision.",
+  "parent.filtrage_vpn_refuse": "Only a {decideur} can turn off DNS filtering, and only on their own Android device.",
   "parent.geste_planning": "Unknown schedule action.",
   "parent.heure_illisible": "Can't read that time: write 18:30.",
   "parent.heure_manquante": "Enter a time, for example 18:30.",

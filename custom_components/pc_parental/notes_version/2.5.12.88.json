@@ -1,0 +1,46 @@
+{
+  "version": "2.5.12.88",
+  "date": "2026-12-27",
+  "points": [
+    {
+      "cibles": [
+        "telephone"
+      ],
+      "public": "decideurs",
+      "texte": {
+        "fr": "Une appli refuse le VPN ? Coupez le filtrage DNS : Réglages › Internet et filtrage.",
+        "en": "An app refuses the VPN? Turn off DNS filtering: Settings › Internet and filtering.",
+        "de": "Eine App lehnt das VPN ab? DNS-Filterung ausschalten: Einstellungen › Internet und Filterung.",
+        "es": "¿Una app rechaza la VPN? Desactive el filtrado DNS: Ajustes › Internet y filtrado.",
+        "it": "Un'app rifiuta la VPN? Disattivi il filtro DNS: Impostazioni › Internet e filtro.",
+        "nl": "Weigert een app de VPN? Zet DNS-filtering uit: Instellingen › Internet en filtering."
+      }
+    },
+    {
+      "cibles": [
+        "telephone"
+      ],
+      "texte": {
+        "fr": "Les réglages tiennent en six rubriques, au lieu d'une longue liste.",
+        "en": "Settings now fit in six sections instead of one long list.",
+        "de": "Die Einstellungen passen jetzt in sechs Rubriken statt einer langen Liste.",
+        "es": "Los ajustes caben ahora en seis secciones, en vez de una larga lista.",
+        "it": "Le impostazioni stanno ora in sei sezioni, invece di un lungo elenco.",
+        "nl": "De instellingen passen nu in zes rubrieken in plaats van één lange lijst."
+      }
+    },
+    {
+      "cibles": [
+        "ha"
+      ],
+      "texte": {
+        "fr": "Un Décideur peut couper le filtrage DNS de ses appareils Android, 1 h ou plus ; personne d'autre.",
+        "en": "A Decider can turn off DNS filtering on their own Android devices, for 1 hour or more; nobody else.",
+        "de": "Ein Entscheider kann die DNS-Filterung seiner Android-Geräte abschalten, 1 Stunde oder länger; sonst niemand.",
+        "es": "Un Decisor puede desactivar el filtrado DNS de sus dispositivos Android, 1 h o más; nadie más.",
+        "it": "Un Decisore può disattivare il filtro DNS dei propri dispositivi Android, 1 ora o più; nessun altro.",
+        "nl": "Een Beslisser kan DNS-filtering op eigen Android-apparaten uitzetten, 1 uur of langer; niemand anders."
+      }
+    }
+  ]
+}

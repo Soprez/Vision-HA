@@ -378,6 +378,7 @@
   "parent.ferme_automatisation": "Durch eine Automatisierung gesperrt.",
   "parent.ferme_pour": "{qui} hat den Zugang für {minutes} Min. gesperrt.",
   "parent.ferme_vision": "Von Vision gesperrt.",
+  "parent.filtrage_vpn_refuse": "Nur ein {decideur} kann die DNS-Filterung ausschalten, und nur auf dem eigenen Android-Gerät.",
   "parent.geste_planning": "Unbekannte Aktion im Zeitplan.",
   "parent.heure_illisible": "Uhrzeit nicht lesbar: Schreib 18:30.",
   "parent.heure_manquante": "Gib eine Uhrzeit an, zum Beispiel 18:30.",

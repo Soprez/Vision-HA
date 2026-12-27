@@ -490,6 +490,8 @@ class PcStore:
         self.vacances_calendriers: dict[str, str] = {}
         # 2.5.12.78 : les personnes dont chaque appareil a ses propres règles (les autres : règles communes).
         self.regles_par_appareil: list[str] = []
+        # 2.5.12.88 : le filtrage DNS coupé par un Décideur pour ses appareils Android (filtrage_vpn.py) : clé → fin (0 : sans fin).
+        self.filtrage_coupe: dict[str, int] = {}
         self.vacances_etat: dict[str, bool] = {}
         # 1.94 (point 4) : GIF Giphy, désactivé par défaut ; la clé API est celle de l'utilisateur (giphy.py).
         self.giphy: dict[str, Any] = {}
@@ -660,6 +662,9 @@ class PcStore:
             str(k): str(v) for k, v in (data.get("vacances_calendriers") or {}).items() if str(v).startswith("calendar.")
         }
         self.regles_par_appareil = [str(p) for p in (data.get("regles_par_appareil") or []) if p]
+        self.filtrage_coupe = {
+            str(k): int(v) for k, v in (data.get("filtrage_coupe") or {}).items() if isinstance(v, (int, float))
+        }
         self.giphy = dict(data.get("giphy") or {})
         self.taches_liste = str(data.get("taches_liste") or "")
         self.sources = {str(k): dict(v) for k, v in dict(data.get("sources") or {}).items() if isinstance(v, dict)}
@@ -976,6 +981,7 @@ class PcStore:
                 "delai_redemande": self.delai_redemande,
                 "vacances_calendriers": self.vacances_calendriers,
                 "regles_par_appareil": self.regles_par_appareil,
+                "filtrage_coupe": self.filtrage_coupe,
                 "giphy": self.giphy,
                 "taches_liste": self.taches_liste,
                 "sources": self.sources,

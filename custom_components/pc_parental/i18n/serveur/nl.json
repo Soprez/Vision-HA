@@ -378,6 +378,7 @@
   "parent.ferme_automatisation": "Geblokkeerd door een automatisering.",
   "parent.ferme_pour": "{qui} heeft de toegang {minutes} min geblokkeerd.",
   "parent.ferme_vision": "Geblokkeerd door Vision.",
+  "parent.filtrage_vpn_refuse": "Alleen een {decideur} kan de DNS-filtering uitschakelen, en alleen op het eigen Android-apparaat.",
   "parent.geste_planning": "Onbekende actie in de planning.",
   "parent.heure_illisible": "Tijd niet leesbaar: schrijf 18:30.",
   "parent.heure_manquante": "Geef een tijd op, bijvoorbeeld 18:30.",

@@ -20,7 +20,7 @@ from homeassistant.components import persistent_notification
 from homeassistant.components.http import HomeAssistantView
 from homeassistant.core import HomeAssistant
 
-from . import demandes, labels, lieu, matrice, modules, pause_generale
+from . import demandes, filtrage_vpn, labels, lieu, matrice, modules, pause_generale
 from . import personne_fiche, roles, textes
 from .const import DOMAIN, MODE_LOCKED, MODE_OPEN, MODE_SUIVRE, MODES_AUTORISATION
 from .coordinator import PcParentalCoordinator
@@ -603,8 +603,11 @@ def etat_maison(hass: HomeAssistant, coord: PcParentalCoordinator, moi_id: str |
         "ok": True,
         "lieu": lieu.nom(coord.store),
         # 2.4.2 : un PC Windows (maison.json de l'agent) ne reçoit jamais la veille (retirée des PC).
-        "modules": __import__(__package__ + ".veille_pc", fromlist=["x"]).modules_pour(
-            coord.store.pcs.get(str(moi_id or "")) or {"platform": "android"}, modules.public(coord.store)),
+        # 2.5.12.88 : ni le filtrage à l'appareil d'un Décideur qui l'a coupé (même liste que son relevé).
+        "modules": filtrage_vpn.modules_pour(
+            coord.store, coord.store.pcs.get(str(moi_id or "")) or {},
+            __import__(__package__ + ".veille_pc", fromlist=["x"]).modules_pour(
+                coord.store.pcs.get(str(moi_id or "")) or {"platform": "android"}, modules.public(coord.store))),
         # Pause générale (point 14.2) : {"fin": horodatage} pendant une pause, sinon null.
         "pause_generale": pause_generale.public(coord.store),
         "appareils": appareils,
@@ -1358,6 +1361,22 @@ def _coordinateur(hass: HomeAssistant) -> PcParentalCoordinator | None:
 GESTES_REGLES = frozenset({"plage", "limite", "etiquette", "autoriser", "attribuer", "partage", "logiciel", "pause_max", "domaine_commun"})
 
 
+async def _regler_filtrage_vpn(coord: PcParentalCoordinator, moi: dict[str, Any], corps: dict[str, Any],
+                               langue: str) -> tuple[dict[str, Any], int]:
+    """Le Décideur coupe ou remet le filtrage DNS de ses appareils Android : toujours les siens, jamais ceux d'un autre."""
+    decision = str(corps.get("decision") or "")
+    try:
+        filtrage_vpn.regler(coord.store, moi, decision)
+    except ValueError:
+        return {"ok": False, "error": "decision"}, 400
+    except PermissionError:
+        return {"ok": False, "error": "filtrage_vpn", "retour": textes.t("parent.filtrage_vpn_refuse", langue)}, 403
+    await coord.store.async_save()
+    _LOGGER.warning("Vision : filtrage DNS de « %s » : %s.", moi.get("name") or moi.get("id"), decision)
+    return {"ok": True, "modules": filtrage_vpn.modules_pour(coord.store, moi, modules.public(coord.store)),
+            "filtrage_vpn": filtrage_vpn.pour_releve(coord.store, moi)}, 200
+
+
 class PcParentalParentView(HomeAssistantView):
     """L'application d'un parent : secret de l'appareil et étiquette « Parents »."""
 
@@ -1392,6 +1411,8 @@ class PcParentalParentView(HomeAssistantView):
             from . import octroi
 
             return self.json(*await octroi.depuis_appli(self.hass, coord, moi, corps))
+        if corps.get("action") == "filtrage_vpn":
+            return self.json(*await _regler_filtrage_vpn(coord, moi, corps, langue))
         if corps.get("action") == "canaux":
             # 2.5.6 (l'auteur, 15/10) : comment ce Décideur reçoit demandes, alertes et résumé (canaux.py).
             from . import canaux
