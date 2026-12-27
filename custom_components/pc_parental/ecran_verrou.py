@@ -22,7 +22,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from .const import SOURCE_OVERRIDE
+from .const import SOURCE_OVERRIDE, SOURCE_TACHE
 
 MODES = ("vision", "windows")
 OUVRIR_MINUTES = (15, 30, 60, 120)
@@ -52,6 +52,17 @@ def _hhmm(secondes: int) -> str:
 
 
 def raison(store, pc: dict[str, Any], etat: dict[str, Any], langue: str | None = None) -> str:
+    """La raison de la fermeture ; 2.5.12.91 : et la tâche qui gardera l'appareil fermé ensuite, s'il y en a une."""
+    from . import textes
+
+    tache = str(etat.get("tache") or "")
+    if etat.get("source") == SOURCE_TACHE:
+        return textes.t("ecran_verrou.raison_tache", langue, tache=tache)
+    texte = _raison(store, pc, etat, langue)
+    return "{} {}".format(texte, textes.t("ecran_verrou.raison_tache_aussi", langue, tache=tache)) if tache else texte
+
+
+def _raison(store, pc: dict[str, Any], etat: dict[str, Any], langue: str | None = None) -> str:
     """Pourquoi ce PC est fermé, en une phrase, toujours (JA, 19/12) : la plage horaire, le Décideur, la règle
     (motif d'une automatisation), le bruit ou la pause générale."""
     from . import son as _son, textes
@@ -101,7 +112,7 @@ def pour_releve(store, pc: dict[str, Any], etat: dict[str, Any], langue: str | N
     override = etat.get("override") or None
     if etat.get("source") == SOURCE_OVERRIDE and override:
         reouverture = int(float(override.get("until") or 0))
-    elif etat.get("next_change"):
+    elif etat.get("source") != SOURCE_TACHE and etat.get("next_change"):
         reouverture = int(_ts(etat["next_change"]))
     if reouverture and pc.get("person"):
         # 2.5.12.54 : les minutes gagnées aux questions (« par_bonne ») avancent l'heure affichée.
@@ -128,6 +139,8 @@ def pour_releve(store, pc: dict[str, Any], etat: dict[str, Any], langue: str | N
         "redemander": redemander,
         "couper_son": True,
         "taches": _taches(hass, store, pc),
+        "taches_detail": _taches_detail(hass, store, pc),
+        "tache": etat.get("source") == SOURCE_TACHE,
     }
 
 
@@ -137,3 +150,15 @@ def _taches(hass, store, pc=None) -> list[str]:
     from . import taches
 
     return taches.ouvertes(hass, store, pc)
+
+
+def _taches_detail(hass, store, pc) -> list[dict[str, Any]]:
+    """2.5.12.91 : les mêmes tâches avec de quoi les déclarer faites (agent et appli 1.117.0)."""
+    if hass is None:
+        return []
+    from . import taches_gestion
+
+    try:
+        return taches_gestion.pour_appareil(hass, store, pc)
+    except Exception:  # noqa: BLE001  (l'écran de blocage s'affiche même sans ses tâches)
+        return []

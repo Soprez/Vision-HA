@@ -915,6 +915,11 @@ class SetupActivity : Activity(), ZoneSure.Geree {
         if (Modules.actif(this, Modules.MESSAGES)) tuiles.add(Ui.tuile(this, getString(R.string.msgenv_titre), getString(R.string.setup_message_detail), false) {
             startActivity(Intent(this, MessageEnvoiActivity::class.java))
         })
+        // 1.117.0 : les tâches de la maison (Home Assistant 2.5.12.91).
+        Taches.lire(r)?.let { t ->
+            tuiles.add(Ui.tuile(this, getString(R.string.taches_titre), if (t.liste.isEmpty()) getString(R.string.taches_aucune)
+                else resources.getQuantityString(R.plurals.taches_a_faire, t.liste.size, t.liste.size), t.liste.any { it.attente }) { TachesActivity.ouvrir(this) })
+        }
         // Réveil : les réveils de tout le monde (création et modification selon les droits).
         if (Modules.actif(this, Modules.REVEIL)) tuiles.add(tuileReveils())
         if (tuiles.isNotEmpty()) racine.addView(Ui.section(this, getString(R.string.lot5_actions_rapides)))

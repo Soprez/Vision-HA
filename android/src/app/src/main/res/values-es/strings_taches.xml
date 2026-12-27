@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="taches_titre">Tareas</string>
+    <string name="taches_aucune">Ninguna tarea por hacer</string>
+    <string name="taches_pas_de_liste">No hay ninguna lista de tareas elegida. Elígela en Home Assistant: Ajustes › Agendas y tareas.</string>
+    <string name="taches_raccourcis">Atajos</string>
+    <string name="taches_ajouter">Añadir una tarea</string>
+    <string name="taches_modifier_titre">Modificar la tarea</string>
+    <string name="taches_modifier">Modificar</string>
+    <string name="taches_supprimer">Eliminar</string>
+    <string name="taches_supprimer_sur">¿Eliminar de verdad?</string>
+    <string name="taches_faite">Hecho</string>
+    <string name="taches_valider">Validar</string>
+    <string name="taches_enregistrer">Guardar</string>
+    <string name="taches_pour">Para %1$s</string>
+    <string name="taches_pour_tous">Todos</string>
+    <string name="taches_a_valider">Por validar</string>
+    <string name="taches_bloque">Bloquea sus aparatos</string>
+    <string name="taches_en_attente">Declarada hecha: te toca validar</string>
+    <string name="taches_quoi">Lo que hay que hacer</string>
+    <string name="taches_pour_qui">¿Para quién?</string>
+    <string name="taches_case_valider">Por validar por un %1$s</string>
+    <string name="taches_aide_valider">Sin marcar, la tarea se marca sin preguntar.</string>
+    <string name="taches_case_bloquer">Bloquea sus aparatos</string>
+    <string name="taches_aide_bloquer">Sus aparatos se cierran enseguida y se abren cuando la tarea está hecha. Siempre puedes abrirlos tú.</string>
+    <string name="taches_aide_bloquer_personne">Elige primero a una persona.</string>
+    <plurals name="taches_a_faire">
+        <item quantity="one">%1$d tarea por hacer</item>
+        <item quantity="many">%1$d tareas por hacer</item>
+        <item quantity="other">%1$d tareas por hacer</item>
+    </plurals>
+    <string name="taches_verrou_faite">Tarea hecha</string>
+    <string name="taches_verrou_attente">Esperando validación</string>
+    <string name="demandes_desc_tache">Tarea declarada hecha</string>
+</resources>

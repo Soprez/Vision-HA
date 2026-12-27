@@ -465,7 +465,7 @@ class PcParentalPollView(HomeAssistantView):
                         "prochain": _prochain.isoformat() if _prochain else "",
                     }
 
-        coord.a_l_heure()  # 2.5.12.90 : vacances et avance gagnée à jour avant de dire « fermé »
+        coord.a_l_heure()  # 2.5.12.92 : vacances et avance gagnée à jour avant de dire « fermé »
         etat = coord.store.evaluate(pc)
         maintenant = coord.local_now()
         # 1.82.0 : les modules coupés n'agissent plus à partir de ce relevé (modules.py ; leurs réglages restent).

@@ -20,6 +20,7 @@ object Demandes {
         "temps" -> Tr.s(R.string.demandes_temps_de_plus, Temps.duree(d.optInt("minutes", 15).coerceAtLeast(1)))
         "deverrouillage" -> d.optString("libelle").ifEmpty { Tr.s(R.string.demandes_un_deverrouillage) }
         "sites" -> d.optString("libelle").trim().ifEmpty { domaine(d) }
+        Taches.ACTION -> d.optString("tache").ifEmpty { d.optString("libelle") }
         else -> d.optString("libelle").trim().ifEmpty { d.optString("nom").ifEmpty { d.optString("cle") } }
     }
 
@@ -70,6 +71,7 @@ object Demandes {
         "deverrouillage" -> d.optString("motif").takeIf { it.isNotEmpty() }?.let { Tr.s(R.string.demandes_desc_deverrouillage_motif, it) }
             ?: Tr.s(R.string.demandes_desc_deverrouillage)
         "apps" -> Tr.s(R.string.demandes_desc_appli)
+        Taches.ACTION -> Tr.s(R.string.demandes_desc_tache)
         else -> domaine(d).let { if (it.isEmpty()) Tr.s(R.string.demandes_desc_site_inconnu) else Tr.s(R.string.demandes_desc_site, it) }
     }
 }

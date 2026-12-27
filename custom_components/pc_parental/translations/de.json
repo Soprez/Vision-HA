@@ -2089,6 +2089,50 @@
         }
       }
     },
+    "tache_ajouter": {
+      "name": "Aufgaben – Aufgabe hinzufügen",
+      "description": "Fügt der Hausliste oder einer Person eine Aufgabe hinzu (nur Administratoren und Automatisierungen). Eine noch offene Aufgabe wird nicht doppelt hinzugefügt.",
+      "fields": {
+        "tache": {
+          "name": "Aufgabe",
+          "description": "Was zu tun ist."
+        },
+        "personne": {
+          "name": "Person",
+          "description": "Wer die Aufgabe bekommt. Leer: alle."
+        },
+        "valider": {
+          "name": "Muss bestätigt werden",
+          "description": "Ein Entscheider muss bestätigen, dass die Aufgabe erledigt ist."
+        },
+        "bloquer": {
+          "name": "Sperrt die Geräte",
+          "description": "Die Geräte dieser Person bleiben gesperrt, bis die Aufgabe erledigt ist. Ohne Person wirkungslos."
+        }
+      }
+    },
+    "tache_valider": {
+      "name": "Aufgaben – Aufgabe bestätigen",
+      "description": "Antwortet anstelle eines Entscheiders oder hakt eine offene Aufgabe ab (nur Administratoren und Automatisierungen). Das Ereignis pc_parental_tache meldet hinzugefügte, zu bestätigende, erledigte oder abgelehnte Aufgaben.",
+      "fields": {
+        "tache": {
+          "name": "Aufgabe",
+          "description": "Wörter der Aufgabe („Müll“) oder die Kennung aus dem Ereignis."
+        },
+        "personne": {
+          "name": "Person",
+          "description": "Nur Aufgaben dieser Person. Leer: alle."
+        },
+        "accepter": {
+          "name": "Annehmen",
+          "description": "Ja: Die Aufgabe wird abgehakt. Nein: Die Anfrage wird abgelehnt."
+        },
+        "en_attente_seulement": {
+          "name": "Nur wenn als erledigt gemeldet",
+          "description": "Lässt eine Aufgabe unberührt, die noch niemand als erledigt gemeldet hat."
+        }
+      }
+    },
     "veille_regler": {
       "name": "Bildschirmschoner — Geräteoptionen",
       "description": "Optionen des Bildschirmschoners eines Geräts (nur Administratoren und Automationen). Das Gerät übernimmt die neueste Einstellung, aus Home Assistant oder vom Fernseher selbst.",

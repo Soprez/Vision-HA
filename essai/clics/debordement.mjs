@@ -311,7 +311,9 @@ async function main() {
   try {
     let page = null;
     for (let i = 0; i < 100 && !page; i++) {
-      try { page = (await (await fetch(`http://127.0.0.1:${PORT_CDP}/json`)).json()).find((c) => c.type === "page"); } catch { await pause(200); }
+      try { page = (await (await fetch(`http://127.0.0.1:${PORT_CDP}/json`)).json()).find((c) => c.type === "page"); } catch { /* pas encore à l'écoute */ }
+      // Le navigateur peut répondre avant d'avoir ouvert sa page : sans attente ici, les 100 essais filaient d'un coup.
+      if (!page) await pause(200);
     }
     if (!page) throw new Error("navigateur injoignable");
     const ws = new WebSocket(page.webSocketDebuggerUrl);

@@ -41,6 +41,9 @@ class OctroiTest {
         for (d in listOf("heure", "coupe", "")) assertTrue("filtrage_vpn $d", Octroi.estOctroi(p, "filtrage_vpn", d, 0))
         assertFalse(Octroi.estOctroi(p, "filtrage_vpn", "actif", 0))
         assertFalse(Octroi.estOctroi(p, "acces", "non", 0))
+        // 1.117.0 : ajouter une tâche n'ouvre rien ; la cocher, la changer ou la supprimer peut rouvrir un appareil.
+        for (d in listOf("faite", "modifier", "supprimer", "")) assertTrue("tache $d", Octroi.estOctroi(p, "tache", d, 0))
+        assertFalse(Octroi.estOctroi(p, "tache", "ajouter", 0))
         for (a in listOf("", "categorie", "recherche", "recents", "canaux", "fermer", "message", "concentration", "pause_generale"))
             assertFalse(a, Octroi.estOctroi(p, a, "", 0))
         assertFalse(Octroi.estOctroi(p, "etiquette", "bloquer", 0))
@@ -148,6 +151,7 @@ class OctroiTest {
             "GardeActivity.kt" to "Garde.exigerOctroi(",          // notification de l'appli Vision
             "MessageActivity.kt" to "Garde.exigerOctroi(",        // demande en plein écran
             "ParentsActivity.kt" to "Garde.exigerPour(",          // À décider, appareils, +30 min
+            "TachesActivity.kt" to "Garde.exigerPour(",           // tâches : cocher, valider, modifier, supprimer
             "FichePersonneActivity.kt" to "Garde.exigerOctroi(",  // fiche personne, +30 min
             "DeverrouillageParentActivity.kt" to "Garde.exigerPour(",
             "DetailFermesActivity.kt" to "Garde.exigerOctroi(",

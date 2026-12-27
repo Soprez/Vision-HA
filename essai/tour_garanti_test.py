@@ -1,4 +1,4 @@
-"""Tour régulier et relevés (2.5.12.90) : les relevés des appareils ne doivent ni retarder les vacances et l'avance
+"""Tour régulier et relevés (2.5.12.92) : les relevés des appareils ne doivent ni retarder les vacances et l'avance
 gagnée aux questions, ni empêcher le tour régulier.
 
     python -m pytest essai/tour_garanti_test.py -q -o asyncio_mode=auto

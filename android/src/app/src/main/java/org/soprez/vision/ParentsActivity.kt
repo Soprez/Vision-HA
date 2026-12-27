@@ -199,6 +199,17 @@ class ParentsActivity : Activity() {
                     racine.addView(c)
                     continue
                 }
+                // 1.117.0 : une tâche déclarée faite se valide ou se refuse, sans durée.
+                if (d.optString("genre") == Taches.ACTION) {
+                    c.addView(Ui.texte(this, getString(R.string.parents_demande, d.optString("prenom"), Demandes.quoi(d)), 16f, Ui.TEXTE, gras = true))
+                    c.addView(Ui.marge(this, Ui.texte(this, Demandes.description(d), 13f, Ui.TEXTE_2), haut = 4f))
+                    val rt = Ui.rangeeBoutons(this)
+                    rt.addView(Ui.poids(Ui.boutonPrimaire(this, getString(R.string.taches_valider)) { repondreAcces(d.optString("pc"), d.optString("id"), "oui") }))
+                    rt.addView(Ui.marge(this, Ui.poids(Ui.boutonDanger(this, getString(R.string.parents_refuser)) { repondreAcces(d.optString("pc"), d.optString("id"), "non") }), gauche = 8f))
+                    c.addView(Ui.marge(this, rt, haut = 14f))
+                    racine.addView(c)
+                    continue
+                }
                 c.addView(Ui.texte(this, getString(R.string.parents_demande, d.optString("prenom"), Demandes.quoi(d)), 16f, Ui.TEXTE, gras = true))
                 c.addView(Ui.marge(this, Ui.texte(this, Demandes.description(d), 13f, Ui.TEXTE_2), haut = 4f))
                 val lien = d.optString("lien"); val motif = d.optString("motif")

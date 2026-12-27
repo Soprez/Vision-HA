@@ -36,6 +36,11 @@ class BlockActivity : Activity(), ZoneSure.Geree {
     private lateinit var ligneQuand: View
     private lateinit var taches: TextView
     private lateinit var ligneTaches: View
+    /** 1.117.0 : une ligne par tâche, avec « Tâche faite » (Home Assistant 2.5.12.91). */
+    private lateinit var zoneTaches: LinearLayout
+    private var signatureTaches = ""
+    /** Les tâches en cours d'envoi : leur bouton attend la réponse. */
+    private val tachesEnvoyees = HashSet<String>()
     /** 1.103.0 : les tuiles choisies sur cet appareil (heure, widgets de Home Assistant), sous la carte. */
     private lateinit var tuiles: GrilleCases
     private var signatureTuiles = ""
@@ -154,6 +159,9 @@ class BlockActivity : Activity(), ZoneSure.Geree {
         taches = Ui.texte(this, "", 16f, Ui.TEXTE, centre = true)
         ligneTaches = ligne(etiquette(getString(R.string.verrou_taches)), taches)
         infos.addView(Ui.marge(this, ligneTaches, haut = 12f))
+        zoneTaches = Ui.colonne(this)
+        signatureTaches = ""
+        infos.addView(pleine(zoneTaches, 4f))
         fond.addView(Ui.marge(this, infos, haut = 18f).apply {
             (layoutParams as LinearLayout.LayoutParams).width = ViewGroup.LayoutParams.MATCH_PARENT
         })
@@ -375,7 +383,8 @@ class BlockActivity : Activity(), ZoneSure.Geree {
             codeMotif = if (pkg.isEmpty()) "" else Etat.codeRaisonDe(pkg),
             // 1.95.0 : l'heure du bloc `ecran_verrou` (dérogation comprise), sinon le prochain changement du planning.
             reouverture = (Etat.reouvertureVerrou.takeIf { pkg.isEmpty() && it > System.currentTimeMillis() } ?: Etat.prochainChangement)
-                .takeIf { it > System.currentTimeMillis() }?.let { TextesBlocage.heure(it) } ?: "",
+                // 1.117.0 : fermé par une tâche, l'appareil s'ouvre quand elle est faite, pas à l'heure du planning.
+                .takeIf { it > System.currentTimeMillis() && !(pkg.isEmpty() && Etat.verrouTache) }?.let { TextesBlocage.heure(it) } ?: "",
             raisonPassee = if (raison.startsWith(RAISON_REGLAGE)) "" else raison,
             motifVerrou = Etat.motifVerrou,
         )
@@ -392,10 +401,15 @@ class BlockActivity : Activity(), ZoneSure.Geree {
         val ecranEntier = pkg.isEmpty() && Etat.verrouilleEffectif()
         // 1.103.0 : la carte « À faire » et les tuiles suivent le choix fait sur cet appareil (Réglages).
         val choixCaches = WidgetsVerrou.caches(this)
-        val aFaire = if (ecranEntier && WidgetsVerrou.TACHES !in choixCaches) Etat.tachesVerrou else emptyList()
+        // 1.117.0 : une tâche qui ferme l'appareil se montre toujours, même carte masquée : c'est elle qui l'ouvre.
+        val montrer = ecranEntier && (WidgetsVerrou.TACHES !in choixCaches || Etat.verrouTache)
+        val detail = if (montrer) Etat.tachesDetail else emptyList()
+        val aFaire = if (montrer) Etat.tachesVerrou else emptyList()
         peindreTuiles(if (ecranEntier) WidgetsVerrou.trier(WidgetsVerrou.possibles(this), choixCaches, WidgetsVerrou.ordre(this)) else emptyList())
-        taches.text = aFaire.joinToString("\n") { "• $it" }
-        ligneTaches.visibility = if (aFaire.isEmpty()) View.GONE else View.VISIBLE
+        taches.text = if (detail.isEmpty()) aFaire.joinToString("\n") { "• $it" } else ""
+        taches.visibility = if (detail.isEmpty()) View.VISIBLE else View.GONE
+        ligneTaches.visibility = if (aFaire.isEmpty() && detail.isEmpty()) View.GONE else View.VISIBLE
+        peindreTaches(detail)
         // 1.99.0 : le relevé ouvre ou ferme la possibilité de questions bonus : la zone des demandes suit.
         if (questionsProposees() != questionsVues && dialogueDemande?.isShowing != true) construireDemande()
         // 1.94 : l'attente avant de redemander est finie : le bouton redevient actif.
@@ -403,6 +417,43 @@ class BlockActivity : Activity(), ZoneSure.Geree {
         // Une demande restée sans réponse : au bout de dix minutes, on laisse redemander.
         if (demandeEnvoyee > 0 && System.currentTimeMillis() - demandeEnvoyee > 10 * 60_000L) {
             demandeEnvoyee = 0; construireDemande()
+        }
+    }
+
+    /** 1.117.0 : chaque tâche et son bouton « Tâche faite », ou « En attente de validation » une fois déclarée. */
+    private fun peindreTaches(liste: List<Taches.Verrou>) {
+        val sig = liste.joinToString("|") { "${it.id}=${it.texte}=${it.attente}=${it.id in tachesEnvoyees}" } + "|" + signatureTheme
+        if (sig == signatureTaches) return
+        signatureTaches = sig
+        val focus = zoneTaches.focusedChild != null
+        zoneTaches.removeAllViews()
+        zoneTaches.visibility = if (liste.isEmpty()) View.GONE else View.VISIBLE
+        fun pleine(v: View, haut: Float) = zoneTaches.addView(v, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = Ui.dp(this@BlockActivity, haut) })
+        for (t in liste) {
+            pleine(Ui.texte(this, t.texte, 16f, Ui.TEXTE, gras = t.bloque, centre = true), 10f)
+            if (t.attente) { pleine(Ui.texte(this, getString(R.string.taches_verrou_attente), 13f, Ui.OR, centre = true), 2f); continue }
+            val envoi = t.id in tachesEnvoyees
+            val b = Ui.boutonSecondaire(this, if (envoi) Geste.EN_COURS else getString(R.string.taches_verrou_faite)) { tacheFaite(t.id) }
+            b.isFocusableInTouchMode = false
+            b.isEnabled = !envoi
+            b.contentDescription = getString(R.string.taches_verrou_faite) + ", " + t.texte
+            pleine(b, 6f)
+        }
+        // À la télécommande : le focus était sur une tâche, il y reste.
+        if (focus) zoneTaches.getFocusables(View.FOCUS_FORWARD).firstOrNull { it is android.widget.Button && it.isEnabled }?.requestFocus()
+    }
+
+    private fun tacheFaite(id: String) {
+        if (!tachesEnvoyees.add(id)) return
+        peindre()
+        Taches.declarer(this, id) { etat ->
+            tachesEnvoyees.remove(id)
+            // Montré tout de suite, sans attendre le prochain relevé.
+            if (etat == Taches.A_VALIDER) Etat.tachesDetail = Etat.tachesDetail.map { if (it.id == id) it.copy(attente = true) else it }
+            else if (etat.isNotEmpty()) Etat.tachesDetail = Etat.tachesDetail.filter { it.id != id }
+            if (etat.isNotEmpty()) AgentService.demarrer(this)
+            if (!isFinishing) peindre()
         }
     }
 

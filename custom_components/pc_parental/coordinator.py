@@ -73,7 +73,7 @@ class PcParentalCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     def a_l_heure(self) -> None:
         """Ce qui dépend de l'heure et doit être à jour avant d'évaluer un appareil : vacances et avance gagnée.
 
-        2.5.12.90 : appelé par le tour régulier et par chaque relevé. Sinon, à minuit, un relevé arrivé avant le tour
+        2.5.12.92 : appelé par le tour régulier et par chaque relevé. Sinon, à minuit, un relevé arrivé avant le tour
         fermait l'appareil alors que des minutes gagnées repoussaient la fermeture.
         """
         # 2.5.12.61 : vacances ou pas, selon le calendrier de chaque personne (plages « hors vacances » / « vacances »).
@@ -91,7 +91,7 @@ class PcParentalCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             _LOGGER.exception("Vision (questions) : rattrapage impossible")
 
     async def async_tour_garanti(self, _maintenant: datetime | None = None) -> None:
-        """2.5.12.90 : fait le tour régulier s'il n'a pas eu lieu depuis le dernier passage.
+        """2.5.12.92 : fait le tour régulier s'il n'a pas eu lieu depuis le dernier passage.
 
         async_set_updated_data (chaque relevé) repousse le tour prévu par Home Assistant : avec plusieurs appareils
         qui relèvent, il pouvait ne jamais venir (vacances ignorées après un redémarrage, réouverture en retard).
@@ -105,6 +105,14 @@ class PcParentalCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         etats: dict[str, Any] = {}
         self._tour_fait = True
         self.a_l_heure()
+        # 2.5.12.91 : les listes de tâches relues avant l'état des appareils (une tâche peut en garder un fermé).
+        try:
+            from . import taches_gestion
+
+            if taches_gestion.synchroniser(self.hass, self):
+                self._a_sauver = True
+        except Exception:  # noqa: BLE001 - un tour ne tombe jamais pour une liste de tâches
+            _LOGGER.exception("Vision (tâches) : listes illisibles")
         for pc_id, pc in self.store.pcs.items():
             avant = pc.get("override")
             etat = self.store.evaluate(pc)

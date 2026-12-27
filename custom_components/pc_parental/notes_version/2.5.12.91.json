@@ -1,0 +1,61 @@
+{
+  "version": "2.5.12.91",
+  "date": "2026-12-27",
+  "points": [
+    {
+      "cibles": [
+        "ha",
+        "telephone",
+        "pc"
+      ],
+      "texte": {
+        "fr": "Nouvel écran « Tâches » pour les Décideurs : ajouter, modifier, cocher, supprimer, avec quatre raccourcis.",
+        "en": "New Tasks screen for Deciders: add, edit, tick, delete, with four shortcuts.",
+        "de": "Neuer Bildschirm „Aufgaben“ für Entscheider: hinzufügen, ändern, abhaken, löschen, mit vier Schnellwahlen.",
+        "es": "Nueva pantalla «Tareas» para los Decisores: añadir, modificar, marcar, eliminar, con cuatro atajos.",
+        "it": "Nuova schermata «Attività» per i Decisori: aggiungere, modificare, spuntare, eliminare, con quattro scorciatoie.",
+        "nl": "Nieuw scherm Taken voor Beslissers: toevoegen, bewerken, afvinken, verwijderen, met vier snelkoppelingen."
+      }
+    },
+    {
+      "cibles": [
+        "telephone",
+        "pc"
+      ],
+      "texte": {
+        "fr": "Sur l'écran de blocage, un bouton « Tâche faite » coche la tâche ou demande l'accord d'un Décideur.",
+        "en": "On the lock screen, a Task done button ticks the task or asks a Decider to approve.",
+        "de": "Auf dem Sperrbildschirm hakt „Erledigt“ die Aufgabe ab oder bittet einen Entscheider um Bestätigung.",
+        "es": "En la pantalla de bloqueo, el botón «Tarea hecha» marca la tarea o pide el acuerdo de un Decisor.",
+        "it": "Nella schermata di blocco, il pulsante «Fatto» spunta l'attività o chiede l'accordo di un Decisore.",
+        "nl": "Op het vergrendelscherm vinkt Taak klaar de taak af of vraagt het een Beslisser om goedkeuring."
+      }
+    },
+    {
+      "cibles": [
+        "ha"
+      ],
+      "texte": {
+        "fr": "Une tâche donnée à quelqu'un peut garder ses appareils fermés jusqu'à ce qu'elle soit faite.",
+        "en": "A task given to someone can keep their devices locked until it is done.",
+        "de": "Eine Aufgabe für eine Person kann deren Geräte gesperrt halten, bis sie erledigt ist.",
+        "es": "Una tarea dada a alguien puede mantener cerrados sus aparatos hasta que esté hecha.",
+        "it": "Un'attività data a qualcuno può tenere chiusi i suoi dispositivi finché non è fatta.",
+        "nl": "Een taak voor iemand kan diens apparaten dichthouden tot de taak klaar is."
+      }
+    },
+    {
+      "cibles": [
+        "ha"
+      ],
+      "texte": {
+        "fr": "Pour les automatisations : ajouter ou valider une tâche, et un évènement à chaque étape.",
+        "en": "For automations: add or approve a task, and an event at each step.",
+        "de": "Für Automatisierungen: Aufgabe hinzufügen oder bestätigen, mit einem Ereignis bei jedem Schritt.",
+        "es": "Para las automatizaciones: añadir o validar una tarea, y un evento en cada paso.",
+        "it": "Per le automazioni: aggiungere o convalidare un'attività, e un evento a ogni passo.",
+        "nl": "Voor automatiseringen: een taak toevoegen of goedkeuren, met een gebeurtenis bij elke stap."
+      }
+    }
+  ]
+}

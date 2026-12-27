@@ -194,6 +194,11 @@
             android:name=".FichePersonneActivity"
             android:exported="false"
             android:theme="@android:style/Theme.Material.NoActionBar" />
+        <!-- 1.117.0 : l'écran « Tâches » (espace Décideur). -->
+        <activity
+            android:name=".TachesActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.Material.NoActionBar" />
         <activity
             android:name=".DetailFermesActivity"
             android:exported="false"

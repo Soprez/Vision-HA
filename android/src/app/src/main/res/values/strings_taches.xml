@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="taches_titre">Tasks</string>
+    <string name="taches_aucune">No tasks to do</string>
+    <string name="taches_pas_de_liste">No task list is chosen. Choose one in Home Assistant: Settings › Calendars and tasks.</string>
+    <string name="taches_raccourcis">Shortcuts</string>
+    <string name="taches_ajouter">Add a task</string>
+    <string name="taches_modifier_titre">Edit the task</string>
+    <string name="taches_modifier">Edit</string>
+    <string name="taches_supprimer">Delete</string>
+    <string name="taches_supprimer_sur">Really delete?</string>
+    <string name="taches_faite">Done</string>
+    <string name="taches_valider">Approve</string>
+    <string name="taches_enregistrer">Save</string>
+    <string name="taches_pour">For %1$s</string>
+    <string name="taches_pour_tous">Everyone</string>
+    <string name="taches_a_valider">Needs approval</string>
+    <string name="taches_bloque">Locks their devices</string>
+    <string name="taches_en_attente">Reported done: your turn to approve</string>
+    <string name="taches_quoi">What has to be done</string>
+    <string name="taches_pour_qui">For whom?</string>
+    <string name="taches_case_valider">A %1$s must approve</string>
+    <string name="taches_aide_valider">Unticked, the task can be ticked without asking.</string>
+    <string name="taches_case_bloquer">Locks their devices</string>
+    <string name="taches_aide_bloquer">Their devices close right away and open when the task is done. You can still open them yourself.</string>
+    <string name="taches_aide_bloquer_personne">Choose a person first.</string>
+    <plurals name="taches_a_faire">
+        <item quantity="one">%1$d task to do</item>
+        <item quantity="other">%1$d tasks to do</item>
+    </plurals>
+    <string name="taches_verrou_faite">Task done</string>
+    <string name="taches_verrou_attente">Waiting for approval</string>
+    <string name="demandes_desc_tache">Task reported done</string>
+</resources>

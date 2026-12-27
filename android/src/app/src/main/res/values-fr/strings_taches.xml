@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="taches_titre">Tâches</string>
+    <string name="taches_aucune">Aucune tâche à faire</string>
+    <string name="taches_pas_de_liste">Aucune liste de tâches n\'est choisie. Choisis-la dans Home Assistant : Réglages › Agendas et tâches.</string>
+    <string name="taches_raccourcis">Raccourcis</string>
+    <string name="taches_ajouter">Ajouter une tâche</string>
+    <string name="taches_modifier_titre">Modifier la tâche</string>
+    <string name="taches_modifier">Modifier</string>
+    <string name="taches_supprimer">Supprimer</string>
+    <string name="taches_supprimer_sur">Supprimer pour de bon ?</string>
+    <string name="taches_faite">C\'est fait</string>
+    <string name="taches_valider">Valider</string>
+    <string name="taches_enregistrer">Enregistrer</string>
+    <string name="taches_pour">Pour %1$s</string>
+    <string name="taches_pour_tous">Tout le monde</string>
+    <string name="taches_a_valider">À valider</string>
+    <string name="taches_bloque">Bloque ses appareils</string>
+    <string name="taches_en_attente">Déclarée faite : à toi de valider</string>
+    <string name="taches_quoi">Ce qu\'il faut faire</string>
+    <string name="taches_pour_qui">Pour qui ?</string>
+    <string name="taches_case_valider">À valider par un %1$s</string>
+    <string name="taches_aide_valider">Décochée, la tâche se coche sans demander.</string>
+    <string name="taches_case_bloquer">Bloque ses appareils</string>
+    <string name="taches_aide_bloquer">Ses appareils se ferment tout de suite et s\'ouvrent quand la tâche est faite. Tu peux toujours les ouvrir toi-même.</string>
+    <string name="taches_aide_bloquer_personne">Choisis d\'abord une personne.</string>
+    <plurals name="taches_a_faire">
+        <item quantity="one">%1$d tâche à faire</item>
+        <item quantity="many">%1$d tâches à faire</item>
+        <item quantity="other">%1$d tâches à faire</item>
+    </plurals>
+    <string name="taches_verrou_faite">Tâche faite</string>
+    <string name="taches_verrou_attente">En attente de validation</string>
+    <string name="demandes_desc_tache">Tâche déclarée faite</string>
+</resources>

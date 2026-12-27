@@ -24,7 +24,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-$script:Version           = '1.116.0'
+$script:Version           = '1.117.0'
 $script:Racine            = Split-Path -Parent $ConfigPath
 $script:JournalPath       = Join-Path $script:Racine 'agent.log'
 $script:EtatPath          = Join-Path $script:Racine 'etat.json'
@@ -155,6 +155,7 @@ $script:VerrouOrphelinsVus = $false   # 1.111.0 : écran laissé par un agent pr
 $script:VerrouJson        = ''
 $script:VerrouCodeRetour  = $null
 $script:VerrouRelever     = $false
+$script:TacheRetour       = $null   # 1.117.0 : la réponse de Home Assistant au dernier « Tâche faite »
 $script:VerrouScriptsJson = ''
 $script:CompteurFin       = 0
 $script:CompteurJson      = ''
@@ -1068,7 +1069,9 @@ function Get-TextesVerrou {
                      'chrome',
                      'questions_valider', 'questions_juste', 'questions_faux', 'questions_attente', 'questions_injoignable',
                      'questions_indice',
-                     'code_indice', 'ouvrir_bouton', 'son_coupe', 'theme', 'fermer', 'maintenant', 'protege', 'taches')) {
+                     'code_indice', 'ouvrir_bouton', 'son_coupe', 'theme', 'fermer', 'maintenant', 'protege', 'taches',
+                     # 1.117.0 : « Tâche faite » (Home Assistant 2.5.12.91, taches_gestion.py).
+                     'tache_faite', 'tache_attente', 'tache_envoi', 'tache_ouvre')) {
         $t['verrou_ecran.' + $c] = T ('verrou_ecran.' + $c)
     }
     $t['code.verification'] = T 'code.verification'
@@ -1172,6 +1175,11 @@ function Write-VerrouEtat {
         couper_son = [bool](Get-PropOrDefault $e 'couper_son' $true)
         # 1.101.0 : les tâches de la maison encore à faire (HA 2.5.12.42, taches.py), en lecture seule.
         taches = @(@(Get-PropOrDefault $e 'taches' @()) | ForEach-Object { [string]$_ } | Where-Object { $_ } | Select-Object -First 8)
+        # 1.117.0 : les mêmes, avec de quoi les déclarer faites ; « tache » : c'est une tâche qui garde le PC fermé.
+        taches_detail = @(@(Get-PropOrDefault $e 'taches_detail' @()) | Where-Object { $_ -and (Get-PropOrDefault $_ 'id' '') } | Select-Object -First 8 |
+            ForEach-Object { @{ id = [string]$_.id; texte = [string](Get-PropOrDefault $_ 'texte' ''); attente = [bool](Get-PropOrDefault $_ 'attente' $false); bloque = [bool](Get-PropOrDefault $_ 'bloque' $false) } })
+        tache = [bool](Get-PropOrDefault $e 'tache' $false)
+        tache_retour = $(if ($null -ne $script:TacheRetour -and ((Get-Date) - $script:TacheRetour.quand).TotalSeconds -lt 60) { @{ t = $script:TacheRetour.t; ok = $script:TacheRetour.ok; texte = $script:TacheRetour.texte } } else { $null })
         widgets = @($script:WidgetsVerrou)
         choix = @(15, 30, 60, 120)
         code = $code
@@ -3085,6 +3093,8 @@ $xamlPrincipale = @"
                     <TextBlock x:Name="TachesTitre" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource Texte2}"/>
                   </DockPanel>
                   <TextBlock x:Name="TachesListe" FontSize="22" Foreground="{DynamicResource Texte}" TextWrapping="Wrap" LineHeight="36" Margin="0,8,0,0"/>
+                  <StackPanel x:Name="TachesBoutons" Visibility="Collapsed" Margin="0,8,0,0"/>
+                  <TextBlock x:Name="TachesRetour" Visibility="Collapsed" FontSize="17" TextWrapping="Wrap" Margin="0,8,0,0"/>
                 </StackPanel>
               </Border>
               <WrapPanel x:Name="Widgets" Width="536" Margin="0,0,-16,0"/>
@@ -3398,8 +3408,59 @@ function RemplirAutre($a) {
         $de = $p.FindName($n); $vers = $a.FindName($n)
         $vers.Text = $de.Text; $vers.Visibility = $de.Visibility
     }
+    $a.FindName('TachesListe').Visibility = 'Visible'  # 1.117.0 : les boutons restent sur l'écran principal
     $a.FindName('CarteTaches').Visibility = $p.FindName('CarteTaches').Visibility
     $a.FindName('ReouvertureTexte').Margin = $(if ($p.FindName('ReouvertureHeure').Visibility -eq 'Visible') { '0,0,18,14' } else { '0' })
+}
+
+# 1.117.0 : « Tâche faite ». L'écran dépose tache-*.json, l'agent le porte à Home Assistant, qui coche la tâche ou demande
+# l'accord d'un Décideur. Les lignes ne sont refaites que si quelque chose change (l'écran se relit chaque seconde).
+$script:TachesVues = ''; $script:TachesEnvoi = @{}
+function TachesMontrer($detail) {
+    $f = $script:Principale
+    $pile = $f.FindName('TachesBoutons')
+    $f.FindName('TachesListe').Visibility = $(if ($detail.Count -gt 0) { 'Collapsed' } else { 'Visible' })
+    $pile.Visibility = $(if ($detail.Count -gt 0) { 'Visible' } else { 'Collapsed' })
+    $r = Prop $script:Etat 'tache_retour' $null
+    if ($null -ne $r) { $script:TachesEnvoi.Remove([string](Prop $r 't' '')) }
+    foreach ($id in @($script:TachesEnvoi.Keys)) { if (((Get-Date) - $script:TachesEnvoi[$id]).TotalSeconds -gt 30) { $script:TachesEnvoi.Remove($id) } }
+    $retour = $f.FindName('TachesRetour')
+    $retour.Text = [string](Prop $r 'texte' '')
+    $retour.Visibility = $(if ($retour.Text) { 'Visible' } else { 'Collapsed' })
+    $retour.Foreground = $f.Resources[$(if ([bool](Prop $r 'ok' $false)) { 'Vert' } else { 'Rouge' })]
+    $vues = (@($detail | ForEach-Object { '{0}|{1}|{2}|{3}' -f $_.id, $_.texte, [bool](Prop $_ 'attente' $false), $script:TachesEnvoi.ContainsKey([string]$_.id) }) -join "`n")
+    if ($vues -eq $script:TachesVues) { return }
+    $script:TachesVues = $vues
+    $pile.Children.Clear()
+    foreach ($d in $detail) {
+        $id = [string]$d.id
+        $ligne = New-Object System.Windows.Controls.DockPanel; $ligne.Margin = '0,6,0,6'
+        if ([bool](Prop $d 'attente' $false) -or $script:TachesEnvoi.ContainsKey($id)) {
+            $droite = TexteW (Txt $(if ([bool](Prop $d 'attente' $false)) { 'verrou_ecran.tache_attente' } else { 'verrou_ecran.tache_envoi' })) 17 'Or' $true
+            $droite.MaxWidth = 170; $droite.TextAlignment = 'Right'
+        } else {
+            $droite = New-Object System.Windows.Controls.Button
+            $droite.Style = $f.Resources['Bouton2']; $droite.MinHeight = 44; $droite.Tag = $id
+            $t = New-Object System.Windows.Controls.TextBlock
+            $t.Text = Txt 'verrou_ecran.tache_faite'; $t.FontSize = 18; $t.Margin = '18,8'
+            $droite.Content = $t
+            $droite.Add_Click({ param($s, $e) TacheFaite ([string]$s.Tag) })
+        }
+        $droite.VerticalAlignment = 'Center'; $droite.Margin = '14,0,0,0'
+        [System.Windows.Controls.DockPanel]::SetDock($droite, 'Right')
+        $ligne.Children.Add($droite) | Out-Null
+        $texte = TexteW ([string]$d.texte) 22 'Texte'; $texte.TextWrapping = 'Wrap'; $texte.VerticalAlignment = 'Center'
+        $ligne.Children.Add($texte) | Out-Null
+        $pile.Children.Add($ligne) | Out-Null
+    }
+}
+function TacheFaite([string]$id) {
+    if (-not $id -or $script:TachesEnvoi.ContainsKey($id)) { return }
+    try {
+        Set-Content -Path (Join-Path $Dossier ('tache-{0}.json' -f [DateTime]::UtcNow.Ticks)) -Value (@{ tache = $id } | ConvertTo-Json -Compress) -Encoding UTF8
+        $script:TachesEnvoi[$id] = Get-Date
+    } catch { }
+    Rafraichir
 }
 
 function Rafraichir {
@@ -3415,7 +3476,11 @@ function Rafraichir {
     $f.FindName('TachesTitre').Text = Txt 'verrou_ecran.taches'
     $f.FindName('TachesListe').Text = (($taches | ForEach-Object { [char]0x2022 + '  ' + $_ }) -join "`n")
     if ($null -eq $script:ChoixW) { $script:ChoixW = ChoixWidgets }
-    $f.FindName('CarteTaches').Visibility = $(if ($taches.Count -gt 0 -and $script:ChoixW.caches -notcontains 'taches') { 'Visible' } else { 'Collapsed' })
+    # 1.117.0 : une tâche qui garde le PC fermé se montre toujours, même si la carte a été masquée dans les réglages.
+    $detail = @(@(Prop $script:Etat 'taches_detail' @()) | Where-Object { $_ })
+    $bloque = @($detail | Where-Object { [bool](Prop $_ 'bloque' $false) }).Count -gt 0
+    $f.FindName('CarteTaches').Visibility = $(if ($taches.Count -gt 0 -and ($bloque -or $script:ChoixW.caches -notcontains 'taches')) { 'Visible' } else { 'Collapsed' })
+    TachesMontrer $detail
     $f.FindName('TachesNombre').Text = [string]$taches.Count
     if ($null -ne $script:WHeure) { $script:WHeure.Text = $heure; $script:WDate.Text = (Get-Date).ToString('dddd d MMMM') }
     $r = [double](Prop $script:Etat 'reouverture' 0)
@@ -3433,11 +3498,12 @@ function Rafraichir {
         $f.FindName('ReouvertureHeure').Visibility = 'Visible'; $f.FindName('ReouvertureDans').Visibility = 'Visible'
     } else {
         # 1.106.0 (décision de l'auteur) : sans heure de réouverture, Chrome reste ouvrable, avec le filtrage habituel.
-        $f.FindName('ReouvertureTexte').Text = Txt 'verrou_ecran.sans_reouverture'
+        # 1.117.0 : fermé par une tâche : il s'ouvre quand elle est faite, et Chrome n'est pas proposé.
+        $f.FindName('ReouvertureTexte').Text = Txt $(if ([bool](Prop $script:Etat 'tache' $false)) { 'verrou_ecran.tache_ouvre' } else { 'verrou_ecran.sans_reouverture' })
         $f.FindName('ReouvertureTexte').Margin = '0'
         $f.FindName('ReouvertureHeure').Visibility = 'Collapsed'; $f.FindName('ReouvertureDans').Visibility = 'Collapsed'
     }
-    $f.FindName('BoutonChrome').Visibility = $(if ($r -le $maintenant -and (CheminChrome)) { 'Visible' } else { 'Collapsed' })
+    $f.FindName('BoutonChrome').Visibility = $(if ($r -le $maintenant -and -not [bool](Prop $script:Etat 'tache' $false) -and (CheminChrome)) { 'Visible' } else { 'Collapsed' })
     foreach ($a in $script:Fenetres) { if ($a -ne $f) { RemplirAutre $a } }
     # La demande en cours, ou l'attente avant de redemander, ou celle que l'on vient d'envoyer.
     $d = Prop $script:Etat 'demande' $null
@@ -5188,7 +5254,11 @@ function PageMaison() {
         $Contenu.Children.Add((Section (T 'maison.demandes'))) | Out-Null
         foreach ($d in $demandes) {
             $c = Carte 'Haute'; $sp = $c.Child
-            $sp.Children.Add((Txt (T 'maison.demande_de' @{ prenom = [string](Prop $d 'prenom'); libelle = [string](Prop $d 'libelle') }) 15 'Texte' $true)) | Out-Null
+            # 1.117.0 : une tâche déclarée faite se valide ou se refuse, rien d'autre.
+            $tache = ([string](Prop $d 'genre') -eq 'tache')
+            $titre = if ($tache) { T 'taches.demande' @{ prenom = [string](Prop $d 'prenom'); tache = [string](Prop $d 'tache') } }
+                     else { T 'maison.demande_de' @{ prenom = [string](Prop $d 'prenom'); libelle = [string](Prop $d 'libelle') } }
+            $sp.Children.Add((Txt $titre 15 'Texte' $true)) | Out-Null
             $det = @()
             if (Prop $d 'lien') { $det += [string](Prop $d 'lien') }
             if (Prop $d 'motif') { $det += (T 'maison.motif_cite' @{ motif = [string](Prop $d 'motif') }) }
@@ -5209,6 +5279,7 @@ function PageMaison() {
                 @((T 'maison.bouton_exception'), 'accorder', 0, $(if ($duree -eq 'toujours') { 'Primaire' } else { 'Secondaire' }), 'exception'),
                 @((T 'maison.bouton_toujours_dispo'), 'accorder', 0, 'Secondaire', 'toujours'))
             if ($cats.Count) { $choix += ,@((T 'maison.bouton_categorie'), 'categorie', 0, $(if ($duree -eq 'categorie') { 'Primaire' } else { 'Secondaire' }), '') }
+            if ($tache) { $choix = @(, @((T 'taches.valider'), 'oui', 0, 'Primaire', '')) }
             $choix += ,@((T 'maison.bouton_refuser'), 'non', 0, 'Danger', '')
             foreach ($def in $choix) {
                 $r.Children.Add((Bouton $def[0] $def[3] {
@@ -5220,9 +5291,21 @@ function PageMaison() {
                 } @{ pc = (Prop $d 'pc'); id = (Prop $d 'id'); decision = $def[1]; minutes = $def[2]; mode = $def[4] })) | Out-Null
             }
             $sp.Children.Add($r) | Out-Null
-            $sp.Children.Add((Txt (T 'maison.aide_choix') 11 'Texte3' $false '0,8,0,0')) | Out-Null
+            if (-not $tache) { $sp.Children.Add((Txt (T 'maison.aide_choix') 11 'Texte3' $false '0,8,0,0')) | Out-Null }
             $Contenu.Children.Add($c) | Out-Null
         }
+    }
+    # 1.117.0 : les tâches de la maison (Home Assistant 2.5.12.91) ; un clic ouvre leur écran.
+    $tm = Prop $maison 'taches'
+    if ($null -ne $tm) {
+        $c = Carte; $c.Cursor = [System.Windows.Input.Cursors]::Hand
+        $c.Add_MouseLeftButtonUp({ $script:Vue = @{ type = 'taches' }; Rafraichir })
+        $gauche = New-Object System.Windows.Controls.StackPanel
+        $gauche.Children.Add((Txt (T 'taches.titre') 17 'Texte' $true)) | Out-Null
+        $nb = @(Prop $tm 'liste' @()).Count
+        $gauche.Children.Add((Txt $(if ($nb) { (Tn 'taches.a_faire' $nb) } else { (T 'taches.aucune') }) 12 'Texte2')) | Out-Null
+        $c.Child.Children.Add((Deux $gauche (Txt ([string][char]0x203A) 20 'Texte3'))) | Out-Null
+        $Contenu.Children.Add($c) | Out-Null
     }
     # Les actifs : une carte par personne, tous ses appareils dessus. Un clic ouvre sa fiche.
     $Contenu.Children.Add((Section (T 'maison.les_actifs'))) | Out-Null
@@ -5318,7 +5401,7 @@ $script:ApresGeste.Add_Tick({
     try {
         $script:ApresGesteReste = $script:ApresGesteReste - 1
         if ($script:ApresGesteReste -le 0) { $script:ApresGeste.Stop() }
-        if ($script:W.IsVisible -and $script:Vue -and @('personne', 'partage', 'ajout') -contains [string]$script:Vue.type -and -not $script:Vue.temps) { Rafraichir }
+        if ($script:W.IsVisible -and $script:Vue -and @('personne', 'partage', 'ajout', 'taches') -contains [string]$script:Vue.type -and -not $script:Vue.temps) { Rafraichir }
     } catch { }
 })
 function RelireBientot() { $script:ApresGesteReste = 3; $script:ApresGeste.Stop(); $script:ApresGeste.Start() }
@@ -5717,7 +5800,108 @@ function PageSousVue() {
         'temps' { Retour (T 'vue.titre_temps' @{ prenom = $prenom }); VueTemps $a }
         'mot' { Retour (T 'vue.titre_mot' @{ prenom = $prenom }); VueMot $a }
         'demande' { Retour (T 'demande.demander_acces'); VueDemande $script:Vue.item }
+        'taches' { Retour (T 'taches.titre'); VueTaches }
+        'tache' { Retour $(if ($script:Vue.id) { (T 'taches.modifier_titre') } else { (T 'taches.ajouter') }); VueTache }
     }
+}
+
+# ---- Les tâches (1.117.0, Home Assistant 2.5.12.91) --------------------------
+# Un geste part à Home Assistant, puis la liste est relue : elle se redessine d'elle-même quelques secondes plus tard.
+function TacheAgir($objet, $bouton = $null) {
+    $objet.action = 'tache'
+    Agir $objet
+    if ($bouton) { $bouton.Content = [string][char]0x2713; $bouton.IsEnabled = $false }
+    RelireBientot
+}
+function VueTaches() {
+    $t = Prop (Lire 'maison.json') 'taches'
+    if ($null -eq $t) { $Contenu.Children.Add((Txt (T 'maison.chargement') 13 'Texte2')) | Out-Null; return }
+    if (-not [bool](Prop $t 'pret' $false)) { $Contenu.Children.Add((Txt (T 'taches.pas_de_liste') 13 'Texte2' $false '4,0,0,12')) | Out-Null }
+    else {
+        $Contenu.Children.Add((Section (T 'taches.raccourcis'))) | Out-Null
+        $w = New-Object System.Windows.Controls.WrapPanel; $w.Margin = [System.Windows.Thickness]::new(0, 0, 0, 4)
+        foreach ($x in @(Prop $t 'raccourcis' @())) {
+            $deja = [bool](Prop $x 'ouverte' $false)
+            $b = Bouton ($(if ($deja) { [string][char]0x2713 + '  ' } else { '+  ' }) + [string](Prop $x 'texte')) 'Secondaire' {
+                param($s, $e) TacheAgir @{ op = 'ajouter'; texte = [string]$s.Tag } $s
+            } ([string](Prop $x 'texte'))
+            $b.IsEnabled = -not $deja; $b.Margin = [System.Windows.Thickness]::new(0, 0, 8, 8)
+            $w.Children.Add($b) | Out-Null
+        }
+        $Contenu.Children.Add($w) | Out-Null
+        $ajout = Bouton (T 'taches.ajouter') 'Primaire' {
+            $script:Vue = @{ type = 'tache'; id = ''; texte = ''; personne = ''; valider = $true; bloquer = $false; retour = @{ type = 'taches' } }; Rafraichir
+        }
+        $ajout.HorizontalAlignment = 'Left'; $Contenu.Children.Add($ajout) | Out-Null
+    }
+    $liste = @(Prop $t 'liste' @())
+    $Contenu.Children.Add((Section (T 'verrou_ecran.taches'))) | Out-Null
+    if (-not $liste.Count) { $Contenu.Children.Add((Txt (T 'taches.aucune') 13 'Texte2' $false '4,0,0,0')) | Out-Null }
+    foreach ($x in $liste) {
+        $attente = [bool](Prop $x 'attente' $false)
+        $c = Carte $(if ($attente) { 'Haute' } else { 'Carte' }); $sp = $c.Child
+        $sp.Children.Add((Txt ([string](Prop $x 'texte')) 15 'Texte' $true)) | Out-Null
+        $det = @($(if ([string](Prop $x 'personne')) { (T 'taches.pour' @{ prenom = [string](Prop $x 'prenom') }) } else { (T 'taches.pour_tous') }))
+        if ([bool](Prop $x 'valider' $true)) { $det += (T 'taches.a_valider') }
+        if ([bool](Prop $x 'bloquer' $false)) { $det += (T 'taches.bloque') }
+        $sp.Children.Add((Txt ($det -join '  ·  ') 12 'Texte2' $false '0,4,0,0')) | Out-Null
+        if ($attente) { $sp.Children.Add((Txt (T 'taches.en_attente') 12 'Or' $true '0,4,0,0')) | Out-Null }
+        $r = New-Object System.Windows.Controls.WrapPanel; $r.Margin = [System.Windows.Thickness]::new(0, 12, 0, 0)
+        $id = [string](Prop $x 'id')
+        $r.Children.Add((Bouton $(if ($attente) { (T 'taches.valider') } else { (T 'taches.faite') }) 'Primaire' {
+            param($s, $e) TacheAgir @{ op = 'faite'; tache = [string]$s.Tag } $s
+        } $id)) | Out-Null
+        $r.Children.Add((Bouton (T 'taches.modifier') 'Secondaire' {
+            param($s, $e); $y = $s.Tag
+            $script:Vue = @{ type = 'tache'; id = [string](Prop $y 'id'); texte = [string](Prop $y 'texte'); personne = [string](Prop $y 'personne')
+                             valider = [bool](Prop $y 'valider' $true); bloquer = [bool](Prop $y 'bloquer' $false); retour = @{ type = 'taches' } }; Rafraichir
+        } $x)) | Out-Null
+        # Supprimer se confirme d'un second clic, sur le même bouton.
+        $r.Children.Add((Bouton (T 'taches.supprimer') 'Danger' {
+            param($s, $e); $y = $s.Tag
+            if (-not $y.sur) { $y.sur = $true; $s.Content = (T 'taches.supprimer_sur'); return }
+            TacheAgir @{ op = 'supprimer'; tache = [string]$y.id } $s
+        } @{ id = $id; sur = $false })) | Out-Null
+        $sp.Children.Add($r) | Out-Null
+        $Contenu.Children.Add($c) | Out-Null
+    }
+}
+function VueTache() {
+    $v = $script:Vue
+    $c = Carte; $sp = $c.Child
+    $champ = Champ (T 'taches.quoi'); $champ.MaxLength = 120
+    if ($v.texte) { $champ.Text = [string]$v.texte; $champ.Foreground = (Pinceau 'Texte') }
+    $champ.Add_TextChanged({ param($s, $e) $script:Vue.texte = (Valeur $s) })
+    $sp.Children.Add($champ) | Out-Null
+    $sp.Children.Add((Txt (T 'taches.pour_qui') 13 'Texte' $true '0,4,0,6')) | Out-Null
+    $w = New-Object System.Windows.Controls.WrapPanel
+    $gens = @(, @('', (T 'taches.pour_tous')))
+    foreach ($p in @(Prop (Prop (Lire 'maison.json') 'taches') 'personnes' @())) { $gens += , @([string](Prop $p 'entite'), [string](Prop $p 'prenom')) }
+    foreach ($g in $gens) {
+        $b = Bouton $g[1] $(if ([string]$v.personne -eq $g[0]) { 'Primaire' } else { 'Secondaire' }) {
+            param($s, $e) $script:Vue.personne = [string]$s.Tag; if (-not $s.Tag) { $script:Vue.bloquer = $false }; Rafraichir
+        } $g[0]
+        $b.Margin = [System.Windows.Thickness]::new(0, 0, 8, 8); $w.Children.Add($b) | Out-Null
+    }
+    $sp.Children.Add($w) | Out-Null
+    $sp.Children.Add((Coche (T 'taches.case_valider') ([bool]$v.valider) { param($s, $e) $script:Vue.valider = [bool]$s.IsChecked })) | Out-Null
+    $sp.Children.Add((Txt (T 'taches.aide_valider') 11 'Texte3' $false '28,0,0,6')) | Out-Null
+    $cb = Coche (T 'taches.case_bloquer') ([bool]$v.bloquer) { param($s, $e) $script:Vue.bloquer = [bool]$s.IsChecked }
+    $cb.IsEnabled = [bool]$v.personne
+    $sp.Children.Add($cb) | Out-Null
+    $sp.Children.Add((Txt $(if ($v.personne) { (T 'taches.aide_bloquer') } else { (T 'taches.aide_bloquer_personne') }) 11 'Texte3' $false '28,0,0,6')) | Out-Null
+    $r = Rangee; $r.Margin = [System.Windows.Thickness]::new(0, 12, 0, 0)
+    $r.Children.Add((Bouton (T 'taches.enregistrer') 'Primaire' {
+        $x = $script:Vue
+        if (-not $x.texte) { return }
+        $o = @{ op = $(if ($x.id) { 'modifier' } else { 'ajouter' }); texte = [string]$x.texte; personne = [string]$x.personne; valider = [bool]$x.valider; bloquer = [bool]$x.bloquer }
+        if ($x.id) { $o.tache = [string]$x.id }
+        $script:Vue = @{ type = 'taches' }
+        TacheAgir $o; Rafraichir
+    })) | Out-Null
+    $r.Children.Add((Bouton (T 'commun.annuler') 'Secondaire' { $script:Vue = @{ type = 'taches' }; Rafraichir })) | Out-Null
+    $sp.Children.Add($r) | Out-Null
+    $Contenu.Children.Add($c) | Out-Null
 }
 
 function MotifDe($a, [string]$nom) {
@@ -8527,6 +8711,37 @@ function Send-Questions {
     }
 }
 
+function Send-Taches {
+    <#
+        1.117.0 : « Tâche faite » (Home Assistant 2.5.12.91, taches_gestion.py). L'écran de blocage dépose tache-*.json
+        avec l'identifiant de la tâche ; Home Assistant la coche, ou demande l'accord d'un Décideur. Sa réponse revient
+        à l'écran par verrou.json (tache_retour), et le relevé suit tout de suite : le PC peut s'ouvrir.
+    #>
+    param($Config)
+    if ($null -eq $Config -or -not (Test-Path $script:SondeDir)) { return }
+    foreach ($f in @(Get-ChildItem -Path $script:SondeDir -Filter 'tache-*.json' -ErrorAction SilentlyContinue |
+        Sort-Object LastWriteTime | Select-Object -First 3)) {
+        $a = $null
+        try { $a = Get-Content -LiteralPath $f.FullName -Raw -Encoding UTF8 | ConvertFrom-Json } catch { }
+        Remove-Item -LiteralPath $f.FullName -Force -ErrorAction SilentlyContinue
+        $id = [string](Get-PropOrDefault $a 'tache' '')
+        if ($id -notmatch '^[0-9a-f]{12}$') { continue }
+        $corps = @{ id = $Config.id; secret = $Config.secret; tache = $id
+                    langue = $(if ($script:LangueSession) { $script:LangueSession } else { [string](Get-UICulture).Name }) }
+        $ok = $false; $texte = ''
+        try {
+            $r = Invoke-Ha -Chemin '/api/pc_parental/demande' -Corps $corps -Config $Config
+            $ok = [bool](Get-PropOrDefault $r 'ok' $false); $texte = [string](Get-PropOrDefault $r 'retour' '')
+        } catch {
+            try { if ($_.ErrorDetails -and $_.ErrorDetails.Message) { $texte = [string](Get-PropOrDefault ([string]$_.ErrorDetails.Message | ConvertFrom-Json) 'retour' '') } } catch { }
+            if (-not $texte) { $texte = T 'verrou_ecran.questions_injoignable' }
+        }
+        $script:TacheRetour = @{ t = $id; ok = $ok; texte = $texte; quand = (Get-Date) }
+        $script:VerrouRelever = $true
+        Write-Journal "Tâche déclarée faite : $texte"
+    }
+}
+
 function Send-Accuses {
     <# Les accusés déposés par la fenêtre partent à Home Assistant ; un message fini quitte la file. #>
     param($Config)
@@ -10870,6 +11085,7 @@ function Start-Agent {
                     try { Send-Codes -Config $config } catch { }
                     try { Send-Demandes -Config $config } catch { }
                     try { Send-Questions -Config $config } catch { }
+                    try { Send-Taches -Config $config } catch { }
                     # 1.100.3 : un message (ou un déverrouillage annoncé par un message) n'attend pas la fin du tour.
                     if (Test-AttenteMessages) { $script:VerrouRelever = $true }
                     Start-AttenteMessages -Config $config

@@ -2089,6 +2089,50 @@
         }
       }
     },
+    "tache_ajouter": {
+      "name": "Taken – taak toevoegen",
+      "description": "Voegt een taak toe aan de gedeelde lijst, of voor één persoon (alleen beheerders en automatiseringen). Een open taak wordt niet dubbel toegevoegd.",
+      "fields": {
+        "tache": {
+          "name": "Taak",
+          "description": "Wat er moet gebeuren."
+        },
+        "personne": {
+          "name": "Persoon",
+          "description": "Wie de taak krijgt. Leeg: iedereen."
+        },
+        "valider": {
+          "name": "Goedkeuring nodig",
+          "description": "Een Beslisser moet bevestigen dat de taak klaar is."
+        },
+        "bloquer": {
+          "name": "Blokkeert de apparaten",
+          "description": "De apparaten van deze persoon blijven dicht tot de taak klaar is. Zonder persoon geen effect."
+        }
+      }
+    },
+    "tache_valider": {
+      "name": "Taken – taak goedkeuren",
+      "description": "Antwoordt in plaats van een Beslisser, of vinkt een open taak af (alleen beheerders en automatiseringen). De gebeurtenis pc_parental_tache meldt taken die zijn toegevoegd, goed te keuren, klaar of geweigerd.",
+      "fields": {
+        "tache": {
+          "name": "Taak",
+          "description": "Woorden uit de taak (\"vuilnis\"), of de id uit de gebeurtenis."
+        },
+        "personne": {
+          "name": "Persoon",
+          "description": "Alleen taken van deze persoon. Leeg: alle."
+        },
+        "accepter": {
+          "name": "Accepteren",
+          "description": "Ja: de taak wordt afgevinkt. Nee: het verzoek wordt geweigerd."
+        },
+        "en_attente_seulement": {
+          "name": "Alleen als klaar gemeld",
+          "description": "Laat een taak ongemoeid die nog niemand klaar heeft gemeld."
+        }
+      }
+    },
     "veille_regler": {
       "name": "Schermbeveiliging — apparaatopties",
       "description": "Opties van de schermbeveiliging van één apparaat (alleen beheerders en automatiseringen). Het apparaat past de meest recente instelling toe, uit Home Assistant of van de tv zelf.",

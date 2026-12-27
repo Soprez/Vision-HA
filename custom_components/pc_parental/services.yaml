@@ -1134,6 +1134,42 @@ taches_regler:
       selector:
         entity:
           domain: todo
+tache_ajouter:
+  fields:
+    tache:
+      required: true
+      selector:
+        text:
+    personne:
+      selector:
+        entity:
+          domain: person
+    valider:
+      default: true
+      selector:
+        boolean:
+    bloquer:
+      default: false
+      selector:
+        boolean:
+tache_valider:
+  fields:
+    tache:
+      required: true
+      selector:
+        text:
+    personne:
+      selector:
+        entity:
+          domain: person
+    accepter:
+      default: true
+      selector:
+        boolean:
+    en_attente_seulement:
+      default: false
+      selector:
+        boolean:
 veille_regler:
   fields:
     pc:

@@ -325,7 +325,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         )
     )
     await coordinator.async_config_entry_first_refresh()
-    # 2.5.12.90 : les relevés des appareils repoussent sans fin le tour prévu par Home Assistant ; celui-ci est garanti.
+    # 2.5.12.92 : les relevés des appareils repoussent sans fin le tour prévu par Home Assistant ; celui-ci est garanti.
     entry.async_on_unload(async_track_time_interval(hass, coordinator.async_tour_garanti, UPDATE_INTERVAL))
 
     # Lot 2 (« À décider ») : réponses depuis les notifications de l'appli Compagnon.
@@ -346,6 +346,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     from . import sources as _sources
 
     entry.async_on_unload(_sources.ecouter(hass, coordinator))
+
+    # 2.5.12.91 : une tâche ajoutée ou cochée ailleurs (voix, Google, script) est vue tout de suite (taches_gestion.py).
+    from . import taches_gestion as _taches_g
+
+    entry.async_on_unload(_taches_g.ecouter(hass, coordinator))
 
     async def _sources_releve(_maintenant=None) -> None:
         await _sources.rafraichir(hass, coordinator.store)
@@ -1239,6 +1244,44 @@ def _async_register_services(hass: HomeAssistant) -> None:
 
     service_admin(hass, "taches_regler", _taches_regler, schema=vol.Schema({
         vol.Optional("liste"): vol.Any(None, "", cv.entity_id),
+    }), supports_response=SupportsResponse.OPTIONAL)
+
+    async def _tache_ajouter(call: ServiceCall) -> dict:
+        """2.5.12.91 : une automatisation donne une tâche (taches_gestion.py)."""
+        from . import taches_gestion as _tg
+
+        personne = _personne(call.data["personne"]) if call.data.get("personne") else ""
+        try:
+            texte, neuve = await _tg.ajouter(hass, _coordinator(), call.data["tache"], personne, call.data["valider"],
+                                             call.data["bloquer"], "Home Assistant")
+        except textes.Erreur as err:
+            raise HomeAssistantError(err.texte(textes.ha(hass))) from err
+        return {"tache": texte, "ajoutee": neuve}
+
+    service_admin(hass, "tache_ajouter", _tache_ajouter, schema=vol.Schema({
+        vol.Required("tache"): cv.string,
+        vol.Optional("personne"): vol.Any(None, "", cv.string),
+        vol.Optional("valider", default=True): cv.boolean,
+        vol.Optional("bloquer", default=False): cv.boolean,
+    }), supports_response=SupportsResponse.OPTIONAL)
+
+    async def _tache_valider(call: ServiceCall) -> dict:
+        """2.5.12.91 : une automatisation répond à la place d'un Décideur, ou coche une tâche (taches_gestion.py)."""
+        from . import taches_gestion as _tg
+
+        personne = _personne(call.data["personne"]) if call.data.get("personne") else ""
+        try:
+            faites = await _tg.valider(hass, _coordinator(), call.data["tache"], personne, call.data["accepter"],
+                                       call.data["en_attente_seulement"], "Home Assistant")
+        except textes.Erreur as err:
+            raise HomeAssistantError(err.texte(textes.ha(hass))) from err
+        return {"taches": faites}
+
+    service_admin(hass, "tache_valider", _tache_valider, schema=vol.Schema({
+        vol.Required("tache"): cv.string,
+        vol.Optional("personne"): vol.Any(None, "", cv.string),
+        vol.Optional("accepter", default=True): cv.boolean,
+        vol.Optional("en_attente_seulement", default=False): cv.boolean,
     }), supports_response=SupportsResponse.OPTIONAL)
 
     async def _questions_regler(call: ServiceCall) -> dict:

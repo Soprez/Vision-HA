@@ -323,6 +323,7 @@ def _fiche(hass: HomeAssistant, coord: PcParentalCoordinator, pc: dict[str, Any]
         "vu": int(vu),
         "verrouille": bool(etat["locked"]),
         "source": str(etat.get("source") or ""),
+        "tache": str(etat.get("tache") or "") if etat["locked"] else "",
         "planning_ferme": etat.get("planning") == MODE_LOCKED,
         "derogation": {
             "mode": override.get("mode"),
@@ -598,7 +599,7 @@ def etat_maison(hass: HomeAssistant, coord: PcParentalCoordinator, moi_id: str |
     appareils.sort(key=lambda a: (a["parent"], not a["en_ligne"], (a["prenom"] or a["nom"]).lower()))
     # 1.97.8 : une seule source pour toutes les demandes (accès, temps, déverrouillage).
     attente = demandes_attente(hass, coord, langue)
-    from . import a_decider
+    from . import a_decider, taches_gestion
     return {
         "ok": True,
         "lieu": lieu.nom(coord.store),
@@ -612,6 +613,8 @@ def etat_maison(hass: HomeAssistant, coord: PcParentalCoordinator, moi_id: str |
         "pause_generale": pause_generale.public(coord.store),
         "appareils": appareils,
         "demandes": attente,
+        # 2.5.12.91 : l'écran « Tâches » (raccourcis, personnes, tâches à faire).
+        "taches": taches_gestion.etat(hass, coord.store, langue),
         # Lot 2 (« À décider ») : ce qui se traite par lots (appareils à valider, à classer, logiciels).
         "a_decider_lots": a_decider.lots(hass, coord, langue),
         "categories": categories,
@@ -667,7 +670,7 @@ async def agir(
     if action == "acces" and corps.get("demande"):
         # Lot 2 : tranchée ici, la demande quitte aussi les téléphones des Décideurs (appli Compagnon).
         from . import a_decider
-        for _g in ("acces", "temps", "deverrouillage"):
+        for _g in ("acces", "temps", "deverrouillage", "tache"):
             hass.async_create_task(a_decider.effacer(hass, coord, _g, str(corps["demande"])))
     try:
         minutes = max(0, min(720, int(corps.get("minutes") or 0)))
@@ -714,6 +717,18 @@ async def agir(
             dit("parent.dev_partiel", qui=qui, _n=max(1, int(r.get("requis", 2)) - int(r.get("voix", 1))))
         else:
             dit("parent.dev_accorde", qui=qui, quoi=quoi_d, nom=nom_d, minutes=int(d_dev["minutes"]))
+    elif action == "acces" and str(corps.get("demande") or "") in coord.store.taches_attente:
+        # 2.5.12.91 : une tâche déclarée faite, validée ou non ; la réponse à l'appareil part de taches_gestion.
+        from . import taches_gestion
+
+        oui_ta = str(corps.get("decision") or "non") != "non"
+        try:
+            f_ta = await taches_gestion.repondre(hass, coord, str(corps["demande"]), oui_ta, qui)
+        except textes.Erreur as err:
+            raise _Refus(409, "tache", err.texte(langue)) from None
+        if f_ta is None:
+            return textes.t("parent.deja_traitee", langue)
+        dit("taches.validee" if oui_ta else "taches.refusee", qui=qui, tache=f_ta["texte"])
     elif action == "acces" and (t_dem := temps_en_attente(cible)) and t_dem["id"] == str(corps.get("demande") or ""):
         # 1.97.2 : réponse à une demande de temps depuis la liste des demandes (carte Maison, appli).
         cible.pop("demande", None)
@@ -1178,7 +1193,7 @@ async def agir(
 
 
 # Les gestes qui visent toute la maison, pas un appareil : pas de « pc » à fournir.
-GESTES_MAISON = frozenset({"pause_generale", "fin_pause_generale", "reprise_autorisations"})
+GESTES_MAISON = frozenset({"pause_generale", "fin_pause_generale", "reprise_autorisations", "tache"})
 
 
 def demandes_attente(hass: HomeAssistant, coord: PcParentalCoordinator, langue: str | None = None) -> list[dict[str, Any]]:
@@ -1213,6 +1228,9 @@ def demandes_attente(hass: HomeAssistant, coord: PcParentalCoordinator, langue: 
                 })
         except Exception:  # noqa: BLE001 - une liste de déverrouillages illisible ne cache pas les autres demandes
             _LOGGER.exception("Demandes de déverrouillage")
+    from . import taches_gestion
+
+    sortie.extend(taches_gestion.en_attente(hass, coord.store, langue))
     sortie.sort(key=lambda d: d.get("ts") or 0, reverse=True)
     return sortie
 
@@ -1257,6 +1275,14 @@ async def agir_maison(hass: HomeAssistant, coord: PcParentalCoordinator, corps: 
     if (coupe := modules.geste_coupe(coord.store, action, corps)) is not None:
         raise _Refus(403, "module", textes.t("commun.module_coupe", langue, module=modules.nom(coupe, langue)))
     minutes = 0
+    if action == "tache":
+        # 2.5.12.91 : l'écran « Tâches » des Décideurs (taches_gestion.py).
+        from . import taches_gestion
+
+        try:
+            return await taches_gestion.geste(hass, coord, corps, qui, langue)
+        except textes.Erreur as err:
+            raise _Refus(409, "tache", err.texte(langue)) from None
     if action == "reprise_autorisations":
         # 2.5.0 : la reprise des autorisations depuis le tableau (simuler, appliquer après relecture, annuler).
         from . import reprise_autorisations as _reprise_a
