@@ -31,5 +31,6 @@
     </plurals>
     <string name="taches_verrou_faite">Fatto</string>
     <string name="taches_verrou_attente">In attesa di convalida</string>
+    <string name="taches_verrou_ouvre">Il dispositivo si apre appena l\'attività è fatta.</string>
     <string name="demandes_desc_tache">Attività dichiarata fatta</string>
 </resources>

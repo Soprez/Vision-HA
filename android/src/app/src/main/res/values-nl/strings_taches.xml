@@ -30,5 +30,6 @@
     </plurals>
     <string name="taches_verrou_faite">Taak klaar</string>
     <string name="taches_verrou_attente">Wacht op goedkeuring</string>
+    <string name="taches_verrou_ouvre">Het apparaat gaat open zodra de taak klaar is.</string>
     <string name="demandes_desc_tache">Taak klaar gemeld</string>
 </resources>

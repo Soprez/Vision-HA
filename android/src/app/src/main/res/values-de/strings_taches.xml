@@ -30,5 +30,6 @@
     </plurals>
     <string name="taches_verrou_faite">Erledigt</string>
     <string name="taches_verrou_attente">Wartet auf Bestätigung</string>
+    <string name="taches_verrou_ouvre">Das Gerät öffnet sich, sobald die Aufgabe erledigt ist.</string>
     <string name="demandes_desc_tache">Aufgabe als erledigt gemeldet</string>
 </resources>

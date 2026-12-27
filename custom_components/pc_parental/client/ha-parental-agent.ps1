@@ -3046,7 +3046,7 @@ $xamlPrincipale = @"
               <TextBlock Text="Vision" Margin="14,0,0,0" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" VerticalAlignment="Center"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-              <Border x:Name="PastilleSon" Style="{StaticResource Pastille}" Background="{DynamicResource VerreFond}"><TextBlock x:Name="TexteSon" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource Texte}"/></Border>
+              <Border x:Name="PastilleSon" Style="{StaticResource Pastille}" CornerRadius="14" Height="40" Padding="18,0" Background="{DynamicResource VerreFond}"><TextBlock x:Name="TexteSon" VerticalAlignment="Center" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource Texte}"/></Border>
               <Button x:Name="BoutonChrome" Style="{StaticResource Bouton2}" Height="40" FontSize="17" Margin="12,0,0,0" Padding="0" Visibility="Collapsed"><TextBlock x:Name="TexteChrome" Margin="20,0"/></Button>
               <Button x:Name="BoutonTheme" Style="{StaticResource Bouton2}" Height="40" FontSize="17" Margin="12,0,0,0" Padding="0"><TextBlock x:Name="TexteTheme" Margin="20,0"/></Button>
               <TextBlock x:Name="Heure" Margin="22,0,0,0" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" VerticalAlignment="Center" TextWrapping="NoWrap"/>
@@ -3480,6 +3480,12 @@ function Rafraichir {
     $detail = @(@(Prop $script:Etat 'taches_detail' @()) | Where-Object { $_ })
     $bloque = @($detail | Where-Object { [bool](Prop $_ 'bloque' $false) }).Count -gt 0
     $f.FindName('CarteTaches').Visibility = $(if ($taches.Count -gt 0 -and ($bloque -or $script:ChoixW.caches -notcontains 'taches')) { 'Visible' } else { 'Collapsed' })
+    # L'autre écran n'a pas les boutons : sa liste dit aussi ce qui attend une validation.
+    if ($detail.Count -gt 0) {
+        $f.FindName('TachesListe').Text = (($detail | ForEach-Object {
+            [char]0x2022 + '  ' + [string]$_.texte + $(if ([bool](Prop $_ 'attente' $false)) { ' (' + (Txt 'verrou_ecran.tache_attente') + ')' } else { '' })
+        }) -join "`n")
+    }
     TachesMontrer $detail
     $f.FindName('TachesNombre').Text = [string]$taches.Count
     if ($null -ne $script:WHeure) { $script:WHeure.Text = $heure; $script:WDate.Text = (Get-Date).ToString('dddd d MMMM') }
@@ -4978,6 +4984,7 @@ function CreerFenetre() {
                 <Setter TargetName="trait" Property="Visibility" Value="Visible"/>
               </Trigger>
               <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="boite" Property="BorderBrush" Value="{StaticResource Or}"/></Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/></Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
         </Setter.Value>
@@ -5251,8 +5258,14 @@ function PageMaison() {
     $demandes = @(Prop $maison 'demandes' @())
     # Module Demandes coupé : la section disparaît (Home Assistant garde ce qui attendait).
     if ($demandes.Count -gt 0 -and (ModuleActif 'demandes')) {
-        $Contenu.Children.Add((Section (T 'maison.demandes'))) | Out-Null
-        foreach ($d in $demandes) {
+        # Les demandes d'accès, puis les tâches à valider, chacune sous son titre.
+        $acces = @($demandes | Where-Object { [string](Prop $_ 'genre') -ne 'tache' })
+        $aValider = @($demandes | Where-Object { [string](Prop $_ 'genre') -eq 'tache' })
+        $rang = 0
+        foreach ($d in @($acces + $aValider)) {
+            if ($rang -eq 0 -and $acces.Count -gt 0) { $Contenu.Children.Add((Section (T 'maison.demandes'))) | Out-Null }
+            if ($rang -eq $acces.Count) { $Contenu.Children.Add((Section (T 'taches.a_valider'))) | Out-Null }
+            $rang++
             $c = Carte 'Haute'; $sp = $c.Child
             # 1.117.0 : une tâche déclarée faite se valide ou se refuse, rien d'autre.
             $tache = ([string](Prop $d 'genre') -eq 'tache')
@@ -5302,7 +5315,8 @@ function PageMaison() {
         $c.Add_MouseLeftButtonUp({ $script:Vue = @{ type = 'taches' }; Rafraichir })
         $gauche = New-Object System.Windows.Controls.StackPanel
         $gauche.Children.Add((Txt (T 'taches.titre') 17 'Texte' $true)) | Out-Null
-        $nb = @(Prop $tm 'liste' @()).Count
+        # Une tâche déclarée faite attend une validation : elle n'est plus « à faire ».
+        $nb = @(@(Prop $tm 'liste' @()) | Where-Object { $_ -and -not [bool](Prop $_ 'attente' $false) }).Count
         $gauche.Children.Add((Txt $(if ($nb) { (Tn 'taches.a_faire' $nb) } else { (T 'taches.aucune') }) 12 'Texte2')) | Out-Null
         $c.Child.Children.Add((Deux $gauche (Txt ([string][char]0x203A) 20 'Texte3'))) | Out-Null
         $Contenu.Children.Add($c) | Out-Null
@@ -5885,11 +5899,11 @@ function VueTache() {
     }
     $sp.Children.Add($w) | Out-Null
     $sp.Children.Add((Coche (T 'taches.case_valider') ([bool]$v.valider) { param($s, $e) $script:Vue.valider = [bool]$s.IsChecked })) | Out-Null
-    $sp.Children.Add((Txt (T 'taches.aide_valider') 11 'Texte3' $false '28,0,0,6')) | Out-Null
+    $sp.Children.Add((Txt (T 'taches.aide_valider') 12 'Texte2' $false '28,0,0,6')) | Out-Null
     $cb = Coche (T 'taches.case_bloquer') ([bool]$v.bloquer) { param($s, $e) $script:Vue.bloquer = [bool]$s.IsChecked }
     $cb.IsEnabled = [bool]$v.personne
     $sp.Children.Add($cb) | Out-Null
-    $sp.Children.Add((Txt $(if ($v.personne) { (T 'taches.aide_bloquer') } else { (T 'taches.aide_bloquer_personne') }) 11 'Texte3' $false '28,0,0,6')) | Out-Null
+    $sp.Children.Add((Txt $(if ($v.personne) { (T 'taches.aide_bloquer') } else { (T 'taches.aide_bloquer_personne') }) 12 'Texte2' $false '28,0,0,6')) | Out-Null
     $r = Rangee; $r.Margin = [System.Windows.Thickness]::new(0, 12, 0, 0)
     $r.Children.Add((Bouton (T 'taches.enregistrer') 'Primaire' {
         $x = $script:Vue

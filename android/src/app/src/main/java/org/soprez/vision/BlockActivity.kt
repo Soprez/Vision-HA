@@ -387,6 +387,7 @@ class BlockActivity : Activity(), ZoneSure.Geree {
                 .takeIf { it > System.currentTimeMillis() && !(pkg.isEmpty() && Etat.verrouTache) }?.let { TextesBlocage.heure(it) } ?: "",
             raisonPassee = if (raison.startsWith(RAISON_REGLAGE)) "" else raison,
             motifVerrou = Etat.motifVerrou,
+            tache = Etat.verrouTache,
         )
         titre.text = Ui.coupable(t.titre)
         etiquetteFerme.text = t.etiquette()

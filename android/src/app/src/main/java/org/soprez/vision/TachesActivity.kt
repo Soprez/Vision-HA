@@ -173,6 +173,7 @@ class TachesActivity : Activity() {
         // Une tâche de toute la maison ne bloque jamais : la case attend une personne.
         fun suivre() {
             bloquer.isEnabled = personne.isNotEmpty()
+            bloquer.alpha = if (bloquer.isEnabled) 1f else 0.45f
             if (personne.isEmpty()) bloquer.isChecked = false
             aideBloquer.text = getString(if (personne.isEmpty()) R.string.taches_aide_bloquer_personne else R.string.taches_aide_bloquer)
         }

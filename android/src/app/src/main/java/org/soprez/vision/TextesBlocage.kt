@@ -95,9 +95,11 @@ object TextesBlocage {
      * 2.5.12.33 : plage, Décideur, règle, bruit) ; elle passe avant le message du relevé, qui ne dit que l'heure.
      */
     fun de(verrouille: Boolean, message: String, reglageProtege: Boolean, appli: String,
-           motif: String, codeMotif: String, reouverture: String, raisonPassee: String = "", motifVerrou: String = ""): Textes {
+           motif: String, codeMotif: String, reouverture: String, raisonPassee: String = "", motifVerrou: String = "", tache: Boolean = false): Textes {
         val aUneHeure = reouverture.isNotEmpty()
-        val jusquaAppareil = if (aUneHeure) reouverture else Tr.s(R.string.blocage_pas_de_reouverture, Vocabulaire.decideur())
+        // Fermé par une tâche : c'est elle qui ouvre l'appareil, il n'y a pas d'heure à annoncer.
+        val jusquaAppareil = if (aUneHeure) reouverture else if (tache) Tr.s(R.string.taches_verrou_ouvre)
+            else Tr.s(R.string.blocage_pas_de_reouverture, Vocabulaire.decideur())
         val passee = raisonPassee.trim().takeIf { it.isNotEmpty() && !generique(it.lowercase()) }
         if (reglageProtege) return Textes(
             Tr.s(R.string.blocage_reglage_titre),

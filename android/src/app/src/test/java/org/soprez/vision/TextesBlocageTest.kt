@@ -82,6 +82,12 @@ class TextesBlocageTest {
         assertTrue(t.quand.startsWith("Pas d'heure de réouverture prévue"))
     }
 
+    @Test fun appareil_ferme_par_une_tache() {
+        val t = TextesBlocage.de(true, "", false, "", "", "", "", motifVerrou = "Tâche à faire : Ranger", tache = true)
+        assertEquals("L'appareil s'ouvre dès que la tâche est faite.", t.quand)
+        assertEquals("Fermé par : Tâche à faire : Ranger", t.resume())
+    }
+
     @Test fun appli_avec_motif_du_serveur_ou_code() {
         val a = de(appli = "YouTube", motif = "Hors des plages de l'agenda", code = "plage")
         assertEquals("YouTube n'est pas disponible", a.titre)

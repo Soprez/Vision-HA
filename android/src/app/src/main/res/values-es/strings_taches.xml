@@ -31,5 +31,6 @@
     </plurals>
     <string name="taches_verrou_faite">Tarea hecha</string>
     <string name="taches_verrou_attente">Esperando validación</string>
+    <string name="taches_verrou_ouvre">El dispositivo se abre en cuanto la tarea esté hecha.</string>
     <string name="demandes_desc_tache">Tarea declarada hecha</string>
 </resources>
