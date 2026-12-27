@@ -32,7 +32,8 @@ class RepartitionReglagesTest {
         val r = s.substring(s.indexOf("private fun espaceReglages("))
         // Le café d'abord, avant tout groupe.
         assertTrue(r.indexOf("carteSoutien()") in 0 until r.indexOf("lot5_pour_tous"))
-        val a = s.substring(s.indexOf("private fun reglagesAppareil()"))
+        // 1.116.0 : six rubriques sur le téléphone et la tablette ; chaque réglage est dans l'une d'elles.
+        val a = s.substring(s.indexOf("private fun rubriqueApparence()"))
         for (f in listOf("CouleursActivity", "menuDisposition", "choisirSonMessages", "basculerOeilAccueil", "oeilaccueil_note",
             "reglagestv_faire_accueil", "reglagestv_encore_accueil", "nomModeAppareil", "\"s_veille\""))
             assertTrue(f, a.contains(f))

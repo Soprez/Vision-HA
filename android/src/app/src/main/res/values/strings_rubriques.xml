@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 1.116.0 : les rubriques des réglages (Rubriques) et le filtrage DNS par VPN (FiltrageVpn). -->
+<resources>
+    <string name="filtragevpn_titre">DNS filtering (VPN)</string>
+    <string name="filtragevpn_actif">On</string>
+    <string name="filtragevpn_coupe">Off</string>
+    <string name="filtragevpn_coupe_jusqua">Off until %1$s</string>
+    <string name="filtragevpn_choix_heure">Off for 1 hour</string>
+    <string name="filtragevpn_choix_coupe">Off until further notice</string>
+    <string name="filtragevpn_raison">Change DNS filtering</string>
+    <string name="filtragevpn_note">Some apps refuse to open while a VPN is active. When off, Vision no longer filters any website here, even dangerous ones. This choice follows your rules: all your Android devices, or only this one.</string>
+    <string name="rubrique_retour">‹ Settings</string>
+    <string name="rubrique_apparence">Appearance and home screen</string>
+    <string name="rubrique_apparence_detail">Colors, layout, apps</string>
+    <string name="rubrique_verrou">Lock screen and blocking</string>
+    <string name="rubrique_verrou_detail">Look, details, widgets</string>
+    <string name="rubrique_notifications">Notifications</string>
+    <string name="rubrique_notifications_detail">Sound, closing notice, status</string>
+    <string name="rubrique_internet">Internet and filtering</string>
+    <string name="rubrique_internet_detail">Local network, DNS filtering</string>
+    <string name="rubrique_securite">Security 🔒</string>
+    <string name="rubrique_securite_detail">Suspend, code, unlocking</string>
+    <string name="rubrique_appareil">This device</string>
+    <string name="rubrique_appareil_detail">Mode, permissions, images, version</string>
+</resources>

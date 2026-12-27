@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 1.116.0 : les rubriques des réglages (Rubriques) et le filtrage DNS par VPN (FiltrageVpn). -->
+<resources>
+    <string name="filtragevpn_titre">DNS-Filterung (VPN)</string>
+    <string name="filtragevpn_actif">Ein</string>
+    <string name="filtragevpn_coupe">Aus</string>
+    <string name="filtragevpn_coupe_jusqua">Aus bis %1$s</string>
+    <string name="filtragevpn_choix_heure">1 Stunde aus</string>
+    <string name="filtragevpn_choix_coupe">Bis auf Weiteres aus</string>
+    <string name="filtragevpn_raison">DNS-Filterung ändern</string>
+    <string name="filtragevpn_note">Manche Apps öffnen sich nicht, solange ein VPN aktiv ist. Ausgeschaltet filtert Vision hier keine Website mehr, auch keine gefährliche. Diese Wahl folgt deinen Regeln: alle deine Android-Geräte oder nur dieses.</string>
+    <string name="rubrique_retour">‹ Einstellungen</string>
+    <string name="rubrique_apparence">Aussehen und Startbildschirm</string>
+    <string name="rubrique_apparence_detail">Farben, Anordnung, Apps</string>
+    <string name="rubrique_verrou">Sperrbildschirm und Sperrung</string>
+    <string name="rubrique_verrou_detail">Aussehen, Details, Widgets</string>
+    <string name="rubrique_notifications">Benachrichtigungen</string>
+    <string name="rubrique_notifications_detail">Ton, Vorwarnung, Status</string>
+    <string name="rubrique_internet">Internet und Filterung</string>
+    <string name="rubrique_internet_detail">Lokales Netzwerk, DNS-Filterung</string>
+    <string name="rubrique_securite">Sicherheit 🔒</string>
+    <string name="rubrique_securite_detail">Aussetzen, Code, Entsperren</string>
+    <string name="rubrique_appareil">Dieses Gerät</string>
+    <string name="rubrique_appareil_detail">Modus, Berechtigungen, Bilder, Version</string>
+</resources>

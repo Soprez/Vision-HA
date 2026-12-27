@@ -647,6 +647,16 @@ class AntiDebordementTest : InstrumentationTestCase() {
                 appeler(a, "dessiner")
             })
         }
+        // 1.116.0 : chaque rubrique des réglages (téléphone, tablette), avec la ligne « Filtrage DNS (VPN) ».
+        val filtrageAvant = Etat.filtrageVpn
+        Etat.filtrageVpn = FiltrageVpn.Bloc(coupe = true, jusquaMs = System.currentTimeMillis() + 3600_000L)
+        for (r in Rubriques.TOUTES) {
+            ecran("rubrique-$r", Intent(ctx, SetupActivity::class.java).putExtra(SetupActivity.EXTRA_ESPACE, Espaces.REGLAGES), defiler = true, preparer = { a ->
+                champ(a, "espace", Espaces.REGLAGES); champ(a, "rubrique", r); champ(a, "autorisationsDepliees", true); champ(a, "gestionDepliee", true)
+                appeler(a, "dessiner")
+            })
+        }
+        Etat.filtrageVpn = filtrageAvant
         Etat.parent = false
         ecran("espace-${Espaces.MOI}", Intent(ctx, SetupActivity::class.java).putExtra(SetupActivity.EXTRA_ESPACE, Espaces.MOI), defiler = true, preparer = { a ->
             champ(a, "espace", Espaces.MOI); champ(a, "tempsDeplie", true); appeler(a, "dessiner")

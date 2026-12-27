@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 1.116.0 : les rubriques des réglages (Rubriques) et le filtrage DNS par VPN (FiltrageVpn). -->
+<resources>
+    <string name="filtragevpn_titre">Filtrage DNS (VPN)</string>
+    <string name="filtragevpn_actif">Activé</string>
+    <string name="filtragevpn_coupe">Coupé</string>
+    <string name="filtragevpn_coupe_jusqua">Coupé jusqu\'à %1$s</string>
+    <string name="filtragevpn_choix_heure">Coupé pendant 1 h</string>
+    <string name="filtragevpn_choix_coupe">Coupé jusqu\'à nouvel ordre</string>
+    <string name="filtragevpn_raison">Changer le filtrage DNS</string>
+    <string name="filtragevpn_note">Certaines applis refusent de s\'ouvrir quand un VPN est actif. Coupé, Vision ne filtre plus aucun site ici, même dangereux. Ce choix suit tes règles : tous tes appareils Android, ou celui-ci seulement.</string>
+    <string name="rubrique_retour">‹ Réglages</string>
+    <string name="rubrique_apparence">Apparence et accueil</string>
+    <string name="rubrique_apparence_detail">Couleurs, disposition, applications</string>
+    <string name="rubrique_verrou">Écran verrouillé et blocage</string>
+    <string name="rubrique_verrou_detail">Habillage, détail, widgets</string>
+    <string name="rubrique_notifications">Notifications</string>
+    <string name="rubrique_notifications_detail">Son, préavis de fermeture, statut</string>
+    <string name="rubrique_internet">Internet et filtrage</string>
+    <string name="rubrique_internet_detail">Réseau local, filtrage DNS</string>
+    <string name="rubrique_securite">Sécurité 🔒</string>
+    <string name="rubrique_securite_detail">Suspendre, code, déverrouillage</string>
+    <string name="rubrique_appareil">Cet appareil</string>
+    <string name="rubrique_appareil_detail">Mode, autorisations, images, version</string>
+</resources>

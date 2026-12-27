@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 1.116.0 : les rubriques des réglages (Rubriques) et le filtrage DNS par VPN (FiltrageVpn). -->
+<resources>
+    <string name="filtragevpn_titre">DNS-filtering (VPN)</string>
+    <string name="filtragevpn_actif">Aan</string>
+    <string name="filtragevpn_coupe">Uit</string>
+    <string name="filtragevpn_coupe_jusqua">Uit tot %1$s</string>
+    <string name="filtragevpn_choix_heure">1 uur uit</string>
+    <string name="filtragevpn_choix_coupe">Uit tot nader order</string>
+    <string name="filtragevpn_raison">DNS-filtering wijzigen</string>
+    <string name="filtragevpn_note">Sommige apps openen niet zolang er een VPN actief is. Uitgeschakeld filtert Vision hier geen enkele website meer, ook geen gevaarlijke. Deze keuze volgt je regels: al je Android-apparaten of alleen dit apparaat.</string>
+    <string name="rubrique_retour">‹ Instellingen</string>
+    <string name="rubrique_apparence">Uiterlijk en startscherm</string>
+    <string name="rubrique_apparence_detail">Kleuren, indeling, apps</string>
+    <string name="rubrique_verrou">Vergrendelscherm en blokkering</string>
+    <string name="rubrique_verrou_detail">Uiterlijk, details, widgets</string>
+    <string name="rubrique_notifications">Meldingen</string>
+    <string name="rubrique_notifications_detail">Geluid, sluitwaarschuwing, status</string>
+    <string name="rubrique_internet">Internet en filtering</string>
+    <string name="rubrique_internet_detail">Lokaal netwerk, DNS-filtering</string>
+    <string name="rubrique_securite">Beveiliging 🔒</string>
+    <string name="rubrique_securite_detail">Pauzeren, code, ontgrendelen</string>
+    <string name="rubrique_appareil">Dit apparaat</string>
+    <string name="rubrique_appareil_detail">Modus, rechten, afbeeldingen, versie</string>
+</resources>

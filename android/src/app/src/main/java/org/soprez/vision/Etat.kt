@@ -45,6 +45,8 @@ object Etat {
     @Volatile var safeSearch = false
     /** Cet appareil porte l'étiquette « Parents » : il voit l'espace parents. */
     @Volatile var parent = false
+    /** 1.116.0 : le filtrage DNS de cet appareil, que son Décideur peut couper ; null : pas de réglage ici (FiltrageVpn). */
+    @Volatile var filtrageVpn: FiltrageVpn.Bloc? = null
     @Volatile var derniereReponse: Long = 0
     /** Soutien du projet (badge décoratif), tel que Home Assistant l'a dit ; gardé avec le reste du relevé. */
     @Volatile var soutien: Soutien.Statut = Soutien.INACTIF
@@ -158,6 +160,7 @@ object Etat {
             tachesVerrou = liste(e?.optJSONArray("taches")).map { it.trim() }.filter { it.isNotEmpty() }.take(8)
         }
         questions = QuestionsBonus.lire(r.optJSONObject("questions"))
+        filtrageVpn = FiltrageVpn.lire(r.optJSONObject(FiltrageVpn.ACTION))
         fermeturePrevue = ((r.optJSONObject("fermeture_prevue") ?: r.optJSONObject("preavis"))?.optLong("fin", 0L) ?: 0L) * 1000
         derniereReponse = System.currentTimeMillis()
         sauver?.etat = r.toString()

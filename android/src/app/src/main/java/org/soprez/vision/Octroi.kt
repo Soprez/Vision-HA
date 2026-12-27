@@ -56,6 +56,8 @@ object Octroi {
                 action in LECTURES -> false
                 action in RESTRICTIFS -> false
                 action == "acces" -> decision != "non"
+                // Couper le filtrage DNS accorde ; le remettre, non.
+                action == FiltrageVpn.ACTION -> decision != FiltrageVpn.ACTIF
                 // Ranger un élément ou une catégorie : « bloquer » restreint ; autoriser, neutre (qui peut rouvrir)… accordent.
                 action in setOf("autoriser", "etiquette") -> decision !in BLOCAGES
                 else -> true // ouvrir, annuler, temps, autoriser, etiquette, partage, attribuer, limite, plage,

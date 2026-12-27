@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 1.116.0 : les rubriques des réglages (Rubriques) et le filtrage DNS par VPN (FiltrageVpn). -->
+<resources>
+    <string name="filtragevpn_titre">Filtrado DNS (VPN)</string>
+    <string name="filtragevpn_actif">Activado</string>
+    <string name="filtragevpn_coupe">Desactivado</string>
+    <string name="filtragevpn_coupe_jusqua">Desactivado hasta las %1$s</string>
+    <string name="filtragevpn_choix_heure">Desactivado durante 1 h</string>
+    <string name="filtragevpn_choix_coupe">Desactivado hasta nuevo aviso</string>
+    <string name="filtragevpn_raison">Cambiar el filtrado DNS</string>
+    <string name="filtragevpn_note">Algunas apps no se abren si hay una VPN activa. Desactivado, Vision ya no filtra ningún sitio aquí, ni siquiera los peligrosos. Esta elección sigue tus reglas: todos tus dispositivos Android o solo este.</string>
+    <string name="rubrique_retour">‹ Ajustes</string>
+    <string name="rubrique_apparence">Apariencia e inicio</string>
+    <string name="rubrique_apparence_detail">Colores, disposición, apps</string>
+    <string name="rubrique_verrou">Pantalla bloqueada y bloqueo</string>
+    <string name="rubrique_verrou_detail">Aspecto, detalle, widgets</string>
+    <string name="rubrique_notifications">Notificaciones</string>
+    <string name="rubrique_notifications_detail">Sonido, aviso de cierre, estado</string>
+    <string name="rubrique_internet">Internet y filtrado</string>
+    <string name="rubrique_internet_detail">Red local, filtrado DNS</string>
+    <string name="rubrique_securite">Seguridad 🔒</string>
+    <string name="rubrique_securite_detail">Suspender, código, desbloqueo</string>
+    <string name="rubrique_appareil">Este dispositivo</string>
+    <string name="rubrique_appareil_detail">Modo, permisos, imágenes, versión</string>
+</resources>

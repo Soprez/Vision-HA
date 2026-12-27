@@ -41,6 +41,8 @@ class SetupActivity : Activity(), ZoneSure.Geree {
     private var espace = ""
     /** Lot 5 : « Avancé » déplié dans Réglages (autorisations, version). */
     private var avanceDeplie = false
+    /** 1.116.0 : la rubrique ouverte dans Réglages (téléphone, tablette) ; null : la liste des rubriques. */
+    private var rubrique: String? = null
     private var navEspaces: List<String> = emptyList()
     private var navVisible = false
     /** Pendant que l'écran se rebâtit, un focus tombé sur le rail ne change pas d'espace. */
@@ -141,10 +143,10 @@ class SetupActivity : Activity(), ZoneSure.Geree {
         // Restent ici, sur la télé : la première connexion, le choix de la personne, l'espace de gestion ouvert derrière
         // le code depuis « Décideurs » (sans le menu ni le café), et les écrans ouverts pour un blocage précis.
         if (sansAncienMenu(this, intent, gestion)) { redirigee = true; ReglagesTvActivity.ouvrir(this, "parametres"); finish(); return }
-        if (gestion) { gestionDepliee = true; avanceDeplie = true }
+        if (gestion) { gestionDepliee = true; avanceDeplie = true; rubrique = Rubriques.SECURITE }
         // Lot 5 : l'espace gardé (recréation), sinon celui demandé (EXTRA_ESPACE, ou Réglages pour l'espace gestion).
         espace = Espaces.initial(Etat.parent, intent?.getStringExtra(EXTRA_ESPACE) ?: if (gestion) Espaces.REGLAGES else null, b?.getString(ETAT_ESPACE))
-        if (b != null) avanceDeplie = b.getBoolean(ETAT_AVANCE, avanceDeplie)
+        if (b != null) { avanceDeplie = b.getBoolean(ETAT_AVANCE, avanceDeplie); rubrique = Rubriques.valide(b.getString(ETAT_RUBRIQUE)) }
         if (Build.VERSION.SDK_INT >= 21) {
             window.statusBarColor = Ui.FOND
             window.navigationBarColor = Ui.FOND
@@ -179,7 +181,8 @@ class SetupActivity : Activity(), ZoneSure.Geree {
     override fun onNewIntent(i: Intent?) {
         super.onNewIntent(i)
         // Lot 5 : rouvert (singleTask) sur un espace, ou sur l'espace gestion (section « Décideurs » des réglages télé).
-        if (i?.getBooleanExtra(EXTRA_GESTION, false) == true) { gestionDepliee = true; avanceDeplie = true; espace = Espaces.REGLAGES }
+        if (i?.getBooleanExtra(EXTRA_GESTION, false) == true) { gestionDepliee = true; avanceDeplie = true; rubrique = Rubriques.SECURITE; espace = Espaces.REGLAGES }
+        else if (!i?.getStringExtra(EXTRA_ESPACE).isNullOrEmpty()) rubrique = null
         i?.getStringExtra(EXTRA_ESPACE)?.takeIf { it.isNotEmpty() }?.let { espace = Espaces.valide(Etat.parent, it) }
         traiterIntent(i)
     }
@@ -189,6 +192,7 @@ class SetupActivity : Activity(), ZoneSure.Geree {
         if (redirigee) return
         out.putString(ETAT_ESPACE, espace)
         out.putBoolean(ETAT_AVANCE, avanceDeplie)
+        out.putString(ETAT_RUBRIQUE, rubrique)
     }
 
     /** Toucher de la notification « nouvelle version » : on ouvre l'installation. Ou une page partagée vers Vision. */
@@ -403,9 +407,10 @@ class SetupActivity : Activity(), ZoneSure.Geree {
         val detail = listOf(etatCetAppareil(),
             if (manquantes.isEmpty()) resources.getQuantityString(R.plurals.setup_n_accordees, possibles, possibles)
             else resources.getQuantityString(R.plurals.lot6_n_sur_m_accordees, possibles - manquantes.size, possibles - manquantes.size, possibles)).joinToString(" · ")
-        // Toucher : les autorisations de cet appareil, dans Réglages › Avancé (un seul endroit).
+        // Toucher : les autorisations de cet appareil, dans Réglages › Cet appareil (un seul endroit).
         racine.addView(ligneReglage(cfg.nom.ifEmpty { Identite.appareil() }, detail) {
             avanceDeplie = true; autorisationsDepliees = true; choisirEspace(Espaces.REGLAGES)
+            if (!tele) ouvrirRubrique(Rubriques.APPAREIL)
         }.apply { tag = "cet_appareil" })
         racine.addView(Ui.section(this, getString(R.string.setup_tous_appareils)))
         val r = resumeGestion
@@ -430,12 +435,21 @@ class SetupActivity : Activity(), ZoneSure.Geree {
     }
 
     /**
-     * Réglages : « Pour tous » (apparence, veille, son, accueil…), « Réservé aux {décideurs} 🔒 » (l'espace gestion,
-     * derrière le code), puis « Avancé », replié (autorisations, version). Mêmes groupes et même ordre partout.
+     * Réglages. Téléphone et tablette : les six rubriques ([Rubriques]), puis la page de celle qu'on ouvre. Télé (espace
+     * de gestion) : « Pour tous », « Réservé aux {décideurs} 🔒 », puis « Avancé », replié.
      */
     private fun espaceReglages(toutes: List<Protection>, manquantes: List<Protection>, impossibles: List<Protection>) {
+        val ouverte = if (tele) null else Rubriques.valide(rubrique)
+        if (ouverte != null) { pageRubrique(ouverte, toutes, manquantes, impossibles); return }
         // 15-10 (retour d'essai) : « Offre-nous un café » saute aux yeux dès l'entrée dans les réglages, tout en haut, sans défiler.
         carteSoutien()
+        if (!tele) {
+            racine.addView(Ui.marge(this, Ui.section(this, getString(R.string.espace_reglages)), haut = 10f))
+            Rubriques.TOUTES.forEach { r ->
+                racine.addView(ligneReglage(getString(Rubriques.titre(r)), getString(Rubriques.detail(r))) { ouvrirRubrique(r) }.apply { tag = "rubrique_$r" })
+            }
+            return
+        }
         racine.addView(Ui.marge(this, Ui.section(this, getString(R.string.lot5_pour_tous)), haut = 10f))
         reglagesPourTous()
         racine.addView(Ui.marge(this, Ui.section(this, getString(R.string.lot5_reserve, Vocabulaire.decideurs(this))), haut = 10f))
@@ -446,6 +460,29 @@ class SetupActivity : Activity(), ZoneSure.Geree {
         if (avanceDeplie) {
             ligneAutorisations(toutes, manquantes, impossibles)
             ligneVersion()
+        }
+    }
+
+    /** Ouvre une rubrique, ou revient à la liste (null) : la page repart du haut. */
+    private fun ouvrirRubrique(r: String?) {
+        rubrique = if (tele) null else r
+        gestionOuverte = false
+        // La page Sécurité s'ouvre dépliée : une seule porte, le code ou l'empreinte.
+        if (r == Rubriques.SECURITE) gestionDepliee = true
+        defile.scrollTo(0, 0)
+        dessiner()
+    }
+
+    private fun pageRubrique(r: String, toutes: List<Protection>, manquantes: List<Protection>, impossibles: List<Protection>) {
+        racine.addView(Ui.boutonSecondaire(this, getString(R.string.rubrique_retour)) { ouvrirRubrique(null) }.apply { tag = "rubrique_retour" })
+        racine.addView(Ui.marge(this, Ui.section(this, getString(Rubriques.titre(r))), haut = 10f))
+        when (r) {
+            Rubriques.APPARENCE -> rubriqueApparence()
+            Rubriques.VERROU -> rubriqueVerrou()
+            Rubriques.NOTIFICATIONS -> rubriqueNotifications()
+            Rubriques.INTERNET -> rubriqueInternet()
+            Rubriques.SECURITE -> reglagesReserves()
+            else -> rubriqueAppareil(toutes, manquantes, impossibles)
         }
     }
 
@@ -604,6 +641,9 @@ class SetupActivity : Activity(), ZoneSure.Geree {
     /** Passe à l'espace [e] : la page repart du haut ; le rail garde le focus (télé). */
     private fun choisirEspace(e: String) {
         val cible = Espaces.valide(Etat.parent, e)
+        // Toucher « Réglages » depuis une rubrique ramène à la liste ; changer d'espace aussi.
+        if (!tele && rubrique != null && cible == espace) { ouvrirRubrique(null); return }
+        rubrique = null
         if (cible == espace) { defile.smoothScrollTo(0, 0); return }
         espace = cible
         defile.scrollTo(0, 0)
@@ -650,6 +690,7 @@ class SetupActivity : Activity(), ZoneSure.Geree {
     override fun onBackPressed() {
         val f = currentFocus
         if (navVisible && tele && f != null && estDans(f, racine)) { focusRail(); return }
+        if (navVisible && !tele && espace == Espaces.REGLAGES && rubrique != null) { ouvrirRubrique(null); return }
         val haut = if (navVisible) Espaces.retour(Etat.parent, espace) else null
         if (haut != null) {
             choisirEspace(haut)
@@ -981,22 +1022,28 @@ class SetupActivity : Activity(), ZoneSure.Geree {
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = Ui.dp(this@SetupActivity, 8f) }
         }
 
-    /** Lot 5 : Réglages › Pour tous (ce qui était « Réglages » sur l'écran principal, sans l'espace gestion). */
+    /** Télé : Réglages › Pour tous (apparence, veille, son, accueil), dans l'espace de gestion. */
     private fun reglagesPourTous() {
-        val tele = ReglagesTvActivity.estTele(this)
-        if (tele) {
-            // La télé garde ses réglages de l'appareil (rail, télécommande) : apparence, veille, son, accueil.
-            racine.addView(ligneReglage(getString(R.string.lot3_apparence_veille_son), getString(R.string.lot3_apparence_veille_son_detail)) {
-                ReglagesTvActivity.ouvrir(this, "s_apparence")
-            })
-            racine.addView(ligneReglage(getString(R.string.setup_accueil), getString(R.string.setup_accueil_detail_tele)) { ReglagesTvActivity.ouvrir(this, "s_accueil") })
-        } else reglagesAppareil()
+        // La télé garde ses réglages de l'appareil (rail, télécommande) : apparence, veille, son, accueil.
+        racine.addView(ligneReglage(getString(R.string.lot3_apparence_veille_son), getString(R.string.lot3_apparence_veille_son_detail)) {
+            ReglagesTvActivity.ouvrir(this, "s_apparence")
+        })
+        racine.addView(ligneReglage(getString(R.string.setup_accueil), getString(R.string.setup_accueil_detail_tele)) { ReglagesTvActivity.ouvrir(this, "s_accueil") })
+        ligneStatutNotif()
+        lignesEcranVerrouille()
+        ligneFiltrageVpn()
+        ligneOuvrirAccueil()
+    }
+
+    private fun ligneStatutNotif() {
         // 1.76.0 (point 6 bis) : le statut permanent dans les notifications, quel que soit le lanceur.
         if (Modules.actif(this, Modules.TEMPS)) racine.addView(ligneReglage(getString(R.string.setup_statut_notif),
             getString(if (StatutNotif.voulu(this)) R.string.setup_statut_notif_affiche else R.string.setup_masque)) {
             StatutNotif.poser(this, !StatutNotif.voulu(this)); AgentService.demarrer(this); dessiner()
         })
-        // 2.0.0 : le son des messages se choisit désormais dans « Apparence, veille et son » (Refonte lot 3).
+    }
+
+    private fun lignesEcranVerrouille() {
         // 1.79.0 (point 13 bis) : l'écran verrouillé aux couleurs de Vision, et ce qu'il montre du statut.
         if (EcranVerrou.possible(this) && cfg.inscrit) {
             racine.addView(ligneReglage(getString(R.string.setup_verrou),
@@ -1012,18 +1059,18 @@ class SetupActivity : Activity(), ZoneSure.Geree {
                 EcranVerrou.poserDetail(this, !EcranVerrou.detailVisible(this)); AgentService.demarrer(this); dessiner()
             })
         }
+    }
+
+    private fun ligneOuvrirAccueil() {
         racine.addView(ligneReglage(getString(R.string.setup_ouvrir_accueil), getString(R.string.setup_ouvrir_accueil_detail)) {
             startActivity(Intent(this, LanceurActivity::class.java))
         })
     }
 
-    /**
-     * 15-10 (l'auteur : « Réglages de l'appareil » presque obsolète sur le téléphone et la tablette) : ses réglages sont
-     * répartis — l'apparence et le fond dans Couleurs, la disposition et la zone du haut dans Disposition (menu de
-     * l'accueil) ; ici, ceux de l'appareil. Couleurs et Disposition sont aussi atteignables d'ici. L'écran de veille
-     * (tablette) garde sa page (ReglagesTvActivity, une section seule).
-     */
-    private fun reglagesAppareil() {
+    // ------------------------------------------------------------- 1.116.0 : les rubriques (téléphone, tablette)
+
+    /** Apparence et accueil : Couleurs et Disposition (aussi dans le menu de l'accueil), les applis montrées, l'accueil. */
+    private fun rubriqueApparence() {
         val apres = { dessiner() }
         racine.addView(ligneReglage(getString(R.string.manifeste_couleurs), Themes.libelle(Local.theme(this)) + " · " + ReglagesPartages.nomModeSombre(this)) {
             startActivity(Intent(this, CouleursActivity::class.java))
@@ -1031,17 +1078,6 @@ class SetupActivity : Activity(), ZoneSure.Geree {
         if (Modules.actif(this, Modules.ACCUEIL)) racine.addView(ligneReglage(getString(R.string.reglagestv_disposition), DispositionAccueil.nomMode(this, Accueil.mode(this))) {
             ReglagesPartages.menuDisposition(this, apres)
         }.apply { tag = "r_disposition" })
-        if (Modules.actif(this, Modules.MESSAGES)) racine.addView(ligneReglage(getString(R.string.reglagestv_son_des_messages), MessagesV2.nomSon(MessagesV2.sonAppareil(this))) {
-            ReglagesPartages.choisirSonMessages(this, apres)
-        }.apply { tag = "son_messages" })
-        // 1.95.0 : le compte à rebours avant une fermeture, au délai choisi ici (module « Préavis »).
-        if (Modules.actif(this, Modules.PREAVIS)) racine.addView(ligneReglage(getString(R.string.compteur_reglage), ReglagesPartages.nomPreavisCompteur(this)) {
-            ReglagesPartages.choisirPreavisCompteur(this, apres)
-        }.apply { tag = "preavis_compteur" })
-        // 1.103.0 : les widgets de l'écran de blocage, choisis sur cet appareil comme le thème.
-        racine.addView(ligneReglage(getString(R.string.widgets_verrou_titre), ReglagesPartages.nomWidgetsVerrou(this)) {
-            ReglagesPartages.choisirWidgetsVerrou(this, apres)
-        }.apply { tag = "widgets_verrou" })
         // 1.93.06.1 (l'auteur, tablette tableau de bord) : « Afficher la liste des applications » ; désactivée, l'accueil ne
         // montre que les widgets. La note dit comment revenir ici (appui long sur l'heure).
         if (Modules.actif(this, Modules.ACCUEIL)) {
@@ -1051,16 +1087,6 @@ class SetupActivity : Activity(), ZoneSure.Geree {
             }.apply { tag = "liste_applis" })
             racine.addView(Ui.marge(this, Ui.texte(this, getString(R.string.listeapplis_note), 13f, Ui.TEXTE_2), bas = 8f))
         }
-        // 1.94 (point 4) : le cache des images (messages riches, GIF) : ce qu'il tient, et le vider.
-        racine.addView(ligneReglage(getString(R.string.cache_images_titre), CacheImages.libelle(this)) {
-            CacheImages.proposerVider(this, apres)
-        }.apply { tag = "cache_images" })
-        // 11/12 : « Autoriser le réseau local » (activé par défaut) : les noms de la maison vont à la box, pas au filtre.
-        racine.addView(ligneReglage(getString(R.string.reseaulocal_titre),
-            getString(if (Local.reseauLocal(this)) R.string.reseaulocal_autorise else R.string.reseaulocal_filtre)) {
-            Local.poserReseauLocal(this, !Local.reseauLocal(this)); dessiner()
-        }.apply { tag = "reseau_local" })
-        racine.addView(Ui.marge(this, Ui.texte(this, getString(R.string.reseaulocal_note), 13f, Ui.TEXTE_2), bas = 8f))
         // L'œil sur le bouton Accueil de la barre de navigation (prototype, désactivé par défaut) et sa note.
         racine.addView(ligneReglage(getString(R.string.oeilaccueil_titre), ReglagesPartages.nomOeilAccueil(this)) {
             ReglagesPartages.basculerOeilAccueil(this, apres)
@@ -1073,11 +1099,67 @@ class SetupActivity : Activity(), ZoneSure.Geree {
             getString(if (AccueilDefaut.estAccueil(this)) R.string.reglagestv_oui_fait else R.string.reglagestv_non_toucher)) {
             if (!AccueilDefaut.estAccueil(this)) AccueilDefaut.demander(this)
         }.apply { tag = "accueil_defaut" })
-        // Le mode de l'appareil (Gestion, Demandeur, affichage) : montré seulement.
-        racine.addView(ligneReglage(getString(R.string.modeappareil_titre), ReglagesPartages.nomModeAppareil(this), "") { }.apply { tag = "mode_appareil" })
+        ligneOuvrirAccueil()
+    }
+
+    /** Écran verrouillé et blocage ; l'écran de veille (tablette) garde sa page (ReglagesTvActivity, une section seule). */
+    private fun rubriqueVerrou() {
+        val apres = { dessiner() }
+        lignesEcranVerrouille()
+        // 1.103.0 : les widgets de l'écran de blocage, choisis sur cet appareil comme le thème.
+        racine.addView(ligneReglage(getString(R.string.widgets_verrou_titre), ReglagesPartages.nomWidgetsVerrou(this)) {
+            ReglagesPartages.choisirWidgetsVerrou(this, apres)
+        }.apply { tag = "widgets_verrou" })
         // La page qui reste : l'écran de veille (tablette avec la veille).
         if (!Identite.telephone(this) && Modules.actif(this, Modules.VEILLE))
             racine.addView(ligneReglage(getString(R.string.reglages_section_veille), getString(R.string.reglagestv_ouvrir)) { ReglagesTvActivity.ouvrir(this, "s_veille") }.apply { tag = "r_veille" })
+    }
+
+    private fun rubriqueNotifications() {
+        val apres = { dessiner() }
+        if (Modules.actif(this, Modules.MESSAGES)) racine.addView(ligneReglage(getString(R.string.reglagestv_son_des_messages), MessagesV2.nomSon(MessagesV2.sonAppareil(this))) {
+            ReglagesPartages.choisirSonMessages(this, apres)
+        }.apply { tag = "son_messages" })
+        // 1.95.0 : le compte à rebours avant une fermeture, au délai choisi ici (module « Préavis »).
+        if (Modules.actif(this, Modules.PREAVIS)) racine.addView(ligneReglage(getString(R.string.compteur_reglage), ReglagesPartages.nomPreavisCompteur(this)) {
+            ReglagesPartages.choisirPreavisCompteur(this, apres)
+        }.apply { tag = "preavis_compteur" })
+        ligneStatutNotif()
+    }
+
+    private fun rubriqueInternet() {
+        // 11/12 : « Autoriser le réseau local » (activé par défaut) : les noms de la maison vont à la box, pas au filtre.
+        racine.addView(ligneReglage(getString(R.string.reseaulocal_titre),
+            getString(if (Local.reseauLocal(this)) R.string.reseaulocal_autorise else R.string.reseaulocal_filtre)) {
+            Local.poserReseauLocal(this, !Local.reseauLocal(this)); dessiner()
+        }.apply { tag = "reseau_local" })
+        racine.addView(Ui.marge(this, Ui.texte(this, getString(R.string.reseaulocal_note), 13f, Ui.TEXTE_2), bas = 8f))
+        ligneFiltrageVpn()
+    }
+
+    /** « Filtrage DNS (VPN) » : seulement là où Home Assistant le permet (l'appareil Android d'un Décideur). */
+    private fun ligneFiltrageVpn() {
+        val b = Etat.filtrageVpn ?: return
+        racine.addView(ligneReglage(getString(R.string.filtragevpn_titre) + " 🔒", FiltrageVpn.libelle(this, b)) {
+            FiltrageVpn.choisir(this) {
+                dessiner()
+                // Remis, mais l'accord d'Android a été retiré entre-temps : on le redemande.
+                if (Etat.filtrageVpn?.coupe == false && !DnsVpnService.autorise(this)) demanderVpn()
+            }
+        }.apply { tag = "filtrage_vpn" })
+        racine.addView(Ui.marge(this, Ui.texte(this, getString(R.string.filtragevpn_note), 13f, Ui.TEXTE_2), bas = 8f))
+    }
+
+    private fun rubriqueAppareil(toutes: List<Protection>, manquantes: List<Protection>, impossibles: List<Protection>) {
+        val apres = { dessiner() }
+        // Le mode de l'appareil (Gestion, Demandeur, affichage) : montré seulement.
+        racine.addView(ligneReglage(getString(R.string.modeappareil_titre), ReglagesPartages.nomModeAppareil(this), "") { }.apply { tag = "mode_appareil" })
+        ligneAutorisations(toutes, manquantes, impossibles)
+        // 1.94 (point 4) : le cache des images (messages riches, GIF) : ce qu'il tient, et le vider.
+        racine.addView(ligneReglage(getString(R.string.cache_images_titre), CacheImages.libelle(this)) {
+            CacheImages.proposerVider(this, apres)
+        }.apply { tag = "cache_images" })
+        ligneVersion()
     }
 
     /** Lot 5 : Réglages › Réservé aux {décideurs} 🔒 : l'espace gestion, derrière le code. */
@@ -1697,6 +1779,7 @@ class SetupActivity : Activity(), ZoneSure.Geree {
         const val EXTRA_ESPACE = "espace"
         private const val ETAT_ESPACE = "espace"
         private const val ETAT_AVANCE = "avance"
+        private const val ETAT_RUBRIQUE = "rubrique"
         /** Lot 5 : ouvre l'écran principal sur un espace. */
         fun ouvrir(ctx: Context, espace: String) =
             ctx.startActivity(Intent(ctx, SetupActivity::class.java).putExtra(EXTRA_ESPACE, espace).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))

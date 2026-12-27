@@ -37,6 +37,9 @@ class OctroiTest {
         assertTrue(Octroi.estOctroi("/api/pc_parental/deverrouillage/decision", "", "approuver", 20))
         assertTrue(Octroi.estOctroi("https://x/api/pc_parental/appairage/decideur/decision", "accepter", "accepter", 0))
         // Refuser, fermer, lire : non.
+        // 1.116.0 : couper le filtrage DNS accorde ; le remettre, non.
+        for (d in listOf("heure", "coupe", "")) assertTrue("filtrage_vpn $d", Octroi.estOctroi(p, "filtrage_vpn", d, 0))
+        assertFalse(Octroi.estOctroi(p, "filtrage_vpn", "actif", 0))
         assertFalse(Octroi.estOctroi(p, "acces", "non", 0))
         for (a in listOf("", "categorie", "recherche", "recents", "canaux", "fermer", "message", "concentration", "pause_generale"))
             assertFalse(a, Octroi.estOctroi(p, a, "", 0))
@@ -151,6 +154,7 @@ class OctroiTest {
             "ExceptionsActivity.kt" to "Garde.exigerPour(",
             "CategorieActivity.kt" to "Garde.exigerPour(",
             "CategoriesActivity.kt" to "Garde.exigerPour(",
+            "FiltrageVpn.kt" to "Garde.exigerPour(",              // couper le filtrage DNS (VPN)
             "NouvelAppareilActivity.kt" to "Garde.exigerOctroi(",
         )
         for ((f, appel) in attendus) assertTrue("$f : $appel attendu", lire(f).contains(appel))
