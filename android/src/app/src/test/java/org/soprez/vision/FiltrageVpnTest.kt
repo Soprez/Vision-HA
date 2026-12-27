@@ -7,8 +7,13 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /** 1.116.0 : « Filtrage DNS (VPN) » : le bloc du relevé, le choix en cours, et la coupure par la liste des modules. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
 class FiltrageVpnTest {
     @Test fun sans_bloc_pas_de_reglage() = assertNull(FiltrageVpn.lire(null))
 
