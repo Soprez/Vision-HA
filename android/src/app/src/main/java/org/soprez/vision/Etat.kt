@@ -25,6 +25,10 @@ object Etat {
     @Volatile var reouvertureVerrou: Long = 0
     /** 1.98.0 (Home Assistant 2.5.12.42) : les tâches de la maison encore à faire, affichées en lecture seule. */
     @Volatile var tachesVerrou: List<String> = emptyList()
+    /** 1.117.0 : les mêmes tâches avec de quoi les déclarer faites (Home Assistant 2.5.12.91) ; vide avec un plus ancien. */
+    @Volatile var tachesDetail: List<Taches.Verrou> = emptyList()
+    /** 1.117.0 : c'est une tâche à faire qui garde l'appareil fermé. */
+    @Volatile var verrouTache: Boolean = false
     /** 1.99.0 (Home Assistant 2.5.12.43) : le bloc `questions` du relevé (questions bonus), null s'il n'y en a pas. */
     @Volatile var questions: QuestionsBonus.Bloc? = null
     /** 1.95.0 : la prochaine fermeture annoncée dans l'heure (`fermeture_prevue`, sinon `preavis`), en ms ; 0 : aucune. */
@@ -158,6 +162,8 @@ object Etat {
             motifVerrou = e?.optString("motif", "")?.trim() ?: ""
             reouvertureVerrou = (e?.optLong("reouverture", 0L) ?: 0L) * 1000
             tachesVerrou = liste(e?.optJSONArray("taches")).map { it.trim() }.filter { it.isNotEmpty() }.take(8)
+            tachesDetail = Taches.lireVerrou(e?.optJSONArray("taches_detail"))
+            verrouTache = e?.optBoolean("tache") ?: false
         }
         questions = QuestionsBonus.lire(r.optJSONObject("questions"))
         filtrageVpn = FiltrageVpn.lire(r.optJSONObject(FiltrageVpn.ACTION))

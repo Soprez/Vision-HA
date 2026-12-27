@@ -77,6 +77,7 @@ from .const import (
     PREFIXE_TAG,
     SOUNDS,
     SOURCE_PLANNING,
+    SOURCE_TACHE,
     STORAGE_KEY,
     TOUS_LES_PC,
     STORAGE_VERSION,
@@ -497,6 +498,13 @@ class PcStore:
         self.giphy: dict[str, Any] = {}
         # 2.5.12.42 : la liste de tâches (entité todo) affichée sur les écrans de blocage (taches.py) ; vide = aucune.
         self.taches_liste: str = ""
+        # 2.5.12.91 : ce que la liste ne sait pas dire d'une tâche (à qui, à valider, bloquante) et les tâches déclarées
+        # faites qui attendent un Décideur (taches_gestion.py). Le reste est relu des listes, jamais enregistré.
+        self.taches_options: dict[str, dict[str, dict[str, Any]]] = {}
+        self.taches_attente: dict[str, dict[str, Any]] = {}
+        self.taches_refus: dict[str, float] = {}
+        self.taches_vues: dict[str, dict[str, dict[str, Any]]] = {}
+        self.taches_bloquantes: dict[str, str] = {}
         # 2.5.12.72 : agenda et tâches, source intégrée ou externe au choix de l'administrateur (sources.py).
         self.sources: dict[str, dict[str, Any]] = {}
         self.sources_personnes: dict[str, dict[str, list[str]]] = {}
@@ -667,6 +675,11 @@ class PcStore:
         }
         self.giphy = dict(data.get("giphy") or {})
         self.taches_liste = str(data.get("taches_liste") or "")
+        self.taches_options = {
+            str(e): {str(i): dict(o) for i, o in dict(v or {}).items() if isinstance(o, dict)}
+            for e, v in dict(data.get("taches_options") or {}).items()}
+        self.taches_attente = {str(k): dict(v) for k, v in dict(data.get("taches_attente") or {}).items()
+                               if isinstance(v, dict) and v.get("texte")}
         self.sources = {str(k): dict(v) for k, v in dict(data.get("sources") or {}).items() if isinstance(v, dict)}
         self.sources_personnes = {
             str(p): {str(sv): [str(e) for e in (ids or [])] for sv, ids in dict(s or {}).items()}
@@ -984,6 +997,8 @@ class PcStore:
                 "filtrage_coupe": self.filtrage_coupe,
                 "giphy": self.giphy,
                 "taches_liste": self.taches_liste,
+                "taches_options": self.taches_options,
+                "taches_attente": self.taches_attente,
                 "sources": self.sources,
                 "sources_personnes": self.sources_personnes,
                 "sources_crees": self.sources_crees,
@@ -4904,8 +4919,19 @@ class PcStore:
         else:
             ferme = planning
             source = SOURCE_PLANNING
+        # 2.5.12.91 : une tâche qui bloque garde l'appareil fermé ; seule l'ouverture par un Décideur passe devant (pas
+        # celle gagnée aux questions).
+        from . import taches_gestion
+
+        tache = taches_gestion.bloquante(self, pc)
+        if tache and not ferme:
+            if override and not override.get("questions"):
+                tache = ""
+            else:
+                ferme, source = True, SOURCE_TACHE
         return {
             "locked": ferme,
+            "tache": tache,
             "source": source,
             "planning": MODE_LOCKED if planning else MODE_OPEN,
             "override": override,

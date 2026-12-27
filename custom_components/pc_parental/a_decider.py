@@ -126,7 +126,7 @@ async def effacer(hass: HomeAssistant, coord, genre: str, ident: str) -> None:
 def decodage(action: str) -> dict[str, str] | None:
     """« VISION|acces|pc|id|60 » → {genre, pc, id, choix} ; None si ce n'est pas une réponse de Vision."""
     morceaux = str(action or "").split("|")
-    if len(morceaux) != 5 or morceaux[0] != PREFIXE or morceaux[1] not in ("acces", "temps", "deverrouillage"):
+    if len(morceaux) != 5 or morceaux[0] != PREFIXE or morceaux[1] not in ("acces", "temps", "deverrouillage", "tache"):
         return None
     return {"genre": morceaux[1], "pc": morceaux[2], "id": morceaux[3], "choix": morceaux[4]}
 

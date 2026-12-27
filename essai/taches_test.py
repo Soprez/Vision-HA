@@ -104,7 +104,7 @@ def test_ouvertes_coupe_et_limite():
 def test_agent_affiche_a_faire():
     assert "taches = @(@(Get-PropOrDefault $e 'taches' @())" in AGENT
     assert AGENT.count('x:Name="CarteTaches"') == 2 and AGENT.count('x:Name="TachesListe"') == 2
-    assert "'protege', 'taches')" in AGENT
+    assert "'protege', 'taches'," in AGENT
     for lg in ("fr", "en", "de", "es", "it", "nl"):
         assert json.loads((CLIENT / "langues" / f"{lg}.json").read_text(encoding="utf-8"))["verrou_ecran.taches"]
 

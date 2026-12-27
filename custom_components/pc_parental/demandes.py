@@ -270,6 +270,14 @@ class PcParentalDemandeView(HomeAssistantView):
             return self.json({"ok": False, "error": "auth"}, status_code=401)
         textes.noter_langue(pc, corps)
         langue = textes.pour(self.hass, pc)
+        if corps.get("tache"):
+            # 2.5.12.91 : « Tâche faite » sur l'écran de blocage (taches_gestion.py) : cochée, ou proposée aux Décideurs.
+            from . import taches_gestion
+
+            try:
+                return self.json({"ok": True, **await taches_gestion.declarer(self.hass, coord, pc, corps["tache"], langue)})
+            except textes.Erreur as err:
+                return self.json({"ok": False, "error": "tache", "retour": err.texte(langue)}, status_code=409)
         # 1.82.0 : module « Demandes » coupé : refusé proprement, personne n'est prévenu.
         if refus := modules.refus(self, coord.store, "demandes", langue=langue):
             _LOGGER.warning("Vision : demande d'accès de « %s » refusée : module Demandes coupé (403).", pc.get("name"))

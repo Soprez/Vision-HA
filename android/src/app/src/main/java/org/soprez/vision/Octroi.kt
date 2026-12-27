@@ -56,6 +56,8 @@ object Octroi {
                 action in LECTURES -> false
                 action in RESTRICTIFS -> false
                 action == "acces" -> decision != "non"
+                // Une tâche peut fermer des appareils : l'ajouter n'ouvre rien ; la cocher, la changer, la supprimer peut rouvrir.
+                action == Taches.ACTION -> decision != Taches.AJOUTER
                 // Couper le filtrage DNS accorde ; le remettre, non.
                 action == FiltrageVpn.ACTION -> decision != FiltrageVpn.ACTIF
                 // Ranger un élément ou une catégorie : « bloquer » restreint ; autoriser, neutre (qui peut rouvrir)… accordent.
@@ -75,7 +77,10 @@ object Octroi {
     fun estOctroi(chemin: String, corps: org.json.JSONObject): Boolean = estOctroi(
         chemin,
         corps.optString("action"),
-        corps.optString("decision").ifEmpty { if (chemin.contains("appairage/decideur")) corps.optString("action") else corps.optString("etat") },
+        corps.optString("decision").ifEmpty {
+            if (chemin.contains("appairage/decideur")) corps.optString("action")
+            else if (corps.optString("action") == Taches.ACTION) corps.optString("op") else corps.optString("etat")
+        },
         corps.optInt("minutes", 0),
     )
 

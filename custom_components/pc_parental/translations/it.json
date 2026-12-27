@@ -2089,6 +2089,50 @@
         }
       }
     },
+    "tache_ajouter": {
+      "name": "Attività – aggiungere un'attività",
+      "description": "Aggiunge un'attività all'elenco comune, o a una persona (solo amministratori e automazioni). Un'attività ancora aperta non viene aggiunta due volte.",
+      "fields": {
+        "tache": {
+          "name": "Attività",
+          "description": "Cosa bisogna fare."
+        },
+        "personne": {
+          "name": "Persona",
+          "description": "A chi dare l'attività. Vuoto: tutti."
+        },
+        "valider": {
+          "name": "Da convalidare",
+          "description": "Un Decisore deve confermare che l'attività è fatta."
+        },
+        "bloquer": {
+          "name": "Blocca i suoi dispositivi",
+          "description": "I dispositivi di questa persona restano chiusi finché l'attività non è fatta. Nessun effetto senza persona."
+        }
+      }
+    },
+    "tache_valider": {
+      "name": "Attività – convalidare un'attività",
+      "description": "Risponde al posto di un Decisore, o spunta un'attività aperta (solo amministratori e automazioni). L'evento pc_parental_tache annuncia le attività aggiunte, da convalidare, fatte o rifiutate.",
+      "fields": {
+        "tache": {
+          "name": "Attività",
+          "description": "Parole dell'attività («spazzatura»), o l'identificativo dell'evento."
+        },
+        "personne": {
+          "name": "Persona",
+          "description": "Solo le attività di questa persona. Vuoto: tutte."
+        },
+        "accepter": {
+          "name": "Accettare",
+          "description": "Sì: l'attività viene spuntata. No: la richiesta è rifiutata."
+        },
+        "en_attente_seulement": {
+          "name": "Solo se dichiarata fatta",
+          "description": "Non tocca un'attività che nessuno ha ancora dichiarato fatta."
+        }
+      }
+    },
     "veille_regler": {
       "name": "Salvaschermo — opzioni del dispositivo",
       "description": "Opzioni del salvaschermo di un dispositivo (solo amministratori e automazioni). Il dispositivo applica l'impostazione più recente, da Home Assistant o dalla TV stessa.",

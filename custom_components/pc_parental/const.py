@@ -6,11 +6,11 @@ from datetime import timedelta
 
 DOMAIN = "pc_parental"
 
-VERSION = "2.5.12.89"
+VERSION = "2.5.12.91"
 
 # Version du client PowerShell hébergé par cette intégration. Les agents
 # installés sur les PC se mettent à jour tout seuls quand elle change.
-CLIENT_VERSION = "1.116.0"
+CLIENT_VERSION = "1.117.0"
 CLIENT_DIR = "client"
 
 # Nom du produit. Le domaine technique reste « pc_parental » : le changer
@@ -561,6 +561,7 @@ MODE_LOCKED = "locked"
 
 SOURCE_PLANNING = "planning"
 SOURCE_OVERRIDE = "dérogation"
+SOURCE_TACHE = "tâche"  # 2.5.12.91 : fermé tant qu'une tâche n'est pas faite (taches_gestion.py)
 
 WEEKDAYS = ["lun", "mar", "mer", "jeu", "ven", "sam", "dim"]
 WEEKDAY_NAMES = [

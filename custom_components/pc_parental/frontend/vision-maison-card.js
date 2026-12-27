@@ -88,6 +88,8 @@ const TEXTES = /*i18n-json*/{
     "demande_acces": "<b>{prenom}</b> demande <b>{quoi}</b>",
     "demande_temps": "<b>{prenom}</b> demande <b>{quoi}</b> de plus",
     "demande_deverrouillage": "déverrouillage",
+    "demande_tache": "<b>{prenom}</b> a fini : {quoi}",
+    "bouton_valider_tache": "Valider",
     "demande_site": "site : {site}",
     "motif_cite": "« {motif} »",
     "bouton_accorder": "Accorder {quoi}",
@@ -356,6 +358,8 @@ const TEXTES = /*i18n-json*/{
     "demande_acces": "<b>{prenom}</b> asks for <b>{quoi}</b>",
     "demande_temps": "<b>{prenom}</b> asks for <b>{quoi}</b> more",
     "demande_deverrouillage": "unlock",
+    "demande_tache": "<b>{prenom}</b> is done: {quoi}",
+    "bouton_valider_tache": "Approve",
     "demande_site": "site: {site}",
     "motif_cite": "“{motif}”",
     "bouton_accorder": "Grant {quoi}",
@@ -624,6 +628,8 @@ const TEXTES = /*i18n-json*/{
     "demande_acces": "<b>{prenom}</b> fragt nach <b>{quoi}</b>",
     "demande_temps": "<b>{prenom}</b> fragt nach <b>{quoi}</b> mehr",
     "demande_deverrouillage": "Entsperren",
+    "demande_tache": "<b>{prenom}</b> ist fertig: {quoi}",
+    "bouton_valider_tache": "Bestätigen",
     "demande_site": "Website: {site}",
     "motif_cite": "„{motif}“",
     "bouton_accorder": "{quoi} gewähren",
@@ -892,6 +898,8 @@ const TEXTES = /*i18n-json*/{
     "demande_acces": "<b>{prenom}</b> pide <b>{quoi}</b>",
     "demande_temps": "<b>{prenom}</b> pide <b>{quoi}</b> más",
     "demande_deverrouillage": "desbloqueo",
+    "demande_tache": "<b>{prenom}</b> ha terminado: {quoi}",
+    "bouton_valider_tache": "Validar",
     "demande_site": "sitio: {site}",
     "motif_cite": "«{motif}»",
     "bouton_accorder": "Conceder {quoi}",
@@ -1160,6 +1168,8 @@ const TEXTES = /*i18n-json*/{
     "demande_acces": "<b>{prenom}</b> chiede <b>{quoi}</b>",
     "demande_temps": "<b>{prenom}</b> chiede <b>{quoi}</b> in più",
     "demande_deverrouillage": "sblocco",
+    "demande_tache": "<b>{prenom}</b> ha finito: {quoi}",
+    "bouton_valider_tache": "Convalidare",
     "demande_site": "sito: {site}",
     "motif_cite": "«{motif}»",
     "bouton_accorder": "Concedi {quoi}",
@@ -1428,6 +1438,8 @@ const TEXTES = /*i18n-json*/{
     "demande_acces": "<b>{prenom}</b> vraagt om <b>{quoi}</b>",
     "demande_temps": "<b>{prenom}</b> vraagt om <b>{quoi}</b> extra",
     "demande_deverrouillage": "ontgrendelen",
+    "demande_tache": "<b>{prenom}</b> is klaar: {quoi}",
+    "bouton_valider_tache": "Goedkeuren",
     "demande_site": "site: {site}",
     "motif_cite": "“{motif}”",
     "bouton_accorder": "{quoi} geven",
@@ -2177,7 +2189,7 @@ class VisionMaisonCard extends HTMLElement {
     return `
       <div class="demande">
         <div class="corps">
-          ${tr(d.genre === "temps" ? "demande_temps" : "demande_acces", { prenom: esc(d.prenom), quoi: esc(quoi) })}${d.genre === "deverrouillage" ? ` <span class="pourquoi">${esc(tr("demande_deverrouillage"))}</span>` : ""}
+          ${tr(d.genre === "temps" ? "demande_temps" : d.genre === "tache" ? "demande_tache" : "demande_acces", { prenom: esc(d.prenom), quoi: esc(d.genre === "tache" ? d.tache : quoi) })}${d.genre === "deverrouillage" ? ` <span class="pourquoi">${esc(tr("demande_deverrouillage"))}</span>` : ""}
           ${d.genre === "sites" && d.cle && d.cle !== quoi ? `<span class="pourquoi">${esc(tr("demande_site", { site: d.cle }))}</span>` : ""}
           ${lien} ${motif} ${raison}
           ${(this._donnees || {}).elements && d.genre === "apps" && (d.sites || []).length ? `
@@ -2186,6 +2198,8 @@ class VisionMaisonCard extends HTMLElement {
         </div>
         <div class="actions">${d.genre === "temps"
           ? b("temporaire", esc(tr("bouton_accorder", { quoi })), d.minutes) + b("non", esc(tr("bouton_refuser")))
+          : d.genre === "tache"
+          ? b("oui", esc(tr("bouton_valider_tache"))) + b("non", esc(tr("bouton_refuser")))
           : d.genre === "deverrouillage"
           ? b("temporaire", esc(tr("bouton_accorder_min", { minutes: String(d.minutes) })), d.minutes) + b("non", esc(tr("bouton_refuser")))
           : b("temporaire", esc(tr("aut_choix_min", { minutes: "15" })), 15) + b("temporaire", esc(tr("duree_h", { h: 1 })), 60)

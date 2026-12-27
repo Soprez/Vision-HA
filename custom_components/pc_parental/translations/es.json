@@ -2089,6 +2089,50 @@
         }
       }
     },
+    "tache_ajouter": {
+      "name": "Tareas – añadir una tarea",
+      "description": "Añade una tarea a la lista común, o a una persona (solo administradores y automatizaciones). Una tarea pendiente no se añade dos veces.",
+      "fields": {
+        "tache": {
+          "name": "Tarea",
+          "description": "Lo que hay que hacer."
+        },
+        "personne": {
+          "name": "Persona",
+          "description": "A quién se da la tarea. Vacío: todos."
+        },
+        "valider": {
+          "name": "Por validar",
+          "description": "Un Decisor debe confirmar que la tarea está hecha."
+        },
+        "bloquer": {
+          "name": "Bloquea sus aparatos",
+          "description": "Los aparatos de esta persona siguen cerrados hasta que la tarea esté hecha. Sin efecto si no hay persona."
+        }
+      }
+    },
+    "tache_valider": {
+      "name": "Tareas – validar una tarea",
+      "description": "Responde en lugar de un Decisor, o marca una tarea pendiente (solo administradores y automatizaciones). El evento pc_parental_tache anuncia las tareas añadidas, por validar, hechas o rechazadas.",
+      "fields": {
+        "tache": {
+          "name": "Tarea",
+          "description": "Palabras de la tarea («basura»), o el identificador del evento."
+        },
+        "personne": {
+          "name": "Persona",
+          "description": "Solo las tareas de esta persona. Vacío: todas."
+        },
+        "accepter": {
+          "name": "Aceptar",
+          "description": "Sí: la tarea se marca. No: la solicitud se rechaza."
+        },
+        "en_attente_seulement": {
+          "name": "Solo si se declaró hecha",
+          "description": "No toca una tarea que nadie ha declarado hecha todavía."
+        }
+      }
+    },
     "veille_regler": {
       "name": "Salvapantallas — opciones del dispositivo",
       "description": "Opciones del salvapantallas de un dispositivo (solo administradores y automatizaciones). El dispositivo aplica el ajuste más reciente, de Home Assistant o de la propia televisión.",

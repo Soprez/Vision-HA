@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="taches_titre">Attività</string>
+    <string name="taches_aucune">Nessuna attività da fare</string>
+    <string name="taches_pas_de_liste">Nessun elenco di attività scelto. Sceglilo in Home Assistant: Impostazioni › Agende e attività.</string>
+    <string name="taches_raccourcis">Scorciatoie</string>
+    <string name="taches_ajouter">Aggiungi un\'attività</string>
+    <string name="taches_modifier_titre">Modifica l\'attività</string>
+    <string name="taches_modifier">Modifica</string>
+    <string name="taches_supprimer">Elimina</string>
+    <string name="taches_supprimer_sur">Eliminare davvero?</string>
+    <string name="taches_faite">Fatto</string>
+    <string name="taches_valider">Convalida</string>
+    <string name="taches_enregistrer">Salva</string>
+    <string name="taches_pour">Per %1$s</string>
+    <string name="taches_pour_tous">Tutti</string>
+    <string name="taches_a_valider">Da convalidare</string>
+    <string name="taches_bloque">Blocca i suoi dispositivi</string>
+    <string name="taches_en_attente">Dichiarata fatta: tocca a te convalidare</string>
+    <string name="taches_quoi">Cosa bisogna fare</string>
+    <string name="taches_pour_qui">Per chi?</string>
+    <string name="taches_case_valider">Da convalidare da un %1$s</string>
+    <string name="taches_aide_valider">Senza spunta, l\'attività si spunta senza chiedere.</string>
+    <string name="taches_case_bloquer">Blocca i suoi dispositivi</string>
+    <string name="taches_aide_bloquer">I suoi dispositivi si chiudono subito e si aprono quando l\'attività è fatta. Puoi sempre aprirli tu.</string>
+    <string name="taches_aide_bloquer_personne">Scegli prima una persona.</string>
+    <plurals name="taches_a_faire">
+        <item quantity="one">%1$d attività da fare</item>
+        <item quantity="many">%1$d attività da fare</item>
+        <item quantity="other">%1$d attività da fare</item>
+    </plurals>
+    <string name="taches_verrou_faite">Fatto</string>
+    <string name="taches_verrou_attente">In attesa di convalida</string>
+    <string name="demandes_desc_tache">Attività dichiarata fatta</string>
+</resources>

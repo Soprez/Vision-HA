@@ -2089,6 +2089,50 @@
         }
       }
     },
+    "tache_ajouter": {
+      "name": "Tâches – ajouter une tâche",
+      "description": "Ajoute une tâche à la liste commune, ou à une personne (administrateurs et automatisations seulement). Une tâche déjà à faire n'est pas ajoutée deux fois.",
+      "fields": {
+        "tache": {
+          "name": "Tâche",
+          "description": "Ce qu'il faut faire."
+        },
+        "personne": {
+          "name": "Personne",
+          "description": "À qui donner la tâche. Vide : tout le monde."
+        },
+        "valider": {
+          "name": "À valider",
+          "description": "Un Décideur doit confirmer que la tâche est faite."
+        },
+        "bloquer": {
+          "name": "Bloque ses appareils",
+          "description": "Les appareils de cette personne restent fermés jusqu'à ce que la tâche soit faite. Sans effet sans personne."
+        }
+      }
+    },
+    "tache_valider": {
+      "name": "Tâches – valider une tâche",
+      "description": "Répond à la place d'un Décideur, ou coche une tâche encore à faire (administrateurs et automatisations seulement). L'évènement pc_parental_tache annonce les tâches ajoutées, à valider, faites ou refusées.",
+      "fields": {
+        "tache": {
+          "name": "Tâche",
+          "description": "Des mots de la tâche (« poubelles »), ou l'identifiant donné par l'évènement."
+        },
+        "personne": {
+          "name": "Personne",
+          "description": "Seulement les tâches données à cette personne. Vide : toutes."
+        },
+        "accepter": {
+          "name": "Accepter",
+          "description": "Oui : la tâche est cochée. Non : la demande est refusée."
+        },
+        "en_attente_seulement": {
+          "name": "Seulement si déclarée faite",
+          "description": "Ne touche pas à une tâche que personne n'a encore déclarée faite."
+        }
+      }
+    },
     "veille_regler": {
       "name": "Écran de veille — options de l'appareil",
       "description": "Options de l'écran de veille d'un appareil (administrateurs et automatisations seulement). L'appareil applique le réglage le plus récent, de Home Assistant ou de la télé elle-même.",

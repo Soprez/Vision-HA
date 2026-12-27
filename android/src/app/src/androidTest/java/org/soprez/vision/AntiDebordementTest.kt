@@ -57,6 +57,12 @@ import java.net.Socket
 class AntiDebordementTest : InstrumentationTestCase() {
     companion object {
         /** HA 2.5.1 : une catégorie détaillée aux noms longs (logiciel déplié, services, sites liés et en attente). */
+        const val TACHES_ESSAI = """{"ok":true,"taches":{"pret":true,
+            "raccourcis":[{"texte":"Vider le lave-vaisselle","ouverte":false},{"texte":"Aspirer la montée d'escalier","ouverte":true}],
+            "personnes":[{"entite":"person.maximilian","prenom":"Maximilian-Alexander"},{"entite":"person.lou","prenom":"Lou"}],
+            "liste":[{"id":"a1","texte":"Ranger la chambre et descendre le linge sale à la buanderie","personne":"person.maximilian","prenom":"Maximilian-Alexander","valider":true,"bloquer":true,"attente":true},
+                     {"id":"b2","texte":"Aspirer la montée d'escalier","personne":"","prenom":"","valider":false,"bloquer":false,"attente":false}]},
+            "demandes":[{"id":"a1","genre":"tache","pc":"essai_tablette"}]}"""
         const val DETAIL_CATEGORIE = """{"ok":true,"etiquette":"Réseaux sociaux","fermee":true,"autres":197,
             "logiciels":[
               {"genre":"apps","nom":"com.discord.application.extraordinaire","libelle":"Discord : discussions vocales et communautés de joueurs","ouvert":true,"mode":"temps","fin":1893456000,
@@ -734,6 +740,9 @@ class AntiDebordementTest : InstrumentationTestCase() {
             ecran("fiche-personne", FichePersonneActivity.intention(ctx, "person.maximilian",
                 listOf("person.maximilian" to "Maximilian-Alexander von Hohenzollern", "person.lou" to "Lou")), defiler = true)
         } finally { FichePersonneActivity.donneesEssai = null }
+        // 1.117.0 : l'écran « Tâches » (une tâche à valider, une qui bloque, un raccourci déjà pris).
+        TachesActivity.donneesEssai = TACHES_ESSAI
+        try { ecran("taches", Intent(ctx, TachesActivity::class.java), defiler = true) } finally { TachesActivity.donneesEssai = null }
         ecran("gestion-appareil-menu", Intent(ctx, SetupActivity::class.java), boite = { a -> GestionAppareil.menu(a, appareil, JSONArray()) {}; null })
         ecran("gestion-appareil-plage", Intent(ctx, SetupActivity::class.java), boite = { a -> GestionAppareil.nouvellePlage(a, "essai_tablette") {}; null })
 
@@ -787,6 +796,12 @@ class AntiDebordementTest : InstrumentationTestCase() {
         // Lot 6 (APP-33) : le relevé ne dit rien, la raison passée à l'écran est gardée (« Fermé par : …, jusqu'à … »).
         Etat.message = ""
         ecran("blocage-raison", Intent(ctx, BlockActivity::class.java).putExtra("raison", "Fermé par le planning du soir : l'écran se rallume demain à sept heures").putExtra("pkg", ""))
+        // 1.117.0 : les tâches et leur bouton « Tâche faite », dont une qui ferme l'appareil et une déjà déclarée.
+        Etat.tachesDetail = listOf(Taches.Verrou("a1", "Ranger la chambre et descendre le linge sale à la buanderie", attente = false, bloque = true),
+            Taches.Verrou("b2", "Sortir les poubelles", attente = true, bloque = false))
+        Etat.verrouTache = true
+        ecran("blocage-taches", Intent(ctx, BlockActivity::class.java).putExtra("raison", "").putExtra("pkg", ""))
+        Etat.tachesDetail = emptyList(); Etat.verrouTache = false
         Etat.verrouille = false; Etat.prochainChangement = 0
         val pkg = "com.exemple.application.de.dessin.extraordinaire"
         Etat.apps = setOf(pkg); Etat.raisons = mapOf(pkg to "plage|Fermée en dehors des plages de l'agenda du soir")

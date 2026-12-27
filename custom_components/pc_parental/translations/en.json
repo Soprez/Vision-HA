@@ -2089,6 +2089,50 @@
         }
       }
     },
+    "tache_ajouter": {
+      "name": "Tasks – add a task",
+      "description": "Adds a task to the shared list, or for one person (administrators and automations only). A task that is still open is not added twice.",
+      "fields": {
+        "tache": {
+          "name": "Task",
+          "description": "What has to be done."
+        },
+        "personne": {
+          "name": "Person",
+          "description": "Who gets the task. Empty: everyone."
+        },
+        "valider": {
+          "name": "Needs approval",
+          "description": "A Decider must confirm the task is done."
+        },
+        "bloquer": {
+          "name": "Locks their devices",
+          "description": "This person's devices stay locked until the task is done. No effect without a person."
+        }
+      }
+    },
+    "tache_valider": {
+      "name": "Tasks – approve a task",
+      "description": "Answers in place of a Decider, or ticks an open task (administrators and automations only). The pc_parental_tache event announces tasks added, to approve, done or declined.",
+      "fields": {
+        "tache": {
+          "name": "Task",
+          "description": "Words from the task (\"bins\"), or the id given by the event."
+        },
+        "personne": {
+          "name": "Person",
+          "description": "Only tasks given to this person. Empty: all."
+        },
+        "accepter": {
+          "name": "Accept",
+          "description": "Yes: the task is ticked. No: the request is declined."
+        },
+        "en_attente_seulement": {
+          "name": "Only if reported done",
+          "description": "Leaves alone a task nobody has reported done yet."
+        }
+      }
+    },
     "veille_regler": {
       "name": "Screensaver — device options",
       "description": "Options of the screensaver of one device (administrators and automations only). The device applies the most recent setting, from Home Assistant or from the TV itself.",

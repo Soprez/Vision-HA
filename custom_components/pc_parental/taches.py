@@ -7,6 +7,9 @@ et celui de l'appli Android les affichent sous la raison ; rien ne se coche depu
 
 Sans liste réglée, ou si l'entité n'existe plus, `taches` est une liste vide : un appareil plus ancien l'ignore, un appareil
 récent n'affiche rien de plus.
+
+2.5.12.91 : les tâches se gèrent aussi depuis Vision, et l'écran de blocage a un bouton « Tâche faite » (taches_gestion.py) ;
+`taches` reste ce texte simple pour les appareils plus anciens.
 """
 from __future__ import annotations
 
@@ -27,15 +30,31 @@ def regler(store, liste: str | None) -> str:
     return valeur
 
 
-def _elements(hass: HomeAssistant, liste: str) -> list[Any]:
+def elements(hass: HomeAssistant, liste: str) -> list[Any] | None:
+    """Les éléments d'une liste, ou None si elle est absente ou illisible en ce moment (pas la même chose que vide)."""
     try:
         from homeassistant.components.todo.const import DATA_COMPONENT
 
         composant = hass.data.get(DATA_COMPONENT)
         entite = composant.get_entity(liste) if composant is not None else None
-        return list(getattr(entite, "todo_items", None) or [])
+        brut = getattr(entite, "todo_items", None)
+        return None if brut is None else list(brut)
     except Exception:  # noqa: BLE001  (une liste illisible n'empêche jamais l'écran de blocage)
-        return []
+        return None
+
+
+def couper(texte: str) -> str:
+    return texte if len(texte) <= MAX_CARACTERES else texte[: MAX_CARACTERES - 1].rstrip() + "…"
+
+
+def _pour_un_autre(store, liste: str, element: Any, siens: list[str]) -> bool:
+    """2.5.12.91 : une tâche de la maison donnée à quelqu'un ne se montre que sur ses appareils (taches_gestion.py)."""
+    options = (getattr(store, "taches_options", None) or {}).get(liste) or {}
+    if not options:
+        return False
+    ident = str(getattr(element, "uid", "") or " ".join(str(getattr(element, "summary", "") or "").split()))
+    personne = str((options.get(ident) or {}).get("personne") or "")
+    return bool(personne) and personne not in siens
 
 
 def listes(hass: HomeAssistant, store, pc: dict[str, Any] | None = None) -> list[str]:
@@ -61,15 +80,17 @@ def ouvertes(hass: HomeAssistant, store, pc: dict[str, Any] | None = None) -> li
     from homeassistant.components.todo import TodoItemStatus
 
     resultat: list[str] = []
+    siens = store.proprietaires(pc) if pc is not None else []
     for liste in listes(hass, store, pc):
-        for element in _elements(hass, liste):
+        for element in elements(hass, liste) or []:
             if getattr(element, "status", None) != TodoItemStatus.NEEDS_ACTION:
+                continue
+            if pc is not None and _pour_un_autre(store, liste, element, siens):
                 continue
             texte = " ".join(str(getattr(element, "summary", "") or "").split())
             if not texte:
                 continue
-            if len(texte) > MAX_CARACTERES:
-                texte = texte[: MAX_CARACTERES - 1].rstrip() + "…"
+            texte = couper(texte)
             if texte in resultat:
                 continue
             resultat.append(texte)

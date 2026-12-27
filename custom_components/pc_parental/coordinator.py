@@ -84,6 +84,14 @@ class PcParentalCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 self._a_sauver = True
         except Exception:  # noqa: BLE001 - un tour du coordinateur ne tombe jamais pour les questions
             _LOGGER.exception("Vision (questions) : rattrapage impossible")
+        # 2.5.12.91 : les listes de tâches relues avant l'état des appareils (une tâche peut en garder un fermé).
+        try:
+            from . import taches_gestion
+
+            if taches_gestion.synchroniser(self.hass, self):
+                self._a_sauver = True
+        except Exception:  # noqa: BLE001 - un tour ne tombe jamais pour une liste de tâches
+            _LOGGER.exception("Vision (tâches) : listes illisibles")
         for pc_id, pc in self.store.pcs.items():
             avant = pc.get("override")
             etat = self.store.evaluate(pc)
