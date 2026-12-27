@@ -51,6 +51,7 @@ class PcParentalCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.notoriete = notoriete
         self.virustotal = virustotal
         self._a_sauver = False
+        self._tour_fait = False  # le tour régulier a eu lieu depuis le dernier passage de async_tour_garanti
         # Les étiquettes que Vision propose, au dernier enregistrement (1.60.0).
         self._proposees: tuple[str, ...] | None = None
         # Les relevés d'observation arrivent toutes les 20 s pour chaque PC.
@@ -69,8 +70,12 @@ class PcParentalCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.page: int = 1
         self._signature: str | None = None
 
-    async def _async_update_data(self) -> dict[str, Any]:
-        etats: dict[str, Any] = {}
+    def a_l_heure(self) -> None:
+        """Ce qui dépend de l'heure et doit être à jour avant d'évaluer un appareil : vacances et avance gagnée.
+
+        2.5.12.90 : appelé par le tour régulier et par chaque relevé. Sinon, à minuit, un relevé arrivé avant le tour
+        fermait l'appareil alors que des minutes gagnées repoussaient la fermeture.
+        """
         # 2.5.12.61 : vacances ou pas, selon le calendrier de chaque personne (plages « hors vacances » / « vacances »).
         try:
             self.store.maj_vacances(lambda e: (st.state if (st := self.hass.states.get(e)) else None))
@@ -84,6 +89,22 @@ class PcParentalCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 self._a_sauver = True
         except Exception:  # noqa: BLE001 - un tour du coordinateur ne tombe jamais pour les questions
             _LOGGER.exception("Vision (questions) : rattrapage impossible")
+
+    async def async_tour_garanti(self, _maintenant: datetime | None = None) -> None:
+        """2.5.12.90 : fait le tour régulier s'il n'a pas eu lieu depuis le dernier passage.
+
+        async_set_updated_data (chaque relevé) repousse le tour prévu par Home Assistant : avec plusieurs appareils
+        qui relèvent, il pouvait ne jamais venir (vacances ignorées après un redémarrage, réouverture en retard).
+        """
+        if self._tour_fait:
+            self._tour_fait = False
+            return
+        await self.async_refresh()
+
+    async def _async_update_data(self) -> dict[str, Any]:
+        etats: dict[str, Any] = {}
+        self._tour_fait = True
+        self.a_l_heure()
         for pc_id, pc in self.store.pcs.items():
             avant = pc.get("override")
             etat = self.store.evaluate(pc)

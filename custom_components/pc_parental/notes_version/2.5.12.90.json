@@ -1,0 +1,51 @@
+{
+  "version": "2.5.12.90",
+  "date": "2026-12-27",
+  "points": [
+    {
+      "cibles": [
+        "ha",
+        "telephone",
+        "tele",
+        "pc"
+      ],
+      "texte": {
+        "fr": "Les minutes gagnées aux questions prolongent la soirée sans que l'écran se ferme d'abord.",
+        "en": "Minutes earned with questions extend the evening without the screen closing first.",
+        "de": "Mit Fragen verdiente Minuten verlängern den Abend, ohne dass der Bildschirm erst schließt.",
+        "es": "Los minutos ganados con las preguntas alargan la noche sin que la pantalla se cierre antes.",
+        "it": "I minuti guadagnati con le domande prolungano la serata senza che lo schermo si chiuda prima.",
+        "nl": "Met vragen verdiende minuten verlengen de avond zonder dat het scherm eerst sluit."
+      }
+    },
+    {
+      "cibles": [
+        "ha",
+        "telephone",
+        "tele",
+        "pc"
+      ],
+      "texte": {
+        "fr": "Une réouverture gagnée par les questions arrive à l'heure annoncée, plus en retard.",
+        "en": "A reopening earned with questions now comes at the announced time, no longer late.",
+        "de": "Eine mit Fragen verdiente Öffnung kommt zur angekündigten Zeit, nicht mehr verspätet.",
+        "es": "Una reapertura ganada con las preguntas llega a la hora anunciada, ya sin retraso.",
+        "it": "Una riapertura guadagnata con le domande arriva all'ora annunciata, non più in ritardo.",
+        "nl": "Een met vragen verdiende heropening komt op de aangekondigde tijd, niet meer te laat."
+      }
+    },
+    {
+      "cibles": [
+        "ha"
+      ],
+      "texte": {
+        "fr": "Après un redémarrage de Home Assistant, les plages de vacances reprennent aussitôt.",
+        "en": "After a Home Assistant restart, holiday time slots resume right away.",
+        "de": "Nach einem Neustart von Home Assistant gelten die Ferienzeiten sofort wieder.",
+        "es": "Tras reiniciar Home Assistant, las franjas de vacaciones vuelven enseguida.",
+        "it": "Dopo un riavvio di Home Assistant, le fasce delle vacanze riprendono subito.",
+        "nl": "Na een herstart van Home Assistant gelden de vakantieblokken meteen weer."
+      }
+    }
+  ]
+}
