@@ -8,8 +8,13 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
-/** 1.117.0 : les tâches lues du relevé (écran « Tâches » et écran de blocage), sans Android. */
+/** 1.117.0 : les tâches lues du relevé (écran « Tâches » et écran de blocage). Robolectric : le vrai org.json. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], qualifiers = "fr-rFR")
 class TachesTest {
     @Test fun ecran_du_decideur() {
         assertNull("un Home Assistant d'avant n'a pas d'écran « Tâches »", Taches.lire(JSONObject("""{"ok":true}""")))
