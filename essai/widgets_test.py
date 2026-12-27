@@ -176,6 +176,25 @@ async def test_droits_personne_et_exceptions(hass, integrations, hass_storage, h
     assert {"jauge", "graphique"} <= set(par["sensor.temp"]["styles"]) and par["sensor.temp"]["unite"] == "°C"
 
 
+async def test_catalogue_ne_recalcule_pas_les_droits_par_entite(hass, integrations, hass_storage, hass_client, monkeypatch):
+    """2.5.12.90 : avec « tout voir », la liste des entités visibles est calculée une fois par catalogue, pas une fois
+    par entité (à 1 500 entités, Home Assistant restait bloqué plus de 20 s)."""
+    client = await hass_client()
+    _e, coord = await _monter(hass, hass_storage)
+    w = _w()
+    coord.store.entites_tout_voir = True
+    for n in range(1500):
+        hass.states.async_set(f"sensor.essai_{n}", str(n))
+    appels = []
+    vraie = w.toutes_entites
+    monkeypatch.setattr(w, "toutes_entites", lambda: appels.append(1) or vraie())
+    st, corps = await _post(client, "/entites", PARENT)
+    assert st == 200 and len(corps["entites"]) > 1000
+    assert len(appels) <= 5, f"{len(appels)} calculs de la liste pour un seul catalogue"
+    par = {e["entity_id"]: e for e in corps["entites"]}
+    assert par["light.salon"]["actions"] == ["toggle", "turn_on", "turn_off"]  # les droits ne changent pas
+
+
 async def test_lecture_refusee_sans_entites_voir(hass, integrations, hass_storage, hass_client):
     client = await hass_client()
     await _monter(hass, hass_storage, sans_voir=True)
