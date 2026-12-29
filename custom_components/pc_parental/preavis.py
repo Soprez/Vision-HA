@@ -66,7 +66,7 @@ def fermeture(store, pc: dict[str, Any], maintenant: datetime) -> tuple[float, s
     """(heure de fermeture, motif) de l'appareil entier, si elle est prévisible ; sinon None."""
     from . import modules, textes
     from .const import MODE_LOCKED, MODE_OPEN
-    from .planner import is_locked, next_lock
+    from .planner import is_locked
 
     etat = store.evaluate(pc)
     if etat.get("locked"):
@@ -81,7 +81,7 @@ def fermeture(store, pc: dict[str, Any], maintenant: datetime) -> tuple[float, s
         if not modules.coupe(store, "plages") and is_locked(regles, moment_fin):
             candidats.append((fin_derog, textes.t("preavis.fin_temps", textes.pour(getattr(store, "hass", None), pc))))
     elif override.get("mode") != MODE_LOCKED and not modules.coupe(store, "plages"):
-        prochaine = next_lock(regles, maintenant)
+        prochaine = store.prochain_verrou(pc, maintenant)
         if prochaine is not None:
             candidats.append((_ts(prochaine), textes.t("preavis.debut_plage", textes.pour(getattr(store, "hass", None), pc))))
     if not candidats:

@@ -530,10 +530,8 @@ def _moi(hass: HomeAssistant, coord: PcParentalCoordinator, pc: dict[str, Any] |
         suivant = ev.get("next_change")
         sortie["prochain"] = suivant.isoformat() if suivant else ""
         if not ev.get("locked"):
-            from .planner import next_lock
-
             local = coord.local_now().replace(tzinfo=None)
-            pv = next_lock(store.regles_pour(pc), local)
+            pv = store.prochain_verrou(pc, local)
             sortie["prochain_verrou"] = pv.isoformat() if pv else ""
         usage = store.usage_du_jour(pc)
         sortie["minutes_actif"] = int(usage.get("actif", 0)) // 60

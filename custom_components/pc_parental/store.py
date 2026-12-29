@@ -4910,6 +4910,23 @@ class PcStore:
 
         return fermeture_repoussee(self.regles_pour(pc), moment, avance) if pc.get("enabled", True) else None
 
+    def prochain_verrou(self, pc: dict[str, Any], moment: datetime) -> datetime | None:
+        """2.5.12.106 : la prochaine fermeture telle qu'elle aura lieu, l'avance gagnée aux questions comprise.
+
+        Le planning seul annonçait minuit alors que des minutes gagnées repoussaient la nuit à 1 h 30 (`report_max`).
+        """
+        from . import questions
+        from .planner import next_lock, report_en_cours
+
+        regles = self.regles_pour(pc)
+        ferme = next_lock(regles, moment)
+        personne = str(pc.get("person") or "")
+        avance = questions.credit(self, personne) if ferme and personne else 0
+        report = report_en_cours(regles, ferme) if avance else None
+        if not report or report[0] != ferme:
+            return ferme
+        return ferme + timedelta(minutes=min(avance, report[1]))
+
     def report_en_cours(self, pc: dict[str, Any], moment: datetime):
         """2.5.12.83 : (début, minutes) d'une plage que les questions peuvent repousser, si elle vient de commencer."""
         from .planner import report_en_cours

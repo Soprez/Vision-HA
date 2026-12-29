@@ -43,7 +43,6 @@ from .const import (
     PRODUIT_AFFICHE,
 )
 from .coordinator import PcParentalCoordinator
-from .planner import next_lock
 
 
 def adresses_ha(hass: HomeAssistant) -> list[str]:
@@ -698,7 +697,7 @@ class PcParentalPollView(HomeAssistantView):
                 reponse["message"] = texte_pg
         elif not modules.coupe(coord.store, "messages"):
             # Le préavis relève du module « Messages » ; le planning, de « Plages » (regles_pour).
-            prochaine = next_lock(coord.store.regles_pour(pc), maintenant)
+            prochaine = coord.store.prochain_verrou(pc, maintenant)
             if prochaine is not None:
                 restant = (prochaine - maintenant).total_seconds() / 60
                 if 0 < restant <= coord.store.warn_minutes:
