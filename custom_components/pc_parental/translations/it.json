@@ -2089,6 +2089,48 @@
         }
       }
     },
+    "ecran_personne_regler": {
+      "name": "Schermata di blocco – pagina di una persona",
+      "description": "Cosa mostra la schermata di blocco del PC di una persona: la sua stanza, la temperatura, i compiti, i voti, e se Chrome può aprirsi sopra (solo amministratori e automazioni). Un campo vuoto viene rimosso.",
+      "fields": {
+        "personne": {
+          "name": "Persona",
+          "description": "La persona il cui PC mostra questa pagina."
+        },
+        "piece": {
+          "name": "Nome della stanza",
+          "description": "Mostrato sopra la vista."
+        },
+        "vue": {
+          "name": "Vista della stanza",
+          "description": "Nome della cartella di immagini in pc_parental/ecran_vues."
+        },
+        "temperature": {
+          "name": "Temperatura",
+          "description": "Un sensore di temperatura o un termostato."
+        },
+        "devoirs": {
+          "name": "Compiti",
+          "description": "Il sensore che elenca i compiti."
+        },
+        "notes": {
+          "name": "Voti",
+          "description": "Il sensore che elenca i voti."
+        },
+        "moyenne": {
+          "name": "Media",
+          "description": "Il sensore della media generale."
+        },
+        "chrome": {
+          "name": "Chrome consentito",
+          "description": "Chrome può aprirsi sopra la schermata di blocco; tutto il resto rimane chiuso."
+        },
+        "chrome_ferme": {
+          "name": "Categorie chiuse con Chrome",
+          "description": "Categorie di siti chiuse durante il blocco quando Chrome è consentito. Predefinite: giochi e video."
+        }
+      }
+    },
     "tache_ajouter": {
       "name": "Attività – aggiungere un'attività",
       "description": "Aggiunge un'attività all'elenco comune, o a una persona (solo amministratori e automazioni). Un'attività ancora aperta non viene aggiunta due volte.",

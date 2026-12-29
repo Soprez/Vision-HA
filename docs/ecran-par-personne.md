@@ -1,0 +1,38 @@
+# Écran de blocage par personne (2.5.12.94, agent 1.118.0)
+
+Sans réglage, l'écran de blocage du PC reste celui d'avant. Avec un réglage, la colonne de droite devient une page
+à onglets pour la personne de l'appareil : sa pièce, à faire, devoirs, notes.
+
+## Régler
+
+Service `pc_parental.ecran_personne_regler` (administrateur). Seuls les champs donnés changent.
+
+| Champ | Rôle |
+|---|---|
+| `piece` | nom de l'onglet et de la pièce |
+| `vue` | dossier d'images de la pièce |
+| `temperature` | capteur ou thermostat |
+| `devoirs`, `notes`, `moyenne` | capteurs de la personne |
+| `chrome` | permettre « Ouvrir Chrome » pendant le blocage |
+| `chrome_ferme` | catégories de sites fermées pendant ce temps (jeux et vidéos par défaut) |
+
+## Vue de la pièce
+
+Images JPEG `00.jpg`, `01.jpg`… (40 au plus, 400 Ko chacune) dans `<config>/pc_parental/ecran_vues/<vue>/`, prises en
+tournant autour de la pièce. Le PC les garde ; il les relit seulement quand elles changent. La vue tourne une fois, puis
+s'arrête ; on la tourne en glissant. Rien n'est calculé en 3D sur le PC.
+
+## Qui voit quoi
+
+La personne vient de l'appareil, jamais du PC. Un appareil partagé ne reçoit ni devoirs ni notes.
+
+## Chrome
+
+Chrome passe devant l'écran de blocage, qui reste affiché dessous et revient dès qu'une autre fenêtre passe devant ou que
+Chrome se ferme. Le bouton disparaît quand une tâche bloque l'appareil. Les sites fermés le sont par le filtrage du PC :
+si le filtrage est coupé, Chrome n'est pas proposé.
+
+## Poids
+
+Le décor animé avance à 15 images par seconde et se dessine en petit, puis s'étire. Les écrans secondaires gardent un
+décor fixe.

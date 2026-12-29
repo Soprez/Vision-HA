@@ -24,7 +24,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-$script:Version           = '1.117.0'
+$script:Version           = '1.118.0'
 $script:Racine            = Split-Path -Parent $ConfigPath
 $script:JournalPath       = Join-Path $script:Racine 'agent.log'
 $script:EtatPath          = Join-Path $script:Racine 'etat.json'
@@ -1071,7 +1071,10 @@ function Get-TextesVerrou {
                      'questions_indice',
                      'code_indice', 'ouvrir_bouton', 'son_coupe', 'theme', 'fermer', 'maintenant', 'protege', 'taches',
                      # 1.117.0 : « Tâche faite » (Home Assistant 2.5.12.91, taches_gestion.py).
-                     'tache_faite', 'tache_attente', 'tache_envoi', 'tache_ouvre')) {
+                     'tache_faite', 'tache_attente', 'tache_envoi', 'tache_ouvre',
+                     # 1.118.0 : la page de la personne (Home Assistant 2.5.12.94, ecran_personne.py).
+                     'onglet_piece', 'onglet_devoirs', 'onglet_notes', 'tourner', 'devoirs_vide', 'devoir_fait', 'notes_vide',
+                     'moyenne', 'classe', 'aujourdhui', 'demain', 'taches_vide', 'questions_commencer', 'questions_pause')) {
         $t['verrou_ecran.' + $c] = T ('verrou_ecran.' + $c)
     }
     $t['code.verification'] = T 'code.verification'
@@ -1142,6 +1145,49 @@ function Update-WidgetsVerrou {
     $script:WidgetsVerrou = $liste
 }
 
+# 1.118.0 : la page de la personne à qui est ce PC (Home Assistant 2.5.12.94, ecran_personne.py) : sa pièce, sa
+# température, ses devoirs, ses notes. Relue toutes les deux minutes pendant un blocage. Les images de la vue ne sont
+# téléchargées qu'une fois (vue-00.txt…, en base64, que seul l'agent peut écrire) : quatre par passage au plus, pour
+# ne jamais retarder les questions ni les demandes.
+$script:PagePersonne = $null
+$script:PagePersonneA = [datetime]::MinValue
+$script:VueSuite = 0
+$script:VueSuiteVersion = ''
+function Update-PagePersonne {
+    param($Config)
+    $corps = @{ id = $Config.id; secret = $Config.secret }
+    if (((Get-Date) - $script:PagePersonneA).TotalSeconds -ge 120) {
+        $script:PagePersonneA = Get-Date
+        try {
+            $r = Invoke-Ha -Chemin '/api/pc_parental/ecran/personne' -Corps $corps -Config $Config
+            $script:PagePersonne = Get-PropOrDefault $r 'personne' $null
+        } catch {
+            # Home Assistant plus ancien ou injoignable : la page d'avant reste, ou l'écran s'en passe.
+        }
+    }
+    $vue = Get-PropOrDefault $script:PagePersonne 'vue' $null
+    if ($null -eq $vue) { return }
+    $version = [string](Get-PropOrDefault $vue 'version' '')
+    $marque = Join-Path $script:SondeDir 'vue-version.txt'
+    $posee = ''
+    if (Test-Path -LiteralPath $marque) { $posee = ([string](Get-Content -LiteralPath $marque -Raw -Encoding UTF8 -ErrorAction SilentlyContinue)).Trim() }
+    $n = [math]::Min(40, [int](Get-PropOrDefault $vue 'images' 0))
+    if ($posee -ne $version) {
+        if ($script:VueSuiteVersion -ne $version) { $script:VueSuite = 0; $script:VueSuiteVersion = $version }
+        for ($k = 0; $k -lt 4 -and $script:VueSuite -lt $n; $k++) {
+            try {
+                $i = Invoke-Ha -Chemin '/api/pc_parental/ecran/personne' -Corps ($corps + @{ image = $script:VueSuite }) -Config $Config
+                Write-FichierSysteme -Chemin (Join-Path $script:SondeDir ('vue-{0:00}.txt' -f $script:VueSuite)) -Texte ([string]$i.image)
+                $script:VueSuite++
+            } catch { return }
+        }
+        if ($script:VueSuite -lt $n) { return }
+        Write-FichierSysteme -Chemin $marque -Texte $version
+        $posee = $version
+    }
+    $vue | Add-Member -NotePropertyName prete -NotePropertyValue ($posee -eq $version) -Force
+}
+
 function Write-VerrouEtat {
     param($Decision)
     $e = Get-PropOrDefault $Decision 'ecran_verrou' $null
@@ -1181,6 +1227,10 @@ function Write-VerrouEtat {
         tache = [bool](Get-PropOrDefault $e 'tache' $false)
         tache_retour = $(if ($null -ne $script:TacheRetour -and ((Get-Date) - $script:TacheRetour.quand).TotalSeconds -lt 60) { @{ t = $script:TacheRetour.t; ok = $script:TacheRetour.ok; texte = $script:TacheRetour.texte } } else { $null })
         widgets = @($script:WidgetsVerrou)
+        personne = $script:PagePersonne
+        # 1.118.0 : Chrome par-dessus l'écran : vrai ou faux si c'est réglé pour la personne, rien sinon (règle d'avant).
+        # Les sites que Home Assistant ferme avec lui sont dans la même décision, appliquée avant d'arriver ici.
+        chrome = (Get-PropOrDefault $e 'chrome' $null)
         choix = @(15, 30, 60, 120)
         code = $code
         appareil = $env:COMPUTERNAME
@@ -1188,7 +1238,7 @@ function Write-VerrouEtat {
         textes = (Get-TextesVerrou)
         noms_themes = (Get-NomsThemes)
     }
-    $json = $etat | ConvertTo-Json -Compress -Depth 5
+    $json = $etat | ConvertTo-Json -Compress -Depth 7
     if ($json -ne $script:VerrouJson -or -not (Test-Path $script:VerrouEtatPath)) {
         Write-FichierSysteme -Chemin $script:VerrouEtatPath -Texte $json
         $script:VerrouJson = $json
@@ -2238,7 +2288,15 @@ $script:DebutEpoch = [DateTimeOffset]::Now.ToUnixTimeSeconds()
 $script:WHeure = $null
 $script:WDate = $null
 # Peu de ressources (deux cœurs, ou rendu sans accélération) : moins de particules, ni halos ni reflets.
-$script:Leger = ([Environment]::ProcessorCount -le 2) -or (([System.Windows.Media.RenderCapability]::Tier -shr 16) -lt 2)
+# 1.118.0 (retour d'essai, deux PC saccadés) : le décor couvre l'écran entier et tournait à la fréquence de l'écran. Mesuré
+# sur un écran 5120 x 2880 : la moitié de la carte graphique pour lui seul. Il est plafonné à 15 images par seconde, dessiné
+# à 1280 points de large puis agrandi (il est flou par nature), allégé au-delà de 8 millions de points, et arrêté sur
+# les écrans secondaires.
+$script:ImagesParSeconde = 15
+$script:LargeurDecor = 1280.0
+$script:Pixels = 0
+try { foreach ($e in [VisionVerrouEcrans.Ecrans]::Liste()) { $script:Pixels = [math]::Max([int64]$script:Pixels, [int64]$e[2] * [int64]$e[3]) } } catch { }
+$script:Leger = ([Environment]::ProcessorCount -le 2) -or (([System.Windows.Media.RenderCapability]::Tier -shr 16) -lt 2) -or ($script:Pixels -gt 8000000)
 $script:Alea = New-Object System.Random
 
 function Prop($o, [string]$n, $d = $null) {
@@ -2784,11 +2842,11 @@ function Scene($canvas, $p, [string]$nom, $fenetre, $sb) {
                 }
             }
             if ($vif) {
-                # Les chiffres changent : une ligne au hasard toutes les 60 ms. ($alea : dans un GetNewClosure,
+                # Les chiffres changent : quelques lignes au hasard, quatre fois par seconde. ($alea : dans un GetNewClosure,
                 # $script: désigne un autre module et $script:Alea y serait vide.)
                 $alea = $script:Alea
                 $min = New-Object System.Windows.Threading.DispatcherTimer
-                $min.Interval = [TimeSpan]::FromMilliseconds(60)
+                $min.Interval = [TimeSpan]::FromMilliseconds(250)
                 $min.Add_Tick({
                     for ($j = 0; $j -lt 3; $j++) {
                         $c = $colonnes[$alea.Next(0, $colonnes.Count)]
@@ -2840,6 +2898,22 @@ function Voile($canvas, $p, [double]$L, [double]$H) {
     Poser $canvas $v 0 0
 }
 
+# Lance le décor : images par seconde plafonnées ; sur un écran secondaire, une image fixe prise en cours d'animation.
+function LancerDecor($canvas, $sb, $fenetre, [double]$L) {
+    [System.Windows.Media.Animation.Timeline]::SetDesiredFrameRate($sb, $script:ImagesParSeconde)
+    $cache = New-Object System.Windows.Media.BitmapCache
+    $cache.RenderAtScale = [math]::Min([double]1, [double]($script:LargeurDecor / $L))
+    $canvas.CacheMode = $cache
+    [System.Windows.Media.RenderOptions]::SetBitmapScalingMode($canvas, 'Linear')
+    $canvas.Tag = $sb
+    $sb.Begin($fenetre, $true)
+    if ($fenetre -ne $script:Principale) {
+        $sb.Seek($fenetre, [TimeSpan]::FromSeconds(9), 'BeginTime')
+        $sb.Pause($fenetre)
+        foreach ($c in @($canvas.Children)) { if ($c.Tag -is [System.Windows.Threading.DispatcherTimer]) { $c.Tag.Stop() } }
+    }
+}
+
 function Effets($canvas, $p, [string]$fx, $fenetre) {
     if ($canvas.Tag -is [System.Windows.Media.Animation.Storyboard]) { try { $canvas.Tag.Stop($fenetre) } catch { } }
     # Une scène qui change ses chiffres elle-même (Code) range sa minuterie dans le Tag de son calque : on l'arrête.
@@ -2853,8 +2927,7 @@ function Effets($canvas, $p, [string]$fx, $fenetre) {
     if ($p.ContainsKey('Scene') -and $p.Scene) {
         try { Scene $canvas $p ([string]$p.Scene) $fenetre $sb } catch { }
         Voile $canvas $p $L $H
-        $canvas.Tag = $sb
-        $sb.Begin($fenetre, $true)
+        LancerDecor $canvas $sb $fenetre $L
         return
     }
     # Le fond : un dégradé doux vers l'accent, en haut.
@@ -2927,7 +3000,7 @@ function Effets($canvas, $p, [string]$fx, $fenetre) {
             'etoiles' {
                 $s = Entre 6 16
                 $e = New-Object System.Windows.Shapes.Path
-                $e.Data = [System.Windows.Media.Geometry]::Parse(('M {0},0 L {1},{1} L {2},{0} L {1},{3} L {0},{2} L {4},{3} L 0,{0} L {4},{1} Z' -f ($s / 2), ($s * 0.4), $s, ($s * 0.6), ($s * 0.4)))
+                $e.Data = [System.Windows.Media.Geometry]::Parse([string]::Format([Globalization.CultureInfo]::InvariantCulture, 'M {0},0 L {1},{1} L {2},{0} L {1},{3} L {0},{2} L {4},{3} L 0,{0} L {4},{1} Z', [object[]]@(($s / 2), ($s * 0.4), $s, ($s * 0.6), ($s * 0.4))))
                 $e.Fill = Pinceau $(if ($i % 3) { '#FFFFFFFF' } else { $or }) 0xE0; Transfo $e; Poser $canvas $e $x (Entre 0 $H)
                 $sb.Children.Add((Anim $e 'Opacity' 0.08 1 $debut (Entre 1.5 4) $true))
                 $sb.Children.Add((Anim $e $script:PR 0 90 0 (Entre 6 12)))
@@ -2980,8 +3053,7 @@ function Effets($canvas, $p, [string]$fx, $fenetre) {
         }
     }
     Voile $canvas $p $L $H
-    $canvas.Tag = $sb
-    $sb.Begin($fenetre, $true)
+    LancerDecor $canvas $sb $fenetre $L
 }
 
 # ------------------------------------------------------------------ Fenêtres
@@ -3053,7 +3125,7 @@ $xamlPrincipale = @"
             </StackPanel>
           </DockPanel>
           <Grid Grid.Row="1">
-            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="48"/><ColumnDefinition Width="520"/></Grid.ColumnDefinitions>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="48"/><ColumnDefinition x:Name="ColonneDroite" Width="520"/></Grid.ColumnDefinitions>
             <StackPanel VerticalAlignment="Center" MaxWidth="680" HorizontalAlignment="Left">
               <StackPanel Orientation="Horizontal">
                 <Grid Width="16" Height="16" VerticalAlignment="Center">
@@ -3085,7 +3157,32 @@ $xamlPrincipale = @"
                 </StackPanel>
               </Border>
             </StackPanel>
-            <StackPanel Grid.Column="2" VerticalAlignment="Center">
+            <StackPanel x:Name="PileDroite" Grid.Column="2" VerticalAlignment="Center">
+              <!-- 1.118.0 : la page de la personne (sa pièce, à faire, devoirs, notes). Sans elle, tâches et widgets comme avant. -->
+              <WrapPanel x:Name="Onglets" Visibility="Collapsed" Margin="0,0,0,6"/>
+              <Border x:Name="CarteVue" Visibility="Collapsed" Height="360" CornerRadius="22" BorderThickness="1" BorderBrush="{DynamicResource Ligne}" Cursor="SizeWE" Margin="0,0,0,16">
+                <Grid>
+                  <Border VerticalAlignment="Top" HorizontalAlignment="Left" Margin="16" CornerRadius="16" Padding="18,8" Background="{DynamicResource VerreFond}">
+                    <StackPanel Orientation="Horizontal">
+                      <TextBlock x:Name="VueNom" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" VerticalAlignment="Center"/>
+                      <TextBlock x:Name="VueTemperature" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource Or}" VerticalAlignment="Center" Margin="14,0,0,0"/>
+                    </StackPanel>
+                  </Border>
+                  <TextBlock x:Name="VueAide" VerticalAlignment="Bottom" HorizontalAlignment="Right" Margin="18,12" FontSize="15" Foreground="#C8FFFFFF"/>
+                </Grid>
+              </Border>
+              <Border x:Name="CarteQuestions" Visibility="Collapsed" Style="{StaticResource Verre}" Padding="22,14" Margin="0,0,0,16">
+                <DockPanel>
+                  <Button x:Name="BoutonQuestions2" DockPanel.Dock="Right" Style="{StaticResource Bouton}" Height="52" Margin="16,0,0,0" VerticalAlignment="Center"><TextBlock x:Name="BoutonQuestions2Texte" FontSize="19" Margin="24,0"/></Button>
+                  <StackPanel VerticalAlignment="Center">
+                    <TextBlock x:Name="CarteQuestionsTitre" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource Texte}"/>
+                    <TextBlock x:Name="CarteQuestionsAide" FontSize="15" Foreground="{DynamicResource Texte2}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                  </StackPanel>
+                </DockPanel>
+              </Border>
+              <Border x:Name="CarteListe" Visibility="Collapsed" Style="{StaticResource Verre}" MaxHeight="600" Padding="26,18,14,18">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" PanningMode="VerticalOnly"><StackPanel x:Name="PageListe" Margin="0,0,12,0"/></ScrollViewer>
+              </Border>
               <Border x:Name="CarteTaches" Visibility="Collapsed" Style="{StaticResource Verre}" Margin="0,0,0,16">
                 <StackPanel>
                   <DockPanel>
@@ -3309,6 +3406,11 @@ function Textes {
     }
     $voir = $(if ($null -ne $q -and [bool](Prop $q 'possible' $false)) { 'Visible' } else { 'Collapsed' })
     $f.FindName('BoutonQuestions').Visibility = $voir; $f.FindName('QuestionsAide').Visibility = $voir
+    $script:QPossible = ($voir -eq 'Visible')
+    $f.FindName('CarteQuestionsTitre').Text = Txt 'verrou_ecran.questions_titre'
+    $f.FindName('CarteQuestionsAide').Text = $f.FindName('QuestionsAide').Text
+    $f.FindName('BoutonQuestions2Texte').Text = Txt 'verrou_ecran.questions_commencer'
+    $f.FindName('VueAide').Text = Txt 'verrou_ecran.tourner'
     $f.FindName('CarteDemande').Visibility = $(if ([bool](Prop $script:Etat 'demandes' $true)) { 'Visible' } else { 'Collapsed' })
     $f.FindName('PastilleSon').Visibility = $(if ([bool](Prop $script:Etat 'couper_son' $true)) { 'Visible' } else { 'Collapsed' })
     $p = $f.FindName('ChoixTemps'); $p.Children.Clear()
@@ -3323,6 +3425,7 @@ function Textes {
         if ($m -eq $script:ChoixOuvrir) { $t.IsChecked = $true }
     }
     Widgets
+    PagePersonne
     foreach ($a in $script:Fenetres) { if ($a -ne $f) { RemplirAutre $a } }
 }
 
@@ -3374,13 +3477,19 @@ function Widgets {
     $script:ChoixW = ChoixWidgets
     WidgetsVus
     $liste = TrierWidgets (@([pscustomobject]@{ id = 'horloge' }) + @(Prop $script:Etat 'widgets' @())) $script:ChoixW
+    # 1.118.0 : sous la vue de la pièce, une seule rangée de widgets tient.
+    $script:LargeurDroite = 520
+    if ($null -ne (Prop $script:Etat 'personne' $null)) { $script:LargeurDroite = 620; $liste = @($liste | Select-Object -First 2) }
+    $f.FindName('ColonneDroite').Width = New-Object System.Windows.GridLength($script:LargeurDroite)
+    $p.Width = $script:LargeurDroite + 16
     $script:WHeure = $null; $script:WDate = $null
     $n = $liste.Count
     for ($i = 0; $i -lt $n; $i++) {
         $w = $liste[$i]
         $b = New-Object System.Windows.Controls.Border
         $b.Style = $f.Resources['Verre']; $b.Margin = '0,0,16,16'
-        $b.Width = $(if ($i -eq $n - 1 -and $n % 2 -eq 1) { 520 } else { 252 })
+        $large = [double]$script:LargeurDroite
+        $b.Width = $(if ($i -eq $n - 1 -and $n % 2 -eq 1) { $large } else { ($large - 16) / 2 })
         $pile = New-Object System.Windows.Controls.StackPanel
         if ([string](Prop $w 'id' '') -eq 'horloge') {
             $pile.Children.Add((TexteW (Txt 'verrou_ecran.maintenant') 16 'Texte2' $true)) | Out-Null
@@ -3398,6 +3507,186 @@ function Widgets {
     }
 }
 
+# ------------------------------------------------------------------ 1.118.0 : la page de la personne
+# Des onglets (sa pièce, à faire, devoirs, notes) avec ce que Home Assistant donne pour la personne de ce PC, et rien
+# d'autre. La pièce est une suite d'images préparées à l'avance : la souris fait tourner la vue, sans calcul 3D ici.
+$script:Page = 'piece'
+$script:PageChoisie = $false
+$script:LargeurDroite = 520
+$script:QPossible = $false
+$script:VueImages = @{}; $script:VueVersion = ''; $script:VueN = 0; $script:VueIndex = -1
+$script:VuePinceau = $null; $script:VueTic = $null; $script:VuePas = 0; $script:VueSaisie = $null
+function PagesDe($pers) {
+    # Les onglets de cette personne : seulement ceux qui ont une source (pas de devoirs réglés, pas d'onglet).
+    if ($null -eq $pers) { return @() }
+    $piece = [string](Prop $pers 'piece' '')
+    $nb = @(@(Prop $script:Etat 'taches' @()) | Where-Object { $_ }).Count
+    $l = @(@{ id = 'piece'; nom = $(if ($piece) { $piece } else { Txt 'verrou_ecran.onglet_piece' }) })
+    $l += @{ id = 'taches'; nom = (Txt 'verrou_ecran.taches') + $(if ($nb) { ' · ' + $nb } else { '' }) }
+    if ($null -ne (Prop $pers 'devoirs' $null)) {
+        $nd = @(@($pers.devoirs) | Where-Object { $_ -and -not [bool](Prop $_ 'fait' $false) }).Count
+        $l += @{ id = 'devoirs'; nom = (Txt 'verrou_ecran.onglet_devoirs') + $(if ($nd) { ' · ' + $nd } else { '' }) }
+    }
+    if ($null -ne (Prop $pers 'notes' $null)) { $l += @{ id = 'notes'; nom = Txt 'verrou_ecran.onglet_notes' } }
+    return $l
+}
+function JourDe([string]$iso) {
+    $d = [datetime]::ParseExact($iso, 'yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture)
+    $n = ($d - (Get-Date).Date).Days
+    if ($n -eq 0) { return (Txt 'verrou_ecran.aujourdhui') }
+    if ($n -eq 1) { return (Txt 'verrou_ecran.demain') }
+    return $d.ToString('dddd d MMMM')
+}
+function LigneTexte($pile, [string]$t, [double]$taille, [string]$couleur, [bool]$gras = $false, [string]$marge = '0') {
+    $b = TexteW $t $taille $couleur $gras; $b.Margin = $marge
+    $pile.Children.Add($b) | Out-Null
+}
+function PageDevoirs($pile, $liste) {
+    if ($liste.Count -eq 0) { LigneTexte $pile (Txt 'verrou_ecran.devoirs_vide') 20 'Texte2'; return }
+    $jour = ''
+    foreach ($d in $liste) {
+        if ([string]$d.date -ne $jour) { LigneTexte $pile (JourDe ([string]$d.date)) 17 'Or' $true $(if ($jour) { '0,18,0,2' } else { '0,0,0,2' }); $jour = [string]$d.date }
+        $fait = [bool](Prop $d 'fait' $false)
+        LigneTexte $pile ([string]$d.matiere + $(if ($fait) { '  ' + [char]0x2713 + ' ' + (Txt 'verrou_ecran.devoir_fait') } else { '' })) 20 $(if ($fait) { 'Vert' } else { 'Texte' }) $true '0,8,0,0'
+        if ([string]$d.texte) { LigneTexte $pile ([string]$d.texte) 17 'Texte2' $false '0,2,0,0' }
+    }
+}
+function PageNotes($pile, $notes) {
+    $m = Prop $notes 'moyenne' $null
+    if ($null -ne $m) {
+        LigneTexte $pile (Txt 'verrou_ecran.moyenne') 17 'Texte2' $true
+        LigneTexte $pile (([double]$m).ToString('0.0', [Globalization.CultureInfo]::CurrentCulture)) 48 'Or' $true '0,0,0,10'
+    }
+    $liste = @(@(Prop $notes 'liste' @()) | Where-Object { $_ })
+    if ($liste.Count -eq 0) { LigneTexte $pile (Txt 'verrou_ecran.notes_vide') 20 'Texte2'; return }
+    foreach ($n in $liste) {
+        $rang = New-Object System.Windows.Controls.DockPanel; $rang.Margin = '0,8,0,4'
+        $v = TexteW ([string]$n.note) 24 'Texte' $true; $v.VerticalAlignment = 'Center'; $v.Margin = '16,0,0,0'
+        [System.Windows.Controls.DockPanel]::SetDock($v, 'Right'); $rang.Children.Add($v) | Out-Null
+        $g = New-Object System.Windows.Controls.StackPanel
+        LigneTexte $g ([string]$n.matiere) 20 'Texte' $true
+        $bas = @(JourDe ([string]$n.date))
+        if ([string]$n.classe) { $bas += (Txt 'verrou_ecran.classe' @{ n = [string]$n.classe }) }
+        if ([string]$n.sujet) { $bas += [string]$n.sujet }
+        LigneTexte $g ($bas -join ' · ') 16 'Texte2'
+        $rang.Children.Add($g) | Out-Null
+        $pile.Children.Add($rang) | Out-Null
+    }
+}
+function PagePersonne {
+    # Refaite quand verrou.json change, ou au clic sur un onglet.
+    $f = $script:Principale
+    $pers = Prop $script:Etat 'personne' $null
+    $pages = @(PagesDe $pers)
+    $barre = $f.FindName('Onglets')
+    $barre.Visibility = $(if ($pages.Count) { 'Visible' } else { 'Collapsed' })
+    # Avec des onglets, la colonne part du haut : ils ne bougent pas d'une page à l'autre.
+    $pileD = $f.FindName('PileDroite')
+    $pileD.VerticalAlignment = $(if ($pages.Count) { 'Top' } else { 'Center' }); $pileD.Margin = $(if ($pages.Count) { '0,24,0,0' } else { '0' })
+    if (-not $pages.Count) {
+        foreach ($n in 'CarteVue', 'CarteQuestions', 'CarteListe') { $f.FindName($n).Visibility = 'Collapsed' }
+        $f.FindName('Widgets').Visibility = 'Visible'; $script:Page = ''
+        return
+    }
+    # Fermé par une tâche : l'écran s'ouvre sur elle, tant que la personne n'a pas choisi un onglet.
+    if (-not $script:PageChoisie) { $script:Page = $(if ([bool](Prop $script:Etat 'tache' $false)) { 'taches' } else { 'piece' }) }
+    if (@($pages | ForEach-Object { $_.id }) -notcontains $script:Page) { $script:Page = 'piece' }
+    $barre.Children.Clear()
+    foreach ($pg in $pages) {
+        $t = Puce $barre ([string]$pg.nom) ([string]$pg.id) { param($v) $script:Page = [string]$v; $script:PageChoisie = $true; PagePersonne; Rafraichir; if ($v -eq 'piece') { VueBalancer } }
+        $t.IsChecked = ([string]$pg.id -eq $script:Page); $t.Margin = '0,0,10,10'
+    }
+    $surPiece = ($script:Page -eq 'piece')
+    VueCharger (Prop $pers 'vue' $null)
+    $temp = Prop $pers 'temperature' $null
+    $f.FindName('VueNom').Text = [string](Prop $pers 'prenom' '')
+    $f.FindName('VueTemperature').Text = $(if ($null -ne $temp) { ([double]$temp.valeur).ToString('0.0', [Globalization.CultureInfo]::CurrentCulture) + ' ' + [string]$temp.unite } else { '' })
+    $f.FindName('CarteVue').Visibility = $(if ($surPiece -and ($script:VueN -gt 0 -or $null -ne $temp)) { 'Visible' } else { 'Collapsed' })
+    $f.FindName('CarteVue').Height = $(if ($script:VueN -gt 0) { 360 } else { 84 })
+    $f.FindName('VueAide').Visibility = $(if ($script:VueN -gt 1) { 'Visible' } else { 'Collapsed' })
+    # Les questions sont là, sous la pièce ; elles ne partent qu'au clic, car chaque question a un temps limité.
+    $f.FindName('CarteQuestions').Visibility = $(if ($surPiece -and $script:QPossible) { 'Visible' } else { 'Collapsed' })
+    $f.FindName('BoutonQuestions').Visibility = 'Collapsed'; $f.FindName('QuestionsAide').Visibility = 'Collapsed'
+    $f.FindName('Widgets').Visibility = $(if ($surPiece) { 'Visible' } else { 'Collapsed' })
+    $pile = $f.FindName('PageListe')
+    $liste = @('devoirs', 'notes') -contains $script:Page
+    $sansTache = ($script:Page -eq 'taches' -and @(@(Prop $script:Etat 'taches' @()) | Where-Object { $_ }).Count -eq 0)
+    $f.FindName('CarteListe').Visibility = $(if ($liste -or $sansTache) { 'Visible' } else { 'Collapsed' })
+    $f.FindName('CarteListe').Height = [double]::NaN; $f.FindName('CarteListe').MaxHeight = 600
+    $pile.Children.Clear()
+    if ($script:Page -eq 'devoirs') { PageDevoirs $pile @(@($pers.devoirs) | Where-Object { $_ }) }
+    elseif ($script:Page -eq 'notes') { PageNotes $pile $pers.notes }
+    elseif ($sansTache) { LigneTexte $pile (Txt 'verrou_ecran.taches_vide') 20 'Texte2' }
+}
+function VuePoser([int]$i) {
+    $i = [math]::Max(0, [math]::Min($script:VueN - 1, $i))
+    if ($i -eq $script:VueIndex -or -not $script:VueImages.ContainsKey($i)) { return }
+    $script:VueIndex = $i
+    $script:VuePinceau.ImageSource = $script:VueImages[$i]
+}
+function VueCharger($vue) {
+    # Une image toutes les 40 ms, celle du milieu d'abord : l'écran ne se fige pas pendant la lecture.
+    if ($null -eq $vue -or -not [bool](Prop $vue 'prete' $false)) { return }
+    $version = [string](Prop $vue 'version' '')
+    if ($version -eq $script:VueVersion) { return }
+    $script:VueVersion = $version; $script:VueN = [int](Prop $vue 'images' 0); $script:VueImages = @{}; $script:VueIndex = -1
+    if ($script:VueN -le 0) { return }
+    $script:VuePinceau = New-Object System.Windows.Media.ImageBrush
+    $script:VuePinceau.Stretch = 'UniformToFill'
+    $script:Principale.FindName('CarteVue').Background = $script:VuePinceau
+    $milieu = [int][math]::Floor($script:VueN / 2)
+    $script:VueReste = New-Object System.Collections.Queue
+    foreach ($i in (0..($script:VueN - 1) | Sort-Object { [math]::Abs($_ - $milieu) })) { $script:VueReste.Enqueue([int]$i) }
+    if ($null -ne $script:VueTic) { $script:VueTic.Stop() }
+    $script:VueTic = New-Object System.Windows.Threading.DispatcherTimer
+    $script:VueTic.Interval = [TimeSpan]::FromMilliseconds(40)
+    $script:VueTic.Add_Tick({
+        if ($script:VueReste.Count -eq 0) { $script:VueTic.Stop(); VueBalancer; return }
+        $i = [int]$script:VueReste.Dequeue()
+        try {
+            $o = [Convert]::FromBase64String([IO.File]::ReadAllText((Join-Path $Dossier ('vue-{0:00}.txt' -f $i))).Trim())
+            $bi = New-Object System.Windows.Media.Imaging.BitmapImage
+            $bi.BeginInit(); $bi.CacheOption = 'OnLoad'
+            if ($script:Leger -and $script:Pixels -le 8000000) { $bi.DecodePixelWidth = 640 }
+            $bi.StreamSource = New-Object System.IO.MemoryStream(, $o); $bi.EndInit(); $bi.Freeze()
+            $script:VueImages[$i] = $bi
+            if ($script:VueIndex -lt 0) { VuePoser $i }
+        } catch { }
+    })
+    $script:VueTic.Start()
+}
+function VueBalancer {
+    # La pièce tourne une fois d'elle-même, puis s'arrête : au repos, elle ne coûte rien.
+    if ($script:VueN -lt 2 -or ($null -ne $script:VueReste -and $script:VueReste.Count -gt 0)) { return }
+    if ($null -ne $script:VueTic) { $script:VueTic.Stop() }
+    $script:VuePas = 0
+    $script:VueTic = New-Object System.Windows.Threading.DispatcherTimer
+    $script:VueTic.Interval = [TimeSpan]::FromMilliseconds(70)
+    $script:VueTic.Add_Tick({
+        $script:VuePas++
+        $m = ($script:VueN - 1) / 2.0
+        VuePoser ([int][math]::Round($m + $m * [math]::Sin(2 * [math]::PI * $script:VuePas / 110.0)))
+        if ($script:VuePas -ge 110 -or $script:Page -ne 'piece') { $script:VueTic.Stop() }
+    })
+    $script:VueTic.Start()
+}
+function VueBrancher {
+    $c = $script:Principale.FindName('CarteVue')
+    $c.Add_MouseLeftButtonDown({
+        param($s, $e)
+        if ($script:VueN -lt 2 -or $script:VueReste.Count -gt 0) { return }
+        $script:VueTic.Stop()
+        $script:VueSaisie = @($e.GetPosition($s).X, [math]::Max(0, $script:VueIndex)); [void]$s.CaptureMouse()
+    })
+    $c.Add_MouseMove({
+        param($s, $e)
+        if ($null -eq $script:VueSaisie) { return }
+        VuePoser ([int][math]::Round($script:VueSaisie[1] - ($e.GetPosition($s).X - $script:VueSaisie[0]) / 18.0))
+    })
+    $c.Add_MouseLeftButtonUp({ param($s, $e) $script:VueSaisie = $null; $s.ReleaseMouseCapture() })
+    $c.Add_LostMouseCapture({ $script:VueSaisie = $null })
+}
+
 # 1.100.0 : les autres écrans disent la même chose que l'écran principal (titre, raison, heure de réouverture), dans
 # le même thème ; la demande de temps et le code restent sur l'écran principal.
 function RemplirAutre($a) {
@@ -3409,13 +3698,13 @@ function RemplirAutre($a) {
         $vers.Text = $de.Text; $vers.Visibility = $de.Visibility
     }
     $a.FindName('TachesListe').Visibility = 'Visible'  # 1.117.0 : les boutons restent sur l'écran principal
-    $a.FindName('CarteTaches').Visibility = $p.FindName('CarteTaches').Visibility
+    $a.FindName('CarteTaches').Visibility = $(if ($script:TachesAilleurs) { 'Visible' } else { 'Collapsed' })
     $a.FindName('ReouvertureTexte').Margin = $(if ($p.FindName('ReouvertureHeure').Visibility -eq 'Visible') { '0,0,18,14' } else { '0' })
 }
 
 # 1.117.0 : « Tâche faite ». L'écran dépose tache-*.json, l'agent le porte à Home Assistant, qui coche la tâche ou demande
 # l'accord d'un Décideur. Les lignes ne sont refaites que si quelque chose change (l'écran se relit chaque seconde).
-$script:TachesVues = ''; $script:TachesEnvoi = @{}
+$script:TachesVues = ''; $script:TachesEnvoi = @{}; $script:TachesAilleurs = $false
 function TachesMontrer($detail) {
     $f = $script:Principale
     $pile = $f.FindName('TachesBoutons')
@@ -3479,7 +3768,11 @@ function Rafraichir {
     # 1.117.0 : une tâche qui garde le PC fermé se montre toujours, même si la carte a été masquée dans les réglages.
     $detail = @(@(Prop $script:Etat 'taches_detail' @()) | Where-Object { $_ })
     $bloque = @($detail | Where-Object { [bool](Prop $_ 'bloque' $false) }).Count -gt 0
-    $f.FindName('CarteTaches').Visibility = $(if ($taches.Count -gt 0 -and ($bloque -or $script:ChoixW.caches -notcontains 'taches')) { 'Visible' } else { 'Collapsed' })
+    $voirTaches = ($taches.Count -gt 0 -and ($bloque -or $script:ChoixW.caches -notcontains 'taches'))
+    # 1.118.0 : avec la page de la personne, les tâches ont leur onglet.
+    if ($script:Page) { $voirTaches = ($script:Page -eq 'taches' -and $taches.Count -gt 0) }
+    $script:TachesAilleurs = ($taches.Count -gt 0 -and ($bloque -or $script:ChoixW.caches -notcontains 'taches'))
+    $f.FindName('CarteTaches').Visibility = $(if ($voirTaches) { 'Visible' } else { 'Collapsed' })
     # L'autre écran n'a pas les boutons : sa liste dit aussi ce qui attend une validation.
     if ($detail.Count -gt 0) {
         $f.FindName('TachesListe').Text = (($detail | ForEach-Object {
@@ -3509,7 +3802,7 @@ function Rafraichir {
         $f.FindName('ReouvertureTexte').Margin = '0'
         $f.FindName('ReouvertureHeure').Visibility = 'Collapsed'; $f.FindName('ReouvertureDans').Visibility = 'Collapsed'
     }
-    $f.FindName('BoutonChrome').Visibility = $(if ($r -le $maintenant -and -not [bool](Prop $script:Etat 'tache' $false) -and (CheminChrome)) { 'Visible' } else { 'Collapsed' })
+    $f.FindName('BoutonChrome').Visibility = $(if ((ChromePermis) -and (CheminChrome)) { 'Visible' } else { 'Collapsed' })
     foreach ($a in $script:Fenetres) { if ($a -ne $f) { RemplirAutre $a } }
     # La demande en cours, ou l'attente avant de redemander, ou celle que l'on vient d'envoyer.
     $d = Prop $script:Etat 'demande' $null
@@ -3570,7 +3863,7 @@ $script:QAttendu = ''; $script:QJeton = ''; $script:QDepuis = [datetime]::MinVal
 # 1.114.0 (demande de l'auteur) : un temps limité par question (« limite », 30 à 10 s, donné par Home Assistant). Le
 # compte à rebours part après « lecture » s (le temps de lire la correction d'avant) ; à zéro, la question part vide et
 # compte comme fausse. Home Assistant vérifie lui-même le temps (avec une marge) : l'heure du PC n'y change rien.
-$script:QChronoDebut = $null; $script:QChronoFin = $null; $script:QChronoLimite = 0
+$script:QChronoDebut = $null; $script:QChronoFin = $null; $script:QChronoLimite = 0; $script:QVides = 0
 function QChronoPoser($q) {
     $f = $script:Principale
     $limite = [int](Prop $q 'limite' 0)
@@ -3598,6 +3891,15 @@ function QChronoTour {
     if ($reste -le 0) {
         $jeton = $script:QJeton
         QChronoArreter
+        # 1.118.0 : deux questions de suite sans réponse, personne n'est là : la série se met en pause au lieu de
+        # compter des fautes toute seule (l'écran reste souvent ouvert des heures).
+        $script:QVides++
+        if ($script:QVides -ge 2) {
+            $script:QVides = 0; $script:QJeton = ''
+            $f.FindName('Questions').Visibility = 'Collapsed'
+            $f.FindName('CarteQuestionsAide').Text = Txt 'verrou_ecran.questions_pause'
+            return
+        }
         QDeposer @{ op = 'repondre'; jeton = $jeton; reponse = '' }
     }
 }
@@ -3615,7 +3917,7 @@ function QDeposer([hashtable]$corps) {
 }
 function QOuvrir {
     $f = $script:Principale
-    $script:QFini = $false; $script:QJeton = ''
+    $script:QFini = $false; $script:QJeton = ''; $script:QVides = 0
     $f.FindName('QTexte').Text = ''; $f.FindName('QProgres').Text = ''; $f.FindName('QReponse').Text = ''
     QMontrer $null
     $f.FindName('Questions').Visibility = 'Visible'
@@ -3623,6 +3925,7 @@ function QOuvrir {
 }
 function QChoisir([string]$choix) {
     if (-not $choix -or -not $script:QJeton -or $script:QAttendu) { return }
+    $script:QVides = 0
     QDeposer @{ op = 'repondre'; jeton = $script:QJeton; reponse = $choix }
 }
 function QMontrer($q) {
@@ -3681,6 +3984,7 @@ function QValider {
     $f = $script:Principale
     $rep = ([string]$f.FindName('QReponse').Text).Trim()
     if (-not $rep -or -not $script:QJeton -or $script:QAttendu) { return }
+    $script:QVides = 0
     QDeposer @{ op = 'repondre'; jeton = $script:QJeton; reponse = $rep }
 }
 function QTour {
@@ -3808,9 +4112,10 @@ function AuDessus {
 }
 
 # 1.106.0 (décision de l'auteur, 21/12) : pendant une fermeture sans heure de réouverture, un bouton ouvre Chrome
-# par-dessus l'écran de blocage, avec le filtrage habituel (sites et catégories bloqués le restent). L'écran s'efface
-# tant que Chrome est au premier plan, et revient dès qu'une autre fenêtre passe devant ou que Chrome est fermé.
+# par-dessus l'écran de blocage, avec le filtrage habituel (sites et catégories bloqués le restent). L'écran laisse
+# Chrome devant, et revient dès qu'une autre fenêtre passe devant ou que Chrome est fermé.
 $script:ChromeDepuis = $null
+$script:ChromeVu = $false
 $script:ChromeExe = $null
 function CheminChrome {
     if ($null -ne $script:ChromeExe) { return $script:ChromeExe }
@@ -3827,12 +4132,21 @@ function CheminChrome {
     }
     return $script:ChromeExe
 }
+function ChromePermis {
+    # 1.118.0 : réglé pour la personne (« chrome »), il vaut aussi avec une heure de réouverture. Pas réglé : la règle
+    # d'avant, seulement sans heure. Jamais quand une tâche garde le PC fermé.
+    if ([bool](Prop $script:Etat 'tache' $false)) { return $false }
+    $c = Prop $script:Etat 'chrome' $null
+    if ($null -ne $c) { return [bool]$c }
+    return ([double](Prop $script:Etat 'reouverture' 0) -le [DateTimeOffset]::Now.ToUnixTimeSeconds())
+}
 function OuvrirChrome {
     $exe = CheminChrome
-    if (-not $exe) { return }
+    if (-not $exe -or -not (ChromePermis)) { return }
     try { Start-Process -FilePath $exe | Out-Null } catch { return }
-    $script:ChromeDepuis = Get-Date
-    foreach ($w in $script:Fenetres) { try { $w.Topmost = $false; $w.Hide() } catch { } }
+    $script:ChromeDepuis = Get-Date; $script:ChromeVu = $false
+    # 1.118.0 : l'écran de blocage reste affiché, dessous : il cache le bureau et les jeux, seul Chrome passe devant.
+    foreach ($w in $script:Fenetres) { try { $w.Topmost = $false } catch { } }
 }
 function RevenirDeChrome {
     $script:ChromeDepuis = $null
@@ -3842,14 +4156,18 @@ function RevenirDeChrome {
 function TourChrome {
     # Rend $true tant que Chrome garde la main (l'écran reste effacé).
     if ($null -eq $script:ChromeDepuis) { return $false }
-    $r = [double](Prop $script:Etat 'reouverture' 0)
-    if ($r -gt [DateTimeOffset]::Now.ToUnixTimeSeconds()) { RevenirDeChrome; return $false }  # une heure de fin est arrivée
-    if (((Get-Date) - $script:ChromeDepuis).TotalSeconds -lt 4) { return $true }  # Chrome démarre
+    if (-not (ChromePermis)) { RevenirDeChrome; return $false }  # plus permis (heure de fin arrivée, réglage changé)
+    $age = ((Get-Date) - $script:ChromeDepuis).TotalSeconds
     $premier = [VisionVerrou.Natif]::GetForegroundWindow()
+    # Aucune fenêtre devant : Windows en change.
+    if ($premier -eq [IntPtr]::Zero) { return $true }
     $pid2 = 0; [void][VisionVerrou.Natif]::GetWindowThreadProcessId($premier, [ref]$pid2)
     $nom = ''
     try { $nom = (Get-Process -Id $pid2 -ErrorAction Stop).ProcessName.ToLowerInvariant() } catch { }
-    if (@('chrome', 'taskmgr', 'logonui', 'consent', 'lockapp', 'credentialuibroker') -contains $nom) { return $true }
+    if ($nom -eq 'chrome') { $script:ChromeVu = $true; return $true }
+    # Chrome démarre : l'écran de blocage est encore devant, on lui laisse 15 s.
+    if (-not $script:ChromeVu -and $age -lt 15 -and $pid2 -eq $PID) { return $true }
+    if (@('taskmgr', 'logonui', 'consent', 'lockapp', 'credentialuibroker') -contains $nom) { return $true }
     RevenirDeChrome
     return $false
 }
@@ -3943,11 +4261,11 @@ function OeilAnimer($o, [double]$t) {
     $bouge = ([Math]::Abs($o.cibleX - $o.rx) + [Math]::Abs($o.cibleY - $o.ry)) -gt 0.004
     # Rien ne bouge : on ne redessine pas.
     if ($fermeture -eq 0 -and -not $bouge) { if ($o.repos) { return }; $o.repos = $true } else { $o.repos = $false }
-    $o.rx += ($o.cibleX - $o.rx) * 0.3; $o.ry += ($o.cibleY - $o.ry) * 0.3
+    $o.rx += ($o.cibleX - $o.rx) * 0.5; $o.ry += ($o.cibleY - $o.ry) * 0.5
     OeilDessiner $o $fermeture
 }
 $script:OeilTic = New-Object System.Windows.Threading.DispatcherTimer
-$script:OeilTic.Interval = [TimeSpan]::FromMilliseconds(33)
+$script:OeilTic.Interval = [TimeSpan]::FromMilliseconds(66)
 $script:OeilTic.Add_Tick({
     try {
         $t = $script:OeilChrono.Elapsed.TotalSeconds
@@ -4014,6 +4332,7 @@ function NouvelleAutre {
     $sb.Children.Add((Anim $a '(UIElement.RenderTransform).(ScaleTransform.ScaleX)' 1 1.55 0 2.4))
     $sb.Children.Add((Anim $a '(UIElement.RenderTransform).(ScaleTransform.ScaleY)' 1 1.55 0 2.4))
     $sb.Children.Add((Anim $a 'Opacity' 0.7 0 0 2.4))
+    [System.Windows.Media.Animation.Timeline]::SetDesiredFrameRate($sb, $script:ImagesParSeconde)
     $w.Add_Loaded({ param($s, $e) $sb.Begin($s, $true) }.GetNewClosure())
     return $w
 }
@@ -4064,6 +4383,8 @@ $f.FindName('FermerThemes').Add_Click({ $script:Principale.FindName('Themes').Vi
 $f.FindName('BoutonDemander').Add_Click({ $script:Principale.FindName('Demande').Visibility = 'Visible'; [void]$script:Principale.FindName('MotifDemande').Focus() })
 $f.FindName('FermerDemande').Add_Click({ $script:Principale.FindName('Demande').Visibility = 'Collapsed' })
 $f.FindName('BoutonQuestions').Add_Click({ QOuvrir })
+$f.FindName('BoutonQuestions2').Add_Click({ QOuvrir })
+VueBrancher
 $f.FindName('FermerQuestions').Add_Click({ QChronoArreter; $script:Principale.FindName('Questions').Visibility = 'Collapsed' })
 $f.FindName('QValider').Add_Click({ QValider })
 $f.FindName('QReponse').Add_KeyDown({ param($s, $e) if ($e.Key -eq 'Return') { QValider } })
@@ -4079,6 +4400,7 @@ $sbA.Children.Add((Anim $anneau 'Opacity' 0.7 0 0 2.4))
 # en ajoute ou en retire quand un écran est branché, débranché ou éteint pendant le blocage (vérifié chaque seconde).
 $script:Demarre = $true
 Synchroniser
+[System.Windows.Media.Animation.Timeline]::SetDesiredFrameRate($sbA, $script:ImagesParSeconde)
 $sbA.Begin($script:Principale, $true)
 [void]$script:Principale.Activate()
 
@@ -4089,7 +4411,7 @@ $minuterie.Start()
 # 1.106.0 : une réponse aux questions attendue est relue toutes les 150 ms (avant : au tour suivant, chaque seconde).
 $script:QTic = New-Object System.Windows.Threading.DispatcherTimer
 $script:QTic.Interval = [TimeSpan]::FromMilliseconds(150)
-$script:QTic.Add_Tick({ if ($script:QAttendu) { try { QTour } catch { } } elseif ($script:QChronoFin) { try { QChronoTour } catch { } } })
+$script:QTic.Add_Tick({ if ($null -ne $script:ChromeDepuis) { try { [void](TourChrome) } catch { } } elseif ($script:QAttendu) { try { QTour } catch { } } elseif ($script:QChronoFin) { try { QChronoTour } catch { } } })
 $script:QTic.Start()
 try { Tour } catch { }
 [System.Windows.Threading.Dispatcher]::Run()
@@ -11094,6 +11416,7 @@ function Start-Agent {
                     # les widgets, le dépannage et les messages : plusieurs secondes entre le clic et la correction).
                     try { Send-Questions -Config $config } catch { }
                     try { Update-WidgetsVerrou -Config $config } catch { }
+                    try { Update-PagePersonne -Config $config } catch { }
                     try { Set-EcranVerrou -Decision $decision } catch { Write-Journal "Écran de blocage : $_" 'WARN'; Lock-Poste | Out-Null }
                     try { Invoke-EchangeDepannage -Config $config } catch { }
                     try { Send-Codes -Config $config } catch { }

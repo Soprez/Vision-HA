@@ -22,7 +22,7 @@ from homeassistant.components.http import HomeAssistantView
 from homeassistant.core import HomeAssistant
 
 from . import android_maj, client_files, installation, labels, listes, messages
-from . import accueil_options, ecran_verrou, filtrage_vpn, lieu, messages_v2, modules, nouveautes, preavis, roles, soutien, textes, veille_options, veille_pc, widgets
+from . import accueil_options, ecran_personne, ecran_verrou, filtrage_vpn, lieu, messages_v2, modules, nouveautes, preavis, roles, soutien, textes, veille_options, veille_pc, widgets
 from .parent import PcParentalMaisonView, PcParentalParentView
 from .demandes import PcParentalDemandeView
 from .veille import PcParentalVeilleEntitesView, PcParentalVeilleFluxView, PcParentalVeilleImageView, PcParentalVeilleView
@@ -466,6 +466,14 @@ class PcParentalPollView(HomeAssistantView):
         _annoncer_modules(coord.store, pc)
         # 2.5.12.14.2 (revue de HACS) : ce que l'agent doit appliquer se calcule par tranches, sans bloquer la boucle.
         _effectif = await coord.store.async_effectif(pc)
+        # 2.5.12.94 : Chrome permis par-dessus l'écran de blocage : les catégories choisies pour la personne se ferment
+        # dans ce même relevé, avant que le bouton n'apparaisse (ecran_personne.py). Au moindre doute, pas de Chrome.
+        _chrome = False
+        try:
+            if ecran_personne.chrome_permis(coord.store, pc, etat):
+                _chrome = ecran_personne.fermer_sites(coord.store, pc, etat, _effectif)
+        except Exception:  # noqa: BLE001  jamais au prix du relevé
+            _LOGGER.debug("Vision : Chrome sur l'écran de blocage non calculé.", exc_info=True)
         reponse: dict[str, Any] = {
             "ok": True,
             "action": "lock" if etat["locked"] else "none",
@@ -520,6 +528,9 @@ class PcParentalPollView(HomeAssistantView):
         try:
             _ecran = ecran_verrou.pour_releve(coord.store, pc, etat, textes.pour(self.hass, pc), hass=self.hass)
             if _ecran:
+                # Réglé pour la personne : oui ou non. Pas réglé : rien, l'agent garde sa règle d'avant.
+                if "chrome" in ecran_personne.reglage(coord.store, str(pc.get("person") or "")):
+                    _ecran["chrome"] = _chrome
                 reponse["ecran_verrou"] = _ecran
         except Exception:  # noqa: BLE001  un écran raté ne bloque jamais le relevé
             _LOGGER.debug("Vision : écran de blocage non calculé.", exc_info=True)
@@ -1232,6 +1243,7 @@ def async_register(hass: HomeAssistant) -> None:
     from . import questions_http
 
     questions_http.enregistrer(hass)  # 2.5.12.43 : questions bonus
+    hass.http.register_view(ecran_personne.EcranPersonneView(hass))  # 2.5.12.94 : la page de la personne
     hass.http.register_view(PcParentalAndroidView(hass))
     messages.enregistrer_vues(hass)
     hass.http.register_view(installation.PcParentalInstallationQrView(hass))

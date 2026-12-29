@@ -109,6 +109,7 @@ EXCEPTIONS: dict[str, set[str]] = {
     # 2.5.12 : le marqueur de la raison venue du magasin (lot A2), comparé, jamais affiché (repris de sensor.py).
     "listes.py": {"sur cet appareil", ", sur cet appareil"},
     "labels.py": {"toujours autorisé"},
+    "ecran_personne.py": {"Vidéos"},  # nom d'étiquette du catalogue (donnée)
     "nouveautes.py": {"version ou points manquants"},  # erreur interne, rattrapée aussitôt et écrite au journal
     "processus_catalogue.py": {"advanced micro devices", "killer networking", "rivet networks", "microsoft windows",
                                "easy anti-cheat", "ha parental"},  # éditeurs et noms comparés aux données

@@ -1,0 +1,39 @@
+{
+  "version": "2.5.12.94",
+  "date": "2026-12-29",
+  "points": [
+    {
+      "cibles": ["ha", "pc"],
+      "texte": {
+        "fr": "Écran de blocage du PC : chaque personne y voit sa pièce, sa température, ses tâches, ses devoirs et ses notes.",
+        "en": "PC lock screen: each person sees their room, its temperature, their tasks, homework and grades.",
+        "de": "PC-Sperrbildschirm: Jede Person sieht ihr Zimmer, die Temperatur, ihre Aufgaben, Hausaufgaben und Noten.",
+        "es": "Pantalla de bloqueo del PC: cada persona ve su habitación, su temperatura, sus tareas, deberes y notas.",
+        "it": "Schermata di blocco del PC: ognuno vede la sua stanza, la temperatura, le attività, i compiti e i voti.",
+        "nl": "Vergrendelscherm van de pc: iedereen ziet de eigen kamer, temperatuur, taken, huiswerk en cijfers."
+      }
+    },
+    {
+      "cibles": ["ha", "pc"],
+      "texte": {
+        "fr": "Un bouton « Ouvrir Chrome » peut être permis par personne ; les jeux et les vidéos en ligne restent fermés.",
+        "en": "An “Open Chrome” button can be allowed per person; online games and videos stay closed.",
+        "de": "Eine Taste „Chrome öffnen“ kann pro Person erlaubt werden; Online-Spiele und Videos bleiben gesperrt.",
+        "es": "Se puede permitir un botón «Abrir Chrome» por persona; los juegos y vídeos en línea siguen cerrados.",
+        "it": "Un pulsante «Apri Chrome» si può consentire per persona; giochi e video online restano chiusi.",
+        "nl": "Een knop ‘Chrome openen’ kan per persoon worden toegestaan; onlinegames en video's blijven dicht."
+      }
+    },
+    {
+      "cibles": ["pc"],
+      "texte": {
+        "fr": "Le décor animé de l'écran de blocage demande moins de travail au PC, surtout sur un très grand écran.",
+        "en": "The animated background of the lock screen asks less of the PC, especially on a very large screen.",
+        "de": "Der animierte Hintergrund des Sperrbildschirms belastet den PC weniger, vor allem auf sehr großen Bildschirmen.",
+        "es": "El fondo animado de la pantalla de bloqueo exige menos al PC, sobre todo en una pantalla muy grande.",
+        "it": "Lo sfondo animato della schermata di blocco pesa meno sul PC, soprattutto su uno schermo molto grande.",
+        "nl": "De bewegende achtergrond van het vergrendelscherm vraagt minder van de pc, vooral op een heel groot scherm."
+      }
+    }
+  ]
+}

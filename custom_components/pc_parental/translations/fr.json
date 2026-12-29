@@ -2089,6 +2089,48 @@
         }
       }
     },
+    "ecran_personne_regler": {
+      "name": "Écran de blocage – page d'une personne",
+      "description": "Ce que l'écran de blocage du PC d'une personne montre : sa pièce, la température, ses devoirs, ses notes, et si Chrome peut s'ouvrir par-dessus (administrateurs et automatisations seulement). Un champ vide se retire.",
+      "fields": {
+        "personne": {
+          "name": "Personne",
+          "description": "La personne dont le PC montre cette page."
+        },
+        "piece": {
+          "name": "Nom de la pièce",
+          "description": "Affiché au-dessus de la vue."
+        },
+        "vue": {
+          "name": "Vue de la pièce",
+          "description": "Nom du dossier d'images dans pc_parental/ecran_vues."
+        },
+        "temperature": {
+          "name": "Température",
+          "description": "Un capteur de température ou un thermostat."
+        },
+        "devoirs": {
+          "name": "Devoirs",
+          "description": "Le capteur qui liste les devoirs."
+        },
+        "notes": {
+          "name": "Notes",
+          "description": "Le capteur qui liste les notes."
+        },
+        "moyenne": {
+          "name": "Moyenne",
+          "description": "Le capteur de moyenne générale."
+        },
+        "chrome": {
+          "name": "Chrome permis",
+          "description": "Chrome peut s'ouvrir par-dessus l'écran de blocage ; tout le reste reste fermé."
+        },
+        "chrome_ferme": {
+          "name": "Catégories fermées avec Chrome",
+          "description": "Catégories de sites fermées pendant le blocage quand Chrome est permis. Par défaut : jeux et vidéos."
+        }
+      }
+    },
     "tache_ajouter": {
       "name": "Tâches – ajouter une tâche",
       "description": "Ajoute une tâche à la liste commune, ou à une personne (administrateurs et automatisations seulement). Une tâche déjà à faire n'est pas ajoutée deux fois.",

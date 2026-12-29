@@ -2089,6 +2089,48 @@
         }
       }
     },
+    "ecran_personne_regler": {
+      "name": "Blokkeerscherm – pagina van een persoon",
+      "description": "Wat het blokkeerscherm van iemands pc toont: de kamer, de temperatuur, huiswerk, cijfers, en of Chrome erbovenop mag openen (alleen beheerders en automatiseringen). Een leeg veld wordt verwijderd.",
+      "fields": {
+        "personne": {
+          "name": "Persoon",
+          "description": "De persoon van wie de pc deze pagina toont."
+        },
+        "piece": {
+          "name": "Naam van de kamer",
+          "description": "Staat boven het beeld."
+        },
+        "vue": {
+          "name": "Beeld van de kamer",
+          "description": "Naam van de afbeeldingenmap in pc_parental/ecran_vues."
+        },
+        "temperature": {
+          "name": "Temperatuur",
+          "description": "Een temperatuursensor of een thermostaat."
+        },
+        "devoirs": {
+          "name": "Huiswerk",
+          "description": "De sensor met het huiswerk."
+        },
+        "notes": {
+          "name": "Cijfers",
+          "description": "De sensor met de cijfers."
+        },
+        "moyenne": {
+          "name": "Gemiddelde",
+          "description": "De sensor van het algemene gemiddelde."
+        },
+        "chrome": {
+          "name": "Chrome toegestaan",
+          "description": "Chrome mag over het blokkeerscherm openen; al het andere blijft gesloten."
+        },
+        "chrome_ferme": {
+          "name": "Categorieën gesloten met Chrome",
+          "description": "Sitecategorieën die tijdens de blokkering dicht zijn als Chrome is toegestaan. Standaard: games en video's."
+        }
+      }
+    },
     "tache_ajouter": {
       "name": "Taken – taak toevoegen",
       "description": "Voegt een taak toe aan de gedeelde lijst, of voor één persoon (alleen beheerders en automatiseringen). Een open taak wordt niet dubbel toegevoegd.",

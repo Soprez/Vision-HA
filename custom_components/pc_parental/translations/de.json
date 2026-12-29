@@ -2089,6 +2089,48 @@
         }
       }
     },
+    "ecran_personne_regler": {
+      "name": "Sperrbildschirm – Seite einer Person",
+      "description": "Was der Sperrbildschirm am PC einer Person zeigt: ihr Zimmer, die Temperatur, Hausaufgaben, Noten, und ob Chrome darüber geöffnet werden darf (nur Administratoren und Automationen). Ein leeres Feld wird entfernt.",
+      "fields": {
+        "personne": {
+          "name": "Person",
+          "description": "Die Person, deren PC diese Seite zeigt."
+        },
+        "piece": {
+          "name": "Name des Zimmers",
+          "description": "Steht über der Ansicht."
+        },
+        "vue": {
+          "name": "Ansicht des Zimmers",
+          "description": "Name des Bilderordners in pc_parental/ecran_vues."
+        },
+        "temperature": {
+          "name": "Temperatur",
+          "description": "Ein Temperatursensor oder ein Thermostat."
+        },
+        "devoirs": {
+          "name": "Hausaufgaben",
+          "description": "Der Sensor mit den Hausaufgaben."
+        },
+        "notes": {
+          "name": "Noten",
+          "description": "Der Sensor mit den Noten."
+        },
+        "moyenne": {
+          "name": "Durchschnitt",
+          "description": "Der Sensor für den Gesamtdurchschnitt."
+        },
+        "chrome": {
+          "name": "Chrome erlaubt",
+          "description": "Chrome darf über dem Sperrbildschirm geöffnet werden; alles andere bleibt geschlossen."
+        },
+        "chrome_ferme": {
+          "name": "Mit Chrome gesperrte Kategorien",
+          "description": "Website-Kategorien, die während der Sperre geschlossen sind, wenn Chrome erlaubt ist. Standard: Spiele und Videos."
+        }
+      }
+    },
     "tache_ajouter": {
       "name": "Aufgaben – Aufgabe hinzufügen",
       "description": "Fügt der Hausliste oder einer Person eine Aufgabe hinzu (nur Administratoren und Automatisierungen). Eine noch offene Aufgabe wird nicht doppelt hinzugefügt.",

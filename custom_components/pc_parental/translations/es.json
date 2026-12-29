@@ -2089,6 +2089,48 @@
         }
       }
     },
+    "ecran_personne_regler": {
+      "name": "Pantalla de bloqueo – página de una persona",
+      "description": "Lo que muestra la pantalla de bloqueo del PC de una persona: su habitación, la temperatura, sus deberes, sus notas, y si Chrome puede abrirse encima (solo administradores y automatizaciones). Un campo vacío se quita.",
+      "fields": {
+        "personne": {
+          "name": "Persona",
+          "description": "La persona cuyo PC muestra esta página."
+        },
+        "piece": {
+          "name": "Nombre de la habitación",
+          "description": "Aparece encima de la vista."
+        },
+        "vue": {
+          "name": "Vista de la habitación",
+          "description": "Nombre de la carpeta de imágenes en pc_parental/ecran_vues."
+        },
+        "temperature": {
+          "name": "Temperatura",
+          "description": "Un sensor de temperatura o un termostato."
+        },
+        "devoirs": {
+          "name": "Deberes",
+          "description": "El sensor que lista los deberes."
+        },
+        "notes": {
+          "name": "Notas",
+          "description": "El sensor que lista las notas."
+        },
+        "moyenne": {
+          "name": "Media",
+          "description": "El sensor de la media general."
+        },
+        "chrome": {
+          "name": "Chrome permitido",
+          "description": "Chrome puede abrirse encima de la pantalla de bloqueo; todo lo demás sigue cerrado."
+        },
+        "chrome_ferme": {
+          "name": "Categorías cerradas con Chrome",
+          "description": "Categorías de sitios cerradas durante el bloqueo cuando Chrome está permitido. Por defecto: juegos y vídeos."
+        }
+      }
+    },
     "tache_ajouter": {
       "name": "Tareas – añadir una tarea",
       "description": "Añade una tarea a la lista común, o a una persona (solo administradores y automatizaciones). Una tarea pendiente no se añade dos veces.",

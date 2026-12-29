@@ -1134,6 +1134,42 @@ taches_regler:
       selector:
         entity:
           domain: todo
+ecran_personne_regler:
+  fields:
+    personne:
+      required: true
+      selector:
+        entity:
+          domain: person
+    piece:
+      selector:
+        text:
+    vue:
+      selector:
+        text:
+    temperature:
+      selector:
+        entity:
+          domain: [sensor, climate]
+    devoirs:
+      selector:
+        entity:
+          domain: sensor
+    notes:
+      selector:
+        entity:
+          domain: sensor
+    moyenne:
+      selector:
+        entity:
+          domain: sensor
+    chrome:
+      selector:
+        boolean:
+    chrome_ferme:
+      selector:
+        text:
+          multiple: true
 tache_ajouter:
   fields:
     tache:

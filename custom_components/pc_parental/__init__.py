@@ -1246,6 +1246,35 @@ def _async_register_services(hass: HomeAssistant) -> None:
         vol.Optional("liste"): vol.Any(None, "", cv.entity_id),
     }), supports_response=SupportsResponse.OPTIONAL)
 
+    async def _ecran_personne_regler(call: ServiceCall) -> dict:
+        """2.5.12.94 : ce que l'écran de blocage montre à une personne, et Chrome par-dessus (ecran_personne.py)."""
+        from . import ecran_personne as _ep
+
+        coord = _coordinator()
+        personne = _personne(call.data["personne"])
+        champs = {k: v for k, v in call.data.items() if k != "personne"}
+        for cle in _ep.ENTITES:
+            if champs.get(cle) and hass.states.get(champs[cle]) is None:
+                raise HomeAssistantError(f"{champs[cle]} ?")
+        try:
+            reglage = _ep.regler(coord.store, personne, champs)
+        except ValueError as err:
+            raise HomeAssistantError(f"{err} ?") from err
+        await coord.async_ecrire()
+        return {"personne": personne, "reglages": reglage}
+
+    service_admin(hass, "ecran_personne_regler", _ecran_personne_regler, schema=vol.Schema({
+        vol.Required("personne"): cv.entity_id,
+        vol.Optional("piece"): vol.Any(None, cv.string),
+        vol.Optional("vue"): vol.Any(None, cv.string),
+        vol.Optional("temperature"): vol.Any(None, "", cv.entity_id),
+        vol.Optional("devoirs"): vol.Any(None, "", cv.entity_id),
+        vol.Optional("notes"): vol.Any(None, "", cv.entity_id),
+        vol.Optional("moyenne"): vol.Any(None, "", cv.entity_id),
+        vol.Optional("chrome"): cv.boolean,
+        vol.Optional("chrome_ferme"): vol.Any(None, vol.All(cv.ensure_list, [cv.string])),
+    }), supports_response=SupportsResponse.OPTIONAL)
+
     async def _tache_ajouter(call: ServiceCall) -> dict:
         """2.5.12.91 : une automatisation donne une tâche (taches_gestion.py)."""
         from . import taches_gestion as _tg

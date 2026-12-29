@@ -2089,6 +2089,48 @@
         }
       }
     },
+    "ecran_personne_regler": {
+      "name": "Lock screen – a person's page",
+      "description": "What the lock screen of a person's PC shows: their room, temperature, homework, grades, and whether Chrome may open on top (administrators and automations only). An empty field is removed.",
+      "fields": {
+        "personne": {
+          "name": "Person",
+          "description": "The person whose PC shows this page."
+        },
+        "piece": {
+          "name": "Room name",
+          "description": "Shown above the view."
+        },
+        "vue": {
+          "name": "Room view",
+          "description": "Name of the image folder in pc_parental/ecran_vues."
+        },
+        "temperature": {
+          "name": "Temperature",
+          "description": "A temperature sensor or a thermostat."
+        },
+        "devoirs": {
+          "name": "Homework",
+          "description": "The sensor that lists the homework."
+        },
+        "notes": {
+          "name": "Grades",
+          "description": "The sensor that lists the grades."
+        },
+        "moyenne": {
+          "name": "Average",
+          "description": "The overall average sensor."
+        },
+        "chrome": {
+          "name": "Chrome allowed",
+          "description": "Chrome can open on top of the lock screen; everything else stays closed."
+        },
+        "chrome_ferme": {
+          "name": "Categories closed with Chrome",
+          "description": "Site categories closed during the lock when Chrome is allowed. Default: games and videos."
+        }
+      }
+    },
     "tache_ajouter": {
       "name": "Tasks – add a task",
       "description": "Adds a task to the shared list, or for one person (administrators and automations only). A task that is still open is not added twice.",
