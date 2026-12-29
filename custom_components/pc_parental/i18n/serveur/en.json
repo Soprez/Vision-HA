@@ -958,5 +958,17 @@
   "taches.pas_de_liste": "No task list is chosen. Choose one in Home Assistant: Settings › Calendars and tasks.",
   "taches.liste_muette": "The task list is not responding. Try again in a moment.",
   "taches.personne_inconnue": "This person has no device of their own in Vision.",
-  "taches.sans_demandes": "Requests are off in Vision: a {decideur} must tick this task."
+  "taches.sans_demandes": "Requests are off in Vision: a {decideur} must tick this task.",
+  "espace.inconnu": "This action is not possible here.",
+  "espace.trop": "Too many actions at once: wait a minute.",
+  "espace.echec": "The device did not respond. Try again in a moment.",
+  "espace.appareil_injoignable": "Unreachable right now.",
+  "espace.tele_fermee": "Screen locked for now: you can turn it off or lower the volume.",
+  "espace.chauffage_ferme": "Heating cannot be adjusted right now.",
+  "espace.chauffage_marge": "Between {mini} and {maxi} °C only.",
+  "espace.chauffage_injoignable": "The radiator is unreachable.",
+  "espace.chauffage_sans_prevu": "The planned temperature is unknown.",
+  "espace.chauffage_suspendu": "Adjustment paused: heating is in a special mode.",
+  "espace.chauffage_mode": "The radiator is not in manual mode.",
+  "annonce.titre": "There's something new"
 }

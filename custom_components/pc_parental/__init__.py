@@ -1253,9 +1253,13 @@ def _async_register_services(hass: HomeAssistant) -> None:
         coord = _coordinator()
         personne = _personne(call.data["personne"])
         champs = {k: v for k, v in call.data.items() if k != "personne"}
-        for cle in _ep.ENTITES:
-            if champs.get(cle) and hass.states.get(champs[cle]) is None:
-                raise HomeAssistantError(f"{champs[cle]} ?")
+        for entite in (*(champs.get(c) for c in (*_ep.ENTITES, *_ep.espace_personne.ENTITES)),
+                       *(a.get(c) for a in champs.get("appareils") or [] for c in ("entite", "telecommande"))):
+            if entite and hass.states.get(str(entite)) is None:
+                raise HomeAssistantError(f"{entite} ?")
+        for a in champs.get("appareils") or []:
+            if a.get("vision"):
+                a["vision"] = _pc(coord, str(a["vision"]))["id"]
         try:
             reglage = _ep.regler(coord.store, personne, champs)
         except ValueError as err:
@@ -1271,6 +1275,11 @@ def _async_register_services(hass: HomeAssistant) -> None:
         vol.Optional("devoirs"): vol.Any(None, "", cv.entity_id),
         vol.Optional("notes"): vol.Any(None, "", cv.entity_id),
         vol.Optional("moyenne"): vol.Any(None, "", cv.entity_id),
+        vol.Optional("chauffage"): vol.Any(None, "", cv.entity_domain("climate")),
+        vol.Optional("chauffage_base"): vol.Any(None, "", cv.entity_id),
+        vol.Optional("chauffage_permis"): vol.Any(None, "", cv.entity_id),
+        vol.Optional("chauffage_ecart"): vol.Any(None, vol.Coerce(float)),
+        vol.Optional("appareils"): vol.Any(None, vol.All(cv.ensure_list, [dict])),
         vol.Optional("chrome"): cv.boolean,
         vol.Optional("fermer_applis"): cv.boolean,
         vol.Optional("chrome_ferme"): vol.Any(None, vol.All(cv.ensure_list, [cv.string])),

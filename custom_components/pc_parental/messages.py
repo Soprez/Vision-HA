@@ -213,6 +213,8 @@ def preparer(store, pc_id: str, donnees: dict[str, Any], media: dict[str, Any] |
     }
     if anim and _animations.acceptees(pc):
         message["animation"] = anim
+    if donnees.get("lien"):
+        message["lien"] = str(donnees["lien"])[:20]  # 2.5.12.98 : ce que « Regarder » ouvre dans Vision (annonces_personne.py)
     if media and genre != "animation":
         jeton = secrets.token_urlsafe(24)
         message["media"] = {"jeton": jeton, "mime": media["mime"], "octets": media["octets"]}

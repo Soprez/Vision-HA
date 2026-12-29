@@ -34,14 +34,15 @@ from homeassistant.components.http import HomeAssistantView
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
-from . import textes
+from . import espace_personne, textes
 from .const import DOMAIN, SOURCE_TACHE
 
 _LOGGER = logging.getLogger(__name__)
 
 URL = "/api/pc_parental/ecran/personne"
 ENTITES = ("temperature", "devoirs", "notes", "moyenne")
-CHAMPS = ("piece", "vue", "chrome", "chrome_ferme", "fermer_applis", *ENTITES)
+CHAMPS = ("piece", "vue", "chrome", "chrome_ferme", "fermer_applis", *ENTITES, *espace_personne.ENTITES,
+          "chauffage_ecart", "appareils")
 CHROME_FERME = ("Jeux", "Vidéos")
 IMAGES_MAX = 40
 IMAGE_OCTETS = 400_000
@@ -68,6 +69,12 @@ def regler(store, personne: str, champs: dict[str, Any]) -> dict[str, Any]:
                 r.pop(cle, None)
             else:
                 r[cle] = [str(v).strip() for v in valeur if str(v).strip()][:20]
+        elif cle in ("appareils", "chauffage_ecart"):
+            # 2.5.12.98 : l'espace de la personne (espace_personne.py).
+            if valeur in (None, "", []):
+                r.pop(cle, None)
+            else:
+                r[cle] = (espace_personne.valider_appareils if cle == "appareils" else espace_personne.valider_ecart)(valeur)
         else:
             valeur = str(valeur or "").strip()
             if valeur and cle == "vue" and not _VUE.match(valeur):
@@ -227,6 +234,8 @@ def donnees(hass: HomeAssistant, store, pc: dict[str, Any]) -> dict[str, Any]:
         "temperature": temperature(hass, str(r.get("temperature") or "")),
         "devoirs": devoirs(hass, str(r.get("devoirs") or "")) if seul else None,
         "notes": notes(hass, str(r.get("notes") or ""), str(r.get("moyenne") or "")) if seul else None,
+        **espace_personne.donnees(hass, store, pc, r),
+        "a_faire": espace_personne.a_faire(hass, store, pc),
     }}
 
 

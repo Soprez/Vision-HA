@@ -958,5 +958,17 @@
   "taches.pas_de_liste": "Keine Aufgabenliste gewählt. Wähle sie in Home Assistant: Einstellungen › Kalender und Aufgaben.",
   "taches.liste_muette": "Die Aufgabenliste antwortet nicht. Versuche es gleich noch einmal.",
   "taches.personne_inconnue": "Diese Person hat kein eigenes Gerät in Vision.",
-  "taches.sans_demandes": "Anfragen sind in Vision aus: Eine Person mit der Rolle {decideur} muss die Aufgabe abhaken."
+  "taches.sans_demandes": "Anfragen sind in Vision aus: Eine Person mit der Rolle {decideur} muss die Aufgabe abhaken.",
+  "espace.inconnu": "Diese Aktion ist hier nicht möglich.",
+  "espace.trop": "Zu viele Aktionen auf einmal: Warte eine Minute.",
+  "espace.echec": "Das Gerät hat nicht geantwortet. Versuche es gleich noch einmal.",
+  "espace.appareil_injoignable": "Derzeit nicht erreichbar.",
+  "espace.tele_fermee": "Bildschirm gerade gesperrt: Ausschalten oder leiser stellen ist möglich.",
+  "espace.chauffage_ferme": "Die Heizung lässt sich gerade nicht einstellen.",
+  "espace.chauffage_marge": "Nur zwischen {mini} und {maxi} °C.",
+  "espace.chauffage_injoignable": "Der Heizkörper ist nicht erreichbar.",
+  "espace.chauffage_sans_prevu": "Die geplante Temperatur ist nicht bekannt.",
+  "espace.chauffage_suspendu": "Einstellung pausiert: Die Heizung läuft in einem Sondermodus.",
+  "espace.chauffage_mode": "Der Heizkörper ist nicht im manuellen Modus.",
+  "annonce.titre": "Es gibt etwas Neues"
 }

@@ -1163,6 +1163,29 @@ ecran_personne_regler:
       selector:
         entity:
           domain: sensor
+    chauffage:
+      selector:
+        entity:
+          domain: climate
+    chauffage_base:
+      selector:
+        entity:
+          domain: [input_number, number, sensor]
+    chauffage_permis:
+      selector:
+        entity:
+          domain: [binary_sensor, input_boolean]
+    chauffage_ecart:
+      selector:
+        number:
+          min: 0.5
+          max: 5
+          step: 0.5
+          unit_of_measurement: °C
+    appareils:
+      example: '[{"entite": "light.lampe", "nom": "Lampe", "x": 40, "y": 30}]'
+      selector:
+        object:
     chrome:
       selector:
         boolean:

@@ -958,5 +958,17 @@
   "taches.pas_de_liste": "No hay ninguna lista de tareas elegida. Elígela en Home Assistant: Ajustes › Agendas y tareas.",
   "taches.liste_muette": "La lista de tareas no responde. Vuelve a intentarlo en un momento.",
   "taches.personne_inconnue": "Esta persona no tiene un aparato propio en Vision.",
-  "taches.sans_demandes": "Las solicitudes están desactivadas en Vision: un {decideur} debe marcar esta tarea."
+  "taches.sans_demandes": "Las solicitudes están desactivadas en Vision: un {decideur} debe marcar esta tarea.",
+  "espace.inconnu": "Esta acción no es posible aquí.",
+  "espace.trop": "Demasiadas acciones seguidas: espera un minuto.",
+  "espace.echec": "El aparato no ha respondido. Inténtalo de nuevo en un momento.",
+  "espace.appareil_injoignable": "No disponible en este momento.",
+  "espace.tele_fermee": "Pantalla cerrada por ahora: puedes apagarla o bajar el volumen.",
+  "espace.chauffage_ferme": "La calefacción no se puede ajustar en este momento.",
+  "espace.chauffage_marge": "Solo entre {mini} y {maxi} °C.",
+  "espace.chauffage_injoignable": "El radiador no está disponible.",
+  "espace.chauffage_sans_prevu": "No se conoce la temperatura prevista.",
+  "espace.chauffage_suspendu": "Ajuste suspendido: la calefacción sigue un modo especial.",
+  "espace.chauffage_mode": "El radiador no está en modo manual.",
+  "annonce.titre": "Hay novedades"
 }
