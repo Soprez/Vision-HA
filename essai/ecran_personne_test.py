@@ -152,6 +152,21 @@ async def test_chrome_ferme_les_categories(hass, hass_storage, hass_client_no_au
     assert "www.exemple-video.fr" in rep["exceptions"]  # l'accord revient à la réouverture
 
 
+async def test_fermer_les_applis(hass, hass_storage, hass_client_no_auth):
+    """2.5.12.96 : seulement si c'est réglé pour la personne, et seulement pendant le blocage."""
+    client, _ = await _preparer(hass, hass_storage, hass_client_no_auth)
+    await _fermer(hass)
+    assert "fermer_applis" not in (await _relever(client, PC))["ecran_verrou"]
+    await hass.services.async_call(DOMAIN, "ecran_personne_regler", {"personne": "person.lou", "fermer_applis": True}, blocking=True)
+    assert (await _relever(client, PC))["ecran_verrou"]["fermer_applis"] is True
+    assert "fermer_applis" not in ((await _relever(client, AUTRE)).get("ecran_verrou") or {})
+    coord = _coord(hass)
+    coord.store.pcs[PC[0]].pop("override", None)
+    await coord.async_ecrire()
+    rep = await _relever(client, PC)
+    assert rep["action"] == "none" and "fermer_applis" not in (rep.get("ecran_verrou") or {})
+
+
 def test_textes_de_l_ecran():
     ecran = _source("VerrouSource")
     import re

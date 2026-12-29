@@ -13,7 +13,8 @@ Service `pc_parental.ecran_personne_regler` (administrateur). Seuls les champs d
 | `vue` | dossier d'images de la pièce |
 | `temperature` | capteur ou thermostat |
 | `devoirs`, `notes`, `moyenne` | capteurs de la personne |
-| `chrome` | permettre « Ouvrir Chrome » pendant le blocage |
+| `chrome` | permettre d'ouvrir le navigateur pendant le blocage |
+| `fermer_applis` | fermer les applis ouvertes au blocage |
 | `chrome_ferme` | catégories de sites fermées pendant ce temps (jeux et vidéos par défaut) |
 
 ## Vue de la pièce
@@ -32,6 +33,15 @@ Chrome passe devant l'écran de blocage, qui reste affiché dessous et revient d
 Chrome se ferme. Le bouton disparaît quand une tâche bloque l'appareil. Une adresse accordée à la personne dans une
 catégorie fermée se ferme aussi, jusqu'à la réouverture. Les sites fermés le sont par le filtrage du PC :
 si le filtrage est coupé, Chrome n'est pas proposé.
+
+Sans Chrome, le bouton ouvre le navigateur choisi dans Windows, ou un autre installé (Edge, Firefox, Brave, Opera, Vivaldi).
+
+## Applis ouvertes (2.5.12.96, agent 1.119.0)
+
+Avec `fermer_applis`, chaque appli qui a une fenêtre reçoit la même demande qu'un clic sur la croix ; si elle est encore là
+15 s plus tard, elle est arrêtée. Une appli lancée pendant le blocage subit le même sort. Les navigateurs et Windows
+restent. Un travail non enregistré est perdu : le préavis de fermeture invite à enregistrer. Une appli réduite à une icône
+près de l'heure, sans fenêtre, n'est pas fermée.
 
 ## Poids
 

@@ -2125,6 +2125,10 @@
           "name": "Chrome permitido",
           "description": "Chrome puede abrirse encima de la pantalla de bloqueo; todo lo demás sigue cerrado."
         },
+        "fermer_applis": {
+          "name": "Cerrar las aplicaciones abiertas",
+          "description": "Durante el bloqueo se cierran las aplicaciones abiertas, salvo los navegadores. El trabajo sin guardar se pierde."
+        },
         "chrome_ferme": {
           "name": "Categorías cerradas con Chrome",
           "description": "Categorías de sitios cerradas durante el bloqueo cuando Chrome está permitido. Por defecto: juegos y vídeos."
