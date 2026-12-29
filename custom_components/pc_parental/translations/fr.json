@@ -2089,6 +2089,16 @@
         }
       }
     },
+    "etat_regler": {
+      "name": "État – équipements à surveiller",
+      "description": "Équipements dont l'état s'affiche dans l'application des Décideurs, sans aucune notification (administrateurs et automatisations seulement). La liste donnée remplace la précédente ; vide : aucun.",
+      "fields": {
+        "equipements": {
+          "name": "Équipements",
+          "description": "Une liste : nom, entites (ce qui prouve qu'il répond), defaut (entité de panne), normal (valeurs sans panne), delai et fige (minutes)."
+        }
+      }
+    },
     "ecran_personne_regler": {
       "name": "Écran de blocage – page d'une personne",
       "description": "Ce que l'écran de blocage du PC d'une personne montre : sa pièce, la température, ses devoirs, ses notes, et si Chrome peut s'ouvrir par-dessus (administrateurs et automatisations seulement). Un champ vide se retire.",

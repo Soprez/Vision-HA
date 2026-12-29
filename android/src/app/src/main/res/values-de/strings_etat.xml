@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="etat_titre">Status</string>
+    <string name="etat_a_regarder">Ansehen</string>
+    <string name="etat_tout_va_bien">Alles in Ordnung</string>
+    <string name="etat_section_ok">In Ordnung</string>
+    <string name="etat_rien_regle">Kein Gerät wird überwacht. Die Liste wird in Home Assistant festgelegt.</string>
+    <string name="etat_ok">In Betrieb</string>
+    <string name="etat_attente">Antwortet nicht, wird geprüft</string>
+    <string name="etat_coupe">Nicht erreichbar</string>
+    <string name="etat_fige">Keine neuen Messwerte</string>
+    <string name="etat_defaut">Störung</string>
+    <string name="etat_defaut_valeur">Störung (%1$s)</string>
+    <string name="etat_depuis">%1$s seit %2$s</string>
+    <string name="etat_releve">Letzte Messung: %1$s</string>
+    <plurals name="etat_soucis">
+        <item quantity="one">%1$d Problem</item>
+        <item quantity="other">%1$d Probleme</item>
+    </plurals>
+</resources>

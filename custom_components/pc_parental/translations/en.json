@@ -2089,6 +2089,16 @@
         }
       }
     },
+    "etat_regler": {
+      "name": "Status – equipment to watch",
+      "description": "Equipment whose status is shown in the Deciders' app, without any notification (administrators and automations only). The given list replaces the previous one; empty: none.",
+      "fields": {
+        "equipements": {
+          "name": "Equipment",
+          "description": "A list: nom (name), entites (what proves it responds), defaut (fault entity), normal (values without fault), delai (grace) and fige (frozen), in minutes."
+        }
+      }
+    },
     "ecran_personne_regler": {
       "name": "Lock screen – a person's page",
       "description": "What the lock screen of a person's PC shows: their room, temperature, homework, grades, and whether Chrome may open on top (administrators and automations only). An empty field is removed.",

@@ -1134,6 +1134,12 @@ taches_regler:
       selector:
         entity:
           domain: todo
+etat_regler:
+  fields:
+    equipements:
+      required: true
+      selector:
+        object:
 ecran_personne_regler:
   fields:
     personne:

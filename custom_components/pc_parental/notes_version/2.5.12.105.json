@@ -1,0 +1,50 @@
+{
+  "version": "2.5.12.105",
+  "date": "2026-12-29",
+  "points": [
+    {
+      "cibles": [
+        "telephone",
+        "tele"
+      ],
+      "texte": {
+        "fr": "Écran « État » dans l'application : ce qui fonctionne, ce qui ne répond plus, et depuis quand.",
+        "en": "“Status” screen in the app: what is working, what has stopped responding, and since when.",
+        "de": "Seite „Status“ in der App: was läuft, was nicht mehr antwortet und seit wann.",
+        "es": "Pantalla «Estado» en la aplicación: qué funciona, qué ha dejado de responder y desde cuándo.",
+        "it": "Schermata «Stato» nell'app: cosa funziona, cosa non risponde più e da quando.",
+        "nl": "Scherm ‘Status’ in de app: wat werkt, wat niet meer reageert en sinds wanneer."
+      },
+      "public": "decideurs"
+    },
+    {
+      "cibles": [
+        "telephone",
+        "tele"
+      ],
+      "texte": {
+        "fr": "Carte « À regarder » sur Aujourd'hui, seulement en cas de souci et sans aucune notification.",
+        "en": "“Needs a look” card on Today, only when something is wrong and without any notification.",
+        "de": "Karte „Ansehen“ unter Heute, nur bei einem Problem und ohne Benachrichtigung.",
+        "es": "Tarjeta «Para revisar» en Hoy, solo si hay un problema y sin ninguna notificación.",
+        "it": "Scheda «Da controllare» su Oggi, solo se c'è un problema e senza alcuna notifica.",
+        "nl": "Kaart ‘Even kijken’ op Vandaag, alleen bij een probleem en zonder enige melding."
+      },
+      "public": "decideurs"
+    },
+    {
+      "cibles": [
+        "ha"
+      ],
+      "public": "decideurs",
+      "texte": {
+        "fr": "Le service « etat_regler » choisit les équipements suivis : ce qui prouve qu'ils répondent, et leur entité de panne.",
+        "en": "The “etat_regler” service picks the equipment to watch: what proves it responds, and its fault entity.",
+        "de": "Der Dienst „etat_regler“ legt die überwachten Geräte fest: was ihre Antwort zeigt und ihre Störungsentität.",
+        "es": "El servicio «etat_regler» elige los equipos vigilados: lo que prueba que responden y su entidad de avería.",
+        "it": "Il servizio «etat_regler» sceglie gli apparecchi controllati: ciò che prova che rispondono e l'entità di guasto.",
+        "nl": "De service ‘etat_regler’ kiest de gevolgde apparatuur: wat bewijst dat ze reageert, en haar storingsentiteit."
+      }
+    }
+  ]
+}

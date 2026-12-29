@@ -57,6 +57,12 @@ import java.net.Socket
 class AntiDebordementTest : InstrumentationTestCase() {
     companion object {
         /** HA 2.5.1 : une catégorie détaillée aux noms longs (logiciel déplié, services, sites liés et en attente). */
+        const val ETAT_ESSAI = """{"equipements":{"soucis":3,"liste":[
+            {"nom":"Passerelle de la chaudière","etat":"ok","depuis":0,"releve":1798570000,"valeur":""},
+            {"nom":"Chaudière","etat":"defaut","depuis":1798560000,"releve":1798570000,"valeur":"Störung 0x0F"},
+            {"nom":"Caméra de l'entrée principale du bâtiment","etat":"coupe","depuis":1798560000,"releve":0,"valeur":""},
+            {"nom":"Compteur d'eau","etat":"fige","depuis":1798560000,"releve":1798560000,"valeur":""},
+            {"nom":"Caméra du parking","etat":"attente","depuis":1798570000,"releve":0,"valeur":""}]}}"""
         const val TACHES_ESSAI = """{"ok":true,"taches":{"pret":true,
             "raccourcis":[{"texte":"Vider le lave-vaisselle","ouverte":false},{"texte":"Aspirer la montée d'escalier","ouverte":true}],
             "personnes":[{"entite":"person.maximilian","prenom":"Maximilian-Alexander"},{"entite":"person.lou","prenom":"Lou"}],
@@ -743,6 +749,9 @@ class AntiDebordementTest : InstrumentationTestCase() {
         // 1.117.0 : l'écran « Tâches » (une tâche à valider, une qui bloque, un raccourci déjà pris).
         TachesActivity.donneesEssai = TACHES_ESSAI
         try { ecran("taches", Intent(ctx, TachesActivity::class.java), defiler = true) } finally { TachesActivity.donneesEssai = null }
+        // 1.119.0 : l'écran « État » (chaque sorte de souci, une attente, un équipement qui va bien).
+        EtatActivity.donneesEssai = ETAT_ESSAI
+        try { ecran("etat", Intent(ctx, EtatActivity::class.java), defiler = true) } finally { EtatActivity.donneesEssai = null }
         ecran("gestion-appareil-menu", Intent(ctx, SetupActivity::class.java), boite = { a -> GestionAppareil.menu(a, appareil, JSONArray()) {}; null })
         ecran("gestion-appareil-plage", Intent(ctx, SetupActivity::class.java), boite = { a -> GestionAppareil.nouvellePlage(a, "essai_tablette") {}; null })
 

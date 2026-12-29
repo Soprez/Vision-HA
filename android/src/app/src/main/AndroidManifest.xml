@@ -199,6 +199,11 @@
             android:name=".TachesActivity"
             android:exported="false"
             android:theme="@android:style/Theme.Material.NoActionBar" />
+        <!-- 1.119.0 : l'écran « État » des équipements (espace Décideur). -->
+        <activity
+            android:name=".EtatActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.Material.NoActionBar" />
         <activity
             android:name=".DetailFermesActivity"
             android:exported="false"

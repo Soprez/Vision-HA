@@ -884,6 +884,17 @@ class SetupActivity : Activity(), ZoneSure.Geree {
         chargerResume()
         val r = resumeGestion
         val m = Modules.actifs(this)
+        // 1.119.0 : « À regarder », seulement quand un équipement a un souci (Home Assistant 2.5.12.105) ; jamais de notification.
+        val equipements = EtatEquipements.lire(r)
+        val soucis = equipements.orEmpty().filter { it.souci }
+        if (soucis.isNotEmpty()) {
+            racine.addView(Ui.section(this, getString(R.string.etat_a_regarder)))
+            val t = Ui.tuile(this, soucis.joinToString(", ") { it.nom },
+                if (soucis.size == 1) EtatEquipements.phrase(this, soucis[0]) else resources.getQuantityString(R.plurals.etat_soucis, soucis.size, soucis.size), true) {
+                EtatActivity.ouvrir(this)
+            }
+            racine.addView(Ui.marge(this, t.apply { layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT) }, bas = 10f))
+        }
         // Lot 5 : « À décider » (le même compteur que la boîte de l'espace de gestion), puis les actions rapides.
         // « Tous les appareils » a quitté cette page pour l'espace Appareils.
         if (Modules.actifDans(m, Modules.DEMANDES) || Modules.actifDans(m, Modules.DEVERROUILLAGE)) {
@@ -920,6 +931,9 @@ class SetupActivity : Activity(), ZoneSure.Geree {
             tuiles.add(Ui.tuile(this, getString(R.string.taches_titre), if (t.liste.isEmpty()) getString(R.string.taches_aucune)
                 else resources.getQuantityString(R.plurals.taches_a_faire, t.liste.size, t.liste.size), t.liste.any { it.attente }) { TachesActivity.ouvrir(this) })
         }
+        // 1.119.0 : l'état des équipements, quand Home Assistant en suit.
+        if (equipements != null) tuiles.add(Ui.tuile(this, getString(R.string.etat_titre),
+            if (soucis.isEmpty()) getString(R.string.etat_tout_va_bien) else resources.getQuantityString(R.plurals.etat_soucis, soucis.size, soucis.size), false) { EtatActivity.ouvrir(this) })
         // Réveil : les réveils de tout le monde (création et modification selon les droits).
         if (Modules.actif(this, Modules.REVEIL)) tuiles.add(tuileReveils())
         if (tuiles.isNotEmpty()) racine.addView(Ui.section(this, getString(R.string.lot5_actions_rapides)))

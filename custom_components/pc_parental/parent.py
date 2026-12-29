@@ -599,7 +599,7 @@ def etat_maison(hass: HomeAssistant, coord: PcParentalCoordinator, moi_id: str |
     appareils.sort(key=lambda a: (a["parent"], not a["en_ligne"], (a["prenom"] or a["nom"]).lower()))
     # 1.97.8 : une seule source pour toutes les demandes (accès, temps, déverrouillage).
     attente = demandes_attente(hass, coord, langue)
-    from . import a_decider, taches_gestion
+    from . import a_decider, etat_equipements, taches_gestion
     return {
         "ok": True,
         "lieu": lieu.nom(coord.store),
@@ -615,6 +615,8 @@ def etat_maison(hass: HomeAssistant, coord: PcParentalCoordinator, moi_id: str |
         "demandes": attente,
         # 2.5.12.91 : l'écran « Tâches » (raccourcis, personnes, tâches à faire).
         "taches": taches_gestion.etat(hass, coord.store, langue),
+        # 2.5.12.105 : l'état des équipements (carte « À regarder » et écran « État ») ; null = rien de réglé.
+        "equipements": etat_equipements.etat(hass, coord.store),
         # Lot 2 (« À décider ») : ce qui se traite par lots (appareils à valider, à classer, logiciels).
         "a_decider_lots": a_decider.lots(hass, coord, langue),
         "categories": categories,

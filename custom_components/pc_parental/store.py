@@ -498,6 +498,8 @@ class PcStore:
         self.giphy: dict[str, Any] = {}
         # 2.5.12.42 : la liste de tâches (entité todo) affichée sur les écrans de blocage (taches.py) ; vide = aucune.
         self.taches_liste: str = ""
+        # 2.5.12.105 : les équipements dont les Décideurs voient l'état (etat_equipements.py) ; vide = aucun.
+        self.equipements: list[dict[str, Any]] = []
         # 2.5.12.91 : ce que la liste ne sait pas dire d'une tâche (à qui, à valider, bloquante) et les tâches déclarées
         # faites qui attendent un Décideur (taches_gestion.py). Le reste est relu des listes, jamais enregistré.
         self.taches_options: dict[str, dict[str, dict[str, Any]]] = {}
@@ -681,6 +683,7 @@ class PcStore:
         }
         self.giphy = dict(data.get("giphy") or {})
         self.taches_liste = str(data.get("taches_liste") or "")
+        self.equipements = [dict(x) for x in (data.get("equipements") or []) if isinstance(x, dict) and x.get("entites")]
         self.taches_options = {
             str(e): {str(i): dict(o) for i, o in dict(v or {}).items() if isinstance(o, dict)}
             for e, v in dict(data.get("taches_options") or {}).items()}
@@ -1007,6 +1010,7 @@ class PcStore:
                 "filtrage_coupe": self.filtrage_coupe,
                 "giphy": self.giphy,
                 "taches_liste": self.taches_liste,
+                "equipements": self.equipements,
                 "taches_options": self.taches_options,
                 "taches_attente": self.taches_attente,
                 "taches_journal": self.taches_journal,

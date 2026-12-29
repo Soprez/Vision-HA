@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="etat_titre">Status</string>
+    <string name="etat_a_regarder">Even kijken</string>
+    <string name="etat_tout_va_bien">Alles in orde</string>
+    <string name="etat_section_ok">In orde</string>
+    <string name="etat_rien_regle">Er wordt geen apparatuur gevolgd. De lijst stel je in Home Assistant in.</string>
+    <string name="etat_ok">Werkt</string>
+    <string name="etat_attente">Reageert niet, wordt gecontroleerd</string>
+    <string name="etat_coupe">Onbereikbaar</string>
+    <string name="etat_fige">Geen nieuwe metingen</string>
+    <string name="etat_defaut">Storing</string>
+    <string name="etat_defaut_valeur">Storing (%1$s)</string>
+    <string name="etat_depuis">%1$s sinds %2$s</string>
+    <string name="etat_releve">Laatste meting: %1$s</string>
+    <plurals name="etat_soucis">
+        <item quantity="one">%1$d probleem</item>
+        <item quantity="other">%1$d problemen</item>
+    </plurals>
+</resources>

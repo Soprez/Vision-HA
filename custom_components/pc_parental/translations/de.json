@@ -2089,6 +2089,16 @@
         }
       }
     },
+    "etat_regler": {
+      "name": "Status – überwachte Geräte",
+      "description": "Geräte, deren Status in der App der Entscheider steht, ohne jede Benachrichtigung (nur Administratoren und Automatisierungen). Die Liste ersetzt die vorherige; leer: keine.",
+      "fields": {
+        "equipements": {
+          "name": "Geräte",
+          "description": "Eine Liste: nom (Name), entites (was zeigt, dass es antwortet), defaut (Störungsentität), normal (Werte ohne Störung), delai (Frist) und fige (eingefroren) in Minuten."
+        }
+      }
+    },
     "ecran_personne_regler": {
       "name": "Sperrbildschirm – Seite einer Person",
       "description": "Was der Sperrbildschirm am PC einer Person zeigt: ihr Zimmer, die Temperatur, Hausaufgaben, Noten, und ob Chrome darüber geöffnet werden darf (nur Administratoren und Automationen). Ein leeres Feld wird entfernt.",

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="etat_titre">Status</string>
+    <string name="etat_a_regarder">Needs a look</string>
+    <string name="etat_tout_va_bien">All good</string>
+    <string name="etat_section_ok">Working</string>
+    <string name="etat_rien_regle">No equipment is being watched. The list is set in Home Assistant.</string>
+    <string name="etat_ok">Working</string>
+    <string name="etat_attente">Not responding, checking</string>
+    <string name="etat_coupe">Unreachable</string>
+    <string name="etat_fige">No new readings</string>
+    <string name="etat_defaut">Fault</string>
+    <string name="etat_defaut_valeur">Fault (%1$s)</string>
+    <string name="etat_depuis">%1$s since %2$s</string>
+    <string name="etat_releve">Last reading: %1$s</string>
+    <plurals name="etat_soucis">
+        <item quantity="one">%1$d problem</item>
+        <item quantity="other">%1$d problems</item>
+    </plurals>
+</resources>

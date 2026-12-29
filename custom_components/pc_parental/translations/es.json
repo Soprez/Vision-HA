@@ -2089,6 +2089,16 @@
         }
       }
     },
+    "etat_regler": {
+      "name": "Estado: equipos que vigilar",
+      "description": "Equipos cuyo estado se muestra en la aplicación de los Decisores, sin ninguna notificación (solo administradores y automatizaciones). La lista sustituye a la anterior; vacía: ninguno.",
+      "fields": {
+        "equipements": {
+          "name": "Equipos",
+          "description": "Una lista: nom (nombre), entites (lo que prueba que responde), defaut (entidad de avería), normal (valores sin avería), delai (margen) y fige (congelado), en minutos."
+        }
+      }
+    },
     "ecran_personne_regler": {
       "name": "Pantalla de bloqueo – página de una persona",
       "description": "Lo que muestra la pantalla de bloqueo del PC de una persona: su habitación, la temperatura, sus deberes, sus notas, y si Chrome puede abrirse encima (solo administradores y automatizaciones). Un campo vacío se quita.",

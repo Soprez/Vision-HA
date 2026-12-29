@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="etat_titre">État</string>
+    <string name="etat_a_regarder">À regarder</string>
+    <string name="etat_tout_va_bien">Tout va bien</string>
+    <string name="etat_section_ok">Ce qui va bien</string>
+    <string name="etat_rien_regle">Aucun équipement n\'est suivi. La liste se règle dans Home Assistant.</string>
+    <string name="etat_ok">En marche</string>
+    <string name="etat_attente">Ne répond pas, vérification en cours</string>
+    <string name="etat_coupe">Injoignable</string>
+    <string name="etat_fige">Plus aucune nouvelle mesure</string>
+    <string name="etat_defaut">En défaut</string>
+    <string name="etat_defaut_valeur">En défaut (%1$s)</string>
+    <string name="etat_depuis">%1$s depuis %2$s</string>
+    <string name="etat_releve">Dernier relevé : %1$s</string>
+    <plurals name="etat_soucis">
+        <item quantity="one">%1$d souci</item>
+        <item quantity="many">%1$d soucis</item>
+        <item quantity="other">%1$d soucis</item>
+    </plurals>
+</resources>

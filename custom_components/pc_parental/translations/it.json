@@ -2089,6 +2089,16 @@
         }
       }
     },
+    "etat_regler": {
+      "name": "Stato – apparecchi da controllare",
+      "description": "Apparecchi il cui stato appare nell'app dei Decisori, senza alcuna notifica (solo amministratori e automazioni). L'elenco sostituisce il precedente; vuoto: nessuno.",
+      "fields": {
+        "equipements": {
+          "name": "Apparecchi",
+          "description": "Un elenco: nom (nome), entites (ciò che prova che risponde), defaut (entità di guasto), normal (valori senza guasto), delai (tolleranza) e fige (bloccato), in minuti."
+        }
+      }
+    },
     "ecran_personne_regler": {
       "name": "Schermata di blocco – pagina di una persona",
       "description": "Cosa mostra la schermata di blocco del PC di una persona: la sua stanza, la temperatura, i compiti, i voti, e se Chrome può aprirsi sopra (solo amministratori e automazioni). Un campo vuoto viene rimosso.",

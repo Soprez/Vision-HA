@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="etat_titre">Stato</string>
+    <string name="etat_a_regarder">Da controllare</string>
+    <string name="etat_tout_va_bien">Tutto bene</string>
+    <string name="etat_section_ok">Ciò che va bene</string>
+    <string name="etat_rien_regle">Nessun apparecchio è controllato. L\'elenco si imposta in Home Assistant.</string>
+    <string name="etat_ok">In funzione</string>
+    <string name="etat_attente">Non risponde, verifica in corso</string>
+    <string name="etat_coupe">Irraggiungibile</string>
+    <string name="etat_fige">Nessuna nuova misura</string>
+    <string name="etat_defaut">Guasto</string>
+    <string name="etat_defaut_valeur">Guasto (%1$s)</string>
+    <string name="etat_depuis">%1$s da %2$s</string>
+    <string name="etat_releve">Ultima misura: %1$s</string>
+    <plurals name="etat_soucis">
+        <item quantity="one">%1$d problema</item>
+        <item quantity="many">%1$d problemi</item>
+        <item quantity="other">%1$d problemi</item>
+    </plurals>
+</resources>

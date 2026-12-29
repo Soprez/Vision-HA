@@ -1246,6 +1246,34 @@ def _async_register_services(hass: HomeAssistant) -> None:
         vol.Optional("liste"): vol.Any(None, "", cv.entity_id),
     }), supports_response=SupportsResponse.OPTIONAL)
 
+    async def _etat_regler(call: ServiceCall) -> dict:
+        """2.5.12.105 : les équipements dont les Décideurs voient l'état dans l'appli (etat_equipements.py) ; vide = aucun."""
+        from . import etat_equipements as _eq
+
+        coord = _coordinator()
+        elements = call.data["equipements"]
+        for e in elements:
+            for entite in (*e["entites"], *([e["defaut"]] if e.get("defaut") else [])):
+                if hass.states.get(entite) is None:
+                    raise HomeAssistantError(f"{entite} ?")
+        try:
+            _eq.regler(coord.store, elements)
+        except ValueError as err:
+            raise HomeAssistantError(f"{err} ?") from err
+        await coord.store.async_save()
+        return _eq.etat(hass, coord.store) or {"liste": [], "soucis": 0}
+
+    service_admin(hass, "etat_regler", _etat_regler, schema=vol.Schema({
+        vol.Required("equipements"): vol.All(cv.ensure_list, [vol.Schema({
+            vol.Required("nom"): cv.string,
+            vol.Optional("entites", default=list): vol.All(cv.ensure_list, [cv.entity_id]),
+            vol.Optional("defaut"): vol.Any(None, "", cv.entity_id),
+            vol.Optional("normal"): vol.All(cv.ensure_list, [cv.string]),
+            vol.Optional("delai", default=5): vol.All(vol.Coerce(int), vol.Range(min=0, max=1440)),
+            vol.Optional("fige", default=0): vol.All(vol.Coerce(int), vol.Range(min=0, max=10080)),
+        })]),
+    }), supports_response=SupportsResponse.OPTIONAL)
+
     async def _ecran_personne_regler(call: ServiceCall) -> dict:
         """2.5.12.94 : ce que l'écran de blocage montre à une personne, et Chrome par-dessus (ecran_personne.py)."""
         from . import ecran_personne as _ep

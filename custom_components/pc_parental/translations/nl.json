@@ -2089,6 +2089,16 @@
         }
       }
     },
+    "etat_regler": {
+      "name": "Status – apparatuur om te volgen",
+      "description": "Apparatuur waarvan de status in de app van de Beslissers staat, zonder enige melding (alleen beheerders en automatiseringen). De lijst vervangt de vorige; leeg: geen.",
+      "fields": {
+        "equipements": {
+          "name": "Apparatuur",
+          "description": "Een lijst: nom (naam), entites (wat bewijst dat het reageert), defaut (storingsentiteit), normal (waarden zonder storing), delai (marge) en fige (bevroren), in minuten."
+        }
+      }
+    },
     "ecran_personne_regler": {
       "name": "Blokkeerscherm – pagina van een persoon",
       "description": "Wat het blokkeerscherm van iemands pc toont: de kamer, de temperatuur, huiswerk, cijfers, en of Chrome erbovenop mag openen (alleen beheerders en automatiseringen). Een leeg veld wordt verwijderd.",
