@@ -83,6 +83,21 @@ Main-Intacte
 $lignes = @(Get-Content $script:HostsPath -Encoding UTF8)
 Verifier 'un seul bloc de Vision' ((@($lignes | Where-Object { $_ -eq $script:MarqueDebut }).Count) -eq 1)
 
+# 6. YouTube fermé et recherche sûre demandée : une seule adresse par nom, sinon Windows essaie la seconde.
+$etape = '6 recherche sûre'
+function Get-CiblesSafeSearch {
+    foreach ($n in 'www.youtube.com', 'm.youtube.com', 'www.google.com') { [pscustomobject]@{ Nom = $n; Ip = '203.0.113.9' } }
+}
+Sync-Hosts -Sites @('youtube.com') -Vus $vus -SafeSearch $true
+$lignes = @(Get-Content $script:HostsPath -Encoding UTF8)
+foreach ($n in 'www.youtube.com', 'm.youtube.com') {
+    Verifier "$n bloqué" (Bloque $n)
+    Verifier "$n sans adresse sûre" ($lignes -notcontains "203.0.113.9 $n")
+}
+Verifier 'www.google.com en recherche sûre' ($lignes -contains '203.0.113.9 www.google.com')
+Sync-Hosts -Sites $roblox -Vus $vus -SafeSearch $true
+Verifier 'YouTube ouvert : mode restreint' (@(Get-Content $script:HostsPath -Encoding UTF8) -contains '203.0.113.9 www.youtube.com')
+
 Remove-Item $script:HostsPath -Force
 if ($echecs) { Write-Host "$echecs échec(s)"; exit 1 }
 Write-Host 'Tout passe.'

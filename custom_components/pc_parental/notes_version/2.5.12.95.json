@@ -1,0 +1,47 @@
+{
+  "version": "2.5.12.95",
+  "date": "2026-12-29",
+  "points": [
+    {
+      "cibles": [
+        "ha",
+        "pc"
+      ],
+      "texte": {
+        "fr": "Un site fermé le reste quand la recherche sûre est active : YouTube fermé ne s'ouvre plus en mode restreint.",
+        "en": "A closed site stays closed when safe search is on: closed YouTube no longer opens in restricted mode.",
+        "de": "Eine gesperrte Seite bleibt bei aktiver sicherer Suche gesperrt: YouTube öffnet nicht mehr im eingeschränkten Modus.",
+        "es": "Un sitio cerrado sigue cerrado con la búsqueda segura: YouTube cerrado ya no se abre en modo restringido.",
+        "it": "Un sito chiuso resta chiuso con la ricerca sicura: YouTube chiuso non si apre più in modalità con restrizioni.",
+        "nl": "Een gesloten site blijft dicht bij veilig zoeken: gesloten YouTube opent niet meer in beperkte modus."
+      }
+    },
+    {
+      "cibles": [
+        "ha",
+        "pc"
+      ],
+      "texte": {
+        "fr": "Chrome permis pendant le blocage : les jeux et vidéos accordés à la personne se ferment jusqu'à la réouverture.",
+        "en": "Chrome allowed during the lock: games and videos granted to the person close until reopening.",
+        "de": "Chrome während der Sperre erlaubt: gewährte Spiele und Videos bleiben bis zur Freigabe gesperrt.",
+        "es": "Chrome permitido durante el bloqueo: los juegos y vídeos concedidos se cierran hasta la reapertura.",
+        "it": "Chrome consentito durante il blocco: giochi e video concessi si chiudono fino alla riapertura.",
+        "nl": "Chrome toegestaan tijdens de blokkering: toegestane games en video's blijven dicht tot de heropening."
+      }
+    },
+    {
+      "cibles": [
+        "pc"
+      ],
+      "texte": {
+        "fr": "Si Windows refuse un instant l'écriture des sites fermés, l'agent réessaie aussitôt.",
+        "en": "If Windows briefly refuses to save the closed sites, the agent tries again at once.",
+        "de": "Lehnt Windows das Speichern der gesperrten Seiten kurz ab, versucht es der Agent sofort erneut.",
+        "es": "Si Windows rechaza un instante guardar los sitios cerrados, el agente lo reintenta enseguida.",
+        "it": "Se Windows rifiuta per un attimo di salvare i siti chiusi, l'agente riprova subito.",
+        "nl": "Weigert Windows even de gesloten sites op te slaan, dan probeert de agent het meteen opnieuw."
+      }
+    }
+  ]
+}

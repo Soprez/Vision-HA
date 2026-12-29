@@ -120,14 +120,18 @@ async def test_chrome_ferme_les_categories(hass, hass_storage, hass_client_no_au
     store.definir_etiquettes("sites", "exemple-ecole.fr", ["École"])
     await hass.async_block_till_done()  # une étiquette neuve recharge Vision
     store = _coord(hass).store
+    store.pcs[PC[0]]["exceptions"] = ["www.exemple-video.fr", "exemple-ecole.fr"]
     await _fermer(hass)
     rep = await _relever(client, PC)
+    assert "www.exemple-video.fr" in rep["exceptions"]
     assert "chrome" not in rep["ecran_verrou"] and "exemple-video.fr" not in rep["sites"]
     await hass.services.async_call(DOMAIN, "ecran_personne_regler", {"personne": "person.lou", "chrome": True}, blocking=True)
     avant = rep["hosts_version"]
     rep = await _relever(client, PC)
     assert rep["ecran_verrou"]["chrome"] is True and rep["ecran_verrou"]["reouverture"] > 0
     assert "exemple-video.fr" in rep["sites"] and "exemple-ecole.fr" not in rep["sites"]
+    # Une adresse accordée d'une catégorie fermée ne reste pas ouverte derrière l'écran ; les autres, si.
+    assert rep["exceptions"] == ["exemple-ecole.fr"]
     assert rep["hosts_version"] != avant  # l'agent refait donc son fichier hosts avant de montrer le bouton
     # Filtrage coupé : rien ne serait fermé, donc pas de Chrome.
     from custom_components.pc_parental import modules
@@ -145,6 +149,7 @@ async def test_chrome_ferme_les_categories(hass, hass_storage, hass_client_no_au
     await coord.async_ecrire()
     rep = await _relever(client, PC)
     assert rep["action"] == "none" and "exemple-video.fr" not in rep["sites"]
+    assert "www.exemple-video.fr" in rep["exceptions"]  # l'accord revient à la réouverture
 
 
 def test_textes_de_l_ecran():

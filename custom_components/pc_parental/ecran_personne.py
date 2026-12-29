@@ -91,7 +91,8 @@ def chrome_permis(store, pc: dict[str, Any], etat: dict[str, Any]) -> bool:
 
 def fermer_sites(store, pc: dict[str, Any], etat: dict[str, Any], effectif: dict[str, Any]) -> bool:
     """Chrome permis : ajoute aux sites fermés du relevé ceux des catégories choisies. Rend False si le filtrage est
-    coupé (rien ne serait fermé) : Chrome n'est alors pas proposé. Les adresses épargnées par un Décideur le restent."""
+    coupé (rien ne serait fermé) : Chrome n'est alors pas proposé. Pendant le blocage, une adresse de ces catégories
+    n'est plus épargnée, même accordée à la personne : elle le redevient à la réouverture."""
     from . import filtrage_vpn, modules
     from .store import membres_site
 
@@ -100,12 +101,18 @@ def fermer_sites(store, pc: dict[str, Any], etat: dict[str, Any], effectif: dict
     r = reglage(store, str(pc.get("person") or ""))
     sites = effectif.setdefault("sites", [])
     deja = set(sites)
+    fermes: set[str] = set()
     for etiquette in r.get("chrome_ferme", CHROME_FERME):
         for nom in store.noms_par_etiquette("sites", etiquette):
             for membre in membres_site(nom):
+                if membre:
+                    fermes.add(membre)
                 if membre and membre not in deja:
                     deja.add(membre)
                     sites.append(membre)
+    effectif["exceptions"] = [
+        e for e in effectif.get("exceptions") or [] if not any(e == f or e.endswith("." + f) for f in fermes)
+    ]
     return True
 
 

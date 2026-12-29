@@ -29,7 +29,8 @@ La personne vient de l'appareil, jamais du PC. Un appareil partagé ne reçoit n
 ## Chrome
 
 Chrome passe devant l'écran de blocage, qui reste affiché dessous et revient dès qu'une autre fenêtre passe devant ou que
-Chrome se ferme. Le bouton disparaît quand une tâche bloque l'appareil. Les sites fermés le sont par le filtrage du PC :
+Chrome se ferme. Le bouton disparaît quand une tâche bloque l'appareil. Une adresse accordée à la personne dans une
+catégorie fermée se ferme aussi, jusqu'à la réouverture. Les sites fermés le sont par le filtrage du PC :
 si le filtrage est coupé, Chrome n'est pas proposé.
 
 ## Poids

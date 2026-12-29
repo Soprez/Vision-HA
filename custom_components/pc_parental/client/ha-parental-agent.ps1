@@ -24,7 +24,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-$script:Version           = '1.118.0'
+$script:Version           = '1.118.1'
 $script:Racine            = Split-Path -Parent $ConfigPath
 $script:JournalPath       = Join-Path $script:Racine 'agent.log'
 $script:EtatPath          = Join-Path $script:Racine 'etat.json'
@@ -9532,8 +9532,12 @@ function Sync-Hosts {
     # pointent vers leur version sûre. Seulement là où Home Assistant le demande (catégorie Adulte
     # coupée) ; le DNS chiffré des navigateurs étant coupé, le fichier hosts fait foi.
     if ($SafeSearch) {
+        # 1.118.1 : un nom déjà fermé le reste. Avec deux lignes pour le même nom, Windows essaie aussi la seconde
+        # adresse : YouTube fermé se rouvrait en mode restreint.
+        $fermes = New-Object 'System.Collections.Generic.HashSet[string]'
+        foreach ($l in $lignes) { if ($l.StartsWith('0.0.0.0 ')) { [void]$fermes.Add($l.Substring(8)) } }
         foreach ($paire in (Get-CiblesSafeSearch)) {
-            if ($epargnees.Contains($paire.Nom)) { continue }
+            if ($epargnees.Contains($paire.Nom) -or $fermes.Contains($paire.Nom)) { continue }
             $lignes.Add(('{0} {1}' -f $paire.Ip, $paire.Nom))
         }
     }
@@ -9556,7 +9560,12 @@ function Sync-Hosts {
     if ($avant -eq $apres) { return }
 
     try {
-        Set-Content -Path $script:HostsPath -Value $voulu.ToArray() -Encoding UTF8 -Force
+        # 1.118.1 : un autre programme peut tenir le fichier un instant, et une écriture coupée le laisse vide (tout
+        # rouvert jusqu'au tour suivant) : on réessaie aussitôt.
+        for ($essai = 1; ; $essai++) {
+            try { Set-Content -Path $script:HostsPath -Value $voulu.ToArray() -Encoding UTF8 -Force -ErrorAction Stop; break }
+            catch { if ($essai -ge 8) { throw }; Start-Sleep -Milliseconds 400 }
+        }
         if ($Flush) { ipconfig /flushdns | Out-Null } else { $script:FlushDnsDemande = $true }
         Write-Journal "Fichier hosts mis à jour ($($lignes.Count) entrées)."
     } catch {
