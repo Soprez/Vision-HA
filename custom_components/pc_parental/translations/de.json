@@ -2125,6 +2125,10 @@
           "name": "Chrome erlaubt",
           "description": "Chrome darf über dem Sperrbildschirm geöffnet werden; alles andere bleibt geschlossen."
         },
+        "fermer_applis": {
+          "name": "Offene Apps schließen",
+          "description": "Während der Sperre werden offene Apps geschlossen, außer Browsern. Nicht gespeicherte Arbeit geht verloren."
+        },
         "chrome_ferme": {
           "name": "Mit Chrome gesperrte Kategorien",
           "description": "Website-Kategorien, die während der Sperre geschlossen sind, wenn Chrome erlaubt ist. Standard: Spiele und Videos."

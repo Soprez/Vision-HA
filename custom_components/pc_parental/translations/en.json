@@ -2125,6 +2125,10 @@
           "name": "Chrome allowed",
           "description": "Chrome can open on top of the lock screen; everything else stays closed."
         },
+        "fermer_applis": {
+          "name": "Close open apps",
+          "description": "During the lock, open apps are closed, except browsers. Unsaved work is lost."
+        },
         "chrome_ferme": {
           "name": "Categories closed with Chrome",
           "description": "Site categories closed during the lock when Chrome is allowed. Default: games and videos."

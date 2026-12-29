@@ -1231,6 +1231,8 @@ function Write-VerrouEtat {
         # 1.118.0 : Chrome par-dessus l'écran : vrai ou faux si c'est réglé pour la personne, rien sinon (règle d'avant).
         # Les sites que Home Assistant ferme avec lui sont dans la même décision, appliquée avant d'arriver ici.
         chrome = (Get-PropOrDefault $e 'chrome' $null)
+        # 1.119.0 : fermer les applis ouvertes (Home Assistant 2.5.12.96).
+        fermer_applis = [bool](Get-PropOrDefault $e 'fermer_applis' $false)
         choix = @(15, 30, 60, 120)
         code = $code
         appareil = $env:COMPUTERNAME
@@ -2258,6 +2260,54 @@ namespace VisionVerrouSon {
             try { IAudioEndpointVolume v = Sortie(); if (v == null) return false; Guid g = Guid.Empty; return v.SetMute(muet, ref g) == 0; }
             catch { return false; }
         }
+    }
+}
+"@
+}
+
+# 1.119.0 : les applis ouvertes de la session, pour les fermer pendant un blocage.
+if (-not ('VisionVerrouApplis.Fenetres' -as [type])) {
+    Add-Type -TypeDefinition @"
+using System;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+using System.Text;
+namespace VisionVerrouApplis {
+    public class Fenetre { public IntPtr H; public int Pid; public string Classe; }
+    public static class Fenetres {
+        delegate bool Rappel(IntPtr h, IntPtr p);
+        [DllImport("user32.dll")] static extern bool EnumWindows(Rappel r, IntPtr p);
+        [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+        [DllImport("user32.dll")] static extern int GetWindowTextLength(IntPtr h);
+        [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr h, int n);
+        [DllImport("user32.dll")] static extern IntPtr GetWindow(IntPtr h, uint n);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder s, int n);
+        [DllImport("user32.dll")] static extern int GetWindowThreadProcessId(IntPtr h, out int pid);
+        [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
+        [DllImport("dwmapi.dll")] static extern int DwmGetWindowAttribute(IntPtr h, int a, out int v, int t);
+        /// Les fenêtres que montrerait Alt+Tab, réduites et autres bureaux compris.
+        public static Fenetre[] Liste() {
+            List<Fenetre> l = new List<Fenetre>();
+            Rappel r = delegate (IntPtr h, IntPtr p) {
+                if (!IsWindowVisible(h) || GetWindowTextLength(h) == 0) return true;
+                int style = GetWindowLong(h, -20);
+                // WS_EX_APPWINDOW ; sinon ni fenêtre fille, ni TOOLWINDOW, ni NOACTIVATE (surimpressions).
+                if ((style & 0x40000) == 0 && (GetWindow(h, 4) != IntPtr.Zero || (style & 0x08000080) != 0)) return true;
+                StringBuilder c = new StringBuilder(128); GetClassName(h, c, 128);
+                string classe = c.ToString();
+                // Une appli du Store endormie garde une fenêtre masquée par Windows.
+                int masquee = 0;
+                if (classe == "ApplicationFrameWindow" || classe == "Windows.UI.Core.CoreWindow") DwmGetWindowAttribute(h, 14, out masquee, 4);
+                if (masquee != 0) return true;
+                Fenetre f = new Fenetre(); f.H = h; f.Classe = classe; GetWindowThreadProcessId(h, out f.Pid);
+                l.Add(f);
+                return true;
+            };
+            EnumWindows(r, IntPtr.Zero);
+            GC.KeepAlive(r);
+            return l.ToArray();
+        }
+        public static void Fermer(IntPtr h) { PostMessage(h, 0x0010, IntPtr.Zero, IntPtr.Zero); }
     }
 }
 "@
@@ -3378,7 +3428,7 @@ function Textes {
     $f.FindName('Titre').Text = Txt 'verrou_ecran.titre'
     $f.FindName('TexteSon').Text = [char]::ConvertFromUtf32(0x1F507) + ' ' + (Txt 'verrou_ecran.son_coupe')
     $f.FindName('TexteTheme').Text = Txt 'verrou_ecran.theme'
-    $f.FindName('TexteChrome').Text = Txt 'verrou_ecran.chrome'
+    $f.FindName('TexteChrome').Text = (Txt 'verrou_ecran.chrome').Replace('{navigateur}', (NomNavigateur))
     $f.FindName('DemanderTitre').Text = Txt 'verrou_ecran.demander_titre'
     $f.FindName('DemanderAide').Text = Txt 'verrou_ecran.demander_aide'
     $f.FindName('MotifIndice').Text = Txt 'verrou_ecran.motif_indice'
@@ -4130,20 +4180,47 @@ function AuDessus {
 $script:ChromeDepuis = $null
 $script:ChromeVu = $false
 $script:ChromeExe = $null
-function CheminChrome {
-    if ($null -ne $script:ChromeExe) { return $script:ChromeExe }
-    $script:ChromeExe = ''
-    foreach ($cle in @('HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\chrome.exe',
-                       'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\chrome.exe')) {
-        try { $v = [string](Get-ItemProperty -Path $cle -ErrorAction Stop).'(default)'; if ($v -and (Test-Path $v)) { $script:ChromeExe = $v; break } } catch { }
+# 1.119.0 : Chrome s'il est là, sinon le navigateur choisi dans Windows, sinon un autre installé.
+$script:Navigateurs = [ordered]@{ chrome = 'Chrome'; msedge = 'Edge'; firefox = 'Firefox'; brave = 'Brave'; opera = 'Opera'; vivaldi = 'Vivaldi' }
+function NavigateurInstalle([string]$nom) {
+    foreach ($racine in 'HKLM:', 'HKCU:') {
+        try {
+            $v = ([string](Get-ItemProperty -Path "$racine\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\$nom.exe" -ErrorAction Stop).'(default)').Trim('"')
+            if ($v -and (Test-Path -LiteralPath $v)) { return $v }
+        } catch { }
     }
-    if (-not $script:ChromeExe) {
-        foreach ($c in @("$env:ProgramFiles\Google\Chrome\Application\chrome.exe", "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe",
-                         "$env:LOCALAPPDATA\Google\Chrome\Application\chrome.exe")) {
-            if ($c -and (Test-Path $c)) { $script:ChromeExe = $c; break }
+    $suite = @{ chrome = 'Google\Chrome\Application\chrome.exe'; msedge = 'Microsoft\Edge\Application\msedge.exe'; firefox = ('Mozilla' + ' ' + 'Firefox\firefox.exe') }[$nom]
+    if ($suite) {
+        foreach ($d in @($env:ProgramFiles, ${env:ProgramFiles(x86)}, $env:LOCALAPPDATA)) {
+            if ($d -and (Test-Path -LiteralPath (Join-Path $d $suite))) { return (Join-Path $d $suite) }
         }
     }
+    return ''
+}
+function NavigateurDeWindows {
+    try {
+        $id = [string](Get-ItemProperty 'HKCU:\SOFTWARE\Microsoft\Windows\Shell\Associations\UrlAssociations\https\UserChoice' -ErrorAction Stop).ProgId
+        $cmd = [string](Get-ItemProperty "Registry::HKEY_CLASSES_ROOT\$id\shell\open\command" -ErrorAction Stop).'(default)'
+        if ($cmd -match '^"?([^"]+?\.exe)' -and (Test-Path -LiteralPath $Matches[1])) { return $Matches[1] }
+    } catch { }
+    return ''
+}
+function CheminChrome {
+    if ($null -ne $script:ChromeExe) { return $script:ChromeExe }
+    $exe = NavigateurInstalle 'chrome'
+    if (-not $exe) {
+        $exe = NavigateurDeWindows
+        # Seulement un navigateur connu : n'importe quel programme peut se déclarer pour les liens.
+        if ($exe -and -not $script:Navigateurs.Contains([IO.Path]::GetFileNameWithoutExtension($exe).ToLowerInvariant())) { $exe = '' }
+    }
+    foreach ($n in $script:Navigateurs.Keys) { if ($exe) { break }; $exe = NavigateurInstalle $n }
+    $script:ChromeExe = [string]$exe
     return $script:ChromeExe
+}
+function NomNavigateur {
+    $exe = CheminChrome
+    if (-not $exe) { return 'Chrome' }
+    return [string]$script:Navigateurs[[IO.Path]::GetFileNameWithoutExtension($exe).ToLowerInvariant()]
 }
 function ChromePermis {
     # 1.118.0 : réglé pour la personne (« chrome »), il vaut aussi avec une heure de réouverture. Pas réglé : la règle
@@ -4177,12 +4254,58 @@ function TourChrome {
     $pid2 = 0; [void][VisionVerrou.Natif]::GetWindowThreadProcessId($premier, [ref]$pid2)
     $nom = ''
     try { $nom = (Get-Process -Id $pid2 -ErrorAction Stop).ProcessName.ToLowerInvariant() } catch { }
-    if ($nom -eq 'chrome') { $script:ChromeVu = $true; return $true }
+    if ($script:Navigateurs.Contains($nom)) { $script:ChromeVu = $true; return $true }
     # Chrome démarre : l'écran de blocage est encore devant, on lui laisse 15 s.
     if (-not $script:ChromeVu -and $age -lt 15 -and $pid2 -eq $PID) { return $true }
     if (@('taskmgr', 'logonui', 'consent', 'lockapp', 'credentialuibroker') -contains $nom) { return $true }
     RevenirDeChrome
     return $false
+}
+
+# 1.119.0 : pendant un blocage, les applis ouvertes se ferment (réglé par personne, « fermer_applis »). D'abord
+# poliment, comme avec la croix ; celles qui restent 15 s plus tard sont arrêtées. Les navigateurs restent, le bouton
+# les ouvre. Une appli lancée en administrateur ne peut être arrêtée d'ici : l'agent s'en charge (fermer-*.json).
+$script:ApplisVues = @{}
+$script:ApplisDemande = [datetime]::MinValue
+$script:ApplisGardees = @('taskmgr', 'logonui', 'consent', 'lockapp', 'credentialuibroker', 'textinputhost', 'shellexperiencehost',
+                          'startmenuexperiencehost', 'searchhost', 'searchapp', 'osk', 'narrator', 'magnify')
+function FermerApplis {
+    if (-not [bool](Prop $script:Etat 'fermer_applis' $false)) { return }
+    $maintenant = Get-Date
+    $restent = @(); $presents = @{}
+    foreach ($w in [VisionVerrouApplis.Fenetres]::Liste()) {
+        if ($w.Pid -eq $PID) { continue }
+        $p = Get-Process -Id $w.Pid -ErrorAction SilentlyContinue
+        if ($null -eq $p) { continue }
+        $nom = $p.ProcessName.ToLowerInvariant()
+        if ($script:ApplisGardees -contains $nom -or $script:Navigateurs.Contains($nom) -or $nom -eq 'iexplore') { continue }
+        # De l'explorateur, seulement les dossiers ouverts : jamais le bureau ni la barre des tâches.
+        if ($nom -eq 'explorer' -and $w.Classe -ne 'CabinetWClass') { continue }
+        $cle = '{0}|{1}' -f $w.Pid, $w.H
+        $presents[$cle] = $true
+        if (-not $script:ApplisVues.ContainsKey($cle)) {
+            # Les fenêtres de Vision (messages, compteur) sont aussi des PowerShell.
+            $sienne = $false
+            if ($nom -eq 'powershell') {
+                $sienne = [string](Get-CimInstance Win32_Process -Filter "ProcessId=$($w.Pid)" -ErrorAction SilentlyContinue).CommandLine -like '*HAParental*'
+            }
+            $script:ApplisVues[$cle] = @{ quand = $maintenant; sienne = $sienne }
+            if (-not $sienne) { [VisionVerrouApplis.Fenetres]::Fermer($w.H) }
+            continue
+        }
+        $vue = $script:ApplisVues[$cle]
+        if ($vue.sienne -or ($maintenant - $vue.quand).TotalSeconds -lt 15) { continue }
+        if (@('explorer', 'applicationframehost') -contains $nom) {
+            [VisionVerrouApplis.Fenetres]::Fermer($w.H); $vue.quand = $maintenant
+            continue
+        }
+        try { Stop-Process -Id $w.Pid -Force -ErrorAction Stop } catch { $restent += $w.Pid }
+    }
+    foreach ($c in @($script:ApplisVues.Keys)) { if (-not $presents.ContainsKey($c)) { $script:ApplisVues.Remove($c) } }
+    if ($restent.Count -gt 0 -and ($maintenant - $script:ApplisDemande).TotalSeconds -ge 10) {
+        $script:ApplisDemande = $maintenant
+        Set-Content -Path (Join-Path $Dossier ('fermer-{0}.json' -f [DateTime]::UtcNow.Ticks)) -Value (@{ pids = @($restent | Select-Object -Unique) } | ConvertTo-Json -Compress) -Encoding UTF8
+    }
 }
 
 function Tour {
@@ -4193,6 +4316,7 @@ function Tour {
     if ($nouveau) { Textes }
     Rafraichir
     try { QTour } catch { }
+    if ($script:Tours -ge 3) { try { FermerApplis } catch { } }
     if (TourChrome) {
         if ($script:Tours % 2 -eq 0) { try { Set-Content -Path $script:VivantChemin -Value ([DateTime]::UtcNow.Ticks) -Encoding ASCII } catch { } }
         return
@@ -9112,6 +9236,35 @@ function Send-Questions {
     }
 }
 
+function Stop-ApplisRestantes {
+    <#
+        1.119.0 : les applis que l'écran de blocage n'a pas pu arrêter (lancées en administrateur). Le fichier vient de
+        la session de l'utilisateur : l'agent n'arrête qu'un processus de cette session, jamais Windows ni Vision, et
+        seulement si la fermeture des applis est demandée par Home Assistant.
+    #>
+    param($Decision)
+    $fichiers = @(Get-ChildItem -Path $script:SondeDir -Filter 'fermer-*.json' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime)
+    if ($fichiers.Count -eq 0) { return }
+    $pids = @()
+    foreach ($f in $fichiers) {
+        try { $pids += @((Get-Content -LiteralPath $f.FullName -Raw -Encoding UTF8 | ConvertFrom-Json).pids | ForEach-Object { [int]$_ }) } catch { }
+        Remove-Item -LiteralPath $f.FullName -Force -ErrorAction SilentlyContinue
+    }
+    if (-not [bool](Get-PropOrDefault (Get-PropOrDefault $Decision 'ecran_verrou' $null) 'fermer_applis' $false)) { return }
+    $session = Get-SessionConsole
+    if ($null -eq $session) { return }
+    foreach ($n in @($pids | Select-Object -Unique -First 20)) {
+        $p = Get-Process -Id $n -ErrorAction SilentlyContinue
+        if ($null -eq $p -or $p.SessionId -ne $session.Id) { continue }
+        # Sans chemin lisible, on ne sait pas ce que c'est : on n'y touche pas.
+        $chemin = ''
+        try { $chemin = [string]$p.Path } catch { }
+        if (-not $chemin -or (Test-Protege $chemin '' $p.ProcessName 'processus')) { continue }
+        try { Stop-Process -Id $n -Force -ErrorAction Stop; Write-Journal "Appli fermée pour le blocage : $($p.ProcessName)." }
+        catch { Write-Journal "Appli non fermée pour le blocage : $($p.ProcessName) : $_" 'WARN' }
+    }
+}
+
 function Send-Taches {
     <#
         1.117.0 : « Tâche faite » (Home Assistant 2.5.12.91, taches_gestion.py). L'écran de blocage dépose tache-*.json
@@ -11492,6 +11645,7 @@ function Start-Agent {
                     try { Update-WidgetsVerrou -Config $config } catch { }
                     try { Update-PagePersonne -Config $config } catch { }
                     try { Set-EcranVerrou -Decision $decision } catch { Write-Journal "Écran de blocage : $_" 'WARN'; Lock-Poste | Out-Null }
+                    try { Stop-ApplisRestantes -Decision $decision } catch { }
                     try { Invoke-EchangeDepannage -Config $config } catch { }
                     try { Send-Codes -Config $config } catch { }
                     try { Send-Demandes -Config $config } catch { }

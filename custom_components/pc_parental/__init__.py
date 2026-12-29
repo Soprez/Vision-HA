@@ -1272,6 +1272,7 @@ def _async_register_services(hass: HomeAssistant) -> None:
         vol.Optional("notes"): vol.Any(None, "", cv.entity_id),
         vol.Optional("moyenne"): vol.Any(None, "", cv.entity_id),
         vol.Optional("chrome"): cv.boolean,
+        vol.Optional("fermer_applis"): cv.boolean,
         vol.Optional("chrome_ferme"): vol.Any(None, vol.All(cv.ensure_list, [cv.string])),
     }), supports_response=SupportsResponse.OPTIONAL)
 

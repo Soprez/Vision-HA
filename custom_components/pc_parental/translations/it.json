@@ -2125,6 +2125,10 @@
           "name": "Chrome consentito",
           "description": "Chrome può aprirsi sopra la schermata di blocco; tutto il resto rimane chiuso."
         },
+        "fermer_applis": {
+          "name": "Chiudere le app aperte",
+          "description": "Durante il blocco le app aperte si chiudono, tranne i browser. Il lavoro non salvato va perso."
+        },
         "chrome_ferme": {
           "name": "Categorie chiuse con Chrome",
           "description": "Categorie di siti chiuse durante il blocco quando Chrome è consentito. Predefinite: giochi e video."

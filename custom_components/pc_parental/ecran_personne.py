@@ -15,7 +15,10 @@ données de l'installation, jamais du dépôt.
 
 Chrome : `chrome` permet d'ouvrir Chrome par-dessus l'écran de blocage, même quand une heure de réouverture est
 connue. Le verrou ne ferme aucun site de lui-même ; les catégories de `chrome_ferme` (Jeux et Vidéos par défaut) se
-ferment donc dans le même relevé que celui qui propose le bouton (`fermer_sites`).
+ferment donc dans le même relevé que celui qui propose le bouton (`fermer_sites`). Sans Chrome, l'agent 1.119.0 propose
+un autre navigateur installé (Edge, Firefox…).
+
+2.5.12.96 : `fermer_applis` ferme les applis ouvertes pendant le blocage, sauf les navigateurs (agent 1.119.0).
 """
 from __future__ import annotations
 
@@ -38,7 +41,7 @@ _LOGGER = logging.getLogger(__name__)
 
 URL = "/api/pc_parental/ecran/personne"
 ENTITES = ("temperature", "devoirs", "notes", "moyenne")
-CHAMPS = ("piece", "vue", "chrome", "chrome_ferme", *ENTITES)
+CHAMPS = ("piece", "vue", "chrome", "chrome_ferme", "fermer_applis", *ENTITES)
 CHROME_FERME = ("Jeux", "Vidéos")
 IMAGES_MAX = 40
 IMAGE_OCTETS = 400_000
@@ -57,7 +60,7 @@ def regler(store, personne: str, champs: dict[str, Any]) -> dict[str, Any]:
     for cle, valeur in champs.items():
         if cle not in CHAMPS:
             raise ValueError(cle)
-        if cle == "chrome":
+        if cle in ("chrome", "fermer_applis"):
             r[cle] = bool(valeur)
         elif cle == "chrome_ferme":
             # Une liste vide est un choix (« ne ferme rien de plus ») ; None revient au réglage d'origine.
@@ -87,6 +90,14 @@ def chrome_permis(store, pc: dict[str, Any], etat: dict[str, Any]) -> bool:
 
     return bool(etat.get("locked") and etat.get("source") != SOURCE_TACHE and son.est_pc(pc)
                 and ecran_verrou.mode(pc) == "vision" and reglage(store, str(pc.get("person") or "")).get("chrome"))
+
+
+def fermer_applis(store, pc: dict[str, Any], etat: dict[str, Any]) -> bool:
+    """Les applis ouvertes se ferment pendant ce blocage : réglé pour la personne, sur un PC à l'écran de Vision."""
+    from . import ecran_verrou, son
+
+    return bool(etat.get("locked") and son.est_pc(pc) and ecran_verrou.mode(pc) == "vision"
+                and reglage(store, str(pc.get("person") or "")).get("fermer_applis"))
 
 
 def fermer_sites(store, pc: dict[str, Any], etat: dict[str, Any], effectif: dict[str, Any]) -> bool:

@@ -1,0 +1,46 @@
+{
+  "version": "2.5.12.96",
+  "date": "2026-12-29",
+  "points": [
+    {
+      "cibles": [
+        "ha",
+        "pc"
+      ],
+      "texte": {
+        "fr": "Réglable par personne : au blocage du PC, les applis ouvertes se ferment. Les navigateurs restent disponibles.",
+        "en": "Per person: when the PC locks, open apps close. Browsers stay available.",
+        "de": "Pro Person einstellbar: Bei der Sperre des PCs schließen offene Apps. Browser bleiben verfügbar.",
+        "es": "Ajustable por persona: al bloquearse el PC, las aplicaciones abiertas se cierran. Los navegadores siguen disponibles.",
+        "it": "Regolabile per persona: al blocco del PC le app aperte si chiudono. I browser restano disponibili.",
+        "nl": "Per persoon instelbaar: bij blokkering van de pc sluiten open apps. Browsers blijven beschikbaar."
+      }
+    },
+    {
+      "cibles": [
+        "pc"
+      ],
+      "texte": {
+        "fr": "Sans Chrome, l'écran de blocage propose un autre navigateur installé : Edge, Firefox, Brave, Opera ou Vivaldi.",
+        "en": "Without Chrome, the lock screen offers another installed browser: Edge, Firefox, Brave, Opera or Vivaldi.",
+        "de": "Ohne Chrome bietet der Sperrbildschirm einen anderen installierten Browser an: Edge, Firefox, Brave, Opera oder Vivaldi.",
+        "es": "Sin Chrome, la pantalla de bloqueo ofrece otro navegador instalado: Edge, Firefox, Brave, Opera o Vivaldi.",
+        "it": "Senza Chrome, la schermata di blocco propone un altro browser installato: Edge, Firefox, Brave, Opera o Vivaldi.",
+        "nl": "Zonder Chrome biedt het blokkeerscherm een andere geïnstalleerde browser aan: Edge, Firefox, Brave, Opera of Vivaldi."
+      }
+    },
+    {
+      "cibles": [
+        "ha"
+      ],
+      "texte": {
+        "fr": "Le réglage se fait par le service « Écran de blocage – page d'une personne » ; sans réglage, aucune appli n'est fermée.",
+        "en": "Set it with the per-person lock screen service; without the setting, no app is closed.",
+        "de": "Eingestellt wird es über den Dienst für den Sperrbildschirm einer Person; ohne Einstellung wird keine App geschlossen.",
+        "es": "Se ajusta con el servicio de pantalla de bloqueo de una persona; sin ajuste, no se cierra ninguna aplicación.",
+        "it": "Si regola con il servizio della schermata di blocco di una persona; senza impostazione nessuna app viene chiusa.",
+        "nl": "Stel het in met de dienst voor het blokkeerscherm van een persoon; zonder instelling wordt geen app gesloten."
+      }
+    }
+  ]
+}
