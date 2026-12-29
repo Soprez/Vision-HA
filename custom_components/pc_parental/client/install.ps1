@@ -363,7 +363,7 @@ $principal = New-ScheduledTaskPrincipal -UserId 'S-1-5-18' `
 
 $reglages = New-ScheduledTaskSettingsSet `
     -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
-    -StartWhenAvailable -MultipleInstances IgnoreNew `
+    -StartWhenAvailable -MultipleInstances IgnoreNew -Priority 4 `
     -ExecutionTimeLimit ([TimeSpan]::Zero) `
     -RestartCount 999 -RestartInterval (New-TimeSpan -Minutes 1)
 

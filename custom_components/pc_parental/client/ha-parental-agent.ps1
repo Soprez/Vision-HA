@@ -153,6 +153,9 @@ $script:VerrouRepli       = $false
 $script:VerrouActif       = $false
 $script:VerrouOrphelinsVus = $false   # 1.111.0 : écran laissé par un agent précédent, cherché une fois
 $script:VerrouJson        = ''
+$script:VerrouProvisoire  = $false    # 1.120.0 : écran posé avant que les sites fermés soient appliqués : pas de Chrome
+$script:PremierReleve     = $true     # 1.120.0 : rien de lourd avant la première réponse de Home Assistant
+$script:DelaiHa           = 15
 $script:VerrouCodeRetour  = $null
 $script:VerrouRelever     = $false
 $script:TacheRetour       = $null   # 1.117.0 : la réponse de Home Assistant au dernier « Tâche faite »
@@ -640,7 +643,7 @@ function Invoke-Ha {
         Method      = 'Post'
         Body        = ($Corps | ConvertTo-Json -Depth 5 -Compress)
         ContentType = 'application/json; charset=utf-8'
-        TimeoutSec  = 15
+        TimeoutSec  = $script:DelaiHa
     }
     if (Get-PropOrDefault $Config 'insecure' $false) {
         if ($PSVersionTable.PSVersion.Major -ge 6) {
@@ -924,10 +927,13 @@ function Get-Decision {
     # Les mêmes noms servent deux fois : à dire ce qui a été consulté, et à
     # étendre un domaine bloqué à ses sous-domaines. On ne lit donc le cache
     # DNS qu'une fois par tour.
-    $script:DernierVu = @(Get-SitesConsultes)
+    # 1.120.0 : au démarrage, le premier relevé part léger (ni cache DNS, ni signatures, ni inventaire) : ces lectures
+    # prenaient une quinzaine de secondes pendant que Windows démarre, et l'écran de blocage attendait derrière.
+    $leger = $script:PremierReleve
+    $script:DernierVu = @(if (-not $leger) { Get-SitesConsultes })
     $script:Tentatives = @()
     # Filtrage web coupé : on ne guette plus les tentatives vers ce qui était bloqué.
-    if (Module-Actif 'filtrage') {
+    if (-not $leger -and (Module-Actif 'filtrage')) {
         $script:Tentatives = @(Get-Tentatives -NotresBlocages $script:DerniersBlocages `
             -FiltreActif ($script:DnsPose -ne ''))
     }
@@ -948,9 +954,9 @@ function Get-Decision {
         sites_vus    = @(Select-ARemonter -Noms $script:DernierVu -Plafond 120)
         admin        = $admin
         alertes      = @($script:Tentatives)
-        diag_admin   = $(if (Module-Actif 'protections') { Get-DiagAdmin } else { $null })
-        origines     = (Get-Origines)
-        signatures   = (Get-Signatures -Noms @($releve.ouverts + @($releve.premier)))
+        diag_admin   = $(if (-not $leger -and (Module-Actif 'protections')) { Get-DiagAdmin } else { $null })
+        origines     = $(if ($leger) { @{} } else { Get-Origines })
+        signatures   = $(if ($leger) { @{} } else { Get-Signatures -Noms @($releve.ouverts + @($releve.premier)) })
         agent_charge = (Get-ChargeAgent)
     }
     # Niveau sonore (1.93.4) : ce que la sonde a mesuré, des nombres seulement (docs/son-contrat-appareils.md).
@@ -972,7 +978,7 @@ function Get-Decision {
     # toutes les dix minutes, pas a chaque tour. Ce que l'agent a deja
     # applique part a chaque fois : c'est court, et Home Assistant doit
     # pouvoir dire « appliqué » sans attendre le prochain inventaire.
-    try {
+    if (-not $leger) { try {
         $corps.appliques = (Get-Appliques)
         $rendus = @(Get-ComptesRendusDesinstall)
         if ($rendus.Count -gt 0) { $corps.desinstallations = $rendus }
@@ -980,7 +986,7 @@ function Get-Decision {
             $corps.inventaire = @(Get-Inventaire)
             $script:DernierInventaire = Get-Date
         }
-    } catch { Write-Journal "Inventaire des processus impossible : $_" 'WARN' }
+    } catch { Write-Journal "Inventaire des processus impossible : $_" 'WARN' } }
     return Invoke-Ha -Chemin '/api/pc_parental/poll' -Corps $corps -Config $Config
 }
 
@@ -1230,9 +1236,11 @@ function Write-VerrouEtat {
         personne = $script:PagePersonne
         # 1.118.0 : Chrome par-dessus l'écran : vrai ou faux si c'est réglé pour la personne, rien sinon (règle d'avant).
         # Les sites que Home Assistant ferme avec lui sont dans la même décision, appliquée avant d'arriver ici.
-        chrome = (Get-PropOrDefault $e 'chrome' $null)
-        # 1.119.0 : fermer les applis ouvertes (Home Assistant 2.5.12.96).
-        fermer_applis = [bool](Get-PropOrDefault $e 'fermer_applis' $false)
+        # 1.120.0 : écran posé d'avance, sites pas encore fermés : non, quoi que dise la décision.
+        chrome = $(if ($script:VerrouProvisoire) { $false } else { Get-PropOrDefault $e 'chrome' $null })
+        # 1.119.0 : fermer les applis ouvertes (Home Assistant 2.5.12.96). 1.120.0 : jamais sur un écran posé d'avance,
+        # le PC a pu être ouvert entre-temps.
+        fermer_applis = (-not $script:VerrouProvisoire -and [bool](Get-PropOrDefault $e 'fermer_applis' $false))
         choix = @(15, 30, 60, 120)
         code = $code
         appareil = $env:COMPUTERNAME
@@ -1277,7 +1285,11 @@ function Set-EcranVerrou {
     }
     if ($null -eq $vivant) {
         # Un écran déjà là (agent redémarré pendant un blocage) : on le reprend au lieu d'en lancer un second.
-        $deja = @(Get-VerrouProcessus -Session $session.Id)
+        # 1.120.0 : aucun PowerShell dans la session (démarrage de Windows) : inutile d'interroger WMI, lent à froid.
+        $deja = @()
+        if (@(Get-Process -Name powershell -ErrorAction SilentlyContinue | Where-Object { $_.SessionId -eq $session.Id }).Count -gt 0) {
+            $deja = @(Get-VerrouProcessus -Session $session.Id)
+        }
         if ($deja.Count -gt 0) { $script:VerrouPid = [int]$deja[-1].ProcessId; $script:VerrouLance = Get-Date; return }
     } else {
         # Figé : plus de signe de vie depuis 20 s, passé les 30 premières secondes.
@@ -1305,6 +1317,81 @@ function Set-EcranVerrou {
         Write-Journal "Écran de blocage impossible à lancer : verrou de Windows." 'WARN'
         Lock-Poste | Out-Null
     }
+}
+
+function Update-DecisionGardee {
+    <#
+        1.120.0 : la décision gardée sur le disque, remise à l'heure qu'il est. Home Assistant 2.5.12.101 donne les
+        fermetures des prochains jours (« agenda ») : l'agent sait seul s'il faut fermer maintenant, au démarrage de
+        Windows ou quand Home Assistant ne répond pas. Sans agenda (Home Assistant plus ancien, ou PC éteint plus
+        d'une semaine), un blocage gardé ne vaut plus passé son heure de réouverture.
+    #>
+    param($Decision)
+    if ($null -eq $Decision) { return $null }
+    if (@('lock', 'none') -notcontains [string](Get-PropOrDefault $Decision 'action' '')) { return $Decision }
+    $maintenant = [DateTimeOffset]::Now.ToUnixTimeSeconds()
+    $ecran = Get-PropOrDefault $Decision 'ecran_verrou' $null
+    $agenda = Get-PropOrDefault $Decision 'agenda' $null
+    if ($null -eq $agenda -or [int64](Get-PropOrDefault $agenda 'jusqua' 0) -le $maintenant) {
+        $fin = [int64](Get-PropOrDefault $ecran 'reouverture' 0)
+        if ($Decision.action -eq 'lock' -and $fin -gt 0 -and $fin -le $maintenant) { $Decision.action = 'none' }
+        return $Decision
+    }
+    $enCours = $null
+    foreach ($f in @(Get-PropOrDefault $agenda 'fermetures' @())) {
+        $fin = [int64](Get-PropOrDefault $f 'fin' 0)
+        if ([int64](Get-PropOrDefault $f 'debut' 0) -le $maintenant -and ($fin -eq 0 -or $fin -gt $maintenant)) { $enCours = $f; break }
+    }
+    if ($null -eq $enCours) { $Decision.action = 'none'; return $Decision }
+    $fin = [int64](Get-PropOrDefault $enCours 'fin' 0)
+    # Le même blocage qu'au dernier relevé : son écran complet (raison, demande, tâches) sert encore.
+    $meme = ($Decision.action -eq 'lock' -and $null -ne $ecran -and [string](Get-PropOrDefault $ecran 'motif' '') -eq [string](Get-PropOrDefault $enCours 'motif' ''))
+    $Decision.action = 'lock'
+    if (-not $meme) {
+        $ecran = [pscustomobject]@{
+            mode = [string](Get-PropOrDefault $agenda 'mode' 'vision'); source = 'planning'
+            motif = [string](Get-PropOrDefault $enCours 'motif' ''); reouverture = $fin; couper_son = $true
+        }
+        $Decision | Add-Member -NotePropertyName ecran_verrou -NotePropertyValue $ecran -Force
+    }
+    return $Decision
+}
+
+function Set-VerrouAvance {
+    <#
+        1.120.0 : l'écran de blocage tout de suite, avant la sonde, le filtrage et (au démarrage) Home Assistant.
+        $Attendre : secondes laissées à la session pour s'ouvrir. Rien si le PC n'est pas fermé ou l'écran déjà là.
+    #>
+    param($Decision, [int]$Attendre = 0)
+    if ($null -eq $Decision -or [string](Get-PropOrDefault $Decision 'action' '') -ne 'lock' -or $script:VerrouActif) { return }
+    $script:VerrouProvisoire = $true
+    try {
+        $fin = (Get-Date).AddSeconds($Attendre)
+        while ($true) {
+            $session = Get-SessionConsole
+            if ($null -ne $session -and $session.Etat -eq $script:WTS_ACTIVE) { Set-EcranVerrou -Decision $Decision; break }
+            if ((Get-Date) -ge $fin) { break }
+            Start-Sleep -Milliseconds 200
+        }
+    } catch {
+        Write-Journal "Écran de blocage : $_" 'WARN'
+        Lock-Poste | Out-Null
+    } finally { $script:VerrouProvisoire = $false }
+}
+
+function Set-PrioriteTache {
+    <#
+        1.120.0 : la tâche planifiée était créée avec la priorité 7 de Windows : processeur ET disque au plus bas. Au
+        démarrage, l'agent passait après tout le reste et mettait dix secondes à se charger. Priorité 4 (normale) ;
+        une fois lancé, l'agent se remet lui-même derrière les jeux pour le processeur.
+    #>
+    try {
+        $t = Get-ScheduledTask -TaskName $script:NomTache -ErrorAction Stop
+        if ([int]$t.Settings.Priority -le 4) { return }
+        $t.Settings.Priority = 4
+        $t | Set-ScheduledTask -ErrorAction Stop | Out-Null
+        Write-Journal 'Tâche planifiée : priorité normale au démarrage de Windows.'
+    } catch { Write-Journal "Priorité de la tâche planifiée inchangée : $_" 'WARN' }
 }
 
 function Stop-EcranVerrou {
@@ -10094,8 +10181,12 @@ function Save-Etat {
         # 1.102.1 : « ecran_verrou » aussi. Sans lui, Home Assistant injoignable (redémarrage, mise à jour), la décision
         # gardée passait pour celle d'un Home Assistant ancien : retour à la déconnexion de Windows, et l'enfant qui
         # tapait son code retombait sur l'écran de connexion au lieu de l'écran de blocage de Vision.
+        # 1.120.0 : « agenda », les prochaines fermetures (Update-DecisionGardee). Écrit à côté puis déplacé : une
+        # coupure de courant ne laisse plus un fichier à moitié écrit, donc un PC sans décision au démarrage.
+        $tmp = $script:EtatPath + '.tmp'
         @{
             action     = $Decision.action
+            agenda     = (Get-PropOrDefault $Decision 'agenda' $null)
             ecran_verrou = (Get-PropOrDefault $Decision 'ecran_verrou' $null)
             apps       = @($Decision.apps)
             sites      = @($Decision.sites)
@@ -10104,7 +10195,8 @@ function Save-Etat {
             dns_pose   = $script:DnsPose
             adresses   = @($script:AdressesHa)
             quand      = (Get-Date).ToString('o')
-        } | ConvertTo-Json -Depth 6 | Set-Content -Path $script:EtatPath -Encoding UTF8
+        } | ConvertTo-Json -Depth 6 | Set-Content -Path $tmp -Encoding UTF8
+        Move-Item -LiteralPath $tmp -Destination $script:EtatPath -Force
     } catch { }
 }
 
@@ -11414,10 +11506,9 @@ function Invoke-EchangeDepannage {
 
 
 function Start-Agent {
-    Write-Journal "Agent $($script:Version) démarré."
-    # 1.93.2 (perte d'images par seconde chez un Demandeur) : l'agent passe après les jeux et les applis.
-    try { [Diagnostics.Process]::GetCurrentProcess().PriorityClass = [Diagnostics.ProcessPriorityClass]::BelowNormal }
-    catch { Write-Journal "Priorité basse impossible : $_" 'WARN' }
+    $charge = 0
+    try { $charge = [math]::Round(((Get-Date) - [Diagnostics.Process]::GetCurrentProcess().StartTime).TotalSeconds, 1) } catch { }
+    Write-Journal "Agent $($script:Version) démarré (chargé en $charge s)."
     $config = Read-Config
 
     if (-not (Get-PropOrDefault $config 'id' '')) {
@@ -11438,7 +11529,19 @@ function Start-Agent {
         $script:AdressesHa = @(Get-PropOrDefault $garde 'adresses' @() | Where-Object { $_ })
         Read-Modules -Decision $garde
         $script:DnsAncien = [string](Get-PropOrDefault $garde 'dns_pose' '')
+        # 1.120.0 : fermé à cette heure-ci d'après ce que Home Assistant avait annoncé : l'écran d'abord, le reste après.
+        try {
+            $garde = Update-DecisionGardee $garde
+            if ([string](Get-PropOrDefault $garde 'action' '') -eq 'lock') {
+                Write-Journal "Fermé d'après le dernier état connu : écran de blocage sans attendre Home Assistant."
+                Set-VerrouAvance -Decision $garde -Attendre 10
+            }
+        } catch { Write-Journal "Blocage au démarrage : $_" 'WARN' }
     }
+    # 1.93.2 (perte d'images par seconde chez un Demandeur) : l'agent passe après les jeux et les applis. 1.120.0 :
+    # une fois l'écran de blocage lancé seulement, pour ne pas le ralentir.
+    try { [Diagnostics.Process]::GetCurrentProcess().PriorityClass = [Diagnostics.ProcessPriorityClass]::BelowNormal }
+    catch { Write-Journal "Priorité basse impossible : $_" 'WARN' }
     Sync-DnsChiffre -Actif (Module-Actif 'filtrage')
     # La liste noire du dernier tour sert tout de suite, avant meme d'avoir
     # parle a Home Assistant : une machine qui redemarre hors ligne reste
@@ -11450,6 +11553,9 @@ function Start-Agent {
     $dernierContact = Get-Date
     $avertiPour     = ''
     $renie          = $false
+    $demarre        = Get-Date
+    # L'inventaire (signatures de tous les programmes) attend que Windows ait fini de démarrer.
+    $script:DernierInventaire = (Get-Date).AddSeconds(90 - $script:InventaireSecondes)
 
     Start-VeilleApps
 
@@ -11467,8 +11573,15 @@ function Start-Agent {
         $decision = $null
         $horsLigne = $false
         try {
-            $decision = Get-Decision -Config $config
+            # 1.120.0 : au tout premier essai le réseau n'est souvent pas prêt : 5 s, puis on recommence vite.
+            $script:DelaiHa = $(if ($script:PremierReleve -and ((Get-Date) - $demarre).TotalSeconds -lt 5) { 5 } else { 15 })
+            try { $decision = Get-Decision -Config $config } finally { $script:DelaiHa = 15 }
             $dernierContact = Get-Date
+            if ($script:PremierReleve) {
+                $script:PremierReleve = $false
+                Write-Journal "Synchronisé avec Home Assistant $([int]((Get-Date) - $demarre).TotalSeconds) s après le démarrage de l'agent."
+                Set-PrioriteTache
+            }
             if ($renie) {
                 Write-Journal "Ce PC est de nouveau reconnu par Home Assistant."
                 $renie = $false
@@ -11480,6 +11593,8 @@ function Start-Agent {
             if ($adr.Count) { $script:AdressesHa = $adr }
             try { Sync-Depannage -Decision $decision } catch { Write-Journal "Dépannage : $_" 'WARN' }
             Save-Etat -Decision $decision
+            # 1.120.0 : l'écran avant le reste du tour (liste noire, fichier hosts…), qui prenait plusieurs secondes.
+            Set-VerrouAvance -Decision $decision
             Read-Raisons -Decision $decision
             Write-Fermes -Decision $decision
             $script:EstParent = [bool](Get-PropOrDefault $decision 'parent' $false)
@@ -11540,6 +11655,9 @@ function Start-Agent {
                     $renie = $true
                     $script:AppsInterdites = @()
                     $script:HostsEtat = $null
+                    # 1.120.0 : l'écran posé au démarrage s'en va, et l'état gardé avec lui.
+                    try { Stop-EcranVerrou } catch { }
+                    Remove-Item -LiteralPath $script:EtatPath -Force -ErrorAction SilentlyContinue
                     Sync-Hosts -Sites @()
                 }
                 Start-Sleep -Seconds 300
@@ -11555,7 +11673,7 @@ function Start-Agent {
             }
             $minutes = ((Get-Date) - $dernierContact).TotalMinutes
             if ($minutes -le $grace) {
-                $decision = Read-Etat
+                $decision = Update-DecisionGardee (Read-Etat)
                 $horsLigne = $true
             } else {
                 Write-Journal "Hors ligne depuis $([int]$minutes) min : PC laissé ouvert." 'WARN'
@@ -11565,6 +11683,9 @@ function Start-Agent {
                 try { Sync-Compteur -Decision $null } catch { }
             }
         }
+
+        # 1.120.0 : pas encore joint depuis le démarrage : on réessaie toutes les 3 s pendant deux minutes.
+        $pause = $(if ($script:PremierReleve -and ((Get-Date) - $demarre).TotalSeconds -lt 120) { 3 } else { $attente })
 
         if ($null -ne $decision) {
             # Hors ligne, la décision gardée porte ses modules : on les reprend avec elle.
@@ -11636,7 +11757,7 @@ function Start-Agent {
                 # Boucle serrée : si l'écran disparaît (ou la session est rouverte, verrou de Windows), on le remet
                 # tout de suite, sans attendre le prochain appel réseau. 1.96.0 : une demande ou un code tapé sur
                 # l'écran de blocage part aussitôt, et le relevé suit sans attendre la fin du tour.
-                $fin = (Get-Date).AddSeconds($attente)
+                $fin = (Get-Date).AddSeconds($pause)
                 $script:VerrouRelever = $false
                 while ((Get-Date) -lt $fin -and -not $script:VerrouRelever) {
                     # 1.106.0 : une réponse aux questions passe avant tout le reste du tour (elle attendait derrière
@@ -11729,7 +11850,7 @@ function Start-Agent {
             }
         }
 
-        Wait-Tour -Secondes $attente
+        Wait-Tour -Secondes $pause
     }
 }
 

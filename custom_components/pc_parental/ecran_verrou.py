@@ -20,6 +20,8 @@ déconnexion. 2.5.12.42 : `taches`, la liste « À faire » de la maison (taches
 
 from __future__ import annotations
 
+import time
+from datetime import timedelta
 from typing import Any
 
 from .const import SOURCE_OVERRIDE, SOURCE_TACHE
@@ -90,6 +92,12 @@ def _raison(store, pc: dict[str, Any], etat: dict[str, Any], langue: str | None 
     from .planner import plage_en_cours
 
     plage = plage_en_cours(store.regles_pour(pc), dt_util.now().replace(tzinfo=None))
+    return _raison_plage(plage, langue)
+
+
+def _raison_plage(plage: dict[str, Any] | None, langue: str | None = None) -> str:
+    from . import textes
+
     if plage is None:
         return textes.t("ecran_verrou.raison_inconnue", langue)
     debut, fin = _hhmm(plage["start"]), _hhmm(plage["end"])
@@ -142,6 +150,48 @@ def pour_releve(store, pc: dict[str, Any], etat: dict[str, Any], langue: str | N
         "taches_detail": _taches_detail(hass, store, pc),
         "tache": etat.get("source") == SOURCE_TACHE,
     }
+
+
+AGENDA_JOURS = 7
+_AGENDAS: dict[str, tuple[tuple, list[dict[str, Any]], int]] = {}
+
+
+def agenda(store, pc: dict[str, Any], etat: dict[str, Any], langue: str | None = None) -> dict[str, Any]:
+    """2.5.12.101 : les prochaines fermetures de ce PC, que l'agent garde sur son disque.
+
+    Au démarrage, l'agent 1.120.0 sait ainsi tout de suite s'il doit fermer, sans attendre le réseau ni Home
+    Assistant : la dernière décision ne suffit pas (éteint à 17 h, ouvert ; rallumé à 18 h 05, fermé). Les
+    dérogations et la tâche qui bloque sont comprises. `fin` = 0 : sans heure connue. Tout ce qui change pendant que
+    le PC est éteint (vacances, moyenne…) est corrigé au premier relevé.
+    """
+    from homeassistant.util import dt as dt_util
+
+    from .planner import fermetures
+    from .store import _ts
+
+    maintenant = int(time.time())
+    hier = dt_util.now().date() - timedelta(days=1)
+    regles = store.regles_pour(pc)
+    cle = (hier, langue, repr(regles))
+    garde = _AGENDAS.get(str(pc.get("id") or ""))
+    if garde is None or garde[0] != cle:
+        # Calculé une fois par jour et par changement de planning, pas à chaque relevé.
+        plages = [{"debut": int(_ts(d)), "fin": int(_ts(f)) if f else 0, "motif": _raison_plage(p, langue)}
+                  for d, f, p in fermetures(regles, hier, AGENDA_JOURS + 1)]
+        minuit = dt_util.dt.datetime.combine(hier + timedelta(days=AGENDA_JOURS + 1), dt_util.dt.time.min)
+        garde = (cle, plages, int(_ts(minuit)))
+        _AGENDAS[str(pc.get("id") or "")] = garde
+    plages = [dict(p) for p in garde[1] if not p["fin"] or p["fin"] > maintenant]
+    override = etat.get("override") or None
+    if etat.get("source") == SOURCE_TACHE:
+        plages = [{"debut": maintenant, "fin": 0, "motif": raison(store, pc, etat, langue)}]
+    elif etat.get("source") == SOURCE_OVERRIDE and override:
+        # La dérogation passe devant le planning jusqu'à sa fin (0 : jusqu'à nouvel ordre).
+        fin = int(float(override.get("until") or 0))
+        plages = [{**p, "debut": max(p["debut"], fin)} for p in plages if fin and (not p["fin"] or p["fin"] > fin)]
+        if etat.get("locked"):
+            plages.insert(0, {"debut": maintenant, "fin": fin, "motif": raison(store, pc, etat, langue)})
+    return {"mode": mode(pc), "jusqua": garde[2], "fermetures": plages}
 
 
 def _taches(hass, store, pc=None) -> list[str]:
