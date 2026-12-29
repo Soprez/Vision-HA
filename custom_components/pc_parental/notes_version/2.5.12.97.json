@@ -1,0 +1,46 @@
+{
+  "version": "2.5.12.97",
+  "date": "2026-12-29",
+  "points": [
+    {
+      "cibles": [
+        "ha",
+        "pc"
+      ],
+      "texte": {
+        "fr": "PC allumé pendant une fermeture : l'écran de blocage s'affiche aussitôt, sans attendre Home Assistant.",
+        "en": "PC started during a closed period: the lock screen shows at once, without waiting for Home Assistant.",
+        "de": "PC während einer Sperrzeit gestartet: Der Sperrbildschirm erscheint sofort, ohne auf Home Assistant zu warten.",
+        "es": "PC encendido durante un cierre: la pantalla de bloqueo aparece enseguida, sin esperar a Home Assistant.",
+        "it": "PC acceso durante una chiusura: la schermata di blocco appare subito, senza attendere Home Assistant.",
+        "nl": "Pc gestart tijdens een sluiting: het blokkeerscherm verschijnt meteen, zonder op Home Assistant te wachten."
+      }
+    },
+    {
+      "cibles": [
+        "pc"
+      ],
+      "texte": {
+        "fr": "Au démarrage de Windows, l'agent se charge plus vite et se synchronise dès que le réseau répond.",
+        "en": "When Windows starts, the agent loads faster and syncs as soon as the network responds.",
+        "de": "Beim Windows-Start lädt der Agent schneller und synchronisiert, sobald das Netzwerk antwortet.",
+        "es": "Al iniciar Windows, el agente carga antes y se sincroniza en cuanto responde la red.",
+        "it": "All'avvio di Windows l'agente si carica più in fretta e si sincronizza appena la rete risponde.",
+        "nl": "Bij het starten van Windows laadt de agent sneller en synchroniseert hij zodra het netwerk antwoordt."
+      }
+    },
+    {
+      "cibles": [
+        "pc"
+      ],
+      "texte": {
+        "fr": "Sans Home Assistant, le PC suit les plages prévues : il se ferme et se rouvre à l'heure.",
+        "en": "Without Home Assistant, the PC follows the planned time slots: it closes and reopens on time.",
+        "de": "Ohne Home Assistant folgt der PC den geplanten Zeiten: Er sperrt und öffnet pünktlich.",
+        "es": "Sin Home Assistant, el PC sigue las franjas previstas: se cierra y se reabre a su hora.",
+        "it": "Senza Home Assistant il PC segue le fasce previste: si chiude e si riapre in orario.",
+        "nl": "Zonder Home Assistant volgt de pc de geplande tijden: hij sluit en opent op tijd."
+      }
+    }
+  ]
+}

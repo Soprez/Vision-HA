@@ -286,6 +286,31 @@ def next_lock(
     return next_change(rules, moment)
 
 
+def fermetures(
+    rules: Iterable[dict[str, Any]], depart: date, jours: int = 7
+) -> list[tuple[datetime, datetime | None, dict[str, Any] | None]]:
+    """2.5.12.97 : les fermetures de session du planning, de `depart` (minuit) à `jours` jours plus loin.
+
+    Chacune : (début, fin, la plage qui la commence). Des plages qui se suivent n'en font qu'une ; la fin vaut None
+    quand elle dépasse l'horizon.
+    """
+    actives = _actives(de_portee(rules, PORTEE_SESSION))
+    minuit = datetime.combine(depart, datetime.min.time())
+    limite = minuit + timedelta(days=jours)
+    sortie: list[tuple[datetime, datetime | None, dict[str, Any] | None]] = []
+    en_cours: tuple[datetime, dict[str, Any]] | None = None
+    for borne in [minuit] + [b for b in _boundaries(actives, depart) if minuit < b < limite]:
+        plage = next((r for r in actives if rule_covers(r, borne)), None)
+        if plage is not None and en_cours is None:
+            en_cours = (borne, plage)
+        elif plage is None and en_cours is not None:
+            sortie.append((en_cours[0], borne, en_cours[1]))
+            en_cours = None
+    if en_cours is not None:
+        sortie.append((en_cours[0], None, en_cours[1]))
+    return sortie
+
+
 def prochaine_fermeture(
     rule: dict[str, Any], moment: datetime
 ) -> datetime | None:

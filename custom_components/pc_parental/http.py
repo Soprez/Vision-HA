@@ -536,6 +536,12 @@ class PcParentalPollView(HomeAssistantView):
                 reponse["ecran_verrou"] = _ecran
         except Exception:  # noqa: BLE001  un écran raté ne bloque jamais le relevé
             _LOGGER.debug("Vision : écran de blocage non calculé.", exc_info=True)
+        # 2.5.12.97 : les prochaines fermetures, pour qu'un PC qui démarre se ferme sans attendre ce relevé.
+        if pc.get("platform") != "android":
+            try:
+                reponse["agenda"] = ecran_verrou.agenda(coord.store, pc, etat, textes.pour(self.hass, pc))
+            except Exception:  # noqa: BLE001  jamais au prix du relevé
+                _LOGGER.debug("Vision : agenda des fermetures non calculé.", exc_info=True)
         # 2.5.12.43 : questions bonus (docs/questions.md) : l'appareil sait s'il peut proposer une série.
         try:
             from . import questions_http
