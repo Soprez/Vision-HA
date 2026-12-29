@@ -5,7 +5,7 @@ est réglée (sources.py), la liste de chaque personne. Vision n'en garde aucune
 la liste ne sait pas dire (`store.taches_options`) :
 - `personne` : à qui est donnée une tâche de la liste de la maison (vide : toute la maison) ;
 - `libre` : la tâche se coche sans l'accord d'un Décideur (par défaut, un Décideur valide) ;
-- `gain`, `perte` (2.5.12.99) : les minutes qu'une validation ajoute à l'avance de la personne et qu'un refus en retire
+- `gain`, `perte` (2.5.12.103) : les minutes qu'une validation ajoute à l'avance de la personne et qu'un refus en retire
   (la même avance, et le même plafond du jour, que les questions bonus) ; `perdu` : le retrait a déjà eu lieu ;
 - `bloque` : les appareils personnels de cette personne restent fermés jusqu'à ce qu'elle soit faite, ou validée.
 
@@ -15,7 +15,7 @@ la liste ne sait pas dire (`store.taches_options`) :
 Règles du blocage : jamais pour une tâche de toute la maison, ni sur un appareil commun, ni sur l'appareil d'un Décideur ;
 l'ouverture par un Décideur passe devant ; une liste illisible ne ferme rien.
 
-Minutes (2.5.12.99) : seule la réponse d'un Décideur (ou d'une automatisation, tache_valider) en donne ou en retire ; une
+Minutes (2.5.12.103) : seule la réponse d'un Décideur (ou d'une automatisation, tache_valider) en donne ou en retire ; une
 tâche libre, ou cochée ailleurs, ne compte pas. Un refus ne descend jamais l'avance sous zéro, ne compte qu'une fois par
 tâche et ne ferme pas un appareil ouvert.
 
@@ -45,7 +45,7 @@ EVENEMENT = f"{DOMAIN}_tache"
 RACCOURCIS = ("taches.lave_vaisselle", "taches.poubelles", "taches.escalier", "taches.chambre")
 # Après un refus, la même tâche ne peut pas être redéclarée faite tout de suite.
 REPOS_REFUS_S = 5 * 60
-# 2.5.12.99 : les minutes d'une tâche, et l'historique gardé (enregistré) et montré.
+# 2.5.12.103 : les minutes d'une tâche, et l'historique gardé (enregistré) et montré.
 MINUTES_MAX = 120
 JOURNAL_MAX = 200
 JOURNAL_VU = 20
@@ -174,7 +174,7 @@ def etat(hass: HomeAssistant, store, langue: str | None = None) -> dict[str, Any
     }
 
 
-# ----------------------------------------------------------------------------- Les minutes (2.5.12.99)
+# ----------------------------------------------------------------------------- Les minutes (2.5.12.103)
 
 
 def _sans_temps(store) -> bool:
@@ -201,14 +201,14 @@ def _gagnant(hass: HomeAssistant, store, f: dict[str, Any], pc_id: str = "") -> 
 
 def effet(hass: HomeAssistant, store, f: dict[str, Any], pc_id: str = "") -> tuple[int, int]:
     """Ce qu'une validation ajouterait et ce qu'un refus retirerait, là, maintenant (hors plafond du jour)."""
-    if not (f["gain"] or f["perte"]) or _sans_temps(store):
+    if not (f.get("gain") or f.get("perte")) or _sans_temps(store):
         return 0, 0
     personne = _gagnant(hass, store, f, pc_id)
     if not personne:
         return 0, 0
     from . import questions
 
-    return f["gain"], 0 if f["perdu"] else min(f["perte"], questions.credit(store, personne))
+    return f.get("gain", 0), 0 if f.get("perdu") else min(f.get("perte", 0), questions.credit(store, personne))
 
 
 def _compter(hass: HomeAssistant, coord, f: dict[str, Any], accepter: bool, par: str, pc_id: str = "") -> list[textes.Phrase]:
@@ -531,7 +531,7 @@ def _prevenir(hass: HomeAssistant, coord, pc: dict[str, Any], f: dict[str, Any],
     persistent_notification.async_create(hass, texte(ha) + "\n\n" + textes.ou_decider(ha), title=textes.t("taches.titre", ha),
                                          notification_id=f"{DOMAIN}_tache_{f['id']}")
     hass.async_create_task(a_decider.notifier(hass, coord, "tache", pc["id"], f["id"], texte(ha)))
-    for pid in roles.avec(coord.store, "gerer"):
+    for pid in roles.avertis(coord.store, "gerer"):
         if pid == pc["id"] or not canaux.vision_pour(hass, coord.store, pid, "demandes"):
             continue
         langue = textes.pour(hass, coord.store.pcs.get(pid))

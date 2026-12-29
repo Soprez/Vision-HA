@@ -289,7 +289,7 @@ def creer(hass: HomeAssistant, coord, pc: dict[str, Any], corps: dict[str, Any])
 
     from . import canaux
 
-    for pid in roles.avec(coord.store, "approuver"):
+    for pid in roles.avertis(coord.store, "approuver"):
         # 2.5.6 : dans l'appli Vision des Décideurs qui l'ont choisie (canaux.py).
         if pid == pc["id"] or not canaux.vision_pour(hass, coord.store, pid, "demandes"):
             continue
@@ -412,7 +412,7 @@ def decider(hass: HomeAssistant, coord, demande: str, decision: str, minutes: An
             "demande": d["id"], "appareil": d["pc"], "par": par, "voix": len(d["voix"]), "requis": requis_})
     if len(d["voix"]) < requis_:
         attente = en_attente_de(hass, coord, d)
-        for pid in roles.avec(coord.store, "approuver"):
+        for pid in roles.avertis(coord.store, "approuver"):
             pc_v = coord.store.pcs[pid]
             if pid == d["pc"] or roles.votant(pc_v) in d["voix"]:
                 continue

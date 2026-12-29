@@ -99,7 +99,7 @@ def notifier(hass: HomeAssistant, coord, d: dict[str, Any]) -> int:
     from . import canaux
 
     n = 0
-    for pid in roles.avec(coord.store, FONCTION):
+    for pid in roles.avertis(coord.store, FONCTION):
         # 2.5.6 : dans l'appli Vision des Décideurs qui l'ont choisie pour les demandes (canaux.py).
         if not canaux.vision_pour(hass, coord.store, pid, "demandes"):
             continue

@@ -9,7 +9,7 @@ par tâche.
 - **Bloque ses appareils** (non par défaut) : les appareils personnels restent fermés jusqu'à ce que la tâche soit
   faite, ou validée. Seulement pour une tâche donnée à une personne.
 
-## Minutes gagnées ou perdues (2.5.12.99, agent 1.122.0, appli 1.118.0)
+## Minutes gagnées ou perdues (2.5.12.103, agent 1.124.0, appli 1.118.0)
 
 Deux réglages de plus par tâche, à 0 par défaut (120 au plus) : les minutes si elle est validée, et si elle est refusée.
 
@@ -33,6 +33,7 @@ Décideur passe toujours devant ; le temps gagné par des questions bonus, non.
 
 - Décideurs : écran « Tâches » de l'application (Aujourd'hui) et du programme PC (première page). Les demandes de validation
   arrivent aussi avec les autres demandes (application, PC, tableau de Home Assistant).
+  Jamais sur un écran commun (télé, appareil partagé avec tous) : ni message, ni écran de veille, ni accueil.
 - Demandeurs : bouton « Tâche faite » sur l'écran de blocage. Après un refus, la même tâche se redéclare au bout de
   5 minutes.
 

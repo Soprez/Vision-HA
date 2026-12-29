@@ -503,7 +503,7 @@ class PcStore:
         self.taches_options: dict[str, dict[str, dict[str, Any]]] = {}
         self.taches_attente: dict[str, dict[str, Any]] = {}
         self.taches_refus: dict[str, float] = {}
-        # 2.5.12.99 : les dernières réponses des Décideurs, avec les minutes gagnées ou perdues.
+        # 2.5.12.103 : les dernières réponses des Décideurs, avec les minutes gagnées ou perdues.
         self.taches_journal: list[dict[str, Any]] = []
         self.taches_vues: dict[str, dict[str, dict[str, Any]]] = {}
         self.taches_bloquantes: dict[str, str] = {}

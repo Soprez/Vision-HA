@@ -106,7 +106,7 @@ def compter(store, personne: str, faites: dict[str, str], aujourd_hui: str) -> l
 
 
 def ignorer(store, liste: str, uid: str) -> None:
-    """2.5.12.99 : une tâche qui porte ses propres minutes (taches_gestion.py) ne compte pas une seconde fois ici."""
+    """2.5.12.103 : une tâche qui porte ses propres minutes (taches_gestion.py) ne compte pas une seconde fois ici."""
     for personne, regle in reglages(store).items():
         etat = suivi(store).get(personne)
         if regle.get("liste") == liste and etat is not None and uid not in (etat.get("vus") or []):

@@ -11,7 +11,7 @@ l'appli Compagnon si elle a un téléphone relié à Home Assistant, sinon l'app
 téléphones dans Configurer (`notif_decideurs`, avant 2.5.6) garde ces notifications en plus de l'appli Vision.
 
 Les appareils sans personne (une télé partagée de rôle Décideur) ne relèvent d'aucun réglage personnel : ils
-reçoivent ce qu'ils recevaient.
+reçoivent ce qu'ils recevaient, sauf les demandes, jamais envoyées à un écran commun (2.5.12.100, `roles.avertis`).
 """
 from __future__ import annotations
 

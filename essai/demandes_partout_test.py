@@ -94,3 +94,55 @@ async def test_ancienne_appli_sans_deverrouillage_dans_la_liste(hass, hass_stora
     r = await client.post("/api/pc_parental/parent", json={**PARENT})
     genres = {x["genre"] for x in (await r.json())["demandes"]}
     assert genres == {"sites"}, genres
+
+
+@pytest.mark.parametrize("genre", ["sites", "apps", "temps", "deverrouillage", "tache"])
+@pytest.mark.parametrize("ecran", ["tele", "tele_a_soi", "partage", "affichage"])
+async def test_jamais_sur_un_ecran_commun(hass, hass_storage, hass_client, genre, ecran):
+    """2.5.12.100 : l'écran de veille d'une télé montrait les demandes, tâche finie comprise. Un écran commun, même de rôle
+    Décideur, ne les reçoit ni en message ni dans /veille ; le téléphone du Décideur, si. L'espace de gestion les garde."""
+    from custom_components.pc_parental import parent, roles, taches_gestion
+
+    client = await hass_client()
+    coord = await _monter(hass, hass_storage)
+    store = coord.store
+    hass.states.async_set("person.ecran", "home", {"friendly_name": "Affichage"})
+    plus = {"tele": {"type": "tv", "person": ""}, "tele_a_soi": {"type": "tv"},
+            "partage": {"type": "tablette", "partage": [store.TOUS]},
+            "affichage": {"type": "tablette", "person": "person.ecran"}}[ecran]
+    store.pcs["t1"] = {**store.pcs["p1"], "id": "t1", "name": "TELE-SALON", "secret": "t" * 32, "role": "parent",
+                       "messages": [], **plus}
+    store.pcs["p1"]["messages"] = []
+    assert roles.a(store, store.pcs["t1"], "gerer") and roles.a(store, store.pcs["t1"], "approuver")
+    if genre == "tache":
+        f = {"id": "t", "texte": "Ranger", "liste": "todo.taches", "personne": "", "valider": True, "bloquer": False}
+        store.taches_attente["t"] = {"pc": "e1", "liste": f["liste"], "texte": f["texte"], "personne": "", "ts": 1}
+        taches_gestion._prevenir(hass, coord, store.pcs["e1"], f, "Lou")
+    else:
+        await _demander(client, ENFANT, genre)
+    await hass.async_block_till_done()
+
+    assert store.pcs["p1"]["messages"] and not store.pcs["t1"]["messages"]
+
+    async def veille(ident):
+        r = await client.post("/api/pc_parental/veille", json={**ident, "ecran": "tele"})
+        assert r.status == 200
+        return await r.json()
+
+    d = await veille({"id": "t1", "secret": "t" * 32})
+    assert (d["demandes"], d["demandes_total"], d["a_decider_lots"]) == ([], 0, [])
+    assert [x["genre"] for x in (await veille(PARENT))["demandes"]] == [genre]
+    # Qui ne peut pas trancher ne voit pas les demandes des autres sur son écran de veille.
+    assert (await veille(ENFANT2))["demandes"] == []
+    # Ouvert exprès, l'espace de gestion d'une télé de Décideur les montre toujours.
+    assert [x["genre"] for x in parent.etat_maison(hass, coord, "t1")["demandes"]] == [genre]
+
+
+async def test_un_nouvel_appareil_ne_s_annonce_pas_sur_une_tele(hass, hass_storage, hass_client):
+    from custom_components.pc_parental import roles
+
+    await hass_client()
+    store = (await _monter(hass, hass_storage)).store
+    store.pcs["t1"] = {**store.pcs["p1"], "id": "t1", "type": "tv", "person": "", "role": "parent", "messages": []}
+    assert "t1" in roles.avec(store, "gerer") and "t1" not in roles.avertis(store, "gerer")
+    assert "p1" in roles.avertis(store, "gerer")

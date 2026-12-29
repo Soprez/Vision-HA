@@ -288,7 +288,7 @@ async def test_reglages_gardes_au_redemarrage(hass, hass_storage, hass_client_no
     assert neuf.taches_options == {LISTE: {"u1": {"personne": LOU, "bloque": True, "libre": True}}}
 
 
-# ----------------------------------------------------------------------------- minutes (2.5.12.99)
+# ----------------------------------------------------------------------------- minutes (2.5.12.103)
 
 
 @banc

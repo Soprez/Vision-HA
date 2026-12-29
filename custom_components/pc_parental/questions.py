@@ -851,7 +851,7 @@ def debiter(store, personne: str, jour: str, fin_coupure: float = 0.0) -> int:
 
 
 def deposer(store, personne: str, jour: str, minutes: int) -> int:
-    """2.5.12.99 : des minutes gagnées autrement que par une question (une tâche validée) rejoignent la même avance.
+    """2.5.12.103 : des minutes gagnées autrement que par une question (une tâche validée) rejoignent la même avance.
 
     Même plafond du jour que les questions (MAX_DEFAUT sans réglage). Rend les minutes vraiment ajoutées ; l'avance
     repart pour CREDIT_DUREE."""
@@ -867,7 +867,7 @@ def deposer(store, personne: str, jour: str, minutes: int) -> int:
 
 
 def reprendre(store, personne: str, jour: str, minutes: int) -> int:
-    """2.5.12.99 : retire des minutes de l'avance (une tâche refusée), jamais sous zéro. Rend les minutes retirées.
+    """2.5.12.103 : retire des minutes de l'avance (une tâche refusée), jamais sous zéro. Rend les minutes retirées.
 
     Le compte du jour ne baisse pas : refuser puis valider ne permet pas de dépasser le plafond."""
     c = _credit_vivant(_suivi(store, personne, jour))

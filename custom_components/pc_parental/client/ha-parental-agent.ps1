@@ -24,7 +24,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-$script:Version           = '1.122.0'
+$script:Version           = '1.124.0'
 $script:Racine            = Split-Path -Parent $ConfigPath
 $script:JournalPath       = Join-Path $script:Racine 'agent.log'
 $script:EtatPath          = Join-Path $script:Racine 'etat.json'
@@ -3755,7 +3755,7 @@ function RemplirAutre($a) {
 # 1.117.0 : « Tâche faite ». L'écran dépose tache-*.json, l'agent le porte à Home Assistant, qui coche la tâche ou demande
 # l'accord d'un Décideur. Les lignes ne sont refaites que si quelque chose change (l'écran se relit chaque seconde).
 $script:TachesVues = ''; $script:TachesEnvoi = @{}; $script:TachesAilleurs = $false
-# 1.122.0 : ce que la tâche fait gagner ou perdre (Home Assistant 2.5.12.99) : « +15 min / −5 min », ou rien.
+# 1.124.0 : ce que la tâche fait gagner ou perdre (Home Assistant 2.5.12.103) : « +15 min / −5 min », ou rien.
 function TacheMinutes($d) {
     $m = @()
     if ([int](Prop $d 'gain' 0) -gt 0) { $m += '+{0} min' -f [int](Prop $d 'gain' 0) }
@@ -6284,7 +6284,7 @@ function PageSousVue() {
 
 # ---- Les tâches (1.117.0, Home Assistant 2.5.12.91) --------------------------
 # Un geste part à Home Assistant, puis la liste est relue : elle se redessine d'elle-même quelques secondes plus tard.
-# 1.122.0 : l'effet d'un bouton, « (+15 min) », vide sans minutes ; et le choix des minutes d'une tâche (de 5 en 5).
+# 1.124.0 : l'effet d'un bouton, « (+15 min) », vide sans minutes ; et le choix des minutes d'une tâche (de 5 en 5).
 function AvecMinutes([string]$signe, $minutes) { if ([int]$minutes -gt 0) { return ' ({0}{1} min)' -f $signe, [int]$minutes }; return '' }
 function ChoixMinutes([string]$titre, [string]$cle) {
     $d = New-Object System.Windows.Controls.StackPanel; $d.Orientation = 'Horizontal'
@@ -6360,7 +6360,7 @@ function VueTaches() {
         $sp.Children.Add($r) | Out-Null
         $Contenu.Children.Add($c) | Out-Null
     }
-    # 1.122.0 : ce que chacun a en réserve, puis les dernières réponses avec leurs minutes.
+    # 1.124.0 : ce que chacun a en réserve, puis les dernières réponses avec leurs minutes.
     $avances = @(@(Prop $t 'personnes' @()) | Where-Object { $_ -and [int](Prop $_ 'avance' 0) -gt 0 })
     if ($avances.Count) {
         $Contenu.Children.Add((Section (T 'taches.reserve'))) | Out-Null
@@ -6409,7 +6409,7 @@ function VueTache() {
     $cb.IsEnabled = [bool]$v.personne
     $sp.Children.Add($cb) | Out-Null
     $sp.Children.Add((Txt $(if ($v.personne) { (T 'taches.aide_bloquer') } else { (T 'taches.aide_bloquer_personne') }) 12 'Texte2' $false '28,0,0,6')) | Out-Null
-    # 1.122.0 : les minutes, seulement pour une tâche validée par quelqu'un et si le module « Temps gagné » est là.
+    # 1.124.0 : les minutes, seulement pour une tâche validée par quelqu'un et si le module « Temps gagné » est là.
     if ([bool]$v.valider -and [bool](Prop (Prop (Lire 'maison.json') 'taches') 'temps' $false)) {
         $sp.Children.Add((ChoixMinutes (T 'taches.minutes_validee') 'gain')) | Out-Null
         $sp.Children.Add((ChoixMinutes (T 'taches.minutes_refusee') 'perte')) | Out-Null
