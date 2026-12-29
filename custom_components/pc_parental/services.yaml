@@ -1166,6 +1166,9 @@ ecran_personne_regler:
     chrome:
       selector:
         boolean:
+    fermer_applis:
+      selector:
+        boolean:
     chrome_ferme:
       selector:
         text:

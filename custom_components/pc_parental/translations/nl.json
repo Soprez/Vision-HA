@@ -2125,6 +2125,10 @@
           "name": "Chrome toegestaan",
           "description": "Chrome mag over het blokkeerscherm openen; al het andere blijft gesloten."
         },
+        "fermer_applis": {
+          "name": "Open apps sluiten",
+          "description": "Tijdens de blokkering sluiten open apps, behalve browsers. Niet-opgeslagen werk gaat verloren."
+        },
         "chrome_ferme": {
           "name": "Categorieën gesloten met Chrome",
           "description": "Sitecategorieën die tijdens de blokkering dicht zijn als Chrome is toegestaan. Standaard: games en video's."
