@@ -1,0 +1,47 @@
+{
+  "version": "2.5.12.93",
+  "date": "2026-12-29",
+  "points": [
+    {
+      "cibles": [
+        "ha",
+        "telephone"
+      ],
+      "texte": {
+        "fr": "Une demande de temps attend 24 h le téléphone du Décideur hors ligne, au lieu de se perdre après 15 min.",
+        "en": "A time request waits 24 h for an offline Decider's phone, instead of being lost after 15 min.",
+        "de": "Eine Zeitanfrage wartet 24 Std. auf das Telefon des Entscheiders, statt nach 15 Min. verloren zu gehen.",
+        "es": "Una solicitud de tiempo espera 24 h al teléfono del Decisor, en vez de perderse a los 15 min.",
+        "it": "Una richiesta di tempo attende 24 ore il telefono del Decisore, invece di perdersi dopo 15 min.",
+        "nl": "Een tijdverzoek wacht 24 uur op de telefoon van de Beslisser, in plaats van na 15 min weg te vallen."
+      }
+    },
+    {
+      "cibles": [
+        "ha",
+        "telephone"
+      ],
+      "texte": {
+        "fr": "Non reçue au bout de 5 min, elle part aussi par l'appli Compagnon de Home Assistant.",
+        "en": "If not received within 5 min, it is also sent through the Home Assistant Companion app.",
+        "de": "Kommt sie in 5 Min. nicht an, geht sie auch über die Companion-App von Home Assistant.",
+        "es": "Si no llega en 5 min, sale también por la app Companion de Home Assistant.",
+        "it": "Se non arriva entro 5 min, parte anche dall'app Companion di Home Assistant.",
+        "nl": "Komt het niet binnen 5 min aan, dan gaat het ook via de Companion-app van Home Assistant."
+      }
+    },
+    {
+      "cibles": [
+        "ha"
+      ],
+      "texte": {
+        "fr": "Après un redémarrage de Home Assistant, la notification d'une demande de temps ouverte revient.",
+        "en": "After a Home Assistant restart, the notification of an open time request comes back.",
+        "de": "Nach einem Neustart von Home Assistant erscheint die Meldung einer offenen Zeitanfrage wieder.",
+        "es": "Tras reiniciar Home Assistant, vuelve la notificación de una solicitud de tiempo abierta.",
+        "it": "Dopo un riavvio di Home Assistant, torna la notifica di una richiesta di tempo aperta.",
+        "nl": "Na een herstart van Home Assistant komt de melding van een open tijdverzoek terug."
+      }
+    }
+  ]
+}

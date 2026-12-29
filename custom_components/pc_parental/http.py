@@ -403,19 +403,15 @@ class PcParentalPollView(HomeAssistantView):
                 coord.store.noter_demande(pc, *coord.store.TEMPS)
             if _mins:
                 _nom = pc.get("name") or pc_id
-                # 1.97.8 : le prénom d'abord (« Lou demande 20 minutes de plus (TEL-LOU). »), comme les autres demandes.
-                from . import demandes as _dem_mod
-                _prenom = _dem_mod.prenom(self.hass, pc)
+                from . import demandes_livraison as _livraison
 
                 # 2.5.12.31 : le mot laissé par le Demandeur sur l'écran Vision du PC verrouillé (140 caractères au plus).
                 _motif = str(corps.get("demande_temps_motif") or "").strip()[:140]
 
+                _dem = {"id": secrets.token_hex(4), "minutes": _mins, "ts": maintenant_ts, "motif": _motif}
+
                 def _texte_temps(langue: str) -> str:
-                    if _prenom and _prenom != _nom:
-                        _t = textes.n("http.demande_temps_qui", _mins, langue, prenom=_prenom, nom=_nom)
-                    else:
-                        _t = textes.n("http.demande_temps", _mins, langue, nom=_nom)
-                    return _t + ("\n« {} »".format(_motif) if _motif else "")
+                    return _livraison.texte_temps(self.hass, pc, _dem, langue)
 
                 try:
                     from . import bilan as _bilan
@@ -423,19 +419,13 @@ class PcParentalPollView(HomeAssistantView):
                     _bilan.compter(coord.store, str(pc.get("person") or ""), "demande")
                 except Exception:  # noqa: BLE001
                     pass
-                persistent_notification.async_create(
-                    self.hass,
-                    _texte_temps(textes.ha(self.hass)) + "\n\n" + textes.ou_decider(textes.ha(self.hass)),
-                    title=textes.t("http.titre_demande_temps_ha", textes.ha(self.hass)),
-                    notification_id="{}_temps_{}".format(DOMAIN, pc_id),
-                )
+                _livraison.notifier_ha_temps(self.hass, pc, _dem)
                 self.hass.bus.async_fire(
                     "{}_demande_temps".format(DOMAIN),
                     {"id": pc_id, "name": _nom, "minutes": _mins},
                 )
                 # La demande part aussi sur les appareils des parents (etiquette
                 # Home Assistant « Parents »), avec de quoi repondre d'un geste.
-                _dem = {"id": secrets.token_hex(4), "minutes": _mins, "ts": maintenant_ts}
                 _prochain = coord.store.evaluate(pc).get("next_change")
                 pc["demande"] = _dem
                 # Lot 2 : sur les téléphones des Décideurs (appli Compagnon), avec ses boutons.
@@ -459,6 +449,8 @@ class PcParentalPollView(HomeAssistantView):
                         )
                     except ValueError:
                         continue
+                    # 2.5.12.93 : il attend l'appareil Décideur tant que la demande est ouverte, comme une demande d'accès.
+                    _msg["expire"] = _livraison.expiration(_dem)
                     _msg["demande"] = {
                         "id": _dem["id"], "pc": pc_id, "nom": _nom, "minutes": _mins,
                         # 1.80.0 : « Jusqu'à la prochaine plage (18h30) » chez qui répond.

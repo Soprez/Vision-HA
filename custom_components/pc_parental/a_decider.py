@@ -87,15 +87,18 @@ def boutons(genre: str, pc: str, ident: str, minutes: int | None, langue: str | 
 
 
 async def notifier(hass: HomeAssistant, coord, genre: str, pc_id: str, ident: str, texte: str,
-                   minutes: int | None = None) -> int:
-    """Envoie la demande aux téléphones des Décideurs (appli Compagnon), avec ses boutons. Rend le nombre d'envois."""
+                   minutes: int | None = None, services: list[str] | None = None) -> int:
+    """Envoie la demande aux téléphones des Décideurs (appli Compagnon), avec ses boutons. Rend le nombre d'envois.
+
+    `services` : ces téléphones-là seulement, sans Discord (le secours de demandes_livraison)."""
     # 2.5.6 : les Décideurs qui ont choisi l'appli Compagnon pour les demandes (canaux.py), plus les téléphones
     # cochés dans Configurer avant 2.5.6 pour qui n'a encore rien choisi (canaux.defaut).
     from . import canaux
 
-    services = canaux.compagnon(hass, coord.store, "demandes")
     langue = textes.ha(hass)
-    await canaux.discord(hass, coord.store, "demandes", textes.t("adec.titre", langue), texte)
+    if services is None:
+        services = canaux.compagnon(hass, coord.store, "demandes")
+        await canaux.discord(hass, coord.store, "demandes", textes.t("adec.titre", langue), texte)
     if not services:
         return 0
     donnees = {"title": textes.t("adec.titre", langue), "message": texte,
