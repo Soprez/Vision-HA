@@ -511,6 +511,8 @@ class PcStore:
         self.sources_crees: list[str] = []
         # 2.5.12.94 : ce que l'écran de blocage montre à chaque personne (ecran_personne.py).
         self.ecran_personnes: dict[str, dict[str, Any]] = {}
+        # 2.5.12.102 : la dernière nouveauté annoncée à chaque personne (annonces_personne.py).
+        self.annonces_vues: dict[str, str] = {}
         # PC supprimés dont l'agent doit encore apprendre son congé.
         self.retraits: dict[str, dict[str, Any]] = {}
         # Étiquettes des logiciels et des sites. Elles appartiennent à la
@@ -689,6 +691,7 @@ class PcStore:
         self.sources_crees = [str(e) for e in (data.get("sources_crees") or [])]
         self.ecran_personnes = {
             str(p): dict(r) for p, r in dict(data.get("ecran_personnes") or {}).items() if isinstance(r, dict)}
+        self.annonces_vues = {str(p): str(v) for p, v in dict(data.get("annonces_vues") or {}).items()}
         self.retraits = data.get("retraits") or {}
         etiquettes = data.get("etiquettes") or {}
         self.etiquettes = {
@@ -1007,6 +1010,7 @@ class PcStore:
                 "sources_personnes": self.sources_personnes,
                 "sources_crees": self.sources_crees,
                 "ecran_personnes": self.ecran_personnes,
+                "annonces_vues": self.annonces_vues,
                 "retraits": self.retraits,
                 "etiquettes": self.etiquettes,
                 "ajouts": self.ajouts,

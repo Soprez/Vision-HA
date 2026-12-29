@@ -1,0 +1,60 @@
+{
+  "version": "2.5.12.102",
+  "date": "2026-12-29",
+  "annonce": {
+    "lien": "espace",
+    "agent": "1.121.0",
+    "texte": {
+      "fr": "Ton espace est là : ta pièce, le chauffage, la télécommande, l'école et ce que tu as à faire. Regarde !",
+      "en": "Your space is here: your room, heating, remote control, school and what you have to do. Take a look!",
+      "de": "Dein Bereich ist da: dein Zimmer, Heizung, Fernbedienung, Schule und deine Aufgaben. Schau mal rein!",
+      "es": "Tu espacio ya está aquí: tu habitación, la calefacción, el mando, el colegio y tus tareas. ¡Míralo!",
+      "it": "Il tuo spazio è qui: la tua stanza, il riscaldamento, il telecomando, la scuola e le cose da fare. Guarda!",
+      "nl": "Jouw ruimte is er: je kamer, de verwarming, de afstandsbediening, school en je taken. Kijk maar!"
+    }
+  },
+  "points": [
+    {
+      "cibles": [
+        "ha",
+        "pc"
+      ],
+      "texte": {
+        "fr": "« Mon espace » dans Vision sur PC : sa pièce, ses appareils, l'école et les tâches, pour la personne du PC.",
+        "en": "“My space” in Vision on PC: the room, its devices, school and tasks, for the PC's own person.",
+        "de": "„Mein Bereich“ in Vision am PC: Zimmer, Geräte, Schule und Aufgaben für die Person des PCs.",
+        "es": "«Mi espacio» en Vision en el PC: habitación, aparatos, colegio y tareas de la persona del PC.",
+        "it": "«Il mio spazio» in Vision su PC: stanza, dispositivi, scuola e attività della persona del PC.",
+        "nl": "‘Mijn ruimte’ in Vision op de pc: kamer, apparaten, school en taken van de persoon van de pc."
+      }
+    },
+    {
+      "cibles": [
+        "ha",
+        "pc"
+      ],
+      "texte": {
+        "fr": "Chauffage de sa pièce : réglable à 2 °C près autour de la température prévue, qui revient ensuite seule.",
+        "en": "Room heating: adjustable within 2 °C of the planned temperature, which then comes back by itself.",
+        "de": "Zimmerheizung: um 2 °C rund um die geplante Temperatur einstellbar, die danach von selbst zurückkehrt.",
+        "es": "Calefacción de la habitación: ajustable a 2 °C de la temperatura prevista, que luego vuelve sola.",
+        "it": "Riscaldamento della stanza: regolabile entro 2 °C dalla temperatura prevista, che poi torna da sola.",
+        "nl": "Kamerverwarming: instelbaar binnen 2 °C van de geplande temperatuur, die daarna vanzelf terugkomt."
+      }
+    },
+    {
+      "cibles": [
+        "ha",
+        "pc"
+      ],
+      "texte": {
+        "fr": "Une nouveauté faite pour une personne lui est annoncée une seule fois, par un message sur son PC.",
+        "en": "A new feature made for a person is announced to them only once, by a message on their PC.",
+        "de": "Eine Neuheit für eine Person wird ihr nur einmal angekündigt, mit einer Nachricht am PC.",
+        "es": "Una novedad hecha para una persona se le anuncia una sola vez, con un mensaje en su PC.",
+        "it": "Una novità pensata per una persona le viene annunciata una sola volta, con un messaggio sul PC.",
+        "nl": "Een nieuwigheid voor een persoon wordt maar één keer aangekondigd, met een bericht op de pc."
+      }
+    }
+  ]
+}

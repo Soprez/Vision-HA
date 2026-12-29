@@ -2121,6 +2121,26 @@
           "name": "Durchschnitt",
           "description": "Der Sensor für den Gesamtdurchschnitt."
         },
+        "chauffage": {
+          "name": "Heizkörper",
+          "description": "Der Heizkörper des Zimmers, den die Person im Spielraum einstellt."
+        },
+        "chauffage_base": {
+          "name": "Geplante Temperatur",
+          "description": "Die Entität mit dem geplanten Sollwert; der Spielraum gilt um ihn herum. Ohne sie lässt sich nichts einstellen."
+        },
+        "chauffage_permis": {
+          "name": "Einstellung erlaubt",
+          "description": "Ist diese Entität aus, pausiert die Einstellung (Abwesenheit, Boost)."
+        },
+        "chauffage_ecart": {
+          "name": "Spielraum",
+          "description": "Wie weit die Person nach oben oder unten gehen kann. Standard: 2 °C."
+        },
+        "appareils": {
+          "name": "Geräte im Zimmer",
+          "description": "Liste: entite, nom und bei Bedarf telecommande (remote), vision (Name des Fernsehers in Vision), x und y (Position auf dem ersten Bild, in Prozent)."
+        },
         "chrome": {
           "name": "Chrome erlaubt",
           "description": "Chrome darf über dem Sperrbildschirm geöffnet werden; alles andere bleibt geschlossen."

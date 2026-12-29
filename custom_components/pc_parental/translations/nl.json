@@ -2121,6 +2121,26 @@
           "name": "Gemiddelde",
           "description": "De sensor van het algemene gemiddelde."
         },
+        "chauffage": {
+          "name": "Radiator",
+          "description": "De radiator van de kamer, die de persoon binnen de marge instelt."
+        },
+        "chauffage_base": {
+          "name": "Geplande temperatuur",
+          "description": "De entiteit met de geplande instelling; de marge geldt daaromheen. Zonder deze is niets in te stellen."
+        },
+        "chauffage_permis": {
+          "name": "Instellen toegestaan",
+          "description": "Uit: deze entiteit onderbreekt het instellen (afwezig, boost)."
+        },
+        "chauffage_ecart": {
+          "name": "Marge",
+          "description": "Hoeveel de persoon omhoog of omlaag kan. Standaard 2 °C."
+        },
+        "appareils": {
+          "name": "Apparaten in de kamer",
+          "description": "Lijst: entite, nom en zo nodig telecommande (remote), vision (naam van de tv in Vision), x en y (plaats op de eerste afbeelding, in procenten)."
+        },
         "chrome": {
           "name": "Chrome toegestaan",
           "description": "Chrome mag over het blokkeerscherm openen; al het andere blijft gesloten."

@@ -958,5 +958,17 @@
   "taches.pas_de_liste": "Nessun elenco di attività scelto. Sceglilo in Home Assistant: Impostazioni › Agende e attività.",
   "taches.liste_muette": "L'elenco delle attività non risponde. Riprova tra un attimo.",
   "taches.personne_inconnue": "Questa persona non ha un proprio dispositivo in Vision.",
-  "taches.sans_demandes": "Le richieste sono disattivate in Vision: un {decideur} deve spuntare questa attività."
+  "taches.sans_demandes": "Le richieste sono disattivate in Vision: un {decideur} deve spuntare questa attività.",
+  "espace.inconnu": "Questa azione non è possibile qui.",
+  "espace.trop": "Troppe azioni insieme: aspetta un minuto.",
+  "espace.echec": "Il dispositivo non ha risposto. Riprova tra un attimo.",
+  "espace.appareil_injoignable": "Non raggiungibile al momento.",
+  "espace.tele_fermee": "Schermo bloccato per ora: puoi spegnerlo o abbassare il volume.",
+  "espace.chauffage_ferme": "Il riscaldamento non si può regolare al momento.",
+  "espace.chauffage_marge": "Solo tra {mini} e {maxi} °C.",
+  "espace.chauffage_injoignable": "Il termosifone non è raggiungibile.",
+  "espace.chauffage_sans_prevu": "La temperatura prevista non è nota.",
+  "espace.chauffage_suspendu": "Regolazione sospesa: il riscaldamento segue una modalità speciale.",
+  "espace.chauffage_mode": "Il termosifone non è in modalità manuale.",
+  "annonce.titre": "Ci sono novità"
 }

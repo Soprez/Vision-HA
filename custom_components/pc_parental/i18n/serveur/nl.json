@@ -958,5 +958,17 @@
   "taches.pas_de_liste": "Geen takenlijst gekozen. Kies er een in Home Assistant: Instellingen › Agenda's en taken.",
   "taches.liste_muette": "De takenlijst reageert niet. Probeer het zo opnieuw.",
   "taches.personne_inconnue": "Deze persoon heeft geen eigen apparaat in Vision.",
-  "taches.sans_demandes": "Verzoeken staan uit in Vision: een {decideur} moet deze taak afvinken."
+  "taches.sans_demandes": "Verzoeken staan uit in Vision: een {decideur} moet deze taak afvinken.",
+  "espace.inconnu": "Deze actie is hier niet mogelijk.",
+  "espace.trop": "Te veel acties tegelijk: wacht een minuut.",
+  "espace.echec": "Het apparaat reageerde niet. Probeer het zo opnieuw.",
+  "espace.appareil_injoignable": "Nu niet bereikbaar.",
+  "espace.tele_fermee": "Scherm nu geblokkeerd: uitzetten of zachter zetten kan wel.",
+  "espace.chauffage_ferme": "De verwarming is nu niet in te stellen.",
+  "espace.chauffage_marge": "Alleen tussen {mini} en {maxi} °C.",
+  "espace.chauffage_injoignable": "De radiator is niet bereikbaar.",
+  "espace.chauffage_sans_prevu": "De geplande temperatuur is niet bekend.",
+  "espace.chauffage_suspendu": "Instellen onderbroken: de verwarming volgt een speciale modus.",
+  "espace.chauffage_mode": "De radiator staat niet in de handmatige stand.",
+  "annonce.titre": "Er is iets nieuws"
 }

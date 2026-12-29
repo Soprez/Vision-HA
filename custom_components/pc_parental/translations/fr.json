@@ -2121,6 +2121,26 @@
           "name": "Moyenne",
           "description": "Le capteur de moyenne générale."
         },
+        "chauffage": {
+          "name": "Radiateur",
+          "description": "Le radiateur de la pièce, que la personne règle dans la marge."
+        },
+        "chauffage_base": {
+          "name": "Température prévue",
+          "description": "L'entité qui donne la consigne prévue ; la marge se compte autour d'elle. Sans elle, rien ne se règle."
+        },
+        "chauffage_permis": {
+          "name": "Réglage permis",
+          "description": "Éteinte, cette entité suspend le réglage (absence, chauffage forcé)."
+        },
+        "chauffage_ecart": {
+          "name": "Marge",
+          "description": "De combien la personne peut monter ou descendre. 2 °C par défaut."
+        },
+        "appareils": {
+          "name": "Appareils de la pièce",
+          "description": "Liste : entite, nom, et au besoin telecommande (remote), vision (nom de la télé dans Vision), x et y (place sur la première image, en pour cent)."
+        },
         "chrome": {
           "name": "Chrome permis",
           "description": "Chrome peut s'ouvrir par-dessus l'écran de blocage ; tout le reste reste fermé."
