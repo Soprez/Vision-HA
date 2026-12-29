@@ -958,5 +958,14 @@
   "taches.pas_de_liste": "Aucune liste de tâches n'est choisie. Choisis-la dans Home Assistant : Réglages › Agendas et tâches.",
   "taches.liste_muette": "La liste de tâches ne répond pas. Réessaie dans un instant.",
   "taches.personne_inconnue": "Cette personne n'a pas d'appareil à elle dans Vision.",
-  "taches.sans_demandes": "Les demandes sont coupées dans Vision : un {decideur} doit cocher cette tâche lui-même."
+  "taches.sans_demandes": "Les demandes sont coupées dans Vision : un {decideur} doit cocher cette tâche lui-même.",
+  "taches.minutes": "Choisis entre 0 et {max} minutes.",
+  "taches.si_validee": "Validée : +{minutes} min.",
+  "taches.si_refusee": "Refusée : −{minutes} min.",
+  "taches.validee_temps": "{qui} a validé : {tache} (+{minutes} min).",
+  "taches.refusee_temps": "{qui} n'a pas validé : {tache} (−{minutes} min).",
+  "taches.cochee_gain": "C'est fait : {tache} (+{minutes} min).",
+  "taches.gain_toi": "Tu gagnes {minutes} min. Avance en réserve : {reserve} min.",
+  "taches.perte_toi": "Tu perds {minutes} min. Avance en réserve : {reserve} min.",
+  "taches.plafond_toi": "Le temps gagné du jour est déjà au maximum."
 }

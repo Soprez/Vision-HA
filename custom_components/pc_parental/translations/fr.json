@@ -2150,6 +2150,14 @@
         "bloquer": {
           "name": "Bloque ses appareils",
           "description": "Les appareils de cette personne restent fermés jusqu'à ce que la tâche soit faite. Sans effet sans personne."
+        },
+        "gain": {
+          "name": "Minutes si validée",
+          "description": "Temps ajouté à l'avance de la personne quand la tâche est validée. Sans effet si la tâche se coche sans demander."
+        },
+        "perte": {
+          "name": "Minutes si refusée",
+          "description": "Temps retiré de cette avance quand la tâche est refusée, une seule fois et jamais sous zéro."
         }
       }
     },

@@ -958,5 +958,14 @@
   "taches.pas_de_liste": "Nessun elenco di attività scelto. Sceglilo in Home Assistant: Impostazioni › Agende e attività.",
   "taches.liste_muette": "L'elenco delle attività non risponde. Riprova tra un attimo.",
   "taches.personne_inconnue": "Questa persona non ha un proprio dispositivo in Vision.",
-  "taches.sans_demandes": "Le richieste sono disattivate in Vision: un {decideur} deve spuntare questa attività."
+  "taches.sans_demandes": "Le richieste sono disattivate in Vision: un {decideur} deve spuntare questa attività.",
+  "taches.minutes": "Scegli tra 0 e {max} minuti.",
+  "taches.si_validee": "Se convalidata: +{minutes} min.",
+  "taches.si_refusee": "Se rifiutata: −{minutes} min.",
+  "taches.validee_temps": "{qui} ha convalidato: {tache} (+{minutes} min).",
+  "taches.refusee_temps": "{qui} non ha convalidato: {tache} (−{minutes} min).",
+  "taches.cochee_gain": "Fatto: {tache} (+{minutes} min).",
+  "taches.gain_toi": "Guadagni {minutes} min. Tempo in riserva: {reserve} min.",
+  "taches.perte_toi": "Perdi {minutes} min. Tempo in riserva: {reserve} min.",
+  "taches.plafond_toi": "Il tempo guadagnato di oggi è già al massimo."
 }

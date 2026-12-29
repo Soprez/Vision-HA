@@ -1,0 +1,48 @@
+{
+  "version": "2.5.12.99",
+  "date": "2026-12-29",
+  "points": [
+    {
+      "cibles": [
+        "ha",
+        "pc",
+        "telephone"
+      ],
+      "texte": {
+        "fr": "Une tâche validée peut faire gagner des minutes, une tâche refusée peut en retirer. C'est réglable par tâche.",
+        "en": "An approved task can earn minutes, a declined task can take some away. Both are set for each task.",
+        "de": "Eine bestätigte Aufgabe kann Minuten bringen, eine abgelehnte welche kosten. Beides wird pro Aufgabe eingestellt.",
+        "es": "Una tarea validada puede dar minutos y una rechazada puede quitarlos. Ambos se ajustan en cada tarea.",
+        "it": "Un'attività convalidata può far guadagnare minuti, una rifiutata può toglierne. Si regolano per ogni attività.",
+        "nl": "Een goedgekeurde taak kan minuten opleveren, een geweigerde kan er kosten. Beide stel je per taak in."
+      }
+    },
+    {
+      "cibles": [
+        "ha"
+      ],
+      "texte": {
+        "fr": "Ces minutes rejoignent le temps gagné aux questions bonus. Un refus ne retire jamais plus que la réserve.",
+        "en": "These minutes join the time earned with bonus questions. A refusal never takes more than what is saved up.",
+        "de": "Diese Minuten kommen zur Zeit aus den Bonusfragen. Eine Ablehnung nimmt nie mehr als das Angesparte.",
+        "es": "Estos minutos se suman al tiempo ganado con las preguntas extra. Un rechazo nunca quita más que la reserva.",
+        "it": "Questi minuti si aggiungono al tempo delle domande bonus. Un rifiuto non toglie mai più della riserva.",
+        "nl": "Deze minuten komen bij de tijd van de bonusvragen. Een weigering kost nooit meer dan wat gespaard is."
+      }
+    },
+    {
+      "cibles": [
+        "pc",
+        "telephone"
+      ],
+      "texte": {
+        "fr": "L'écran « Tâches » montre le temps en réserve de chacun et les dernières réponses.",
+        "en": "The Tasks screen shows everyone's saved-up time and the latest answers.",
+        "de": "Die Seite „Aufgaben“ zeigt die angesparte Zeit aller und die letzten Antworten.",
+        "es": "La pantalla «Tareas» muestra el tiempo en reserva de cada uno y las últimas respuestas.",
+        "it": "La schermata «Attività» mostra il tempo in riserva di ognuno e le ultime risposte.",
+        "nl": "Het scherm ‘Taken’ toont ieders gespaarde tijd en de laatste antwoorden."
+      }
+    }
+  ]
+}

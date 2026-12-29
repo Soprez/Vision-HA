@@ -557,5 +557,12 @@
   "taches.aide_valider": "Sin marcar, la tarea se marca sin preguntar.",
   "taches.case_bloquer": "Bloquea sus aparatos",
   "taches.aide_bloquer": "Sus aparatos se cierran enseguida y se abren cuando la tarea está hecha. Siempre puedes abrirlos tú.",
-  "taches.aide_bloquer_personne": "Elige primero a una persona."
+  "taches.aide_bloquer_personne": "Elige primero a una persona.",
+  "taches.minutes_validee": "Si se valida: + minutos",
+  "taches.minutes_refusee": "Si se rechaza: − minutos",
+  "taches.aide_minutes": "Los minutos abren antes, como las preguntas extra. Un rechazo nunca quita más de lo que hay en reserva.",
+  "taches.reserve": "Tiempo en reserva",
+  "taches.historique": "Últimas respuestas",
+  "taches.h_validee": "Validada por {qui}",
+  "taches.h_refusee": "Rechazada por {qui}"
 }

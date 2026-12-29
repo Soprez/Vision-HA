@@ -2150,6 +2150,14 @@
         "bloquer": {
           "name": "Bloquea sus aparatos",
           "description": "Los aparatos de esta persona siguen cerrados hasta que la tarea esté hecha. Sin efecto si no hay persona."
+        },
+        "gain": {
+          "name": "Minutos si se valida",
+          "description": "Tiempo que se añade a la reserva de la persona al validar la tarea. Sin efecto si la tarea se marca sin pedirlo."
+        },
+        "perte": {
+          "name": "Minutos si se rechaza",
+          "description": "Tiempo que se quita de esa reserva al rechazar la tarea, una sola vez y nunca por debajo de cero."
         }
       }
     },

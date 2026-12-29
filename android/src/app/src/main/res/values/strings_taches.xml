@@ -32,4 +32,11 @@
     <string name="taches_verrou_attente">Waiting for approval</string>
     <string name="taches_verrou_ouvre">This device opens as soon as the task is done.</string>
     <string name="demandes_desc_tache">Task reported done</string>
+    <string name="taches_minutes_validee">If approved: + minutes</string>
+    <string name="taches_minutes_refusee">If declined: − minutes</string>
+    <string name="taches_aide_minutes">Minutes open devices earlier, like bonus questions. A refusal never takes more than what is saved up.</string>
+    <string name="taches_reserve">Time saved up</string>
+    <string name="taches_historique">Latest answers</string>
+    <string name="taches_h_validee">Approved by %1$s</string>
+    <string name="taches_h_refusee">Declined by %1$s</string>
 </resources>

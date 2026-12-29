@@ -2150,6 +2150,14 @@
         "bloquer": {
           "name": "Blokkeert de apparaten",
           "description": "De apparaten van deze persoon blijven dicht tot de taak klaar is. Zonder persoon geen effect."
+        },
+        "gain": {
+          "name": "Minuten bij goedkeuring",
+          "description": "Tijd die de persoon erbij krijgt als de taak wordt goedgekeurd. Geen effect als de taak zonder vragen wordt afgevinkt."
+        },
+        "perte": {
+          "name": "Minuten bij weigering",
+          "description": "Tijd die bij weigering van dat tegoed af gaat, één keer en nooit onder nul."
         }
       }
     },

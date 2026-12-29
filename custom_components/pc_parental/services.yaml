@@ -1188,6 +1188,20 @@ tache_ajouter:
       default: false
       selector:
         boolean:
+    gain:
+      default: 0
+      selector:
+        number:
+          min: 0
+          max: 120
+          unit_of_measurement: min
+    perte:
+      default: 0
+      selector:
+        number:
+          min: 0
+          max: 120
+          unit_of_measurement: min
 tache_valider:
   fields:
     tache:

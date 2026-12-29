@@ -2199,7 +2199,7 @@ class VisionMaisonCard extends HTMLElement {
         <div class="actions">${d.genre === "temps"
           ? b("temporaire", esc(tr("bouton_accorder", { quoi })), d.minutes) + b("non", esc(tr("bouton_refuser")))
           : d.genre === "tache"
-          ? b("oui", esc(tr("bouton_valider_tache"))) + b("non", esc(tr("bouton_refuser")))
+          ? b("oui", esc(tr("bouton_valider_tache")) + (d.gain ? ` (+${Number(d.gain)} min)` : "")) + b("non", esc(tr("bouton_refuser")) + (d.perte ? ` (−${Number(d.perte)} min)` : ""))
           : d.genre === "deverrouillage"
           ? b("temporaire", esc(tr("bouton_accorder_min", { minutes: String(d.minutes) })), d.minutes) + b("non", esc(tr("bouton_refuser")))
           : b("temporaire", esc(tr("aut_choix_min", { minutes: "15" })), 15) + b("temporaire", esc(tr("duree_h", { h: 1 })), 60)

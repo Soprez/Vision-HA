@@ -32,4 +32,11 @@
     <string name="taches_verrou_attente">Wartet auf Bestätigung</string>
     <string name="taches_verrou_ouvre">Das Gerät öffnet sich, sobald die Aufgabe erledigt ist.</string>
     <string name="demandes_desc_tache">Aufgabe als erledigt gemeldet</string>
+    <string name="taches_minutes_validee">Bei Bestätigung: + Minuten</string>
+    <string name="taches_minutes_refusee">Bei Ablehnung: − Minuten</string>
+    <string name="taches_aide_minutes">Minuten öffnen die Geräte früher, wie die Bonusfragen. Eine Ablehnung nimmt nie mehr als das Angesparte.</string>
+    <string name="taches_reserve">Angesparte Zeit</string>
+    <string name="taches_historique">Letzte Antworten</string>
+    <string name="taches_h_validee">Bestätigt von %1$s</string>
+    <string name="taches_h_refusee">Abgelehnt von %1$s</string>
 </resources>

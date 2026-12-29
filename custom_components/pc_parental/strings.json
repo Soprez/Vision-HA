@@ -2150,6 +2150,14 @@
         "bloquer": {
           "name": "Locks their devices",
           "description": "This person's devices stay locked until the task is done. No effect without a person."
+        },
+        "gain": {
+          "name": "Minutes if approved",
+          "description": "Time added to the person's saved-up time when the task is approved. No effect if the task can be ticked without asking."
+        },
+        "perte": {
+          "name": "Minutes if declined",
+          "description": "Time taken from that saved-up time when the task is declined, once only and never below zero."
         }
       }
     },

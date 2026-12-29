@@ -39,6 +39,21 @@ class TachesTest {
         assertTrue(Taches.lireVerrou(null).isEmpty())
     }
 
+    /** 1.118.0 : les minutes d'une tâche, la réserve, l'historique ; tout à zéro avec un Home Assistant d'avant. */
+    @Test fun minutes_des_taches() {
+        val t = Taches.lire(JSONObject("""{"taches":{"pret":true,"temps":true,
+            "personnes":[{"entite":"person.demandeur_1","prenom":"Lou","avance":20},{"entite":"person.demandeur_2","prenom":"Sam","avance":0}],
+            "historique":[{"tache":"Ranger","prenom":"Lou","par":"Alix","etat":"refusee","minutes":-5,"ts":1000.5}],
+            "liste":[{"id":"a1","texte":"Ranger","gain":15,"perte":5,"effet_gain":15,"effet_perte":0},{"id":"b2","texte":"Balayer"}]}}"""))!!
+        assertTrue(t.temps)
+        assertEquals(listOf("Lou" to 20), t.avances)
+        assertEquals(Taches.Reponse("Ranger", "Lou", "Alix", validee = false, minutes = -5, quand = 1000), t.historique.single())
+        assertEquals("+15 min / −5 min", Taches.minutes(t.liste[0].gain, t.liste[0].perte))
+        assertEquals("", Taches.minutes(t.liste[1].gain, t.liste[1].perte))
+        assertEquals("Valider (+15 min)", Taches.bouton("Valider", t.liste[0].effetGain))
+        assertEquals("Refuser", Taches.bouton("Refuser", -t.liste[0].effetPerte))
+    }
+
     /** Ajouter garde la garde ordinaire ; tout le reste peut rouvrir un appareil : une preuve à chaque fois. */
     @Test fun la_garde_suit_l_operation() {
         fun octroi(op: String) = Octroi.estOctroi(ParentsActivity.CHEMIN, JSONObject().put("action", Taches.ACTION).put("op", op))

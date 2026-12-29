@@ -24,7 +24,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-$script:Version           = '1.118.1'
+$script:Version           = '1.122.0'
 $script:Racine            = Split-Path -Parent $ConfigPath
 $script:JournalPath       = Join-Path $script:Racine 'agent.log'
 $script:EtatPath          = Join-Path $script:Racine 'etat.json'
@@ -1223,7 +1223,7 @@ function Write-VerrouEtat {
         taches = @(@(Get-PropOrDefault $e 'taches' @()) | ForEach-Object { [string]$_ } | Where-Object { $_ } | Select-Object -First 8)
         # 1.117.0 : les mêmes, avec de quoi les déclarer faites ; « tache » : c'est une tâche qui garde le PC fermé.
         taches_detail = @(@(Get-PropOrDefault $e 'taches_detail' @()) | Where-Object { $_ -and (Get-PropOrDefault $_ 'id' '') } | Select-Object -First 8 |
-            ForEach-Object { @{ id = [string]$_.id; texte = [string](Get-PropOrDefault $_ 'texte' ''); attente = [bool](Get-PropOrDefault $_ 'attente' $false); bloque = [bool](Get-PropOrDefault $_ 'bloque' $false) } })
+            ForEach-Object { @{ id = [string]$_.id; texte = [string](Get-PropOrDefault $_ 'texte' ''); attente = [bool](Get-PropOrDefault $_ 'attente' $false); bloque = [bool](Get-PropOrDefault $_ 'bloque' $false); gain = [int](Get-PropOrDefault $_ 'gain' 0); perte = [int](Get-PropOrDefault $_ 'perte' 0) } })
         tache = [bool](Get-PropOrDefault $e 'tache' $false)
         tache_retour = $(if ($null -ne $script:TacheRetour -and ((Get-Date) - $script:TacheRetour.quand).TotalSeconds -lt 60) { @{ t = $script:TacheRetour.t; ok = $script:TacheRetour.ok; texte = $script:TacheRetour.texte } } else { $null })
         widgets = @($script:WidgetsVerrou)
@@ -3705,6 +3705,13 @@ function RemplirAutre($a) {
 # 1.117.0 : « Tâche faite ». L'écran dépose tache-*.json, l'agent le porte à Home Assistant, qui coche la tâche ou demande
 # l'accord d'un Décideur. Les lignes ne sont refaites que si quelque chose change (l'écran se relit chaque seconde).
 $script:TachesVues = ''; $script:TachesEnvoi = @{}; $script:TachesAilleurs = $false
+# 1.122.0 : ce que la tâche fait gagner ou perdre (Home Assistant 2.5.12.99) : « +15 min / −5 min », ou rien.
+function TacheMinutes($d) {
+    $m = @()
+    if ([int](Prop $d 'gain' 0) -gt 0) { $m += '+{0} min' -f [int](Prop $d 'gain' 0) }
+    if ([int](Prop $d 'perte' 0) -gt 0) { $m += '{0}{1} min' -f [char]0x2212, [int](Prop $d 'perte' 0) }
+    return ($m -join ' / ')
+}
 function TachesMontrer($detail) {
     $f = $script:Principale
     $pile = $f.FindName('TachesBoutons')
@@ -3717,7 +3724,7 @@ function TachesMontrer($detail) {
     $retour.Text = [string](Prop $r 'texte' '')
     $retour.Visibility = $(if ($retour.Text) { 'Visible' } else { 'Collapsed' })
     $retour.Foreground = $f.Resources[$(if ([bool](Prop $r 'ok' $false)) { 'Vert' } else { 'Rouge' })]
-    $vues = (@($detail | ForEach-Object { '{0}|{1}|{2}|{3}' -f $_.id, $_.texte, [bool](Prop $_ 'attente' $false), $script:TachesEnvoi.ContainsKey([string]$_.id) }) -join "`n")
+    $vues = (@($detail | ForEach-Object { '{0}|{1}|{2}|{3}|{4}' -f $_.id, $_.texte, [bool](Prop $_ 'attente' $false), $script:TachesEnvoi.ContainsKey([string]$_.id), (TacheMinutes $_) }) -join "`n")
     if ($vues -eq $script:TachesVues) { return }
     $script:TachesVues = $vues
     $pile.Children.Clear()
@@ -3739,7 +3746,13 @@ function TachesMontrer($detail) {
         [System.Windows.Controls.DockPanel]::SetDock($droite, 'Right')
         $ligne.Children.Add($droite) | Out-Null
         $texte = TexteW ([string]$d.texte) 22 'Texte'; $texte.TextWrapping = 'Wrap'; $texte.VerticalAlignment = 'Center'
-        $ligne.Children.Add($texte) | Out-Null
+        $minutes = TacheMinutes $d
+        if ($minutes) {
+            $bloc = New-Object System.Windows.Controls.StackPanel; $bloc.VerticalAlignment = 'Center'
+            $bloc.Children.Add($texte) | Out-Null
+            $bloc.Children.Add((TexteW $minutes 16 'Or' $true)) | Out-Null
+            $ligne.Children.Add($bloc) | Out-Null
+        } else { $ligne.Children.Add($texte) | Out-Null }
         $pile.Children.Add($ligne) | Out-Null
     }
 }
@@ -5616,6 +5629,10 @@ function PageMaison() {
             if ($cats.Count) { $choix += ,@((T 'maison.bouton_categorie'), 'categorie', 0, $(if ($duree -eq 'categorie') { 'Primaire' } else { 'Secondaire' }), '') }
             if ($tache) { $choix = @(, @((T 'taches.valider'), 'oui', 0, 'Primaire', '')) }
             $choix += ,@((T 'maison.bouton_refuser'), 'non', 0, 'Danger', '')
+            if ($tache) {
+                $choix[0][0] += (AvecMinutes '+' (Prop $d 'gain' 0))
+                $choix[-1][0] += (AvecMinutes ([string][char]0x2212) (Prop $d 'perte' 0))
+            }
             foreach ($def in $choix) {
                 $r.Children.Add((Bouton $def[0] $def[3] {
                     param($s, $e); $t = $s.Tag
@@ -6143,6 +6160,19 @@ function PageSousVue() {
 
 # ---- Les tâches (1.117.0, Home Assistant 2.5.12.91) --------------------------
 # Un geste part à Home Assistant, puis la liste est relue : elle se redessine d'elle-même quelques secondes plus tard.
+# 1.122.0 : l'effet d'un bouton, « (+15 min) », vide sans minutes ; et le choix des minutes d'une tâche (de 5 en 5).
+function AvecMinutes([string]$signe, $minutes) { if ([int]$minutes -gt 0) { return ' ({0}{1} min)' -f $signe, [int]$minutes }; return '' }
+function ChoixMinutes([string]$titre, [string]$cle) {
+    $d = New-Object System.Windows.Controls.StackPanel; $d.Orientation = 'Horizontal'
+    $moins = Bouton ([string][char]0x2212) 'Secondaire' { param($s, $e) $k = [string]$s.Tag; $script:Vue[$k] = [math]::Max(0, [int]$script:Vue[$k] - 5); Rafraichir } $cle
+    $plus = Bouton '+' 'Secondaire' { param($s, $e) $k = [string]$s.Tag; $script:Vue[$k] = [math]::Min(120, [int]$script:Vue[$k] + 5); Rafraichir } $cle
+    $val = Txt ('{0} min' -f [int]$script:Vue[$cle]) 14 'Texte' $true
+    $val.MinWidth = 64; $val.TextAlignment = 'Center'; $val.VerticalAlignment = 'Center'
+    foreach ($x in $moins, $val, $plus) { $d.Children.Add($x) | Out-Null }
+    $l = Deux (Txt $titre 13 'Texte') $d
+    $l.Margin = [System.Windows.Thickness]::new(0, 6, 0, 0)
+    return $l
+}
 function TacheAgir($objet, $bouton = $null) {
     $objet.action = 'tache'
     Agir $objet
@@ -6166,7 +6196,7 @@ function VueTaches() {
         }
         $Contenu.Children.Add($w) | Out-Null
         $ajout = Bouton (T 'taches.ajouter') 'Primaire' {
-            $script:Vue = @{ type = 'tache'; id = ''; texte = ''; personne = ''; valider = $true; bloquer = $false; retour = @{ type = 'taches' } }; Rafraichir
+            $script:Vue = @{ type = 'tache'; id = ''; texte = ''; personne = ''; valider = $true; bloquer = $false; gain = 0; perte = 0; retour = @{ type = 'taches' } }; Rafraichir
         }
         $ajout.HorizontalAlignment = 'Left'; $Contenu.Children.Add($ajout) | Out-Null
     }
@@ -6180,17 +6210,22 @@ function VueTaches() {
         $det = @($(if ([string](Prop $x 'personne')) { (T 'taches.pour' @{ prenom = [string](Prop $x 'prenom') }) } else { (T 'taches.pour_tous') }))
         if ([bool](Prop $x 'valider' $true)) { $det += (T 'taches.a_valider') }
         if ([bool](Prop $x 'bloquer' $false)) { $det += (T 'taches.bloque') }
+        $minutes = @()
+        if ([int](Prop $x 'gain' 0) -gt 0) { $minutes += '+{0} min' -f [int](Prop $x 'gain' 0) }
+        if ([int](Prop $x 'perte' 0) -gt 0) { $minutes += '{0}{1} min' -f [char]0x2212, [int](Prop $x 'perte' 0) }
+        if ($minutes.Count) { $det += ($minutes -join ' / ') }
         $sp.Children.Add((Txt ($det -join '  ·  ') 12 'Texte2' $false '0,4,0,0')) | Out-Null
         if ($attente) { $sp.Children.Add((Txt (T 'taches.en_attente') 12 'Or' $true '0,4,0,0')) | Out-Null }
         $r = New-Object System.Windows.Controls.WrapPanel; $r.Margin = [System.Windows.Thickness]::new(0, 12, 0, 0)
         $id = [string](Prop $x 'id')
-        $r.Children.Add((Bouton $(if ($attente) { (T 'taches.valider') } else { (T 'taches.faite') }) 'Primaire' {
+        $r.Children.Add((Bouton ($(if ($attente) { (T 'taches.valider') } else { (T 'taches.faite') }) + (AvecMinutes '+' (Prop $x 'effet_gain' 0))) 'Primaire' {
             param($s, $e) TacheAgir @{ op = 'faite'; tache = [string]$s.Tag } $s
         } $id)) | Out-Null
         $r.Children.Add((Bouton (T 'taches.modifier') 'Secondaire' {
             param($s, $e); $y = $s.Tag
             $script:Vue = @{ type = 'tache'; id = [string](Prop $y 'id'); texte = [string](Prop $y 'texte'); personne = [string](Prop $y 'personne')
-                             valider = [bool](Prop $y 'valider' $true); bloquer = [bool](Prop $y 'bloquer' $false); retour = @{ type = 'taches' } }; Rafraichir
+                             valider = [bool](Prop $y 'valider' $true); bloquer = [bool](Prop $y 'bloquer' $false)
+                             gain = [int](Prop $y 'gain' 0); perte = [int](Prop $y 'perte' 0); retour = @{ type = 'taches' } }; Rafraichir
         } $x)) | Out-Null
         # Supprimer se confirme d'un second clic, sur le même bouton.
         $r.Children.Add((Bouton (T 'taches.supprimer') 'Danger' {
@@ -6199,6 +6234,30 @@ function VueTaches() {
             TacheAgir @{ op = 'supprimer'; tache = [string]$y.id } $s
         } @{ id = $id; sur = $false })) | Out-Null
         $sp.Children.Add($r) | Out-Null
+        $Contenu.Children.Add($c) | Out-Null
+    }
+    # 1.122.0 : ce que chacun a en réserve, puis les dernières réponses avec leurs minutes.
+    $avances = @(@(Prop $t 'personnes' @()) | Where-Object { $_ -and [int](Prop $_ 'avance' 0) -gt 0 })
+    if ($avances.Count) {
+        $Contenu.Children.Add((Section (T 'taches.reserve'))) | Out-Null
+        $c = Carte
+        foreach ($p in $avances) { $c.Child.Children.Add((Deux (Txt ([string](Prop $p 'prenom')) 14 'Texte') (Txt ('{0} min' -f [int](Prop $p 'avance' 0)) 14 'Or' $true))) | Out-Null }
+        $Contenu.Children.Add($c) | Out-Null
+    }
+    $passe = @(@(Prop $t 'historique' @()) | Where-Object { $_ })
+    if ($passe.Count) {
+        $Contenu.Children.Add((Section (T 'taches.historique'))) | Out-Null
+        $c = Carte
+        foreach ($h in $passe) {
+            $g = New-Object System.Windows.Controls.StackPanel; $g.Margin = [System.Windows.Thickness]::new(0, 4, 0, 4)
+            $g.Children.Add((Txt ([string](Prop $h 'tache')) 14 'Texte')) | Out-Null
+            $quand = [DateTimeOffset]::FromUnixTimeSeconds([long][math]::Floor([double](Prop $h 'ts' 0))).LocalDateTime.ToString('g')
+            $qui = T $(if ([string](Prop $h 'etat') -eq 'validee') { 'taches.h_validee' } else { 'taches.h_refusee' }) @{ qui = [string](Prop $h 'par') }
+            $g.Children.Add((Txt ((@([string](Prop $h 'prenom'), $qui, $quand) | Where-Object { $_ }) -join '  ·  ') 12 'Texte2')) | Out-Null
+            $m = [int](Prop $h 'minutes' 0)
+            $effet = $(if ($m -gt 0) { '+{0} min' -f $m } elseif ($m -lt 0) { '{0}{1} min' -f [char]0x2212, (-$m) } else { '' })
+            $c.Child.Children.Add((Deux $g (Txt $effet 14 'Or' $true))) | Out-Null
+        }
         $Contenu.Children.Add($c) | Out-Null
     }
 }
@@ -6220,17 +6279,23 @@ function VueTache() {
         $b.Margin = [System.Windows.Thickness]::new(0, 0, 8, 8); $w.Children.Add($b) | Out-Null
     }
     $sp.Children.Add($w) | Out-Null
-    $sp.Children.Add((Coche (T 'taches.case_valider') ([bool]$v.valider) { param($s, $e) $script:Vue.valider = [bool]$s.IsChecked })) | Out-Null
+    $sp.Children.Add((Coche (T 'taches.case_valider') ([bool]$v.valider) { param($s, $e) $script:Vue.valider = [bool]$s.IsChecked; Rafraichir })) | Out-Null
     $sp.Children.Add((Txt (T 'taches.aide_valider') 12 'Texte2' $false '28,0,0,6')) | Out-Null
     $cb = Coche (T 'taches.case_bloquer') ([bool]$v.bloquer) { param($s, $e) $script:Vue.bloquer = [bool]$s.IsChecked }
     $cb.IsEnabled = [bool]$v.personne
     $sp.Children.Add($cb) | Out-Null
     $sp.Children.Add((Txt $(if ($v.personne) { (T 'taches.aide_bloquer') } else { (T 'taches.aide_bloquer_personne') }) 12 'Texte2' $false '28,0,0,6')) | Out-Null
+    # 1.122.0 : les minutes, seulement pour une tâche validée par quelqu'un et si le module « Temps gagné » est là.
+    if ([bool]$v.valider -and [bool](Prop (Prop (Lire 'maison.json') 'taches') 'temps' $false)) {
+        $sp.Children.Add((ChoixMinutes (T 'taches.minutes_validee') 'gain')) | Out-Null
+        $sp.Children.Add((ChoixMinutes (T 'taches.minutes_refusee') 'perte')) | Out-Null
+        $sp.Children.Add((Txt (T 'taches.aide_minutes') 12 'Texte2' $false '0,6,0,6')) | Out-Null
+    }
     $r = Rangee; $r.Margin = [System.Windows.Thickness]::new(0, 12, 0, 0)
     $r.Children.Add((Bouton (T 'taches.enregistrer') 'Primaire' {
         $x = $script:Vue
         if (-not $x.texte) { return }
-        $o = @{ op = $(if ($x.id) { 'modifier' } else { 'ajouter' }); texte = [string]$x.texte; personne = [string]$x.personne; valider = [bool]$x.valider; bloquer = [bool]$x.bloquer }
+        $o = @{ op = $(if ($x.id) { 'modifier' } else { 'ajouter' }); texte = [string]$x.texte; personne = [string]$x.personne; valider = [bool]$x.valider; bloquer = [bool]$x.bloquer; gain = [int]$x.gain; perte = [int]$x.perte }
         if ($x.id) { $o.tache = [string]$x.id }
         $script:Vue = @{ type = 'taches' }
         TacheAgir $o; Rafraichir

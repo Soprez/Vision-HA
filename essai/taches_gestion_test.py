@@ -212,7 +212,8 @@ async def test_tache_qui_bloque(hass, hass_storage, hass_client_no_auth):
     assert releve["action"] == "lock" and store.evaluate(pc)["source"] == SOURCE_TACHE
     verrou = releve["ecran_verrou"]
     assert "Ranger" in verrou["motif"] and verrou["reouverture"] == 0
-    assert verrou["taches_detail"] == [{"id": ident, "texte": "Ranger", "attente": False, "valider": True, "bloque": True}]
+    assert verrou["taches_detail"] == [{"id": ident, "texte": "Ranger", "attente": False, "valider": True, "bloque": True,
+                                        "gain": 0, "perte": 0}]
     assert not store.evaluate(store.pcs[GERANT[0]])["locked"]
 
     pc["partage"] = [store.TOUS]
@@ -285,6 +286,103 @@ async def test_reglages_gardes_au_redemarrage(hass, hass_storage, hass_client_no
     neuf = PcStore(hass)
     await neuf.async_load()
     assert neuf.taches_options == {LISTE: {"u1": {"personne": LOU, "bloque": True, "libre": True}}}
+
+
+# ----------------------------------------------------------------------------- minutes (2.5.12.99)
+
+
+@banc
+async def test_minutes_gagnees_et_perdues(hass, hass_storage, hass_client_no_auth):
+    """Valider ajoute à l'avance, refuser en retire une seule fois, jamais sous zéro ; historique et message."""
+    from custom_components.pc_parental import questions
+
+    client, coord, _liste, _ = await _maison(hass, hass_storage, hass_client_no_auth)
+    store = coord.store
+    temps = []
+    hass.bus.async_listen(f"{DOMAIN}_tache", lambda e: temps.append(e.data["minutes"]) if e.data["etat"] == "temps" else None)
+    await _gerer(client, action="tache", op="ajouter", texte="Ranger", personne=LOU, gain=15, perte=5)
+    etat = await _gerer(client, action="tache", op="ajouter", texte="Balayer", perte=20)
+    ranger, balayer = _une(etat, "Ranger")["id"], _une(etat, "Balayer")["id"]
+    assert (_une(etat, "Ranger")["gain"], _une(etat, "Ranger")["effet_perte"]) == (15, 0)  # réserve vide : rien à perdre
+
+    async def repondre(ident, decision):
+        store.taches_refus.clear()
+        await _finir(client, ident)
+        demande = next(d for d in (await _gerer(client))["demandes"] if d["genre"] == "tache")
+        await _gerer(client, action="acces", pc=PC[0], demande=ident, decision=decision)
+        return demande["gain"], demande["perte"]
+
+    assert await repondre(ranger, "non") == (15, 0)
+    assert questions.credit(store, LOU) == 0 and temps == []
+    assert await repondre(ranger, "oui") == (15, 0)
+    assert questions.credit(store, LOU) == 15
+    assert "15 min" in store.pcs[PC[0]]["messages"][-1]["text"]
+    # Une tâche de tout le monde compte pour la personne de l'appareil ; jamais plus que la réserve, et une seule fois.
+    assert await repondre(balayer, "non") == (0, 15)
+    assert questions.credit(store, LOU) == 0
+    questions.deposer(store, LOU, "2099-01-01", 10)
+    assert await repondre(balayer, "non") == (0, 0)
+    assert questions.credit(store, LOU) == 10 and temps == [15, -15]
+    etat = await _gerer(client)
+    assert [(h["tache"], h["etat"], h["minutes"]) for h in etat["taches"]["historique"]] == [
+        ("Balayer", "refusee", 0), ("Balayer", "refusee", -15), ("Ranger", "validee", 15), ("Ranger", "refusee", 0)]
+    assert etat["taches"]["personnes"][0]["avance"] == 10
+
+
+@banc
+async def test_minutes_bornees(hass, hass_storage, hass_client_no_auth):
+    """Plafond du jour, tâche libre sans minutes, valeurs refusées, modification gardée, module coupé, double réponse."""
+    import asyncio
+
+    from custom_components.pc_parental import questions
+
+    client, coord, _liste, _ = await _maison(hass, hass_storage, hass_client_no_auth)
+    store = coord.store
+    await _gerer(client, 409, action="tache", op="ajouter", texte="Trop", personne=LOU, gain=500)
+    await _gerer(client, 409, action="tache", op="ajouter", texte="Moins", personne=LOU, gain=-5)
+    etat = await _gerer(client, action="tache", op="ajouter", texte="Libre", personne=LOU, valider=False, gain=15)
+    assert _une(etat, "Libre")["gain"] == 0
+    await _finir(client, _une(etat, "Libre")["id"])
+    assert questions.credit(store, LOU) == 0
+
+    etat = await _gerer(client, action="tache", op="ajouter", texte="Ranger", personne=LOU, gain=100, perte=5)
+    ident = _une(etat, "Ranger")["id"]
+    etat = await _gerer(client, action="tache", op="modifier", tache=ident, texte="Ranger tout")
+    assert (_une(etat, "Ranger tout")["gain"], _une(etat, "Ranger tout")["perte"]) == (100, 5)
+    store.modules = {**dict(store.modules or {}), "temps_gagne": False}
+    etat = await _gerer(client)
+    assert etat["taches"]["temps"] is False and _une(etat, "Ranger tout")["effet_gain"] == 0
+    store.modules = {**store.modules, "temps_gagne": True}
+    await _finir(client, ident)
+    from custom_components.pc_parental import taches_gestion
+
+    faites = await asyncio.gather(*(taches_gestion.repondre(hass, coord, ident, True, "Alix") for _ in range(2)))
+    assert len([f for f in faites if f]) == 1
+    assert questions.credit(store, LOU) == questions.MAX_DEFAUT  # plafond du jour
+    assert store.taches_journal[-1]["minutes"] == questions.MAX_DEFAUT
+
+
+@banc
+async def test_minutes_rouvrent_et_restent_au_redemarrage(hass, hass_storage, hass_client_no_auth):
+    """Une avance qui rattrape la fin de la fermeture rouvre tout de suite ; l'historique est enregistré."""
+    import time
+
+    from custom_components.pc_parental.const import MODE_LOCKED
+    from custom_components.pc_parental.store import PcStore
+
+    client, coord, _liste, _ = await _maison(hass, hass_storage, hass_client_no_auth)
+    store, pc = coord.store, coord.store.pcs[PC[0]]
+    pc["override"] = {"mode": MODE_LOCKED, "until": time.time() + 10 * 60}
+    assert store.evaluate(pc)["locked"]
+    appeler = await hass.services.async_call(DOMAIN, "tache_ajouter", {"tache": "Ranger", "personne": LOU, "gain": 15},
+                                             blocking=True, return_response=True)
+    assert appeler["ajoutee"]
+    await hass.services.async_call(DOMAIN, "tache_valider", {"tache": "ranger"}, blocking=True, return_response=True)
+    assert not store.evaluate(pc)["locked"]
+    assert "Ranger" in pc["messages"][-1]["text"]
+    neuf = PcStore(hass)
+    await neuf.async_load()
+    assert [x["minutes"] for x in neuf.taches_journal] == [15]
 
 
 # ----------------------------------------------------------------------------- agent et appli

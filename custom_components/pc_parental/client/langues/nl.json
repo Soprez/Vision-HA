@@ -557,5 +557,12 @@
   "taches.aide_valider": "Uitgevinkt kan de taak zonder vragen worden afgevinkt.",
   "taches.case_bloquer": "Blokkeert de apparaten",
   "taches.aide_bloquer": "De apparaten gaan meteen dicht en open als de taak klaar is. Je kunt ze altijd zelf openen.",
-  "taches.aide_bloquer_personne": "Kies eerst een persoon."
+  "taches.aide_bloquer_personne": "Kies eerst een persoon.",
+  "taches.minutes_validee": "Bij goedkeuring: + minuten",
+  "taches.minutes_refusee": "Bij weigering: − minuten",
+  "taches.aide_minutes": "Minuten openen de apparaten eerder, net als bonusvragen. Een weigering kost nooit meer dan wat gespaard is.",
+  "taches.reserve": "Gespaarde tijd",
+  "taches.historique": "Laatste antwoorden",
+  "taches.h_validee": "Goedgekeurd door {qui}",
+  "taches.h_refusee": "Geweigerd door {qui}"
 }

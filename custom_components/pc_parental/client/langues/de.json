@@ -557,5 +557,12 @@
   "taches.aide_valider": "Ohne Häkchen kann die Aufgabe ohne Nachfrage abgehakt werden.",
   "taches.case_bloquer": "Sperrt die Geräte",
   "taches.aide_bloquer": "Die Geräte schließen sofort und öffnen sich, wenn die Aufgabe erledigt ist. Du kannst sie jederzeit selbst öffnen.",
-  "taches.aide_bloquer_personne": "Wähle zuerst eine Person."
+  "taches.aide_bloquer_personne": "Wähle zuerst eine Person.",
+  "taches.minutes_validee": "Bei Bestätigung: + Minuten",
+  "taches.minutes_refusee": "Bei Ablehnung: − Minuten",
+  "taches.aide_minutes": "Minuten öffnen die Geräte früher, wie die Bonusfragen. Eine Ablehnung nimmt nie mehr als das Angesparte.",
+  "taches.reserve": "Angesparte Zeit",
+  "taches.historique": "Letzte Antworten",
+  "taches.h_validee": "Bestätigt von {qui}",
+  "taches.h_refusee": "Abgelehnt von {qui}"
 }

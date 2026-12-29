@@ -958,5 +958,14 @@
   "taches.pas_de_liste": "Keine Aufgabenliste gewählt. Wähle sie in Home Assistant: Einstellungen › Kalender und Aufgaben.",
   "taches.liste_muette": "Die Aufgabenliste antwortet nicht. Versuche es gleich noch einmal.",
   "taches.personne_inconnue": "Diese Person hat kein eigenes Gerät in Vision.",
-  "taches.sans_demandes": "Anfragen sind in Vision aus: Eine Person mit der Rolle {decideur} muss die Aufgabe abhaken."
+  "taches.sans_demandes": "Anfragen sind in Vision aus: Eine Person mit der Rolle {decideur} muss die Aufgabe abhaken.",
+  "taches.minutes": "Wähle zwischen 0 und {max} Minuten.",
+  "taches.si_validee": "Bei Bestätigung: +{minutes} Min.",
+  "taches.si_refusee": "Bei Ablehnung: −{minutes} Min.",
+  "taches.validee_temps": "{qui} hat bestätigt: {tache} (+{minutes} Min.).",
+  "taches.refusee_temps": "{qui} hat nicht bestätigt: {tache} (−{minutes} Min.).",
+  "taches.cochee_gain": "Erledigt: {tache} (+{minutes} Min.).",
+  "taches.gain_toi": "Du bekommst {minutes} Min. Angesparte Zeit: {reserve} Min.",
+  "taches.perte_toi": "Du verlierst {minutes} Min. Angesparte Zeit: {reserve} Min.",
+  "taches.plafond_toi": "Die heute verdiente Zeit ist schon am Maximum."
 }

@@ -958,5 +958,14 @@
   "taches.pas_de_liste": "No hay ninguna lista de tareas elegida. Elígela en Home Assistant: Ajustes › Agendas y tareas.",
   "taches.liste_muette": "La lista de tareas no responde. Vuelve a intentarlo en un momento.",
   "taches.personne_inconnue": "Esta persona no tiene un aparato propio en Vision.",
-  "taches.sans_demandes": "Las solicitudes están desactivadas en Vision: un {decideur} debe marcar esta tarea."
+  "taches.sans_demandes": "Las solicitudes están desactivadas en Vision: un {decideur} debe marcar esta tarea.",
+  "taches.minutes": "Elige entre 0 y {max} minutos.",
+  "taches.si_validee": "Si se valida: +{minutes} min.",
+  "taches.si_refusee": "Si se rechaza: −{minutes} min.",
+  "taches.validee_temps": "{qui} ha validado: {tache} (+{minutes} min).",
+  "taches.refusee_temps": "{qui} no ha validado: {tache} (−{minutes} min).",
+  "taches.cochee_gain": "Hecho: {tache} (+{minutes} min).",
+  "taches.gain_toi": "Ganas {minutes} min. Tiempo en reserva: {reserve} min.",
+  "taches.perte_toi": "Pierdes {minutes} min. Tiempo en reserva: {reserve} min.",
+  "taches.plafond_toi": "El tiempo ganado de hoy ya está al máximo."
 }

@@ -850,6 +850,33 @@ def debiter(store, personne: str, jour: str, fin_coupure: float = 0.0) -> int:
     return int(c["min"])
 
 
+def deposer(store, personne: str, jour: str, minutes: int) -> int:
+    """2.5.12.99 : des minutes gagnées autrement que par une question (une tâche validée) rejoignent la même avance.
+
+    Même plafond du jour que les questions (MAX_DEFAUT sans réglage). Rend les minutes vraiment ajoutées ; l'avance
+    repart pour CREDIT_DUREE."""
+    r = reglage(store, personne)
+    s = _suivi(store, personne, jour)
+    donne = min(int(minutes), max(0, int(r["max"] if r else MAX_DEFAUT) - int(s.get("accorde") or 0)))
+    if donne <= 0:
+        return 0
+    c = _credit_vivant(s) or {}
+    s["accorde"] = int(s.get("accorde") or 0) + donne
+    s["credit"] = {"min": int(c.get("min") or 0) + donne, "depuis": maintenant()}
+    return donne
+
+
+def reprendre(store, personne: str, jour: str, minutes: int) -> int:
+    """2.5.12.99 : retire des minutes de l'avance (une tâche refusée), jamais sous zéro. Rend les minutes retirées.
+
+    Le compte du jour ne baisse pas : refuser puis valider ne permet pas de dépasser le plafond."""
+    c = _credit_vivant(_suivi(store, personne, jour))
+    repris = min(max(0, int(minutes)), int((c or {}).get("min") or 0))
+    if repris:
+        c["min"] = int(c["min"]) - repris
+    return repris
+
+
 def credit(store, personne: str, fin_coupure: float = 0.0) -> int:
     """Les minutes d'avance acquises par la personne (pour chacun de ses appareils fermés)."""
     s = donnees(store)["suivi"].get(personne) or {}

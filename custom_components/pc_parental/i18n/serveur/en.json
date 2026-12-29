@@ -958,5 +958,14 @@
   "taches.pas_de_liste": "No task list is chosen. Choose one in Home Assistant: Settings › Calendars and tasks.",
   "taches.liste_muette": "The task list is not responding. Try again in a moment.",
   "taches.personne_inconnue": "This person has no device of their own in Vision.",
-  "taches.sans_demandes": "Requests are off in Vision: a {decideur} must tick this task."
+  "taches.sans_demandes": "Requests are off in Vision: a {decideur} must tick this task.",
+  "taches.minutes": "Choose between 0 and {max} minutes.",
+  "taches.si_validee": "If approved: +{minutes} min.",
+  "taches.si_refusee": "If declined: −{minutes} min.",
+  "taches.validee_temps": "{qui} approved: {tache} (+{minutes} min).",
+  "taches.refusee_temps": "{qui} did not approve: {tache} (−{minutes} min).",
+  "taches.cochee_gain": "Done: {tache} (+{minutes} min).",
+  "taches.gain_toi": "You earn {minutes} min. Time saved up: {reserve} min.",
+  "taches.perte_toi": "You lose {minutes} min. Time saved up: {reserve} min.",
+  "taches.plafond_toi": "Today's earned time is already at its maximum."
 }

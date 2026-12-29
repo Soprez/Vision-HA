@@ -32,4 +32,11 @@
     <string name="taches_verrou_attente">Wacht op goedkeuring</string>
     <string name="taches_verrou_ouvre">Het apparaat gaat open zodra de taak klaar is.</string>
     <string name="demandes_desc_tache">Taak klaar gemeld</string>
+    <string name="taches_minutes_validee">Bij goedkeuring: + minuten</string>
+    <string name="taches_minutes_refusee">Bij weigering: − minuten</string>
+    <string name="taches_aide_minutes">Minuten openen de apparaten eerder, net als bonusvragen. Een weigering kost nooit meer dan wat gespaard is.</string>
+    <string name="taches_reserve">Gespaarde tijd</string>
+    <string name="taches_historique">Laatste antwoorden</string>
+    <string name="taches_h_validee">Goedgekeurd door %1$s</string>
+    <string name="taches_h_refusee">Geweigerd door %1$s</string>
 </resources>

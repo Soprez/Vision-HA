@@ -503,6 +503,8 @@ class PcStore:
         self.taches_options: dict[str, dict[str, dict[str, Any]]] = {}
         self.taches_attente: dict[str, dict[str, Any]] = {}
         self.taches_refus: dict[str, float] = {}
+        # 2.5.12.99 : les dernières réponses des Décideurs, avec les minutes gagnées ou perdues.
+        self.taches_journal: list[dict[str, Any]] = []
         self.taches_vues: dict[str, dict[str, dict[str, Any]]] = {}
         self.taches_bloquantes: dict[str, str] = {}
         # 2.5.12.72 : agenda et tâches, source intégrée ou externe au choix de l'administrateur (sources.py).
@@ -682,6 +684,7 @@ class PcStore:
             for e, v in dict(data.get("taches_options") or {}).items()}
         self.taches_attente = {str(k): dict(v) for k, v in dict(data.get("taches_attente") or {}).items()
                                if isinstance(v, dict) and v.get("texte")}
+        self.taches_journal = [dict(x) for x in (data.get("taches_journal") or []) if isinstance(x, dict)]
         self.sources = {str(k): dict(v) for k, v in dict(data.get("sources") or {}).items() if isinstance(v, dict)}
         self.sources_personnes = {
             str(p): {str(sv): [str(e) for e in (ids or [])] for sv, ids in dict(s or {}).items()}
@@ -1003,6 +1006,7 @@ class PcStore:
                 "taches_liste": self.taches_liste,
                 "taches_options": self.taches_options,
                 "taches_attente": self.taches_attente,
+                "taches_journal": self.taches_journal,
                 "sources": self.sources,
                 "sources_personnes": self.sources_personnes,
                 "sources_crees": self.sources_crees,

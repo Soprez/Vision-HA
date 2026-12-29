@@ -33,4 +33,11 @@
     <string name="taches_verrou_attente">Esperando validación</string>
     <string name="taches_verrou_ouvre">El dispositivo se abre en cuanto la tarea esté hecha.</string>
     <string name="demandes_desc_tache">Tarea declarada hecha</string>
+    <string name="taches_minutes_validee">Si se valida: + minutos</string>
+    <string name="taches_minutes_refusee">Si se rechaza: − minutos</string>
+    <string name="taches_aide_minutes">Los minutos abren antes, como las preguntas extra. Un rechazo nunca quita más de lo que hay en reserva.</string>
+    <string name="taches_reserve">Tiempo en reserva</string>
+    <string name="taches_historique">Últimas respuestas</string>
+    <string name="taches_h_validee">Validada por %1$s</string>
+    <string name="taches_h_refusee">Rechazada por %1$s</string>
 </resources>

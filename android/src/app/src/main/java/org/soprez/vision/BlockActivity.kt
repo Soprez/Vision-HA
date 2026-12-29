@@ -423,7 +423,7 @@ class BlockActivity : Activity(), ZoneSure.Geree {
 
     /** 1.117.0 : chaque tâche et son bouton « Tâche faite », ou « En attente de validation » une fois déclarée. */
     private fun peindreTaches(liste: List<Taches.Verrou>) {
-        val sig = liste.joinToString("|") { "${it.id}=${it.texte}=${it.attente}=${it.id in tachesEnvoyees}" } + "|" + signatureTheme
+        val sig = liste.joinToString("|") { "${it.id}=${it.texte}=${it.attente}=${it.gain}=${it.perte}=${it.id in tachesEnvoyees}" } + "|" + signatureTheme
         if (sig == signatureTaches) return
         signatureTaches = sig
         val focus = zoneTaches.focusedChild != null
@@ -433,6 +433,7 @@ class BlockActivity : Activity(), ZoneSure.Geree {
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = Ui.dp(this@BlockActivity, haut) })
         for (t in liste) {
             pleine(Ui.texte(this, t.texte, 16f, Ui.TEXTE, gras = t.bloque, centre = true), 10f)
+            Taches.minutes(t.gain, t.perte).takeIf { it.isNotEmpty() }?.let { pleine(Ui.texte(this, it, 13f, Ui.OR, centre = true), 2f) }
             if (t.attente) { pleine(Ui.texte(this, getString(R.string.taches_verrou_attente), 13f, Ui.OR, centre = true), 2f); continue }
             val envoi = t.id in tachesEnvoyees
             val b = Ui.boutonSecondaire(this, if (envoi) Geste.EN_COURS else getString(R.string.taches_verrou_faite)) { tacheFaite(t.id) }

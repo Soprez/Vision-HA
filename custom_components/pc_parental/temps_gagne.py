@@ -105,6 +105,14 @@ def compter(store, personne: str, faites: dict[str, str], aujourd_hui: str) -> l
     return sortie
 
 
+def ignorer(store, liste: str, uid: str) -> None:
+    """2.5.12.99 : une tâche qui porte ses propres minutes (taches_gestion.py) ne compte pas une seconde fois ici."""
+    for personne, regle in reglages(store).items():
+        etat = suivi(store).get(personne)
+        if regle.get("liste") == liste and etat is not None and uid not in (etat.get("vus") or []):
+            etat["vus"] = [*(etat.get("vus") or []), uid]
+
+
 async def async_verifier(hass: HomeAssistant, coord, personne: str) -> list[tuple[str, int]]:
     from . import modules
 

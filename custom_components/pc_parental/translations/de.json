@@ -2150,6 +2150,14 @@
         "bloquer": {
           "name": "Sperrt die Geräte",
           "description": "Die Geräte dieser Person bleiben gesperrt, bis die Aufgabe erledigt ist. Ohne Person wirkungslos."
+        },
+        "gain": {
+          "name": "Minuten bei Bestätigung",
+          "description": "Zeit, die der Person bei Bestätigung gutgeschrieben wird. Ohne Wirkung, wenn die Aufgabe ohne Bestätigung abgehakt wird."
+        },
+        "perte": {
+          "name": "Minuten bei Ablehnung",
+          "description": "Zeit, die bei Ablehnung abgezogen wird, nur einmal und nie unter null."
         }
       }
     },

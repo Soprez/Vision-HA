@@ -131,8 +131,28 @@ class TachesActivity : Activity() {
             else resources.getQuantityString(R.plurals.taches_a_faire, reste.size, reste.size)))
         if (reste.isEmpty()) racine.addView(note(getString(R.string.taches_aucune)))
         reste.forEach { racine.addView(carte(it)) }
+        // 1.118.0 : ce que chacun a en réserve, puis les dernières réponses.
+        if (t.avances.isNotEmpty()) {
+            racine.addView(Ui.section(this, getString(R.string.taches_reserve)))
+            racine.addView(Ui.carte(this).apply {
+                t.avances.forEach { (prenom, m) -> addView(Ui.texte(this@TachesActivity, "$prenom · $m min", 14f, Ui.TEXTE)) }
+            })
+        }
+        if (t.historique.isNotEmpty()) {
+            racine.addView(Ui.section(this, getString(R.string.taches_historique)))
+            racine.addView(Ui.carte(this).apply { t.historique.forEachIndexed { i, r -> addView(Ui.marge(this@TachesActivity, reponse(r), haut = if (i == 0) 0f else 10f)) } })
+        }
         racine.addView(Ui.espace(this, 24f))
         premierFocus()
+    }
+
+    private fun reponse(r: Taches.Reponse): View = Ui.colonne(this, 0).apply {
+        val ctx = this@TachesActivity
+        addView(Ui.texte(ctx, listOf(r.tache, Taches.signe(r.minutes)).filter { it.isNotEmpty() }.joinToString(" · "), 14f, Ui.TEXTE, gras = true))
+        val quand = android.text.format.DateUtils.formatDateTime(ctx, r.quand * 1000,
+            android.text.format.DateUtils.FORMAT_SHOW_DATE or android.text.format.DateUtils.FORMAT_SHOW_TIME or android.text.format.DateUtils.FORMAT_ABBREV_ALL)
+        val qui = getString(if (r.validee) R.string.taches_h_validee else R.string.taches_h_refusee, r.par)
+        addView(Ui.texte(ctx, listOf(r.prenom, qui, quand).filter { it.isNotEmpty() }.joinToString(" · "), 12f, Ui.TEXTE_2))
     }
 
     private fun carte(t: Taches.Tache): View {
@@ -142,16 +162,17 @@ class TachesActivity : Activity() {
             if (t.personne.isEmpty()) getString(R.string.taches_pour_tous) else getString(R.string.taches_pour, t.prenom),
             if (t.valider && !t.attente) getString(R.string.taches_a_valider) else null,
             if (t.bloquer) getString(R.string.taches_bloque) else null,
+            Taches.minutes(t.gain, t.perte).ifEmpty { null },
         ).joinToString(" · ")
         c.addView(Ui.marge(this, Ui.texte(this, details, 13f, Ui.TEXTE_2), haut = 4f))
         if (t.attente) c.addView(Ui.marge(this, Ui.texte(this, getString(R.string.taches_en_attente), 13f, Ui.OR, gras = true), haut = 4f))
         val r = Ui.rangeeBoutons(this)
-        r.addView(Ui.poids(bouton(Ui.boutonPrimaire(this, getString(if (t.attente) R.string.taches_valider else R.string.taches_faite)) {
+        r.addView(Ui.poids(bouton(Ui.boutonPrimaire(this, Taches.bouton(getString(if (t.attente) R.string.taches_valider else R.string.taches_faite), t.effetGain)) {
             agir(JSONObject().put("action", Taches.ACTION).put("op", Taches.FAITE).put("tache", t.id))
         })))
         val refus = if (t.attente) taches?.demandes?.get(t.id) else null
         r.addView(Ui.marge(this, Ui.poids(bouton(
-            if (refus != null) Ui.boutonDanger(this, getString(R.string.parents_refuser)) {
+            if (refus != null) Ui.boutonDanger(this, Taches.bouton(getString(R.string.parents_refuser), -t.effetPerte)) {
                 agir(JSONObject().put("action", "acces").put("pc", refus).put("demande", t.id).put("decision", "non"))
             } else Ui.boutonSecondaire(this, getString(R.string.taches_modifier)) { editer(t) })), gauche = 8f))
         c.addView(Ui.marge(this, r, haut = 12f))
@@ -168,6 +189,8 @@ class TachesActivity : Activity() {
         col.addView(quoi)
         var personne = t?.personne.orEmpty()
         val valider = Ui.caseACocher(this, getString(R.string.taches_case_valider, Vocabulaire.decideur(this)), t?.valider ?: true)
+        val gain = SelecteurPas(this, 0, MINUTES_MAX, t?.gain ?: 0, pas = 5, format = { "$it min" })
+        val perte = SelecteurPas(this, 0, MINUTES_MAX, t?.perte ?: 0, pas = 5, format = { "$it min" })
         val bloquer = Ui.caseACocher(this, getString(R.string.taches_case_bloquer), t?.bloquer ?: false)
         val aideBloquer = Ui.texte(this, "", 12f, Ui.TEXTE_2)
         // Une tâche de toute la maison ne bloque jamais : la case attend une personne.
@@ -188,6 +211,19 @@ class TachesActivity : Activity() {
         }
         col.addView(Ui.marge(this, valider, haut = 14f))
         col.addView(Ui.texte(this, getString(R.string.taches_aide_valider), 12f, Ui.TEXTE_2))
+        // 1.118.0 : les minutes, seulement si quelqu'un valide (personne ne s'en donne à soi-même) et si le module est là.
+        if (taches?.temps == true) {
+            val minutes = Ui.colonne(this, 0)
+            for ((titre, choix) in listOf(R.string.taches_minutes_validee to gain, R.string.taches_minutes_refusee to perte)) {
+                minutes.addView(Ui.marge(this, Ui.texte(this, getString(titre), 13f, Ui.TEXTE_2, gras = true), haut = 10f))
+                minutes.addView(Ui.marge(this, choix, haut = 4f))
+            }
+            minutes.addView(Ui.marge(this, Ui.texte(this, getString(R.string.taches_aide_minutes), 12f, Ui.TEXTE_2), haut = 4f))
+            fun montrer() { minutes.visibility = if (valider.isChecked) View.VISIBLE else View.GONE }
+            valider.setOnCheckedChangeListener { _, _ -> montrer() }
+            montrer()
+            col.addView(minutes)
+        }
         col.addView(Ui.marge(this, bloquer, haut = 8f))
         col.addView(aideBloquer)
         suivre()
@@ -198,6 +234,7 @@ class TachesActivity : Activity() {
                 val texte = quoi.text.toString().trim()
                 if (texte.isNotEmpty()) agir(JSONObject().put("action", Taches.ACTION).put("op", if (t == null) Taches.AJOUTER else Taches.MODIFIER)
                     .put("texte", texte).put("personne", personne).put("valider", valider.isChecked).put("bloquer", bloquer.isChecked)
+                    .put("gain", gain.value).put("perte", perte.value)
                     .apply { if (t != null) put("tache", t.id) })
             }
             .setNegativeButton(getString(R.string.commun_annuler), null)
@@ -233,6 +270,8 @@ class TachesActivity : Activity() {
     companion object {
         /** La clé de « Toute la maison » dans le choix de la personne. */
         private const val TOUS = "tous"
+        /** Le plus de minutes pour une tâche (taches_gestion.MINUTES_MAX). */
+        private const val MINUTES_MAX = 120
         /** Essais : une réponse /parent toute faite ; non nulle, rien n'est lu sur le réseau. */
         @Volatile @JvmStatic var donneesEssai: String? = null
 

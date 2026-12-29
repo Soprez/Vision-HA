@@ -33,4 +33,11 @@
     <string name="taches_verrou_attente">En attente de validation</string>
     <string name="taches_verrou_ouvre">L\'appareil s\'ouvre dès que la tâche est faite.</string>
     <string name="demandes_desc_tache">Tâche déclarée faite</string>
+    <string name="taches_minutes_validee">Si validée : + minutes</string>
+    <string name="taches_minutes_refusee">Si refusée : − minutes</string>
+    <string name="taches_aide_minutes">Les minutes ouvrent plus tôt, comme les questions bonus. Un refus ne retire jamais plus que la réserve.</string>
+    <string name="taches_reserve">Avance en réserve</string>
+    <string name="taches_historique">Dernières réponses</string>
+    <string name="taches_h_validee">Validée par %1$s</string>
+    <string name="taches_h_refusee">Refusée par %1$s</string>
 </resources>

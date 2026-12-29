@@ -557,5 +557,12 @@
   "taches.aide_valider": "Décochée, la tâche se coche sans demander.",
   "taches.case_bloquer": "Bloque ses appareils",
   "taches.aide_bloquer": "Ses appareils se ferment tout de suite et s'ouvrent quand la tâche est faite. Tu peux toujours les ouvrir toi-même.",
-  "taches.aide_bloquer_personne": "Choisis d'abord une personne."
+  "taches.aide_bloquer_personne": "Choisis d'abord une personne.",
+  "taches.minutes_validee": "Si validée : + minutes",
+  "taches.minutes_refusee": "Si refusée : − minutes",
+  "taches.aide_minutes": "Les minutes ouvrent plus tôt, comme les questions bonus. Un refus ne retire jamais plus que la réserve.",
+  "taches.reserve": "Avance en réserve",
+  "taches.historique": "Dernières réponses",
+  "taches.h_validee": "Validée par {qui}",
+  "taches.h_refusee": "Refusée par {qui}"
 }

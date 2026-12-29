@@ -2150,6 +2150,14 @@
         "bloquer": {
           "name": "Blocca i suoi dispositivi",
           "description": "I dispositivi di questa persona restano chiusi finché l'attività non è fatta. Nessun effetto senza persona."
+        },
+        "gain": {
+          "name": "Minuti se convalidata",
+          "description": "Tempo aggiunto alla riserva della persona quando l'attività è convalidata. Nessun effetto se si spunta senza chiedere."
+        },
+        "perte": {
+          "name": "Minuti se rifiutata",
+          "description": "Tempo tolto da quella riserva quando l'attività è rifiutata, una sola volta e mai sotto zero."
         }
       }
     },

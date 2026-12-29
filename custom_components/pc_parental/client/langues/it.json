@@ -557,5 +557,12 @@
   "taches.aide_valider": "Senza spunta, l'attività si spunta senza chiedere.",
   "taches.case_bloquer": "Blocca i suoi dispositivi",
   "taches.aide_bloquer": "I suoi dispositivi si chiudono subito e si aprono quando l'attività è fatta. Puoi sempre aprirli tu.",
-  "taches.aide_bloquer_personne": "Scegli prima una persona."
+  "taches.aide_bloquer_personne": "Scegli prima una persona.",
+  "taches.minutes_validee": "Se convalidata: + minuti",
+  "taches.minutes_refusee": "Se rifiutata: − minuti",
+  "taches.aide_minutes": "I minuti aprono prima, come le domande bonus. Un rifiuto non toglie mai più della riserva.",
+  "taches.reserve": "Tempo in riserva",
+  "taches.historique": "Ultime risposte",
+  "taches.h_validee": "Convalidata da {qui}",
+  "taches.h_refusee": "Rifiutata da {qui}"
 }

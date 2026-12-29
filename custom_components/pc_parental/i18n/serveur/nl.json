@@ -958,5 +958,14 @@
   "taches.pas_de_liste": "Geen takenlijst gekozen. Kies er een in Home Assistant: Instellingen › Agenda's en taken.",
   "taches.liste_muette": "De takenlijst reageert niet. Probeer het zo opnieuw.",
   "taches.personne_inconnue": "Deze persoon heeft geen eigen apparaat in Vision.",
-  "taches.sans_demandes": "Verzoeken staan uit in Vision: een {decideur} moet deze taak afvinken."
+  "taches.sans_demandes": "Verzoeken staan uit in Vision: een {decideur} moet deze taak afvinken.",
+  "taches.minutes": "Kies tussen 0 en {max} minuten.",
+  "taches.si_validee": "Bij goedkeuring: +{minutes} min.",
+  "taches.si_refusee": "Bij weigering: −{minutes} min.",
+  "taches.validee_temps": "{qui} keurde goed: {tache} (+{minutes} min).",
+  "taches.refusee_temps": "{qui} keurde niet goed: {tache} (−{minutes} min).",
+  "taches.cochee_gain": "Klaar: {tache} (+{minutes} min).",
+  "taches.gain_toi": "Je verdient {minutes} min. Gespaarde tijd: {reserve} min.",
+  "taches.perte_toi": "Je verliest {minutes} min. Gespaarde tijd: {reserve} min.",
+  "taches.plafond_toi": "De verdiende tijd van vandaag zit al op het maximum."
 }

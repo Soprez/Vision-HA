@@ -728,7 +728,11 @@ async def agir(
             raise _Refus(409, "tache", err.texte(langue)) from None
         if f_ta is None:
             return textes.t("parent.deja_traitee", langue)
-        dit("taches.validee" if oui_ta else "taches.refusee", qui=qui, tache=f_ta["texte"])
+        cle_ta = "taches.validee" if oui_ta else "taches.refusee"
+        if f_ta["minutes"]:
+            dit(cle_ta + "_temps", qui=qui, tache=f_ta["texte"], minutes=abs(f_ta["minutes"]))
+        else:
+            dit(cle_ta, qui=qui, tache=f_ta["texte"])
     elif action == "acces" and (t_dem := temps_en_attente(cible)) and t_dem["id"] == str(corps.get("demande") or ""):
         # 1.97.2 : réponse à une demande de temps depuis la liste des demandes (carte Maison, appli).
         cible.pop("demande", None)

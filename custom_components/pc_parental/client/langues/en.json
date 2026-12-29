@@ -557,5 +557,12 @@
   "taches.aide_valider": "Unticked, the task can be ticked without asking.",
   "taches.case_bloquer": "Locks their devices",
   "taches.aide_bloquer": "Their devices close right away and open when the task is done. You can still open them yourself.",
-  "taches.aide_bloquer_personne": "Choose a person first."
+  "taches.aide_bloquer_personne": "Choose a person first.",
+  "taches.minutes_validee": "If approved: + minutes",
+  "taches.minutes_refusee": "If declined: − minutes",
+  "taches.aide_minutes": "Minutes open devices earlier, like bonus questions. A refusal never takes more than what is saved up.",
+  "taches.reserve": "Time saved up",
+  "taches.historique": "Latest answers",
+  "taches.h_validee": "Approved by {qui}",
+  "taches.h_refusee": "Declined by {qui}"
 }

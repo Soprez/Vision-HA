@@ -1282,7 +1282,7 @@ def _async_register_services(hass: HomeAssistant) -> None:
         personne = _personne(call.data["personne"]) if call.data.get("personne") else ""
         try:
             texte, neuve = await _tg.ajouter(hass, _coordinator(), call.data["tache"], personne, call.data["valider"],
-                                             call.data["bloquer"], "Home Assistant")
+                                             call.data["bloquer"], "Home Assistant", call.data["gain"], call.data["perte"])
         except textes.Erreur as err:
             raise HomeAssistantError(err.texte(textes.ha(hass))) from err
         return {"tache": texte, "ajoutee": neuve}
@@ -1292,6 +1292,8 @@ def _async_register_services(hass: HomeAssistant) -> None:
         vol.Optional("personne"): vol.Any(None, "", cv.string),
         vol.Optional("valider", default=True): cv.boolean,
         vol.Optional("bloquer", default=False): cv.boolean,
+        vol.Optional("gain", default=0): vol.All(vol.Coerce(int), vol.Range(min=0, max=120)),
+        vol.Optional("perte", default=0): vol.All(vol.Coerce(int), vol.Range(min=0, max=120)),
     }), supports_response=SupportsResponse.OPTIONAL)
 
     async def _tache_valider(call: ServiceCall) -> dict:

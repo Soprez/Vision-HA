@@ -33,4 +33,11 @@
     <string name="taches_verrou_attente">In attesa di convalida</string>
     <string name="taches_verrou_ouvre">Il dispositivo si apre appena l\'attività è fatta.</string>
     <string name="demandes_desc_tache">Attività dichiarata fatta</string>
+    <string name="taches_minutes_validee">Se convalidata: + minuti</string>
+    <string name="taches_minutes_refusee">Se rifiutata: − minuti</string>
+    <string name="taches_aide_minutes">I minuti aprono prima, come le domande bonus. Un rifiuto non toglie mai più della riserva.</string>
+    <string name="taches_reserve">Tempo in riserva</string>
+    <string name="taches_historique">Ultime risposte</string>
+    <string name="taches_h_validee">Convalidata da %1$s</string>
+    <string name="taches_h_refusee">Rifiutata da %1$s</string>
 </resources>
