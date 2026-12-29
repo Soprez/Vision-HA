@@ -196,7 +196,7 @@ def deposer(
 
     hass.async_create_task(canaux.discord(hass, coord.store, "demandes", textes.t("dem.titre_ha", langue_ha),
                                           texte_en(langue_ha)))
-    for pid in roles.avec(coord.store, "gerer"):
+    for pid in roles.avertis(coord.store, "gerer"):
         if pid == pc["id"] or not canaux.vision_pour(hass, coord.store, pid, "demandes"):
             continue
         langue_p = textes.pour(hass, coord.store.pcs.get(pid))

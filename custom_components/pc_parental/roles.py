@@ -111,6 +111,26 @@ def avec(store, fonction: str) -> list[str]:
     return [i for i, pc in store.pcs.items() if a(store, pc, fonction)]
 
 
+def ecran_commun(store, pc: dict[str, Any] | None) -> bool:
+    """Un écran que tout le monde regarde : une télé (même au nom d'une personne), un appareil partagé avec tous, ou
+    celui d'une personne « Affichage »."""
+    pc = pc or {}
+    return (str(pc.get("type") or "") == "tv" or store.partage_tous(pc)
+            or store.est_ecran_commun(str(pc.get("person") or "")))
+
+
+def montre_demandes(store, pc: dict[str, Any] | None) -> bool:
+    """2.5.12.100 : cet appareil montre-t-il de lui-même les demandes des autres (écran de veille, accueil, messages) ?
+    Seulement s'il peut les trancher et n'est pas un écran commun. Sur une télé de Décideur, elles restent dans l'espace
+    de gestion, que l'on ouvre exprès."""
+    return bool(pc) and (a(store, pc, "gerer") or a(store, pc, "approuver")) and not ecran_commun(store, pc)
+
+
+def avertis(store, fonction: str) -> list[str]:
+    """Les appareils à qui une demande est envoyée : ceux qui ont cette fonction, sauf les écrans communs."""
+    return [i for i in avec(store, fonction) if not ecran_commun(store, store.pcs[i])]
+
+
 def pause_max(store, pc: dict[str, Any] | None) -> int:
     """Surcharge de l'appareil, sinon la durée max du rôle."""
     try:

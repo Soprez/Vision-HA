@@ -1,0 +1,48 @@
+{
+  "version": "2.5.12.100",
+  "date": "2026-12-29",
+  "points": [
+    {
+      "cibles": [
+        "ha",
+        "tele",
+        "telephone"
+      ],
+      "texte": {
+        "fr": "Les demandes (tâche finie, temps, accès) ne s'affichent plus sur les télés ni les écrans partagés.",
+        "en": "Requests (finished task, time, access) no longer appear on TVs or shared screens.",
+        "de": "Anfragen (Aufgabe erledigt, Zeit, Zugriff) erscheinen nicht mehr auf Fernsehern und geteilten Bildschirmen.",
+        "es": "Las solicitudes (tarea hecha, tiempo, acceso) ya no aparecen en televisores ni pantallas compartidas.",
+        "it": "Le richieste (attività finita, tempo, accesso) non appaiono più su TV e schermi condivisi.",
+        "nl": "Verzoeken (taak klaar, tijd, toegang) verschijnen niet meer op tv's en gedeelde schermen."
+      }
+    },
+    {
+      "cibles": [
+        "ha",
+        "telephone"
+      ],
+      "texte": {
+        "fr": "L'écran de veille ne montre les demandes des autres qu'à un appareil personnel qui peut y répondre.",
+        "en": "The screensaver shows other people's requests only on a personal device that can answer them.",
+        "de": "Der Bildschirmschoner zeigt fremde Anfragen nur auf einem persönlichen Gerät, das sie beantworten kann.",
+        "es": "El salvapantallas solo muestra las solicitudes de otros en un dispositivo personal que pueda responder.",
+        "it": "Il salvaschermo mostra le richieste altrui solo su un dispositivo personale che può rispondere.",
+        "nl": "De screensaver toont verzoeken van anderen alleen op een persoonlijk apparaat dat kan antwoorden."
+      }
+    },
+    {
+      "cibles": [
+        "ha"
+      ],
+      "texte": {
+        "fr": "Une télé allumée ne compte plus comme « demande reçue » : l'alerte de secours part sur le téléphone.",
+        "en": "A TV that is on no longer counts as \"request received\": the backup alert goes to the phone.",
+        "de": "Ein laufender Fernseher zählt nicht mehr als „Anfrage erhalten“: Der Ersatzhinweis geht ans Telefon.",
+        "es": "Un televisor encendido ya no cuenta como «solicitud recibida»: el aviso de reserva va al teléfono.",
+        "it": "Una TV accesa non conta più come «richiesta ricevuta»: l'avviso di riserva arriva sul telefono.",
+        "nl": "Een tv die aanstaat telt niet meer als \"verzoek ontvangen\": de reservemelding gaat naar de telefoon."
+      }
+    }
+  ]
+}

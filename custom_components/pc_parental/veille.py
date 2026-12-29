@@ -352,9 +352,11 @@ def _demandes_accueil(hass: HomeAssistant, coord: PcParentalCoordinator, moi: di
       (la liste est coupée à quatre, le compte ne l'est plus) ;
     - pour un Décideur, aussi ce qui se traite par lots (appareil à valider, à classer, logiciels), que le widget
       ignorait : seul « À décider » le montrait.
+    2.5.12.100 : rien de tout cela sur un écran commun (télé, appareil partagé avec tous) ni chez qui ne peut pas trancher :
+    l'écran de veille affichait les demandes de chacun à toute la pièce.
     Une erreur ici ne coupe jamais le reste de l'accueil (avant : toute la réponse tombait, le widget disait « aucune »)."""
     sortie: dict[str, Any] = {"demandes": [], "demandes_total": 0, "a_decider_lots": []}
-    if modules.coupe(coord.store, "demandes"):
+    if modules.coupe(coord.store, "demandes") or not roles.montre_demandes(coord.store, moi):
         return sortie
     try:
         from . import parent

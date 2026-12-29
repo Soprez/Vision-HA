@@ -18,6 +18,7 @@ Décideur passe toujours devant ; le temps gagné par des questions bonus, non.
 
 - Décideurs : écran « Tâches » de l'application (Aujourd'hui) et du programme PC (première page). Les demandes de validation
   arrivent aussi avec les autres demandes (application, PC, tableau de Home Assistant).
+  Jamais sur un écran commun (télé, appareil partagé avec tous) : ni message, ni écran de veille, ni accueil.
 - Demandeurs : bouton « Tâche faite » sur l'écran de blocage. Après un refus, la même tâche se redéclare au bout de
   5 minutes.
 

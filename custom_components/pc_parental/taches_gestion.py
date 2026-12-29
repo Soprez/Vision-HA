@@ -401,7 +401,7 @@ def _prevenir(hass: HomeAssistant, coord, pc: dict[str, Any], f: dict[str, Any],
     persistent_notification.async_create(hass, texte(ha) + "\n\n" + textes.ou_decider(ha), title=textes.t("taches.titre", ha),
                                          notification_id=f"{DOMAIN}_tache_{f['id']}")
     hass.async_create_task(a_decider.notifier(hass, coord, "tache", pc["id"], f["id"], texte(ha)))
-    for pid in roles.avec(coord.store, "gerer"):
+    for pid in roles.avertis(coord.store, "gerer"):
         if pid == pc["id"] or not canaux.vision_pour(hass, coord.store, pid, "demandes"):
             continue
         langue = textes.pour(hass, coord.store.pcs.get(pid))

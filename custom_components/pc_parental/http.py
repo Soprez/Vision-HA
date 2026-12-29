@@ -436,7 +436,7 @@ class PcParentalPollView(HomeAssistantView):
                 self.hass.async_create_task(coord.store.async_save())
                 from . import canaux as _canaux
 
-                for _pid in roles.avec(coord.store, "gerer"):
+                for _pid in roles.avertis(coord.store, "gerer"):
                     # 2.5.6 : dans l'appli Vision des Décideurs qui l'ont choisie (canaux.py).
                     if _pid == pc_id or not _canaux.vision_pour(self.hass, coord.store, _pid, "demandes"):
                         continue
