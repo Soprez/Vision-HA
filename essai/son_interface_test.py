@@ -60,7 +60,10 @@ async def test_module_allume_mesure_eteinte_aucune_trace_pour_cet_appareil(hass,
     assert "son" not in plages and all("seuil_sonore" not in p for p in plages["plages"])
 
 
-async def test_module_et_mesure_allumes_tout_apparait(hass, hass_storage, hass_client):
+async def test_module_et_mesure_allumes_tout_apparait(hass, hass_storage, hass_client, freezer):
+    # 2.5.12.106 : à midi. Les dépassements des dix dernières minutes sont comptés par jour : lancé juste après minuit,
+    # l'essai en perdait un, resté la veille.
+    freezer.move_to("2026-12-29T11:00:00+00:00")
     coord = await _monter(hass, hass_storage)
     from custom_components.pc_parental import son
     pc = coord.store.pcs["pc1"]
