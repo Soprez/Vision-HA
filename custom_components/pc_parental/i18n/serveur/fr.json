@@ -967,5 +967,17 @@
   "taches.cochee_gain": "C'est fait : {tache} (+{minutes} min).",
   "taches.gain_toi": "Tu gagnes {minutes} min. Avance en réserve : {reserve} min.",
   "taches.perte_toi": "Tu perds {minutes} min. Avance en réserve : {reserve} min.",
-  "taches.plafond_toi": "Le temps gagné du jour est déjà au maximum."
+  "taches.plafond_toi": "Le temps gagné du jour est déjà au maximum.",
+  "espace.inconnu": "Ce geste n'est pas possible ici.",
+  "espace.trop": "Trop de gestes d'un coup : attends une minute.",
+  "espace.echec": "L'appareil n'a pas répondu. Réessaie dans un instant.",
+  "espace.appareil_injoignable": "Injoignable en ce moment.",
+  "espace.tele_fermee": "Écran fermé pour l'instant : on peut l'éteindre ou baisser le son.",
+  "espace.chauffage_ferme": "Le chauffage ne se règle pas en ce moment.",
+  "espace.chauffage_marge": "Entre {mini} et {maxi} °C seulement.",
+  "espace.chauffage_injoignable": "Le radiateur est injoignable.",
+  "espace.chauffage_sans_prevu": "La température prévue n'est pas connue.",
+  "espace.chauffage_suspendu": "Réglage suspendu : le chauffage suit un mode spécial.",
+  "espace.chauffage_mode": "Le radiateur n'est pas en mode manuel.",
+  "annonce.titre": "Il y a du nouveau"
 }

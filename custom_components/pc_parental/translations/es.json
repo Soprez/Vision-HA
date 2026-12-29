@@ -2121,6 +2121,26 @@
           "name": "Media",
           "description": "El sensor de la media general."
         },
+        "chauffage": {
+          "name": "Radiador",
+          "description": "El radiador de la habitación, que la persona ajusta dentro del margen."
+        },
+        "chauffage_base": {
+          "name": "Temperatura prevista",
+          "description": "La entidad con la consigna prevista; el margen se cuenta alrededor de ella. Sin ella no se ajusta nada."
+        },
+        "chauffage_permis": {
+          "name": "Ajuste permitido",
+          "description": "Apagada, esta entidad suspende el ajuste (ausencia, calefacción forzada)."
+        },
+        "chauffage_ecart": {
+          "name": "Margen",
+          "description": "Cuánto puede subir o bajar la persona. 2 °C por defecto."
+        },
+        "appareils": {
+          "name": "Aparatos de la habitación",
+          "description": "Lista: entite, nom y, si hace falta, telecommande (remote), vision (nombre de la tele en Vision), x e y (posición en la primera imagen, en porcentaje)."
+        },
         "chrome": {
           "name": "Chrome permitido",
           "description": "Chrome puede abrirse encima de la pantalla de bloqueo; todo lo demás sigue cerrado."

@@ -967,5 +967,17 @@
   "taches.cochee_gain": "Fatto: {tache} (+{minutes} min).",
   "taches.gain_toi": "Guadagni {minutes} min. Tempo in riserva: {reserve} min.",
   "taches.perte_toi": "Perdi {minutes} min. Tempo in riserva: {reserve} min.",
-  "taches.plafond_toi": "Il tempo guadagnato di oggi è già al massimo."
+  "taches.plafond_toi": "Il tempo guadagnato di oggi è già al massimo.",
+  "espace.inconnu": "Questa azione non è possibile qui.",
+  "espace.trop": "Troppe azioni insieme: aspetta un minuto.",
+  "espace.echec": "Il dispositivo non ha risposto. Riprova tra un attimo.",
+  "espace.appareil_injoignable": "Non raggiungibile al momento.",
+  "espace.tele_fermee": "Schermo bloccato per ora: puoi spegnerlo o abbassare il volume.",
+  "espace.chauffage_ferme": "Il riscaldamento non si può regolare al momento.",
+  "espace.chauffage_marge": "Solo tra {mini} e {maxi} °C.",
+  "espace.chauffage_injoignable": "Il termosifone non è raggiungibile.",
+  "espace.chauffage_sans_prevu": "La temperatura prevista non è nota.",
+  "espace.chauffage_suspendu": "Regolazione sospesa: il riscaldamento segue una modalità speciale.",
+  "espace.chauffage_mode": "Il termosifone non è in modalità manuale.",
+  "annonce.titre": "Ci sono novità"
 }

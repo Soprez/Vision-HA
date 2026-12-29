@@ -22,7 +22,7 @@ from homeassistant.components.http import HomeAssistantView
 from homeassistant.core import HomeAssistant
 
 from . import android_maj, client_files, installation, labels, listes, messages
-from . import accueil_options, ecran_personne, ecran_verrou, filtrage_vpn, lieu, messages_v2, modules, nouveautes, preavis, roles, soutien, textes, veille_options, veille_pc, widgets
+from . import accueil_options, annonces_personne, ecran_personne, ecran_verrou, espace_personne, filtrage_vpn, lieu, messages_v2, modules, nouveautes, preavis, roles, soutien, textes, veille_options, veille_pc, widgets
 from .parent import PcParentalMaisonView, PcParentalParentView
 from .demandes import PcParentalDemandeView
 from .veille import PcParentalVeilleEntitesView, PcParentalVeilleFluxView, PcParentalVeilleImageView, PcParentalVeilleView
@@ -751,6 +751,11 @@ class PcParentalPollView(HomeAssistantView):
                 await coord.store.async_save()  # rare (langue changée, « vu ») : gardé tout de suite
         except Exception:  # noqa: BLE001 - le relevé passe avant tout
             _LOGGER.exception("%s : nouveautés au relevé", PRODUIT)
+        # 2.5.12.102 : une nouveauté faite pour la personne lui vaut un message, une seule fois (annonces_personne.py).
+        try:
+            await annonces_personne.pour_releve(self.hass, coord, pc, etat)
+        except Exception:  # noqa: BLE001 - le relevé passe avant tout
+            _LOGGER.exception("%s : annonce au relevé", PRODUIT)
 
         coord.async_set_updated_data(
             {p: coord.store.evaluate(x) for p, x in coord.store.pcs.items()}
@@ -1251,6 +1256,7 @@ def async_register(hass: HomeAssistant) -> None:
     from . import questions_http
 
     questions_http.enregistrer(hass)  # 2.5.12.43 : questions bonus
+    hass.http.register_view(espace_personne.EspaceActionView(hass))  # 2.5.12.102 : chauffage et appareils de la pièce
     hass.http.register_view(ecran_personne.EcranPersonneView(hass))  # 2.5.12.94 : la page de la personne
     hass.http.register_view(PcParentalAndroidView(hass))
     messages.enregistrer_vues(hass)

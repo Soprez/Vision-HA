@@ -2121,6 +2121,26 @@
           "name": "Media",
           "description": "Il sensore della media generale."
         },
+        "chauffage": {
+          "name": "Termosifone",
+          "description": "Il termosifone della stanza, che la persona regola entro il margine."
+        },
+        "chauffage_base": {
+          "name": "Temperatura prevista",
+          "description": "L'entità con il valore previsto; il margine si conta attorno ad esso. Senza, non si regola nulla."
+        },
+        "chauffage_permis": {
+          "name": "Regolazione consentita",
+          "description": "Se spenta, questa entità sospende la regolazione (assenza, riscaldamento forzato)."
+        },
+        "chauffage_ecart": {
+          "name": "Margine",
+          "description": "Di quanto la persona può salire o scendere. 2 °C per impostazione predefinita."
+        },
+        "appareils": {
+          "name": "Dispositivi della stanza",
+          "description": "Elenco: entite, nom e, se serve, telecommande (remote), vision (nome della TV in Vision), x e y (posizione sulla prima immagine, in percentuale)."
+        },
         "chrome": {
           "name": "Chrome consentito",
           "description": "Chrome può aprirsi sopra la schermata di blocco; tutto il resto rimane chiuso."

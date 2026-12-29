@@ -967,5 +967,17 @@
   "taches.cochee_gain": "Done: {tache} (+{minutes} min).",
   "taches.gain_toi": "You earn {minutes} min. Time saved up: {reserve} min.",
   "taches.perte_toi": "You lose {minutes} min. Time saved up: {reserve} min.",
-  "taches.plafond_toi": "Today's earned time is already at its maximum."
+  "taches.plafond_toi": "Today's earned time is already at its maximum.",
+  "espace.inconnu": "This action is not possible here.",
+  "espace.trop": "Too many actions at once: wait a minute.",
+  "espace.echec": "The device did not respond. Try again in a moment.",
+  "espace.appareil_injoignable": "Unreachable right now.",
+  "espace.tele_fermee": "Screen locked for now: you can turn it off or lower the volume.",
+  "espace.chauffage_ferme": "Heating cannot be adjusted right now.",
+  "espace.chauffage_marge": "Between {mini} and {maxi} °C only.",
+  "espace.chauffage_injoignable": "The radiator is unreachable.",
+  "espace.chauffage_sans_prevu": "The planned temperature is unknown.",
+  "espace.chauffage_suspendu": "Adjustment paused: heating is in a special mode.",
+  "espace.chauffage_mode": "The radiator is not in manual mode.",
+  "annonce.titre": "There's something new"
 }

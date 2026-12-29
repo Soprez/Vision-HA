@@ -2121,6 +2121,26 @@
           "name": "Average",
           "description": "The overall average sensor."
         },
+        "chauffage": {
+          "name": "Radiator",
+          "description": "The room's radiator, which the person adjusts within the margin."
+        },
+        "chauffage_base": {
+          "name": "Planned temperature",
+          "description": "The entity holding the planned setpoint; the margin is counted around it. Without it, nothing can be adjusted."
+        },
+        "chauffage_permis": {
+          "name": "Adjustment allowed",
+          "description": "When off, this entity pauses adjustment (away, boost heating)."
+        },
+        "chauffage_ecart": {
+          "name": "Margin",
+          "description": "How far up or down the person can go. 2 °C by default."
+        },
+        "appareils": {
+          "name": "Room devices",
+          "description": "List: entite, nom, and if needed telecommande (remote), vision (the TV's name in Vision), x and y (position on the first image, in percent)."
+        },
         "chrome": {
           "name": "Chrome allowed",
           "description": "Chrome can open on top of the lock screen; everything else stays closed."

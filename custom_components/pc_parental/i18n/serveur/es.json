@@ -967,5 +967,17 @@
   "taches.cochee_gain": "Hecho: {tache} (+{minutes} min).",
   "taches.gain_toi": "Ganas {minutes} min. Tiempo en reserva: {reserve} min.",
   "taches.perte_toi": "Pierdes {minutes} min. Tiempo en reserva: {reserve} min.",
-  "taches.plafond_toi": "El tiempo ganado de hoy ya está al máximo."
+  "taches.plafond_toi": "El tiempo ganado de hoy ya está al máximo.",
+  "espace.inconnu": "Esta acción no es posible aquí.",
+  "espace.trop": "Demasiadas acciones seguidas: espera un minuto.",
+  "espace.echec": "El aparato no ha respondido. Inténtalo de nuevo en un momento.",
+  "espace.appareil_injoignable": "No disponible en este momento.",
+  "espace.tele_fermee": "Pantalla cerrada por ahora: puedes apagarla o bajar el volumen.",
+  "espace.chauffage_ferme": "La calefacción no se puede ajustar en este momento.",
+  "espace.chauffage_marge": "Solo entre {mini} y {maxi} °C.",
+  "espace.chauffage_injoignable": "El radiador no está disponible.",
+  "espace.chauffage_sans_prevu": "No se conoce la temperatura prevista.",
+  "espace.chauffage_suspendu": "Ajuste suspendido: la calefacción sigue un modo especial.",
+  "espace.chauffage_mode": "El radiador no está en modo manual.",
+  "annonce.titre": "Hay novedades"
 }

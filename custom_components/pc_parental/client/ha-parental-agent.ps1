@@ -1083,6 +1083,11 @@ function Get-TextesVerrou {
                      'moyenne', 'classe', 'aujourdhui', 'demain', 'taches_vide', 'questions_commencer', 'questions_pause')) {
         $t['verrou_ecran.' + $c] = T ('verrou_ecran.' + $c)
     }
+    # 1.121.0 : l'onglet « Commande » (les mêmes textes que la fenêtre Vision).
+    foreach ($c in @('commande', 'chauffage', 'prevu', 'allume', 'eteint', 'g_allumer', 'g_eteindre', 'g_ok', 'g_retour', 'g_accueil',
+                     'g_plus', 'g_moins', 'g_muet', 'g_lecture', 'g_precedent', 'g_suivant')) {
+        $t['espace.' + $c] = T ('espace.' + $c)
+    }
     $t['code.verification'] = T 'code.verification'
     return $t
 }
@@ -1160,9 +1165,10 @@ $script:PagePersonneA = [datetime]::MinValue
 $script:VueSuite = 0
 $script:VueSuiteVersion = ''
 function Update-PagePersonne {
-    param($Config)
+    param($Config, [int]$Age = 120)
     $corps = @{ id = $Config.id; secret = $Config.secret }
-    if (((Get-Date) - $script:PagePersonneA).TotalSeconds -ge 120) {
+    if ($script:LangueSession) { $corps.langue = $script:LangueSession }
+    if (((Get-Date) - $script:PagePersonneA).TotalSeconds -ge $Age) {
         $script:PagePersonneA = Get-Date
         try {
             $r = Invoke-Ha -Chemin '/api/pc_parental/ecran/personne' -Corps $corps -Config $Config
@@ -1192,6 +1198,112 @@ function Update-PagePersonne {
         $posee = $version
     }
     $vue | Add-Member -NotePropertyName prete -NotePropertyValue ($posee -eq $version) -Force
+}
+
+# 1.121.0 : l'espace de la personne (Home Assistant 2.5.12.102, espace_personne.py) : le chauffage de sa pièce, dans une
+# marge, et ses appareils. La fenêtre Vision et l'écran de blocage déposent espace-*.json (un geste, et la clé de
+# l'appareil) ; Home Assistant vérifie tout et répond l'état à jour. La fenêtre lit espace.json, que seul le compte de
+# la session peut lire (devoirs et notes) ; l'écran de blocage lit verrou.json, comme avant.
+$script:EspacePath   = Join-Path $script:SondeDir 'espace.json'
+$script:EspaceSigne  = ''
+$script:EspaceRetour = $null
+$script:EspaceVif    = [datetime]::MinValue    # la fenêtre est ouverte sur l'espace : l'attente passe à une seconde
+$script:EspaceCompte = ''
+$script:EspaceVite   = [datetime]::MinValue    # un geste vient de partir : dix regards par seconde
+function Test-EspaceDepose {
+    return ([System.IO.Directory]::Exists($script:SondeDir) -and [System.IO.Directory]::GetFiles($script:SondeDir, 'espace-*.json').Length -gt 0)
+}
+function Write-Espace {
+    $lecteur = ''
+    if ($null -ne $script:PagePersonne) {
+        $session = Get-SessionConsole
+        if ($null -ne $session -and [string]$session.User) {
+            try { $lecteur = (New-Object Security.Principal.NTAccount([string]$session.User)).Translate([Security.Principal.SecurityIdentifier]).Value } catch { }
+        }
+    }
+    try {
+        if (-not $lecteur) {
+            if ([System.IO.File]::Exists($script:EspacePath)) { [System.IO.File]::Delete($script:EspacePath) }
+            $script:EspaceSigne = ''
+            return
+        }
+        $texte = [pscustomobject]@{ personne = $script:PagePersonne; retour = $script:EspaceRetour } | ConvertTo-Json -Compress -Depth 7
+        if ($script:EspaceSigne -eq ($lecteur + $texte) -and [System.IO.File]::Exists($script:EspacePath)) { return }
+        if (-not (Grant-DossierSonde)) { return }
+        Write-FichierLecteur -Chemin $script:EspacePath -Texte $texte -Lecteur $lecteur
+        $script:EspaceSigne = $lecteur + $texte
+    } catch { Write-Journal "Espace de la personne non écrit : $_" 'WARN' }
+}
+function Send-Espace {
+    <# Porte les gestes déposés à Home Assistant. Rend $true si l'état ou la réponse a changé. #>
+    param($Config)
+    if ($null -eq $Config -or -not (Test-EspaceDepose)) { return $false }
+    $change = $false
+    foreach ($f in @(Get-ChildItem -Path $script:SondeDir -Filter 'espace-*.json' -ErrorAction SilentlyContinue |
+        Sort-Object Name | Select-Object -First 5)) {
+        $a = $null
+        try { $a = Get-Content -LiteralPath $f.FullName -Raw -Encoding UTF8 | ConvertFrom-Json } catch { }
+        # Un geste resté là (agent arrêté, réseau absent) ne se rejoue pas plus tard.
+        $vieux = ((Get-Date) - $f.LastWriteTime).TotalSeconds -gt 30
+        Remove-Item -LiteralPath $f.FullName -Force -ErrorAction SilentlyContinue
+        if ($null -eq $a -or $vieux) { continue }
+        $geste = [string](Get-PropOrDefault $a 'geste' '')
+        if ($geste -eq 'lire') {
+            # La fenêtre est ouverte : des données fraîches, sans jamais en demander plus d'une fois toutes les 5 s.
+            $script:EspaceVif = (Get-Date).AddSeconds(45)
+            Update-PagePersonne -Config $Config -Age 5
+            $change = $true
+            continue
+        }
+        if ($geste -notmatch '^[a-z]{2,12}$') { continue }
+        $corps = @{ id = $Config.id; secret = $Config.secret; geste = $geste
+                    langue = $(if ($script:LangueSession) { $script:LangueSession } else { [string](Get-UICulture).Name }) }
+        if ($geste -eq 'consigne') {
+            $corps.valeur = [double]0
+            try { $corps.valeur = [double](Get-PropOrDefault $a 'valeur' 0) } catch { continue }
+        } else {
+            $corps.appareil = [string](Get-PropOrDefault $a 'appareil' '')
+            if ($corps.appareil -notmatch '^[0-9a-f]{10}$') { continue }
+        }
+        $script:EspaceVite = (Get-Date).AddSeconds(15)
+        $r = $null; $ok = $false; $texte = ''
+        try {
+            $r = Invoke-Ha -Chemin '/api/pc_parental/ecran/action' -Corps $corps -Config $Config
+            $ok = [bool](Get-PropOrDefault $r 'ok' $false)
+        } catch {
+            try { if ($_.ErrorDetails -and $_.ErrorDetails.Message) { $r = [string]$_.ErrorDetails.Message | ConvertFrom-Json } } catch { }
+        }
+        $texte = [string](Get-PropOrDefault $r 'retour' '')
+        if (-not $ok -and -not $texte) { $texte = T 'verrou_ecran.questions_injoignable' }
+        foreach ($n in 'chauffage', 'appareils') {
+            if ($null -ne $script:PagePersonne -and $null -ne $r -and $r.PSObject.Properties[$n]) {
+                $script:PagePersonne | Add-Member -NotePropertyName $n -NotePropertyValue $r.$n -Force
+            }
+        }
+        $script:EspaceRetour = @{ t = [string](Get-PropOrDefault $a 't' ''); ok = $ok; texte = $texte }
+        # La plupart des appareils mettent une à deux secondes à dire leur nouvel état : on relit peu après.
+        $script:PagePersonneA = (Get-Date).AddSeconds(-117)
+        $change = $true
+        if (-not $ok) { Write-Journal "Espace : geste « $geste » refusé : $texte" }
+    }
+    return $change
+}
+function Sync-Espace {
+    <# PC ouvert : les gestes de la fenêtre Vision et ses tâches déclarées faites. #>
+    param($Config)
+    $change = Send-Espace -Config $Config
+    if ([System.IO.Directory]::Exists($script:SondeDir) -and [System.IO.Directory]::GetFiles($script:SondeDir, 'tache-*.json').Length -gt 0) {
+        Send-Taches -Config $Config
+        if ($null -ne $script:TacheRetour) { $script:EspaceRetour = @{ t = $script:TacheRetour.t; ok = $script:TacheRetour.ok; texte = $script:TacheRetour.texte } }
+        Update-PagePersonne -Config $Config -Age 0
+        $change = $true
+    }
+    # Fenêtre ouverte sur l'espace : relue toutes les deux minutes, et peu après un geste ; sinon, toutes les dix.
+    $avant = $script:PagePersonneA
+    Update-PagePersonne -Config $Config -Age $(if ((Get-Date) -lt $script:EspaceVif) { 120 } else { 600 })
+    # Un autre compte a ouvert sa session : le fichier est refait pour lui tout de suite.
+    $compte = [string](Get-PropOrDefault (Get-SessionConsole) 'User' '')
+    if ($change -or $script:PagePersonneA -ne $avant -or $compte -ne $script:EspaceCompte) { $script:EspaceCompte = $compte; Write-Espace }
 }
 
 function Write-VerrouEtat {
@@ -1231,6 +1343,8 @@ function Write-VerrouEtat {
         taches_detail = @(@(Get-PropOrDefault $e 'taches_detail' @()) | Where-Object { $_ -and (Get-PropOrDefault $_ 'id' '') } | Select-Object -First 8 |
             ForEach-Object { @{ id = [string]$_.id; texte = [string](Get-PropOrDefault $_ 'texte' ''); attente = [bool](Get-PropOrDefault $_ 'attente' $false); bloque = [bool](Get-PropOrDefault $_ 'bloque' $false); gain = [int](Get-PropOrDefault $_ 'gain' 0); perte = [int](Get-PropOrDefault $_ 'perte' 0) } })
         tache = [bool](Get-PropOrDefault $e 'tache' $false)
+        # 1.121.0 : la réponse au dernier geste (chauffage, appareils de la pièce).
+        espace_retour = $script:EspaceRetour
         tache_retour = $(if ($null -ne $script:TacheRetour -and ((Get-Date) - $script:TacheRetour.quand).TotalSeconds -lt 60) { @{ t = $script:TacheRetour.t; ok = $script:TacheRetour.ok; texte = $script:TacheRetour.texte } } else { $null })
         widgets = @($script:WidgetsVerrou)
         personne = $script:PagePersonne
@@ -3665,7 +3779,87 @@ function PagesDe($pers) {
         $l += @{ id = 'devoirs'; nom = (Txt 'verrou_ecran.onglet_devoirs') + $(if ($nd) { ' · ' + $nd } else { '' }) }
     }
     if ($null -ne (Prop $pers 'notes' $null)) { $l += @{ id = 'notes'; nom = Txt 'verrou_ecran.onglet_notes' } }
+    if ($null -ne (Prop $pers 'chauffage' $null) -or @(AppareilsDe $pers).Count) { $l += @{ id = 'commande'; nom = Txt 'espace.commande' } }
     return $l
+}
+# 1.121.0 : « Commande » : le chauffage de la pièce et ses appareils. L'écran dépose espace-*.json, l'agent le porte à
+# Home Assistant, qui vérifie tout ; la réponse revient dans verrou.json.
+$script:ConsigneVoulue = $null; $script:ConsigneA = [datetime]::MinValue; $script:ConsigneTic = $null
+function AppareilsDe($pers) { return @(@(Prop $pers 'appareils' @()) | Where-Object { $_ -and [string]$_.genre -ne 'chauffage' }) }
+function Degres($n) { return ([double]$n).ToString('0.0', [Globalization.CultureInfo]::CurrentCulture) + ' °' }
+function EspaceDeposer([string]$geste, [string]$appareil = '', $valeur = $null) {
+    $o = @{ t = [string][DateTime]::UtcNow.Ticks; geste = $geste }
+    if ($appareil) { $o.appareil = $appareil }
+    if ($null -ne $valeur) { $o.valeur = [double]$valeur }
+    try { Set-Content -Path (Join-Path $Dossier ('espace-{0}.json' -f $o.t)) -Value ($o | ConvertTo-Json -Compress) -Encoding UTF8 } catch { }
+}
+function ConsigneBouger([double]$pas) {
+    # Plusieurs appuis de suite ne font qu'un réglage : il part sept dixièmes de seconde après le dernier.
+    $c = Prop (Prop $script:Etat 'personne' $null) 'chauffage' $null
+    if ($null -eq $c -or -not [bool]$c.reglable) { return }
+    $de = $(if ($null -ne $script:ConsigneVoulue) { $script:ConsigneVoulue } elseif ($null -ne $c.consigne) { [double]$c.consigne } else { [double]$c.prevu })
+    $script:ConsigneVoulue = [math]::Max([double]$c.min, [math]::Min([double]$c.max, [double]$de + $pas))
+    $script:ConsigneA = Get-Date
+    if ($null -eq $script:ConsigneTic) {
+        $script:ConsigneTic = New-Object System.Windows.Threading.DispatcherTimer
+        $script:ConsigneTic.Interval = [TimeSpan]::FromMilliseconds(700)
+        $script:ConsigneTic.Add_Tick({ $script:ConsigneTic.Stop(); if ($null -ne $script:ConsigneVoulue) { EspaceDeposer 'consigne' '' $script:ConsigneVoulue } })
+    }
+    $script:ConsigneTic.Stop(); $script:ConsigneTic.Start()
+    PagePersonne
+}
+function BoutonGeste([string]$texte, $tag, [double]$largeur = 0) {
+    $b = New-Object System.Windows.Controls.Button
+    $b.Style = $script:Principale.Resources['Bouton2']; $b.Height = 48; $b.Margin = '0,0,8,8'; $b.Tag = $tag
+    if ($largeur) { $b.Width = $largeur }
+    $t = New-Object System.Windows.Controls.TextBlock; $t.Text = $texte; $t.FontSize = 18; $t.Margin = '16,0'
+    $b.Content = $t
+    return $b
+}
+function PageCommande($pile, $pers) {
+    $r = Prop $script:Etat 'espace_retour' $null
+    if ($null -ne $r -and -not [bool]$r.ok -and [string]$r.texte) { LigneTexte $pile ([string]$r.texte) 17 'Rouge' $false '0,0,0,10' }
+    $c = Prop $pers 'chauffage' $null
+    if ($null -ne $c) {
+        if ($null -ne $script:ConsigneVoulue -and ([double]$script:ConsigneVoulue -eq [double]$c.consigne -or ((Get-Date) - $script:ConsigneA).TotalSeconds -gt 20)) { $script:ConsigneVoulue = $null }
+        $v = $(if ($null -ne $script:ConsigneVoulue) { $script:ConsigneVoulue } else { $c.consigne })
+        LigneTexte $pile (Txt 'espace.chauffage') 20 'Texte' $true
+        $rang = New-Object System.Windows.Controls.StackPanel; $rang.Orientation = 'Horizontal'; $rang.Margin = '0,8,0,4'
+        $moins = BoutonGeste ([string][char]0x2212) (-0.5) 64; $plus = BoutonGeste '+' 0.5 64
+        $moins.IsEnabled = [bool]$c.reglable -and ($null -eq $v -or [double]$v -gt [double]$c.min)
+        $plus.IsEnabled = [bool]$c.reglable -and ($null -eq $v -or [double]$v -lt [double]$c.max)
+        foreach ($b in $moins, $plus) { $b.Add_Click({ param($s, $e) ConsigneBouger ([double]$s.Tag) }) }
+        $t = TexteW $(if ($null -ne $v) { Degres $v } else { [string][char]0x2013 }) 36 'Or' $true; $t.Width = 130; $t.TextAlignment = 'Center'
+        $rang.Children.Add($moins) | Out-Null; $rang.Children.Add($t) | Out-Null; $rang.Children.Add($plus) | Out-Null
+        $pile.Children.Add($rang) | Out-Null
+        $aide = [string]$c.raison
+        if ([bool]$c.reglable) { $aide = Txt 'espace.prevu' @{ n = (Degres $c.prevu); min = (Degres $c.min); max = (Degres $c.max) } }
+        LigneTexte $pile $aide 16 'Texte2' $false '0,0,0,8'
+    }
+    foreach ($a in @(AppareilsDe $pers)) {
+        LigneTexte $pile ([string]$a.nom) 20 'Texte' $true '0,14,0,0'
+        $etat = $(if ([string]$a.raison) { [string]$a.raison } elseif ([bool]$a.allume) { Txt 'espace.allume' } else { Txt 'espace.eteint' })
+        LigneTexte $pile $etat 16 'Texte2' $false '0,2,0,8'
+        # La télécommande : des rangées, chacune avec les seuls gestes que l'appareil accepte en ce moment.
+        # Le son se range à droite des flèches : tout tient sans faire défiler la page.
+        $croix = @($a.gestes) -contains 'ok'
+        $rangees = $(if ($croix) { @(@('allumer', 'eteindre'), @('haut', 'plus'), @('gauche', 'ok', 'droite', 'muet'), @('bas', 'moins'), @('retour', 'accueil', 'lecture'), @('precedent', 'suivant')) }
+            else { @(@('allumer', 'eteindre'), @('precedent', 'lecture', 'suivant'), @('moins', 'muet', 'plus')) })
+        foreach ($rangee in $rangees) {
+            $la = @($rangee | Where-Object { @($a.gestes) -contains $_ })
+            if (-not $la.Count) { continue }
+            $rang = New-Object System.Windows.Controls.StackPanel; $rang.Orientation = 'Horizontal'
+            $fleches = @{ haut = [char]0x25B2; bas = [char]0x25BC; gauche = [char]0x25C0; droite = [char]0x25B6 }
+            if ('haut', 'bas' -contains $la[0]) { $rang.Margin = '80,0,0,0' }
+            foreach ($g in $la) {
+                $b = BoutonGeste $(if ($fleches[$g]) { [string]$fleches[$g] } else { Txt ('espace.g_' + $g) }) @($g, [string]$a.cle) $(if ($fleches[$g] -or $g -eq 'ok') { 72 } else { 0 })
+                if ($croix -and 'plus', 'muet', 'moins' -contains $g) { $b.MinWidth = 104; $b.Margin = $(if ($g -eq 'muet') { '24,0,8,8' } else { '104,0,8,8' }) }
+                $b.Add_Click({ param($s, $e) EspaceDeposer ([string]$s.Tag[0]) ([string]$s.Tag[1]) })
+                $rang.Children.Add($b) | Out-Null
+            }
+            $pile.Children.Add($rang) | Out-Null
+        }
+    }
 }
 function JourDe([string]$iso) {
     $d = [datetime]::ParseExact($iso, 'yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture)
@@ -3746,13 +3940,14 @@ function PagePersonne {
     $f.FindName('BoutonQuestions').Visibility = 'Collapsed'; $f.FindName('QuestionsAide').Visibility = 'Collapsed'
     $f.FindName('Widgets').Visibility = $(if ($surPiece) { 'Visible' } else { 'Collapsed' })
     $pile = $f.FindName('PageListe')
-    $liste = @('devoirs', 'notes') -contains $script:Page
+    $liste = @('devoirs', 'notes', 'commande') -contains $script:Page
     $sansTache = ($script:Page -eq 'taches' -and @(@(Prop $script:Etat 'taches' @()) | Where-Object { $_ }).Count -eq 0)
     $f.FindName('CarteListe').Visibility = $(if ($liste -or $sansTache) { 'Visible' } else { 'Collapsed' })
     $f.FindName('CarteListe').Height = [double]::NaN; $f.FindName('CarteListe').MaxHeight = 600
     $pile.Children.Clear()
     if ($script:Page -eq 'devoirs') { PageDevoirs $pile @(@($pers.devoirs) | Where-Object { $_ }) }
     elseif ($script:Page -eq 'notes') { PageNotes $pile $pers.notes }
+    elseif ($script:Page -eq 'commande') { PageCommande $pile $pers }
     elseif ($sansTache) { LigneTexte $pile (Txt 'verrou_ecran.taches_vide') 20 'Texte2' }
 }
 function VuePoser([int]$i) {
@@ -5754,10 +5949,14 @@ function Rafraichir() {
     }
     $script:VerrouAffiche = $false
     $parent = Test-Path (Join-Path $script:Dossier 'maison.json')
-    if (-not $parent -and $script:Page -eq 'maison') { $script:Page = 'moi' }
+    # 1.121.0 : « Mon espace », d'office pour la personne de ce PC quand Home Assistant lui en donne un.
+    $espace = ($null -ne (EspaceLu))
+    if (-not $parent -and $script:Page -eq 'maison') { $script:Page = $(if ($espace) { 'espace' } else { 'moi' }) }
+    if (-not $espace -and $script:Page -eq 'espace') { $script:Page = 'moi' }
     $Onglets.Children.Clear()
     $defsOnglets = @()
     if ($parent) { $defsOnglets += , @('maison', $lieu) }
+    if ($espace) { $defsOnglets += , @('espace', (T 'tray.onglet_espace')) }
     $defsOnglets += , @('moi', (T 'tray.onglet_moi')); $defsOnglets += , @('reglages', (T 'tray.onglet_reglages'))
     if ($true) {
         foreach ($def in $defsOnglets) {
@@ -5769,7 +5968,7 @@ function Rafraichir() {
     }
     $Contenu.Children.Clear()
     if ($script:Vue) { PageSousVue; return }
-    if ($script:Page -eq 'maison') { PageMaison } elseif ($script:Page -eq 'reglages') { PageReglages } else { PageMoi $etat $ferme }
+    if ($script:Page -eq 'maison') { PageMaison } elseif ($script:Page -eq 'reglages') { PageReglages } elseif ($script:Page -eq 'espace') { PageEspace } else { PageMoi $etat $ferme }
 }
 
 function Retour([string]$titre) {
@@ -7194,6 +7393,274 @@ function VueCategories($a) {
     }
 }
 
+# ---- Mon espace (1.121.0) ---------------------------------------------------
+# La pièce de la personne de ce PC, son chauffage dans une marge, ses appareils, l'école et ce qu'elle a à faire.
+# L'agent dépose espace.json, que seul ce compte peut lire ; la fenêtre dépose espace-*.json, que l'agent porte à Home
+# Assistant. Rien n'est décidé ici : Home Assistant vérifie chaque geste, et ne connaît que la pièce de cette personne.
+$script:Espace = $null; $script:EspaceEcrit = [datetime]::MinValue; $script:EspaceOnglet = 'piece'
+$script:EspaceVoulu = $null; $script:EspaceVouluA = [datetime]::MinValue; $script:EspaceEnvoye = $true
+$script:EspaceLireA = [datetime]::MinValue; $script:EspaceImage = $null; $script:EspaceImageV = ''
+$script:EspaceTaches = @{}; $script:EspaceDit = ''
+function EspaceLu() {
+    # Relu seulement quand le fichier a changé. Illisible un instant (l'agent le refait) : on garde le précédent.
+    $f = Join-Path $script:Dossier 'espace.json'
+    if (-not [IO.File]::Exists($f)) { $script:Espace = $null; $script:EspaceEcrit = [datetime]::MinValue; return $null }
+    $quand = [IO.File]::GetLastWriteTimeUtc($f)
+    if ($quand -ne $script:EspaceEcrit) {
+        $lu = Lire 'espace.json'
+        if ($null -ne $lu) { $script:Espace = $lu; $script:EspaceEcrit = $quand }
+    }
+    return (Prop $script:Espace 'personne' $null)
+}
+function EspaceDeposer([string]$geste, [string]$appareil = '', $valeur = $null) {
+    $o = @{ t = [string][DateTime]::UtcNow.Ticks; geste = $geste }
+    if ($appareil) { $o.appareil = $appareil }
+    if ($null -ne $valeur) { $o.valeur = [double]$valeur }
+    try { ($o | ConvertTo-Json -Compress) | Set-Content -Path (Join-Path $script:Dossier ('espace-{0}.json' -f $o.t)) -Encoding UTF8 } catch { }
+}
+function EspaceDegres($n) { return ([double]$n).ToString('0.0', [Globalization.CultureInfo]::CurrentCulture) + ' °C' }
+function EspaceJour([string]$iso) {
+    $d = [datetime]::ParseExact($iso, 'yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture)
+    $n = ($d - (Get-Date).Date).Days
+    if ($n -eq 0) { return (T 'verrou_ecran.aujourdhui') }
+    if ($n -eq 1) { return (T 'verrou_ecran.demain') }
+    return $d.ToString('dddd d MMMM')
+}
+function EspaceVue($vue) {
+    # La première image de la vue : c'est sur elle que les appareils sont placés.
+    if ($null -eq $vue -or -not [bool](Prop $vue 'prete' $false)) { return $script:EspaceImage }
+    $v = [string](Prop $vue 'version' '')
+    if ($v -eq $script:EspaceImageV) { return $script:EspaceImage }
+    try {
+        $o = [Convert]::FromBase64String([IO.File]::ReadAllText((Join-Path $script:Dossier 'vue-00.txt')).Trim())
+        $bi = New-Object System.Windows.Media.Imaging.BitmapImage
+        $bi.BeginInit(); $bi.CacheOption = 'OnLoad'; $bi.StreamSource = New-Object System.IO.MemoryStream(, $o); $bi.EndInit(); $bi.Freeze()
+        $script:EspaceImage = $bi; $script:EspaceImageV = $v
+    } catch { }
+    return $script:EspaceImage
+}
+function EspaceConsigne($c) { if ($null -ne $script:EspaceVoulu) { return [double]$script:EspaceVoulu } else { return (Prop $c 'consigne' $null) } }
+function EspaceBouger([double]$pas) {
+    # Plusieurs appuis de suite ne font qu'un réglage : il part sept dixièmes de seconde après le dernier.
+    $c = Prop (EspaceLu) 'chauffage' $null
+    if ($null -eq $c -or -not [bool]$c.reglable) { return }
+    $de = EspaceConsigne $c; if ($null -eq $de) { $de = $c.prevu }
+    $script:EspaceVoulu = [math]::Max([double]$c.min, [math]::Min([double]$c.max, [double]$de + $pas))
+    $script:EspaceVouluA = Get-Date; $script:EspaceEnvoye = $false
+    Rafraichir
+}
+function EspaceBascule($a) {
+    # Un geste sur le plan ou dans la liste : la télé ouvre sa télécommande, le reste s'allume ou s'éteint.
+    if ('tele', 'lecteur' -contains [string]$a.genre) { $script:EspaceOnglet = 'commande'; Rafraichir; return }
+    if ([string]$a.genre -eq 'chauffage' -or -not @($a.gestes).Count) { return }
+    EspaceDeposer $(if ([bool]$a.allume) { 'eteindre' } else { 'allumer' }) ([string]$a.cle)
+}
+function EspacePlan($p) {
+    $image = EspaceVue (Prop $p 'vue' $null)
+    if ($null -eq $image) { return $null }
+    $l = [double]$image.PixelWidth; $h = [double]$image.PixelHeight
+    $toile = New-Object System.Windows.Controls.Canvas; $toile.Width = $l; $toile.Height = $h
+    $fond = New-Object System.Windows.Media.ImageBrush; $fond.ImageSource = $image; $fond.Stretch = 'Fill'
+    $cadre = New-Object System.Windows.Controls.Border; $cadre.Width = $l; $cadre.Height = $h
+    $cadre.CornerRadius = [System.Windows.CornerRadius]::new(28); $cadre.Background = $fond; $cadre.Child = $toile
+    foreach ($a in @(@(Prop $p 'appareils' @()) | Where-Object { $_ -and $null -ne (Prop $_ 'x' $null) })) {
+        $chaud = ([string]$a.genre -eq 'chauffage')
+        $c = Prop $p 'chauffage' $null
+        $allume = $(if ($chaud) { [bool](Prop $c 'chauffe' $false) } else { [bool]$a.allume })
+        $texte = [string]$a.nom
+        if ($chaud) { $v = EspaceConsigne $c; $texte = $(if ($null -ne $v) { EspaceDegres $v } else { [string]$a.nom }) }
+        $b = New-Object System.Windows.Controls.Button
+        $b.Style = $script:W.Resources[$(if ($allume) { 'Primaire' } else { 'Secondaire' })]
+        $b.Content = $texte; $b.FontSize = 22; $b.Padding = [System.Windows.Thickness]::new(18, 10, 18, 10); $b.Tag = $a
+        $b.ToolTip = $(if ([string]$a.raison) { [string]$a.raison } else { [string]$a.nom })
+        $b.Opacity = $(if ([bool]$a.la) { 1.0 } else { 0.6 })
+        $b.Add_Click({ param($s, $e) EspaceBascule $s.Tag })
+        $b.Measure([System.Windows.Size]::new([double]::PositiveInfinity, [double]::PositiveInfinity))
+        # Centré sur l'appareil, sans jamais sortir de l'image.
+        $x = $l * [double]$a.x / 100.0 - $b.DesiredSize.Width / 2.0; $y = $h * [double]$a.y / 100.0 - $b.DesiredSize.Height / 2.0
+        [System.Windows.Controls.Canvas]::SetLeft($b, [math]::Max([double]8, [math]::Min([double]($l - $b.DesiredSize.Width - 8), [double]$x)))
+        [System.Windows.Controls.Canvas]::SetTop($b, [math]::Max([double]8, [math]::Min([double]($h - $b.DesiredSize.Height - 8), [double]$y)))
+        $toile.Children.Add($b) | Out-Null
+    }
+    $vb = New-Object System.Windows.Controls.Viewbox; $vb.Stretch = 'Uniform'; $vb.MaxHeight = 460; $vb.HorizontalAlignment = 'Left'
+    $vb.Margin = [System.Windows.Thickness]::new(0, 0, 0, 12); $vb.Child = $cadre
+    return $vb
+}
+function EspaceChauffage($c) {
+    if ($null -eq $c) { return }
+    if ($null -ne $script:EspaceVoulu -and $script:EspaceEnvoye -and ([double]$script:EspaceVoulu -eq [double]$c.consigne -or
+        ((Get-Date) - $script:EspaceVouluA).TotalSeconds -gt 20)) { $script:EspaceVoulu = $null }
+    $carte = Carte 'Haute'; $sp = $carte.Child
+    $v = EspaceConsigne $c; $ok = [bool]$c.reglable
+    $g = New-Object System.Windows.Controls.StackPanel
+    $g.Children.Add((Txt (T 'espace.chauffage') 15 'Texte' $true)) | Out-Null
+    if ($null -ne $c.mesure) { $g.Children.Add((Txt (T 'espace.mesure' @{ n = (EspaceDegres $c.mesure) }) 12 'Texte2' $false '0,2,0,0')) | Out-Null }
+    $r = Rangee
+    $moins = Bouton ([string][char]0x2212) 'Secondaire' { EspaceBouger (-0.5) }; $plus = Bouton '+' 'Primaire' { EspaceBouger 0.5 }
+    foreach ($b in $moins, $plus) { $b.FontSize = 18; $b.Width = 48; $b.Padding = [System.Windows.Thickness]::new(0, 6, 0, 6) }
+    $moins.IsEnabled = $ok -and ($null -eq $v -or [double]$v -gt [double]$c.min)
+    $plus.IsEnabled = $ok -and ($null -eq $v -or [double]$v -lt [double]$c.max); $plus.Margin = [System.Windows.Thickness]::new(0)
+    $t = Txt $(if ($null -ne $v) { EspaceDegres $v } else { [string][char]0x2013 }) 22 'Or' $true; $t.Width = 96; $t.TextAlignment = 'Center'; $t.VerticalAlignment = 'Center'
+    $t.Margin = [System.Windows.Thickness]::new(0, 0, 8, 0)
+    $r.Children.Add($moins) | Out-Null; $r.Children.Add($t) | Out-Null; $r.Children.Add($plus) | Out-Null
+    $sp.Children.Add((Deux $g $r)) | Out-Null
+    $aide = $(if ($ok) { (T 'espace.prevu' @{ n = (EspaceDegres $c.prevu); min = (EspaceDegres $c.min); max = (EspaceDegres $c.max) }) + ' ' + (T 'espace.tient') } else { [string]$c.raison })
+    $sp.Children.Add((Txt $aide 12 'Texte2' $false '0,10,0,0')) | Out-Null
+    $Contenu.Children.Add($carte) | Out-Null
+}
+function EspacePiece($p) {
+    $plan = EspacePlan $p
+    if ($null -ne $plan) { $Contenu.Children.Add($plan) | Out-Null }
+    EspaceChauffage (Prop $p 'chauffage' $null)
+    $liste = @(@(Prop $p 'appareils' @()) | Where-Object { $_ -and [string]$_.genre -ne 'chauffage' })
+    if (-not $liste.Count) { return }
+    $Contenu.Children.Add((Section (T 'espace.appareils'))) | Out-Null
+    $carte = Carte 'Haute'; $k = 0
+    foreach ($a in $liste) {
+        if ($k++ -gt 0) { $carte.Child.Children.Add((Separateur)) | Out-Null }
+        $g = New-Object System.Windows.Controls.StackPanel
+        $g.Children.Add((Txt ([string]$a.nom) 14 'Texte' $true)) | Out-Null
+        $g.Children.Add((Txt $(if ([string]$a.raison) { [string]$a.raison } elseif ([bool]$a.allume) { T 'espace.allume' } else { T 'espace.eteint' }) 12 'Texte2')) | Out-Null
+        $media = 'tele', 'lecteur' -contains [string]$a.genre
+        $b = Bouton $(if ($media) { T 'espace.commande' } elseif ([bool]$a.allume) { T 'espace.g_eteindre' } else { T 'espace.g_allumer' }) $(if ([bool]$a.allume) { 'Primaire' } else { 'Secondaire' }) { param($s, $e) EspaceBascule $s.Tag } $a
+        $b.IsEnabled = (@($a.gestes).Count -gt 0)
+        $carte.Child.Children.Add((Deux $g $b)) | Out-Null
+    }
+    $Contenu.Children.Add($carte) | Out-Null
+}
+function EspaceCommande($p) {
+    $liste = @(@(Prop $p 'appareils' @()) | Where-Object { $_ -and 'tele', 'lecteur' -contains [string]$_.genre })
+    if (-not $liste.Count) { $Contenu.Children.Add((Txt (T 'espace.aucun_appareil') 13 'Texte2' $false '4,8,0,12')) | Out-Null; return }
+    $fleches = @{ haut = [char]0x25B2; bas = [char]0x25BC; gauche = [char]0x25C0; droite = [char]0x25B6 }
+    foreach ($a in $liste) {
+        $carte = Carte 'Haute'; $sp = $carte.Child
+        $sp.Children.Add((Txt ([string]$a.nom) 16 'Texte' $true)) | Out-Null
+        $etat = @($(if ([string]$a.raison) { [string]$a.raison } elseif ([bool]$a.allume) { T 'espace.allume' } else { T 'espace.eteint' }))
+        if ([string](Prop $a 'titre' '')) { $etat += [string]$a.titre }
+        if ($null -ne (Prop $a 'volume' $null)) { $etat += (T 'espace.volume' @{ n = [int]$a.volume }) }
+        $sp.Children.Add((Txt ($etat -join ' · ') 12 'Texte2' $false '0,2,0,12')) | Out-Null
+        # Des rangées centrées, chacune avec les seuls gestes que l'appareil accepte en ce moment.
+        foreach ($rangee in @(@('allumer', 'eteindre'), @('haut'), @('gauche', 'ok', 'droite'), @('bas'), @('retour', 'accueil', 'lecture'), @('precedent', 'suivant'), @('moins', 'muet', 'plus'))) {
+            $la = @($rangee | Where-Object { @($a.gestes) -contains $_ })
+            if (-not $la.Count) { continue }
+            $r = Rangee; $r.HorizontalAlignment = 'Center'; $r.Margin = [System.Windows.Thickness]::new(0, 0, 0, 8)
+            foreach ($g in $la) {
+                $b = Bouton $(if ($fleches[$g]) { [string]$fleches[$g] } else { T ('espace.g_' + $g) }) $(if ($g -eq 'ok') { 'Primaire' } else { 'Secondaire' }) { param($s, $e) EspaceDeposer ([string]$s.Tag[0]) ([string]$s.Tag[1]) } @($g, [string]$a.cle)
+                $b.Margin = [System.Windows.Thickness]::new(4, 0, 4, 0)
+                if ($fleches[$g] -or $g -eq 'ok') { $b.Width = 64; $b.Height = 44 } else { $b.MinWidth = 104 }
+                $r.Children.Add($b) | Out-Null
+            }
+            $sp.Children.Add($r) | Out-Null
+        }
+        $Contenu.Children.Add($carte) | Out-Null
+    }
+}
+function EspaceEcole($p) {
+    $notes = Prop $p 'notes' $null
+    if ($null -ne $notes) {
+        $Contenu.Children.Add((Section (T 'verrou_ecran.onglet_notes'))) | Out-Null
+        $carte = Carte 'Haute'; $sp = $carte.Child
+        $m = Prop $notes 'moyenne' $null
+        if ($null -ne $m) { $nom = Txt (T 'verrou_ecran.moyenne') 14 'Texte' $true; $nom.VerticalAlignment = 'Center'; $sp.Children.Add((Deux $nom (Txt ([double]$m).ToString('0.0', [Globalization.CultureInfo]::CurrentCulture) 24 'Or' $true))) | Out-Null }
+        $liste = @(@(Prop $notes 'liste' @()) | Where-Object { $_ } | Select-Object -First 6)
+        if (-not $liste.Count) { $sp.Children.Add((Txt (T 'verrou_ecran.notes_vide') 13 'Texte2')) | Out-Null }
+        foreach ($n in $liste) {
+            $sp.Children.Add((Separateur)) | Out-Null
+            $bas = @(EspaceJour ([string]$n.date))
+            if ([string]$n.classe) { $bas += (T 'verrou_ecran.classe' @{ n = [string]$n.classe }) }
+            if ([string]$n.sujet) { $bas += [string]$n.sujet }
+            $g = New-Object System.Windows.Controls.StackPanel
+            $g.Children.Add((Txt ([string]$n.matiere) 14 'Texte' $true)) | Out-Null; $g.Children.Add((Txt ($bas -join ' · ') 12 'Texte2')) | Out-Null
+            $sp.Children.Add((Deux $g (Txt ([string]$n.note) 16 'Texte' $true))) | Out-Null
+        }
+        $Contenu.Children.Add($carte) | Out-Null
+    }
+    if ($null -eq (Prop $p 'devoirs' $null)) { return }
+    $Contenu.Children.Add((Section (T 'verrou_ecran.onglet_devoirs'))) | Out-Null
+    $carte = Carte 'Haute'; $sp = $carte.Child; $jour = ''
+    $liste = @(@($p.devoirs) | Where-Object { $_ })
+    if (-not $liste.Count) { $sp.Children.Add((Txt (T 'verrou_ecran.devoirs_vide') 13 'Texte2')) | Out-Null }
+    foreach ($d in $liste) {
+        if ([string]$d.date -ne $jour) { $sp.Children.Add((Txt (EspaceJour ([string]$d.date)) 12 'Or' $true $(if ($jour) { '0,14,0,0' } else { '0' }))) | Out-Null; $jour = [string]$d.date }
+        $fait = [bool](Prop $d 'fait' $false)
+        $sp.Children.Add((Txt ([string]$d.matiere + $(if ($fait) { '  ' + [char]0x2713 + ' ' + (T 'verrou_ecran.devoir_fait') } else { '' })) 14 $(if ($fait) { 'Vert' } else { 'Texte' }) $true '0,6,0,0')) | Out-Null
+        if ([string]$d.texte) { $sp.Children.Add((Txt ([string]$d.texte) 12 'Texte2')) | Out-Null }
+    }
+    $Contenu.Children.Add($carte) | Out-Null
+}
+function EspaceTacheFaite([string]$id) {
+    try { (@{ tache = $id } | ConvertTo-Json -Compress) | Set-Content -Path (Join-Path $script:Dossier ('tache-{0}.json' -f [DateTime]::UtcNow.Ticks)) -Encoding UTF8; $script:EspaceTaches[$id] = Get-Date } catch { }
+    Rafraichir
+}
+function EspaceAFaire($p) {
+    $liste = @(@(Prop $p 'a_faire' @()) | Where-Object { $_ })
+    $carte = Carte 'Haute'; $k = 0
+    if (-not $liste.Count) { $carte.Child.Children.Add((Txt (T 'verrou_ecran.taches_vide') 13 'Texte2')) | Out-Null }
+    foreach ($t in $liste) {
+        if ($k++ -gt 0) { $carte.Child.Children.Add((Separateur)) | Out-Null }
+        $id = [string]$t.id
+        $envoi = $script:EspaceTaches.ContainsKey($id) -and ((Get-Date) - $script:EspaceTaches[$id]).TotalSeconds -lt 20
+        if ([bool](Prop $t 'attente' $false)) { $droite = Txt (T 'verrou_ecran.tache_attente') 12 'Or' $true }
+        elseif ($envoi) { $droite = Txt (T 'verrou_ecran.tache_envoi') 12 'Or' $true }
+        else { $droite = Bouton (T 'verrou_ecran.tache_faite') 'Secondaire' { param($s, $e) EspaceTacheFaite ([string]$s.Tag) } $id }
+        $nom = Txt ([string]$t.texte) 14; $nom.VerticalAlignment = 'Center'
+        $carte.Child.Children.Add((Deux $nom $droite)) | Out-Null
+    }
+    $Contenu.Children.Add($carte) | Out-Null
+    if (-not (ModuleActif 'messages')) { return }
+    $Contenu.Children.Add((Section (T 'espace.messages'))) | Out-Null
+    $carte = Carte 'Haute'; $k = 0
+    $liste = @(@(MsgListe) | Where-Object { [string](Prop $_ 'type' '') -ne 'animation' } | Select-Object -First 6)
+    if (-not $liste.Count) { $carte.Child.Children.Add((Txt (T 'espace.aucun_message') 13 'Texte2')) | Out-Null }
+    foreach ($m in $liste) {
+        if ($k++ -gt 0) { $carte.Child.Children.Add((Separateur)) | Out-Null }
+        $g = New-Object System.Windows.Controls.StackPanel
+        $g.Children.Add((Txt ([string]$m.title) 14 'Or' $true)) | Out-Null
+        if ([string]$m.text) { $g.Children.Add((Txt ([string]$m.text) 13)) | Out-Null }
+        if ([string]$m.bloquant -eq 'non') {
+            $carte.Child.Children.Add((Deux $g (Bouton (T 'message.jai_lu') 'Secondaire' { param($s, $e) MsgAccuser $s.Tag 'lu'; Rafraichir } $m))) | Out-Null
+        } else { $carte.Child.Children.Add($g) | Out-Null }
+    }
+    $Contenu.Children.Add($carte) | Out-Null
+}
+function PageEspace() {
+    $p = EspaceLu
+    $r = Rangee; $r.Margin = [System.Windows.Thickness]::new(0, 0, 0, 12)
+    $piece = [string](Prop $p 'piece' ''); if (-not $piece) { $piece = T 'espace.piece' }
+    $defs = @(, @('piece', $piece)); $defs += , @('commande', (T 'espace.commande'))
+    if ($null -ne (Prop $p 'devoirs' $null) -or $null -ne (Prop $p 'notes' $null)) { $defs += , @('ecole', (T 'espace.ecole')) }
+    $n = @(@(Prop $p 'a_faire' @()) | Where-Object { $_ }).Count
+    $defs += , @('a_faire', ((T 'espace.a_faire') + $(if ($n) { " · $n" } else { '' })))
+    if (@($defs | ForEach-Object { $_[0] }) -notcontains $script:EspaceOnglet) { $script:EspaceOnglet = 'piece' }
+    foreach ($d in $defs) {
+        $r.Children.Add((Bouton $d[1] $(if ($script:EspaceOnglet -eq $d[0]) { 'Primaire' } else { 'Secondaire' }) { param($s, $e) $script:EspaceOnglet = [string]$s.Tag; $script:EspaceDit = [string](Prop (Prop $script:Espace 'retour' $null) 't' ''); Rafraichir } $d[0])) | Out-Null
+    }
+    $Contenu.Children.Add($r) | Out-Null
+    $retour = Prop $script:Espace 'retour' $null
+    if ($null -ne $retour -and [string]$retour.texte -and [string]$retour.t -ne $script:EspaceDit) {
+        $Contenu.Children.Add((Txt ([string]$retour.texte) 13 $(if ([bool]$retour.ok) { 'Vert' } else { 'Rouge' }) $false '4,0,0,10')) | Out-Null
+    }
+    if ($script:EspaceOnglet -eq 'commande') { EspaceCommande $p } elseif ($script:EspaceOnglet -eq 'ecole') { EspaceEcole $p }
+    elseif ($script:EspaceOnglet -eq 'a_faire') { EspaceAFaire $p } else { EspacePiece $p }
+}
+# Tant que la fenêtre montre l'espace : l'agent est prévenu (données fraîches, gestes portés aussitôt), le réglage du
+# chauffage part après le dernier appui, et la page se refait seulement quand espace.json change.
+$script:EspaceTic = New-Object System.Windows.Threading.DispatcherTimer
+$script:EspaceTic.Interval = [TimeSpan]::FromMilliseconds(400)
+$script:EspaceTic.Add_Tick({
+    try {
+        if (-not $script:EspaceEnvoye -and ((Get-Date) - $script:EspaceVouluA).TotalMilliseconds -ge 700) {
+            $script:EspaceEnvoye = $true; EspaceDeposer 'consigne' '' $script:EspaceVoulu
+        }
+        if (-not $script:W.IsVisible -or $script:Page -ne 'espace' -or $script:VerrouAffiche) { return }
+        if (((Get-Date) - $script:EspaceLireA).TotalSeconds -ge 30) { $script:EspaceLireA = Get-Date; EspaceDeposer 'lire' }
+        $avant = $script:EspaceEcrit
+        [void](EspaceLu)
+        if ($script:EspaceEcrit -ne $avant) { Rafraichir }
+    } catch { }
+})
+$script:EspaceTic.Start()
+
 # ---- Cet ordinateur --------------------------------------------------------
 function PageMoi($etat, [bool]$ferme) {
     $c = Carte 'Haute'; $sp = $c.Child
@@ -7636,6 +8103,10 @@ function MsgMontrer($m) {
         $boutons.Children.Add((MsgBouton (T 'message.liberer') $true { MsgCodeEnvoyer })) | Out-Null
     } elseif ($bloquant -eq 'lu') {
         $boutons.Children.Add((MsgBouton (T 'message.jai_lu') $true { MsgFermer $script:MsgCourant 'lu' })) | Out-Null
+    } elseif ([string](Prop $m 'lien' '') -eq 'espace' -and $null -ne (EspaceLu)) {
+        # 1.121.0 : « Il y a du nouveau » (Home Assistant, annonces_personne.py) : « Regarder » ouvre la nouveauté.
+        $boutons.Children.Add((MsgBouton (T 'message.plus_tard') $false { MsgFermer $script:MsgCourant 'ferme' })) | Out-Null
+        $boutons.Children.Add((MsgBouton (T 'message.regarder') $true { MsgFermer $script:MsgCourant 'lu'; $script:Page = 'espace'; $script:Vue = $null; Montrer })) | Out-Null
     } else {
         $boutons.Children.Add((MsgBouton (T 'message.plus_tard') $false { MsgFermer $script:MsgCourant 'ferme' })) | Out-Null
         $boutons.Children.Add((MsgBouton (T 'message.jai_lu') $true { MsgFermer $script:MsgCourant 'lu' })) | Out-Null
@@ -9668,14 +10139,26 @@ function Wait-Tour {
         if (Test-AttenteMessages) { break }
         Start-AttenteMessages -Config $script:ConfigCourante
         if ($null -ne $script:AttenteTache) { $restant = [Math]::Min(1, $restant) }
+        # 1.121.0 : l'espace de la personne. Fenêtre ouverte dessus : un regard par seconde ; juste après un geste (la
+        # télécommande), dix, sans jamais retarder l'annonce d'un logiciel lancé.
+        try { Sync-Espace -Config $script:ConfigCourante } catch { Write-Journal "Espace : $_" 'WARN' }
+        if ((Get-Date) -lt $script:EspaceVif) { $restant = [Math]::Min(1, $restant) }
+        $vite = (Get-Date) -lt $script:EspaceVite
+        if ($vite) {
+            for ($i = 0; $i -lt 10; $i++) {
+                if ((Test-EspaceDepose) -or ($script:VeilleActive -and (Get-Event -SourceIdentifier $script:VeilleApps -ErrorAction SilentlyContinue))) { break }
+                Start-Sleep -Milliseconds 100
+            }
+        }
         if ($script:VeilleActive) {
-            $annonce = Wait-Event -SourceIdentifier $script:VeilleApps -Timeout $restant
+            $annonce = $(if ($vite) { Get-Event -SourceIdentifier $script:VeilleApps -ErrorAction SilentlyContinue | Select-Object -First 1 }
+                         else { Wait-Event -SourceIdentifier $script:VeilleApps -Timeout $restant })
             if ($annonce) {
                 $lancement = Read-Lancement -Annonce $annonce
                 Remove-Event -EventIdentifier $annonce.EventIdentifier -ErrorAction SilentlyContinue
                 Deny-Lancement -Nom $lancement.Nom -Identifiant $lancement.Id
             }
-        } else {
+        } elseif (-not $vite) {
             Start-Sleep -Seconds ([Math]::Min(2, $restant))
         }
         if (((Get-Date) - $dernierBalayage).TotalSeconds -ge $filet) {
@@ -11772,6 +12255,7 @@ function Start-Agent {
                     try { Send-Demandes -Config $config } catch { }
                     try { Send-Questions -Config $config } catch { }
                     try { Send-Taches -Config $config } catch { }
+                    try { if (Send-Espace -Config $config) { Write-VerrouEtat -Decision $decision } } catch { }
                     # 1.100.3 : un message (ou un déverrouillage annoncé par un message) n'attend pas la fin du tour.
                     if (Test-AttenteMessages) { $script:VerrouRelever = $true }
                     Start-AttenteMessages -Config $config
@@ -11781,6 +12265,7 @@ function Start-Agent {
                         if (Get-ChildItem -Path $script:SondeDir -Filter 'question-*.json' -ErrorAction SilentlyContinue | Select-Object -First 1) {
                             try { Send-Questions -Config $config } catch { }
                         }
+                        if (Test-EspaceDepose) { try { if (Send-Espace -Config $config) { Write-VerrouEtat -Decision $decision } } catch { } }
                         Start-Sleep -Milliseconds 100
                     }
                     Stop-LogicielsInterdits -Noms $script:AppsInterdites
