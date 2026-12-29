@@ -498,7 +498,7 @@ class PcStore:
         self.giphy: dict[str, Any] = {}
         # 2.5.12.42 : la liste de tâches (entité todo) affichée sur les écrans de blocage (taches.py) ; vide = aucune.
         self.taches_liste: str = ""
-        # 2.5.12.105 : les équipements dont les Décideurs voient l'état (etat_equipements.py) ; vide = aucun.
+        # 2.5.12.107 : les équipements dont les Décideurs voient l'état (etat_equipements.py) ; vide = aucun.
         self.equipements: list[dict[str, Any]] = []
         # 2.5.12.91 : ce que la liste ne sait pas dire d'une tâche (à qui, à valider, bloquante) et les tâches déclarées
         # faites qui attendent un Décideur (taches_gestion.py). Le reste est relu des listes, jamais enregistré.
@@ -4901,6 +4901,18 @@ class PcStore:
         from .planner import avance_max
 
         return avance_max(self.regles_pour(pc), moment) if pc.get("enabled", True) else 0
+
+    def reouverture_avancee(self, pc: dict[str, Any], moment: datetime, fin: datetime, avance: int) -> datetime:
+        """2.5.12.104 : la vraie heure de réouverture avec l'avance gagnée aux questions (plages fixes ou bornées)."""
+        from .planner import reouverture_avancee
+
+        return reouverture_avancee(self.regles_pour(pc) if pc.get("enabled", True) else [], moment, fin, avance)
+
+    def fermeture_repoussee(self, pc: dict[str, Any], moment: datetime, avance: int) -> datetime | None:
+        """2.5.12.104 : la fermeture suivante, repoussée par l'avance gagnée pendant une plage « fixe » (ou None)."""
+        from .planner import fermeture_repoussee
+
+        return fermeture_repoussee(self.regles_pour(pc), moment, avance) if pc.get("enabled", True) else None
 
     def report_en_cours(self, pc: dict[str, Any], moment: datetime):
         """2.5.12.83 : (début, minutes) d'une plage que les questions peuvent repousser, si elle vient de commencer."""

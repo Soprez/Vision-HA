@@ -546,7 +546,7 @@ class PcParentalPollView(HomeAssistantView):
         try:
             from . import questions_http
 
-            _qz = questions_http.pour_releve(coord.store, pc)
+            _qz = questions_http.pour_releve(coord.store, pc, textes.pour(self.hass, pc))
             if _qz:
                 reponse["questions"] = _qz
         except Exception:  # noqa: BLE001  jamais au prix du relevé

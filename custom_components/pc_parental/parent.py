@@ -615,7 +615,7 @@ def etat_maison(hass: HomeAssistant, coord: PcParentalCoordinator, moi_id: str |
         "demandes": attente,
         # 2.5.12.91 : l'écran « Tâches » (raccourcis, personnes, tâches à faire).
         "taches": taches_gestion.etat(hass, coord.store, langue),
-        # 2.5.12.105 : l'état des équipements (carte « À regarder » et écran « État ») ; null = rien de réglé.
+        # 2.5.12.107 : l'état des équipements (carte « À regarder » et écran « État ») ; null = rien de réglé.
         "equipements": etat_equipements.etat(hass, coord.store),
         # Lot 2 (« À décider ») : ce qui se traite par lots (appareils à valider, à classer, logiciels).
         "a_decider_lots": a_decider.lots(hass, coord, langue),

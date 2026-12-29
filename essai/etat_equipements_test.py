@@ -1,4 +1,4 @@
-"""2.5.12.105 : l'état des équipements (carte « À regarder » et écran « État » de l'appli).
+"""2.5.12.107 : l'état des équipements (carte « À regarder » et écran « État » de l'appli).
 
 Ce qu'on vérifie :
 - rien de réglé : l'appli ne reçoit rien ; le service enregistre la liste et refuse une entité inconnue ;

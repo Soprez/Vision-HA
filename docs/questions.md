@@ -21,6 +21,9 @@ intégrées du niveau (oui), révision des niveaux d'avant du même cycle (oui p
   - `avance_max` : l'avance sur la fin de la plage est bornée à N minutes (ex. fin 14 h, 60 : 13 h au plus tôt).
   - `report_max` : au début de la plage, l'avance repousse ce début d'au plus N minutes (ex. minuit, 90 : 1 h 30),
     puis elle est consommée.
+  Pendant une plage `fixe`, l'écran de blocage garde la vraie heure de réouverture ; si la fermeture suivante a un
+  `report_max`, le bloc `questions` du relevé porte `fermeture` (l'heure repoussée) et `aide` (la phrase à afficher
+  sous le bouton) à la place de `reouverture` (2.5.12.104).
   L'avance n'est soldée qu'après une réouverture ou un report ; sinon elle reste au plus 24 h.
 - Temps par question (`chrono`, 2.5.12.83) : 0 = selon le niveau et la question (10 à 30 s), -1 = sans limite,
   10 à 60 s = fixe.

@@ -884,7 +884,7 @@ class SetupActivity : Activity(), ZoneSure.Geree {
         chargerResume()
         val r = resumeGestion
         val m = Modules.actifs(this)
-        // 1.119.0 : « À regarder », seulement quand un équipement a un souci (Home Assistant 2.5.12.105) ; jamais de notification.
+        // 1.119.0 : « À regarder », seulement quand un équipement a un souci (Home Assistant 2.5.12.107) ; jamais de notification.
         val equipements = EtatEquipements.lire(r)
         val soucis = equipements.orEmpty().filter { it.souci }
         if (soucis.isNotEmpty()) {

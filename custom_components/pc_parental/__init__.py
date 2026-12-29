@@ -1247,7 +1247,7 @@ def _async_register_services(hass: HomeAssistant) -> None:
     }), supports_response=SupportsResponse.OPTIONAL)
 
     async def _etat_regler(call: ServiceCall) -> dict:
-        """2.5.12.105 : les équipements dont les Décideurs voient l'état dans l'appli (etat_equipements.py) ; vide = aucun."""
+        """2.5.12.107 : les équipements dont les Décideurs voient l'état dans l'appli (etat_equipements.py) ; vide = aucun."""
         from . import etat_equipements as _eq
 
         coord = _coordinator()

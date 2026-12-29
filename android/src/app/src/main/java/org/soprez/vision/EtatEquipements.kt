@@ -14,7 +14,7 @@ import android.widget.ScrollView
 import org.json.JSONObject
 
 /**
- * 1.119.0 (Home Assistant 2.5.12.105) : l'état des équipements du lieu, lu du relevé de l'espace gestion (clé
+ * 1.119.0 (Home Assistant 2.5.12.107) : l'état des équipements du lieu, lu du relevé de l'espace gestion (clé
  * `equipements`). Lecture seule, et jamais de notification : la carte « À regarder » de la page Aujourd'hui n'existe
  * qu'en cas de souci, l'écran [EtatActivity] montre tout.
  */

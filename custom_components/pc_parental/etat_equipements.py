@@ -1,4 +1,4 @@
-"""2.5.12.105 : l'état des équipements du lieu (une passerelle, une chaudière, des caméras…), pour les Décideurs.
+"""2.5.12.107 : l'état des équipements du lieu (une passerelle, une chaudière, des caméras…), pour les Décideurs.
 
 L'administrateur donne la liste avec le service `pc_parental.etat_regler`. Rien n'est jamais notifié ni piloté : l'appli
 montre une carte « À regarder » quand quelque chose ne va pas, et l'écran « État » quand on l'ouvre.

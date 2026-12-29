@@ -1,0 +1,48 @@
+{
+  "version": "2.5.12.104",
+  "date": "2026-12-29",
+  "points": [
+    {
+      "cibles": [
+        "ha",
+        "pc"
+      ],
+      "texte": {
+        "fr": "Pause fixe : l'écran de blocage affiche la vraie heure de réouverture, sans retirer les minutes gagnées.",
+        "en": "Fixed break: the lock screen shows the real reopening time, without subtracting the minutes earned.",
+        "de": "Feste Pause: Der Sperrbildschirm zeigt die echte Öffnungszeit, ohne gewonnene Minuten abzuziehen.",
+        "es": "Pausa fija: la pantalla de bloqueo muestra la hora real de reapertura, sin restar los minutos ganados.",
+        "it": "Pausa fissa: la schermata di blocco mostra la vera ora di riapertura, senza togliere i minuti guadagnati.",
+        "nl": "Vaste pauze: het blokkeerscherm toont de echte heropeningstijd, zonder verdiende minuten af te trekken."
+      }
+    },
+    {
+      "cibles": [
+        "ha",
+        "pc"
+      ],
+      "texte": {
+        "fr": "Pendant cette pause, les questions disent à quelle heure la prochaine fermeture est repoussée.",
+        "en": "During this break, the questions show what time the next closing is pushed back to.",
+        "de": "In dieser Pause zeigen die Fragen, auf welche Uhrzeit die nächste Sperre verschoben wird.",
+        "es": "Durante esta pausa, las preguntas dicen a qué hora queda retrasado el próximo cierre.",
+        "it": "Durante questa pausa, le domande dicono a che ora è rinviata la prossima chiusura.",
+        "nl": "Tijdens deze pauze tonen de vragen tot hoe laat de volgende sluiting is uitgesteld."
+      }
+    },
+    {
+      "cibles": [
+        "ha",
+        "pc"
+      ],
+      "texte": {
+        "fr": "Une plage à avance limitée : l'heure annoncée ne passe plus avant l'heure la plus tôt permise.",
+        "en": "Slot with limited advance: the time shown no longer goes before the earliest time allowed.",
+        "de": "Zeitfenster mit begrenztem Vorziehen: Die Anzeige liegt nicht mehr vor der frühesten erlaubten Zeit.",
+        "es": "Franja con adelanto limitado: la hora mostrada ya no es anterior a la más temprana permitida.",
+        "it": "Fascia con anticipo limitato: l'ora mostrata non precede più quella minima consentita.",
+        "nl": "Tijdvak met beperkte vervroeging: de getoonde tijd ligt niet meer vóór de vroegst toegestane tijd."
+      }
+    }
+  ]
+}

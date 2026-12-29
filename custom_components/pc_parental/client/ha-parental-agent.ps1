@@ -24,7 +24,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-$script:Version           = '1.124.0'
+$script:Version           = '1.125.0'
 $script:Racine            = Split-Path -Parent $ConfigPath
 $script:JournalPath       = Join-Path $script:Racine 'agent.log'
 $script:EtatPath          = Join-Path $script:Racine 'etat.json'
@@ -3654,6 +3654,9 @@ function Textes {
     if ($null -ne $q) {
         $cleAide = 'verrou_ecran.questions_aide_' + $(if (@('avance', 'par_bonne') -contains [string](Prop $q 'mode' '')) { [string]$q.mode } else { 'immediat' })
         $f.FindName('QuestionsAide').Text = Txt $cleAide @{ n = [int](Prop $q 'objectif' 10); min = [int](Prop $q 'minutes' 10) }
+        # 1.125.0 : Home Assistant (2.5.12.104) dit lui-même ce que rapportent les questions pendant une pause fixe.
+        $aideHa = [string](Prop $q 'aide' '')
+        if ($aideHa) { $f.FindName('QuestionsAide').Text = $aideHa }
     }
     $voir = $(if ($null -ne $q -and [bool](Prop $q 'possible' $false)) { 'Visible' } else { 'Collapsed' })
     $f.FindName('BoutonQuestions').Visibility = $voir; $f.FindName('QuestionsAide').Visibility = $voir

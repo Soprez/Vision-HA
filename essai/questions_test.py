@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import json
 import time
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 
 import pytest
@@ -900,6 +900,72 @@ def test_pause_fixe_midi_borne_et_soiree_prolongee(monkeypatch):
     # Une réouverture gagnée par les questions ne passe pas la pause fixe.
     assert planner.fixe_en_cours(regles, datetime(2026, 12, 24, 18, 30))
     assert not planner.fixe_en_cours(regles, datetime(2026, 12, 24, 21, 0))
+
+
+def test_heure_affichee_suit_le_sens_de_la_plage():
+    """2.5.12.104 (l'auteur) : le soir, les bonnes réponses repoussent la fermeture ; le matin et à midi, elles avancent
+    la réouverture. L'heure annoncée est celle qui sera appliquée."""
+    from custom_components.pc_parental import planner
+
+    tous = [True] * 7
+    regles = [
+        {"id": 1, "name": "Nuit", "start": 0, "end": 10 * 3600, "weekdays": tous, "fixe": True, "report_max": 90},
+        {"id": 2, "name": "Matin", "start": 10 * 3600, "end": 12 * 3600, "weekdays": tous, "fixe": True},
+        {"id": 3, "name": "Midi", "start": 12 * 3600, "end": 14 * 3600, "weekdays": tous, "avance_max": 60},
+        {"id": 4, "name": "Pause", "start": 18 * 3600, "end": 21 * 3600, "weekdays": tous, "fixe": True},
+    ]
+    soir, fin_soir = datetime(2026, 12, 29, 19, 0), datetime(2026, 12, 29, 21, 0)
+    assert planner.reouverture_avancee(regles, soir, fin_soir, 115) == fin_soir
+    assert planner.fermeture_repoussee(regles, soir, 0) == datetime(2026, 12, 30, 0, 0)
+    assert planner.fermeture_repoussee(regles, soir, 20) == datetime(2026, 12, 30, 0, 20)
+    assert planner.fermeture_repoussee(regles, soir, 115) == datetime(2026, 12, 30, 1, 30)
+    # Sans report, rien n'est promis.
+    assert planner.fermeture_repoussee([{**r, "report_max": 0} for r in regles], soir, 20) is None
+    # Matin et midi : la réouverture avance, au plus tôt à 13 h, et la fermeture ne bouge pas.
+    fin_midi = datetime(2026, 12, 29, 14, 0)
+    for moment in (datetime(2026, 12, 29, 10, 30), datetime(2026, 12, 29, 12, 30)):
+        assert planner.reouverture_avancee(regles, moment, fin_midi, 33) == datetime(2026, 12, 29, 13, 27)
+        assert planner.reouverture_avancee(regles, moment, fin_midi, 115) == datetime(2026, 12, 29, 13, 0)
+        assert planner.fermeture_repoussee(regles, moment, 33) is None
+    # Sans borne, l'avance ne mord pas sur la plage fixe du matin.
+    libres = [{**r, "avance_max": 0} for r in regles]
+    assert planner.reouverture_avancee(libres, datetime(2026, 12, 29, 10, 30), fin_midi, 200) == datetime(2026, 12, 29, 12, 0)
+
+
+async def test_ecran_et_questions_pendant_la_pause_du_soir(hass, hass_storage, hass_client, freezer):
+    """2.5.12.104 : 115 min gagnées pendant la pause fixe. L'écran annonçait 19 h 05, il doit dire 21 h, et les
+    questions annoncer la fermeture repoussée à 1 h 30."""
+    from custom_components.pc_parental import ecran_verrou, textes
+    from custom_components.pc_parental import questions as qz
+    from custom_components.pc_parental import questions_http as qzh
+
+    await hass.config.async_set_time_zone("Europe/Paris")
+    freezer.move_to("2026-12-29T18:00:00+00:00")  # 19 h à Paris
+    tous = [True] * 7
+    regles = [
+        {"id": 1, "name": "Nuit", "start": 0, "end": 36000, "weekdays": tous, "enabled": True, "fixe": True, "report_max": 90},
+        {"id": 2, "name": "Pause", "start": 64800, "end": 75600, "weekdays": tous, "enabled": True, "fixe": True},
+    ]
+    hass_storage[DOMAIN] = {"version": 1, "minor_version": 1, "key": DOMAIN, "data": {
+        "enroll_key": "x" * 16, "enroll_key_v": 2, "roles_migres": True, "pcs": {
+            "e1": _fiche("e1", "PC-LOU", ENFANT["secret"], person="person.lou", platform="windows", type="pc", rules=regles)}}}
+    entree = MockConfigEntry(domain=DOMAIN, data={"tableau_voulu": True}, unique_id=DOMAIN, title="Vision")
+    entree.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entree.entry_id)
+    await hass.async_block_till_done()
+    store = hass.data[DOMAIN][entree.entry_id].store
+    pc = store.pcs["e1"]
+    qz.regler(store, "person.lou", "3e", "par_bonne", minutes=1, plafond=240)
+    qz.poser_avance(store, "person.lou", 115)
+    ecran = ecran_verrou.pour_releve(store, pc, store.evaluate(pc), "fr", hass=hass)
+    assert ecran["reouverture"] == datetime(2026, 12, 29, 20, 0, tzinfo=UTC).timestamp()
+    fermeture = datetime(2026, 12, 30, 0, 30, tzinfo=UTC).timestamp()
+    bloc = qzh.pour_releve(store, pc, "fr")
+    assert bloc["fermeture"] == fermeture and "reouverture" not in bloc
+    assert textes.heure(fermeture, "fr") in bloc["aide"] and "fermeture" in bloc["aide"]
+    d = await (await (await hass_client()).post("/api/pc_parental/questions",
+                                               json={"id": "e1", "secret": ENFANT["secret"], "op": "commencer", "langue": "fr"})).json()
+    assert "fermeture repoussée" in d["serie"]["progres"], d
 
 
 def test_reglage_garde_l_avance_si_mode_et_minutes_inchanges():

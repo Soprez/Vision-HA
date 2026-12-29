@@ -123,11 +123,17 @@ def pour_releve(store, pc: dict[str, Any], etat: dict[str, Any], langue: str | N
     elif etat.get("source") != SOURCE_TACHE and etat.get("next_change"):
         reouverture = int(_ts(etat["next_change"]))
     if reouverture and pc.get("person"):
-        # 2.5.12.54 : les minutes gagnées aux questions (« par_bonne ») avancent l'heure affichée.
+        # 2.5.12.54 : les minutes gagnées aux questions (« par_bonne ») avancent l'heure affichée. 2.5.12.104 : comme la
+        # réouverture elle-même, jamais une plage « fixe » (l'écran annonçait 19 h pour une pause qui finit à 21 h).
         try:
+            from homeassistant.util import dt as dt_util
+
             from . import questions as _qz
 
-            reouverture -= _qz.credit(store, str(pc["person"]), float(reouverture)) * 60
+            avance = _qz.credit(store, str(pc["person"]), float(reouverture))
+            fin = dt_util.as_local(dt_util.utc_from_timestamp(reouverture)).replace(tzinfo=None)
+            visee = store.reouverture_avancee(pc, dt_util.now().replace(tzinfo=None), fin, avance)
+            reouverture -= int((fin - visee).total_seconds())
         except Exception:  # noqa: BLE001 - l'heure d'avant vaut mieux que pas d'écran
             pass
     demande = None

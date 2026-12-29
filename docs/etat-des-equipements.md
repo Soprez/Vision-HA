@@ -1,4 +1,4 @@
-# État des équipements (2.5.12.105, appli 1.119.0)
+# État des équipements (2.5.12.107, appli 1.119.0)
 
 Les Décideurs voient dans l'application ce qui fonctionne et ce qui ne répond plus. Rien n'est notifié, rien n'est piloté.
 
