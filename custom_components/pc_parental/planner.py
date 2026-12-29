@@ -311,6 +311,44 @@ def fermetures(
     return sortie
 
 
+def reouverture_avancee(rules: Iterable[dict[str, Any]], moment: datetime, fin: datetime, avance: int) -> datetime:
+    """2.5.12.104 : l'heure à laquelle une coupure qui finit à `fin` rouvrira vraiment, avec `avance` minutes gagnées.
+
+    Les mêmes limites que la réouverture elle-même : la plage qui ferme juste avant `fin` peut borner l'avance
+    (`avance_max`) et une plage « fixe » ne se raccourcit jamais (la pause du soir finit à son heure).
+    """
+    rules = list(rules)
+    if avance <= 0 or fin <= moment:
+        return fin
+    juste_avant = fin - timedelta(seconds=1)
+    if fixe_en_cours(rules, juste_avant):
+        return fin
+    borne = avance_max(rules, juste_avant)
+    visee = fin - timedelta(minutes=min(avance, borne) if borne else avance)
+    for b in _boundaries(rules, moment.date()):
+        if max(moment, visee) < b < fin and fixe_en_cours(rules, b - timedelta(seconds=1)):
+            visee = b
+    return visee
+
+
+def fermeture_repoussee(rules: Iterable[dict[str, Any]], moment: datetime, avance: int) -> datetime | None:
+    """2.5.12.104 : pendant une coupure « fixe », la fermeture suivante une fois repoussée par `avance` minutes gagnées.
+
+    None si la coupure en cours peut être raccourcie, ou si la fermeture suivante ne se repousse pas (`report_max`).
+    """
+    rules = list(rules)
+    if not is_locked(rules, moment):
+        return None
+    fin = next_change(rules, moment)
+    if fin is None or not fixe_en_cours(rules, fin - timedelta(seconds=1)):
+        return None
+    ferme = next_lock(rules, fin)
+    report = report_en_cours(rules, ferme) if ferme else None
+    if not report or report[0] != ferme:
+        return None
+    return ferme + timedelta(minutes=min(max(0, avance), report[1]))
+
+
 def prochaine_fermeture(
     rule: dict[str, Any], moment: datetime
 ) -> datetime | None:

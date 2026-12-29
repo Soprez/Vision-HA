@@ -108,6 +108,17 @@ def _vise(store, personne: str, cibles: list[dict[str, Any]], pc: dict[str, Any]
     return fin_ref - (min(avance, borne) if borne else avance) * 60
 
 
+def _repoussee(store, personne: str, pc: dict[str, Any] | None) -> float:
+    """2.5.12.104 : pendant une plage « fixe » (la pause du soir), l'heure de la fermeture suivante une fois repoussée
+    par l'avance gagnée ; 0 si rien ne se repousse."""
+    f = getattr(store, "fermeture_repoussee", None)
+    if pc is None or f is None:
+        return 0.0
+    moment = dt_util.now().replace(tzinfo=None)
+    fin = f(pc, moment, qz.credit(store, personne))
+    return qz.maintenant() + (fin - moment).total_seconds() if fin else 0.0
+
+
 def _rouvrir(store, personne: str) -> tuple[float, list[str]]:
     """2.5.12.70 : rouvre chaque appareil fermé de la personne dont la fin, moins l'avance gagnée, est passée.
 
@@ -223,8 +234,10 @@ def rattraper(hass: HomeAssistant, store) -> bool:
     return change
 
 
-def pour_releve(store, pc: dict[str, Any]) -> dict[str, Any] | None:
-    """Le bloc « questions » du relevé : None si rien à proposer à cet appareil."""
+def pour_releve(store, pc: dict[str, Any], langue: str | None = None) -> dict[str, Any] | None:
+    """Le bloc « questions » du relevé : None si rien à proposer à cet appareil.
+
+    2.5.12.104 : `aide`, la phrase sous le bouton pendant une plage « fixe » (la fermeture repoussée, pas la réouverture)."""
     personne = str(pc.get("person") or "")
     r = qz.reglage(store, personne) if personne else None
     if not r or _coupe(store):
@@ -236,6 +249,11 @@ def pour_releve(store, pc: dict[str, Any]) -> dict[str, Any] | None:
     if r["mode"] == "par_bonne" and not raison:
         if v := _vise(store, personne, cibles, pc):
             bloc["reouverture"] = v
+        elif v := _repoussee(store, personne, pc):
+            bloc["fermeture"] = v  # 2.5.12.104 : les minutes repoussent la fermeture suivante
+            bloc["aide"] = textes.t("qz.invite_repoussee", langue, minutes=r["minutes"], heure=textes.heure(v, langue))
+        else:
+            bloc["aide"] = textes.t("qz.invite_plus_tard", langue, minutes=r["minutes"])
     return bloc
 
 
@@ -260,11 +278,13 @@ class PcParentalQuestionsView(HomeAssistantView):
         pause = 0.0  # 2.5.12.50 : plus de pause après des erreurs
         invite = ""
         if not raison:
-            heure = ""
+            heure, cle = "", f"qz.invite_{r['mode']}"
             if r["mode"] == "par_bonne":
                 v = _vise(store, personne, _possible(store, personne)[1], pc)
+                if not v:
+                    v = _repoussee(store, personne, pc)
+                    cle = "qz.invite_repoussee" if v else "qz.invite_plus_tard"
                 heure = textes.heure(v, langue) if v else ""
-            cle = "qz.invite_plus_tard" if r["mode"] == "par_bonne" and not heure else f"qz.invite_{r['mode']}"
             invite = textes.t(cle, langue, bonnes=r["objectif"], minutes=r["minutes"], heure=heure)
         return {"ok": True, "actif": True, "mode": r["mode"], "objectif": r["objectif"], "minutes": r["minutes"],
                 "max": r["max"], "reste": reste, "possible": raison is None, "raison": raison or "",
@@ -283,7 +303,9 @@ class PcParentalQuestionsView(HomeAssistantView):
             if v:
                 vue["progres"] = textes.t("qz.progres_par_bonne", langue, bonnes=vue["bonnes"], minutes=r["minutes"],
                                           heure=textes.heure(v, langue))
-            else:  # 2.5.12.83 : plage « fixe », le temps gagné sert plus tard (soirée prolongée)
+            elif v := _repoussee(store, personne, pc):  # 2.5.12.104 : la soirée prolongée, avec son heure
+                vue["progres"] = textes.t("qz.progres_repoussee", langue, bonnes=vue["bonnes"], heure=textes.heure(v, langue))
+            else:  # 2.5.12.83 : plage « fixe », le temps gagné sert plus tard
                 vue["progres"] = textes.t("qz.progres_plus_tard", langue, bonnes=vue["bonnes"],
                                           total=qz.credit(store, personne))
         return vue
@@ -363,10 +385,12 @@ class PcParentalQuestionsView(HomeAssistantView):
             else:
                 if a.get("raison"):
                     sortie["retour"] = _refus(a["raison"], langue, minutes=r["minutes"], max=r["max"])
+                elif a["reouverture"] > 0:
+                    sortie["retour"] = textes.t("qz.avance", langue, minutes=r["minutes"], heure=textes.heure(a["reouverture"], langue))
+                elif v := _repoussee(store, personne, pc):
+                    sortie["retour"] = textes.t("qz.avance_repoussee", langue, heure=textes.heure(v, langue))
                 else:
-                    sortie["retour"] = (textes.t("qz.avance", langue, minutes=r["minutes"],
-                                                 heure=textes.heure(a["reouverture"], langue)) if a["reouverture"] > 0 else
-                                        textes.t("qz.avance_plus_tard", langue, minutes=r["minutes"], total=a["avance"]))
+                    sortie["retour"] = textes.t("qz.avance_plus_tard", langue, minutes=r["minutes"], total=a["avance"])
                 sortie["serie"] = self._serie(store, personne, res["serie"], r, langue, pc)
         else:
             sortie["serie"] = self._serie(store, personne, res["serie"], r, langue, pc)
