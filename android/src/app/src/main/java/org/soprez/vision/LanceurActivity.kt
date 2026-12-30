@@ -4159,6 +4159,7 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
         val bandeau = bandeauDemandesTele()
         val hauteur = dm.heightPixels - 2 * margeY - px(20f)
         val rangeesEcran = maxOf(4, (hauteur + ecart) / pas)
+        val hauteurColonne = rangeesEcran * pas - ecart
         var dateLiee = false
         var rangEntree = 0
         tuileApplis = null
@@ -4167,13 +4168,14 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
             val t = DispositionAccueil.tailleWidget(this, z, code)
             if (code == DispositionAccueil.APPLIS) {
                 val (col, demandes) = colonneTele(); demandesCol = demandes
-                val tuile = FrameLayout(this).apply {
+                // Sa hauteur naturelle est celle de l'écran (pas celle de toute la liste) : la liste défile dans la tuile.
+                val tuile = TuileColonne(this, hauteurColonne).apply {
                     tag = "carte_zone_${z}_$code"; clipChildren = false; clipToPadding = false
                     setTag(R.id.cadre_tele, CadreTele(code, CadreTele.Sorte.ZONE, z))
                     addView(col, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
                 }
                 tuileApplis = tuile
-                grille.addView(tuile, GrilleWidgets.Lp(t?.pistes ?: DispositionAccueil.PISTES_APPLIS, (t?.rangees ?: 0).takeIf { it > 0 } ?: rangeesEcran, t?.x ?: 0, t?.y ?: 0))
+                grille.addView(tuile, GrilleWidgets.Lp(t?.pistes ?: DispositionAccueil.PISTES_APPLIS, t?.rangees ?: 0, t?.x ?: 0, t?.y ?: 0))
                 continue
             }
             val v = widgetZoneTele(z, code, tailleTexte = tv(40f), coteOeil = px(tv(110f)), lierDate = code == ZoneHaut.HORLOGE && !dateLiee, grille = true) ?: continue
@@ -4686,4 +4688,12 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
 
     /** L'éditeur d'une zone de widgets de la télé (code des Décideurs) : les widgets, leur ordre, et l'activation. */
     private fun personnaliserZoneTele(z: String) = DispositionAccueil.personnaliserZone(this, z) { construire() }
+}
+
+/** 1.122.0 : la tuile de la colonne des applis de la grille libre : mesurée sans limite, elle dit la hauteur de l'écran. */
+private class TuileColonne(ctx: android.content.Context, private val hauteurPx: Int) : FrameLayout(ctx) {
+    override fun onMeasure(largeurSpec: Int, hauteurSpec: Int) {
+        if (MeasureSpec.getMode(hauteurSpec) == MeasureSpec.UNSPECIFIED) setMeasuredDimension(MeasureSpec.getSize(largeurSpec), hauteurPx)
+        else super.onMeasure(largeurSpec, hauteurSpec)
+    }
 }
