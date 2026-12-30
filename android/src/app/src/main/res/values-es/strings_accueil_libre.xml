@@ -7,4 +7,6 @@
     <string name="lanceur_libre_nom">Cuadrícula libre</string>
     <string name="lanceur_libre_applis">Columna de apps</string>
     <string name="lanceur_libre_deplacer_applis">Mover la columna de apps</string>
+    <string name="lanceur_attente_donnees">Esperando datos…</string>
+    <string name="lanceur_sans_donnees">Nada recibido de Home Assistant</string>
 </resources>

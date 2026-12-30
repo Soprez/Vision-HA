@@ -7,4 +7,6 @@
     <string name="lanceur_libre_nom">Grille libre</string>
     <string name="lanceur_libre_applis">Colonne des applis</string>
     <string name="lanceur_libre_deplacer_applis">Déplacer la colonne des applis</string>
+    <string name="lanceur_attente_donnees">En attente des données…</string>
+    <string name="lanceur_sans_donnees">Rien reçu de Home Assistant</string>
 </resources>

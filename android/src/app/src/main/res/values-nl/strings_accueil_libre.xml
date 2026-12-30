@@ -7,4 +7,6 @@
     <string name="lanceur_libre_nom">Vrij raster</string>
     <string name="lanceur_libre_applis">App-kolom</string>
     <string name="lanceur_libre_deplacer_applis">App-kolom verplaatsen</string>
+    <string name="lanceur_attente_donnees">Wachten op gegevens…</string>
+    <string name="lanceur_sans_donnees">Niets ontvangen van Home Assistant</string>
 </resources>

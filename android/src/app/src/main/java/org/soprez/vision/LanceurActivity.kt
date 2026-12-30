@@ -1036,7 +1036,8 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
             ligne.addView(IconeMeteo(this, theme.encre2).apply { tag = "icone_meteo"; vivante = tele && Anim.actif(this@LanceurActivity) }, LinearLayout.LayoutParams(cote, cote))
             ligne.addView(texte("", if (tele) tv(60f) else 20f, theme.encre, Polices.outfitLeger(this)).apply { tag = "temp"; setPadding(px(6f), 0, 0, 0); includeFontPadding = false })
             col.addView(ligne)
-            col.addView(texte("", if (tele) tv(22f) else 12f, theme.encre2).apply { tag = "cond"; gravity = Gravity.CENTER })
+            // 1.122.0 : avant l'arrivée de la météo, un état clair (avant : une tuile vide).
+            col.addView(texte(getString(R.string.lanceur_attente_donnees), if (tele) tv(22f) else 12f, theme.encre2).apply { tag = "cond"; gravity = Gravity.CENTER })
             col
         }
         ZoneHaut.REMERCIEMENT, ZoneHaut.MESSAGE -> ZoneHaut.vueRemerciement(this, code, theme, tailleTexte, coteOeil)
@@ -3222,10 +3223,19 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
         return c
     }
 
+    /**
+     * 1.122.0 (l'auteur : « place-toi en expert », rendus du 29-12) : une tuile sans données dit pourquoi, au lieu d'un « – » :
+     * pas encore de relevé (« En attente des données… ») ou rien reçu de Home Assistant pour ce widget.
+     */
+    private fun etatSansDonnees(c: LinearLayout) {
+        c.addView(texte(getString(if (donnees == null) R.string.lanceur_attente_donnees else R.string.lanceur_sans_donnees), 12f, theme.encre2).apply { tag = "sans_donnees" },
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = px(6f) })
+    }
+
     private fun widgetChauffage(): View {
         val ch = donnees?.optJSONObject("chauffage")
         val c = w(getString(R.string.lanceur_chauffage))
-        if (ch == null) { c.addView(texte("–", 30f, theme.encre3)); return c }
+        if (ch == null) { etatSansDonnees(c); return c }
         c.addView(texte(if (ch.isNull("dedans")) "–" else String.format(Locale.getDefault(), "%.1f°", ch.optDouble("dedans")), 30f, theme.encre, Polices.outfitLeger(this)).apply { includeFontPadding = false })
         val dets = ArrayList<String>()
         if (!ch.isNull("consigne")) dets.add(getString(R.string.lanceur_consigne, String.format(Locale.getDefault(), "%.0f°", ch.optDouble("consigne"))))
@@ -3256,7 +3266,7 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
         val ch = donnees?.optJSONObject("chauffage")
         val c = w(getString(R.string.lanceur_fioul))
         val js = ch?.optJSONArray("jours"); val n = js?.length() ?: 0
-        if (n == 0) { c.addView(texte("–", 30f, theme.encre3)); return c }
+        if (n == 0) { etatSansDonnees(c); return c }
         var somme = 0.0; var max = 1.0
         for (i in 0 until n) { val v = js!!.getJSONObject(i).optDouble("litres", 0.0); somme += v; max = maxOf(max, v) }
         c.addView(texte(String.format(Locale.getDefault(), "%.1f L", somme / n), 30f, theme.encre, Polices.outfitLeger(this)).apply { includeFontPadding = false })
@@ -3655,7 +3665,7 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
     private fun widgetBatteries(): View {
         val bats = donnees?.optJSONArray("batteries")
         val c = w(getString(R.string.lanceur_batteries))
-        if (bats == null || bats.length() == 0) { c.addView(texte("–", 13f, theme.encre3)); return c }
+        if (bats == null || bats.length() == 0) { etatSansDonnees(c); return c }
         for (i in 0 until minOf(3, bats.length())) {
             val b = bats.getJSONObject(i)
             val l = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
@@ -3674,7 +3684,7 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
     private fun widgetQuestions(): View {
         val l = donnees?.optJSONArray("questions")
         val c = w(getString(R.string.accueil_widget_questions))
-        if (l == null || l.length() == 0) { c.addView(texte("–", 13f, theme.encre3)); return c }
+        if (l == null || l.length() == 0) { etatSansDonnees(c); return c }
         for (i in 0 until minOf(4, l.length())) {
             val p = l.getJSONObject(i)
             val jour = p.optJSONObject("jour"); val sem = p.optJSONObject("semaine")

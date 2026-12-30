@@ -7,4 +7,6 @@
     <string name="lanceur_libre_nom">Freies Raster</string>
     <string name="lanceur_libre_applis">App-Spalte</string>
     <string name="lanceur_libre_deplacer_applis">App-Spalte verschieben</string>
+    <string name="lanceur_attente_donnees">Warte auf Daten…</string>
+    <string name="lanceur_sans_donnees">Nichts von Home Assistant erhalten</string>
 </resources>
