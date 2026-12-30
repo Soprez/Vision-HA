@@ -66,7 +66,8 @@ object DispositionAccueil {
     // (déplacer, redimensionner, colonnes, formes, caméras) n'existe qu'en « Vertical » ; une télé qui n'avait jamais choisi
     // restait en « Rangées ». « Vertical » devient la disposition par défaut ; « Rangées » reste au choix dans les réglages.
     fun disposTele(ctx: Context): String = lire(ctx, "tele_disposition", TELE_VERTICAL, listOf(TELE_RANGEES, TELE_VERTICAL, TELE_LIBRE))
-    fun poserDisposTele(ctx: Context, v: String) = ecrire(ctx, "tele_disposition", v)
+    /** Un choix fait (réglages, essais) : la reprise en grille libre ([passerEnLibre]) ne revient plus dessus. */
+    fun poserDisposTele(ctx: Context, v: String) { p(ctx).edit().putBoolean("tele_libre_fait", true).apply(); ecrire(ctx, "tele_disposition", v) }
 
     /**
      * 1.113.0 : une télé qui n'a jamais choisi sa disposition passe une fois en « Vertical » en gardant ses widgets : ceux de
@@ -86,7 +87,8 @@ object DispositionAccueil {
             poserWidgetsZone(ctx, zone, versVertical(ZoneHaut.widgets(ctx), poses))
         }
         poserZoneActivee(ctx, zone, true)
-        poserDisposTele(ctx, TELE_VERTICAL)
+        // Pas poserDisposTele : la reprise en grille libre doit suivre.
+        ecrire(ctx, "tele_disposition", TELE_VERTICAL)
     }
 
     /** Pur (essais) : les widgets de la rangée du haut puis ceux de l'accueil, en codes de zone, sans doublon ni inconnu. */
