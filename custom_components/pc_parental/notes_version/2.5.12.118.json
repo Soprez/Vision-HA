@@ -69,6 +69,35 @@
         "it": "«Il mio spazio» resta disponibile dalla schermata di blocco quando il dispositivo è chiuso.",
         "nl": "‘Mijn ruimte’ blijft bereikbaar vanaf het vergrendelscherm als het apparaat gesloten is."
       }
+    },
+    {
+      "cibles": [
+        "ha",
+        "tele"
+      ],
+      "texte": {
+        "fr": "Plan du lieu : il reste à jour sans griser, et sa tuile se sélectionne à la télé (OK et Menu répondent).",
+        "en": "Floor plan: it stays up to date without greying out, and its tile can be selected on TV (OK and Menu respond).",
+        "de": "Grundriss: Er bleibt aktuell, ohne auszugrauen; die Kachel ist am Fernseher wählbar (OK und Menü reagieren).",
+        "es": "Plano del lugar: sigue al día sin ponerse gris y su tarjeta se selecciona en la tele (OK y Menú responden).",
+        "it": "Pianta del luogo: resta aggiornata senza ingrigirsi e il riquadro si seleziona sulla TV (OK e Menu rispondono).",
+        "nl": "Plattegrond: blijft actueel zonder grijs te worden; de tegel is op tv te kiezen (OK en Menu reageren)."
+      }
+    },
+    {
+      "cibles": [
+        "ha",
+        "telephone",
+        "tele"
+      ],
+      "texte": {
+        "fr": "Les widgets de Vision passent en tête de la liste des widgets.",
+        "en": "Vision's own widgets now come first in the widget list.",
+        "de": "Die Widgets von Vision stehen jetzt oben in der Widget-Liste.",
+        "es": "Los widgets de Vision aparecen los primeros en la lista de widgets.",
+        "it": "I widget di Vision sono ora in cima all'elenco dei widget.",
+        "nl": "De widgets van Vision staan nu bovenaan in de widgetlijst."
+      }
     }
   ]
 }
