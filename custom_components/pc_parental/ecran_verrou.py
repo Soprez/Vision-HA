@@ -172,7 +172,7 @@ def agenda(store, pc: dict[str, Any], etat: dict[str, Any], langue: str | None =
     """
     from homeassistant.util import dt as dt_util
 
-    from .planner import fermetures
+    from .planner import fermetures, next_lock
     from .store import _ts
 
     maintenant = int(time.time())
@@ -188,6 +188,11 @@ def agenda(store, pc: dict[str, Any], etat: dict[str, Any], langue: str | None =
         garde = (cle, plages, int(_ts(minuit)))
         _AGENDAS[str(pc.get("id") or "")] = garde
     plages = [dict(p) for p in garde[1] if not p["fin"] or p["fin"] > maintenant]
+    # 2.5.12.106 : la prochaine fermeture, repoussée par l'avance gagnée aux questions (une seule fois, comme elle).
+    local = dt_util.now().replace(tzinfo=None)
+    prevu, reel = next_lock(regles, local), store.prochain_verrou(pc, local)
+    if prevu and reel and reel > prevu:
+        plages = [{**p, "debut": int(_ts(reel))} if p["debut"] == int(_ts(prevu)) else p for p in plages]
     override = etat.get("override") or None
     if etat.get("source") == SOURCE_TACHE:
         plages = [{"debut": maintenant, "fin": 0, "motif": raison(store, pc, etat, langue)}]

@@ -968,6 +968,53 @@ async def test_ecran_et_questions_pendant_la_pause_du_soir(hass, hass_storage, h
     assert "fermeture repoussée" in d["serie"]["progres"], d
 
 
+async def test_annonce_de_fermeture_compte_l_avance_gagnee(hass, hass_storage, hass_client, freezer):
+    """2.5.12.106 : à 23 h 52, 115 min gagnées et une nuit qui se repousse de 90 min au plus. Le compte à rebours
+    annonçait minuit ; la fermeture est à 1 h 30, partout où elle s'affiche, et l'appareil reste ouvert à minuit."""
+    from custom_components.pc_parental import ecran_verrou, parent, preavis
+    from custom_components.pc_parental import questions as qz
+
+    await hass.config.async_set_time_zone("Europe/Paris")
+    freezer.move_to("2026-12-29T22:52:00+00:00")  # 23 h 52 à Paris
+    tous = [True] * 7
+    regles = [{"id": 1, "name": "Nuit", "start": 0, "end": 36000, "weekdays": tous, "enabled": True, "fixe": True, "report_max": 90}]
+    hass_storage[DOMAIN] = {"version": 1, "minor_version": 1, "key": DOMAIN, "data": {
+        "enroll_key": "x" * 16, "enroll_key_v": 2, "roles_migres": True, "warn_minutes": 10, "pcs": {
+            "e1": _fiche("e1", "PC-LOU", ENFANT["secret"], person="person.lou", platform="windows", type="pc", rules=regles)}}}
+    entree = MockConfigEntry(domain=DOMAIN, data={"tableau_voulu": True}, unique_id=DOMAIN, title="Vision")
+    entree.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entree.entry_id)
+    await hass.async_block_till_done()
+    client = await hass_client()
+    await client.post("/api/pc_parental/poll", json=ENFANT)  # le premier relevé peut recharger Vision
+    await hass.async_block_till_done()
+    coord = hass.data[DOMAIN][entree.entry_id]
+    store = coord.store
+    pc = store.pcs["e1"]
+    minuit = datetime(2026, 12, 29, 23, 0, tzinfo=UTC).timestamp()
+    maintenant = coord.local_now().replace(tzinfo=None)
+    # Sans minutes gagnées, l'annonce de minuit reste.
+    assert preavis.fermeture(store, pc, maintenant)[0] == minuit
+    assert ecran_verrou.agenda(store, pc, store.evaluate(pc), "fr")["fermetures"][0]["debut"] == minuit
+
+    qz.regler(store, "person.lou", "3e", "par_bonne", minutes=1, plafond=240)
+    qz.poser_avance(store, "person.lou", 115)
+    assert preavis.fermeture(store, pc, maintenant)[0] == minuit + 90 * 60
+    r = await (await client.post("/api/pc_parental/poll", json=ENFANT)).json()
+    assert not {k: r[k] for k in ("warn", "preavis", "fermeture_prevue") if r.get(k)}
+    fermetures = ecran_verrou.agenda(store, pc, store.evaluate(pc), "fr")["fermetures"]
+    # Une seule nuit est repoussée : l'avance ne sert qu'une fois.
+    assert [f["debut"] for f in fermetures[:2]] == [minuit + 90 * 60, minuit + 86400]
+    assert parent._fiche(hass, coord, pc, [])["prochain_verrou"].startswith("2026-12-30T01:30")
+
+    freezer.move_to("2026-12-29T23:00:05+00:00")  # minuit passé
+    r = await (await client.post("/api/pc_parental/poll", json=ENFANT)).json()
+    assert r["action"] == "none", r
+    freezer.move_to("2026-12-30T00:30:05+00:00")  # 1 h 30 passée
+    r = await (await client.post("/api/pc_parental/poll", json=ENFANT)).json()
+    assert r["action"] == "lock", r
+
+
 def test_reglage_garde_l_avance_si_mode_et_minutes_inchanges():
     """2.5.12.83 : changer le temps par question garde l'avance ; un Décideur peut reporter une avance."""
     from custom_components.pc_parental import questions as qz

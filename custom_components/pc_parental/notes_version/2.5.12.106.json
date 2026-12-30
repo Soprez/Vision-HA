@@ -1,0 +1,48 @@
+{
+  "version": "2.5.12.106",
+  "date": "2026-12-30",
+  "points": [
+    {
+      "cibles": [
+        "ha",
+        "pc"
+      ],
+      "texte": {
+        "fr": "Le compte à rebours de fermeture compte les minutes gagnées aux questions.",
+        "en": "The closing countdown now includes the minutes earned with the questions.",
+        "de": "Der Countdown bis zur Sperre zählt die mit den Fragen gewonnenen Minuten mit.",
+        "es": "La cuenta atrás del cierre incluye los minutos ganados con las preguntas.",
+        "it": "Il conto alla rovescia della chiusura include i minuti guadagnati con le domande.",
+        "nl": "De aftelling tot de sluiting telt de met vragen verdiende minuten mee."
+      }
+    },
+    {
+      "cibles": [
+        "ha",
+        "telephone"
+      ],
+      "texte": {
+        "fr": "L'heure de la prochaine fermeture affichée dans l'application est aussi l'heure repoussée.",
+        "en": "The next closing time shown in the app is also the postponed time.",
+        "de": "Auch die in der App angezeigte nächste Sperrzeit ist die verschobene Uhrzeit.",
+        "es": "La hora del próximo cierre que muestra la aplicación también es la hora retrasada.",
+        "it": "Anche l'ora della prossima chiusura mostrata nell'app è quella rinviata.",
+        "nl": "Ook de volgende sluitingstijd in de app is de uitgestelde tijd."
+      }
+    },
+    {
+      "cibles": [
+        "ha",
+        "pc"
+      ],
+      "texte": {
+        "fr": "Sans Home Assistant, le PC garde lui aussi l'heure repoussée au lieu de fermer trop tôt.",
+        "en": "Without Home Assistant, the PC also keeps the postponed time instead of closing too early.",
+        "de": "Ohne Home Assistant behält auch der PC die verschobene Uhrzeit, statt zu früh zu sperren.",
+        "es": "Sin Home Assistant, el PC también conserva la hora retrasada en vez de cerrarse antes.",
+        "it": "Senza Home Assistant, anche il PC mantiene l'ora rinviata invece di chiudersi prima.",
+        "nl": "Zonder Home Assistant houdt ook de pc de uitgestelde tijd aan in plaats van te vroeg te sluiten."
+      }
+    }
+  ]
+}

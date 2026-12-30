@@ -26,7 +26,6 @@ from .const import DOMAIN, MODE_LOCKED, MODE_OPEN, MODE_SUIVRE, MODES_AUTORISATI
 from .coordinator import PcParentalCoordinator
 
 _LOGGER = logging.getLogger(__name__)
-from .planner import next_lock
 
 URL_PARENT = "/api/pc_parental/parent"
 URL_MAISON = "/api/pc_parental/maison"
@@ -293,7 +292,7 @@ def _fiche(hass: HomeAssistant, coord: PcParentalCoordinator, pc: dict[str, Any]
     bloque = coord.store.effectif(pc)
     vu = float(pc.get("last_seen") or 0)
     suivant = etat.get("next_change")
-    prochain_verrou = None if etat["locked"] else next_lock(coord.store.regles_pour(pc), local)
+    prochain_verrou = None if etat["locked"] else coord.store.prochain_verrou(pc, local)
     override = etat.get("override") or None
     usage = coord.store.usage_du_jour(pc)
     focus = str(agent.get("focus") or "")
