@@ -315,7 +315,7 @@ object ZoneHaut {
         }
         remplir()
         val champ = EditText(a).also { ClavierTele.brancher(it) }.apply {
-            hint = a.getString(R.string.zonehaut_chercher); setSingleLine(); tag = "zone_recherche"
+            hint = a.getString(R.string.zonehaut_chercher); tag = "zone_recherche"
             addTextChangedListener(object : android.text.TextWatcher {
                 override fun beforeTextChanged(s: CharSequence?, d: Int, n: Int, c: Int) {}
                 override fun onTextChanged(s: CharSequence?, d: Int, n: Int, c: Int) {}
