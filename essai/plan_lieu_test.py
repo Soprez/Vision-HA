@@ -198,6 +198,33 @@ async def test_flux_immediat(hass, hass_storage, hass_client):
 
 
 @banc
+async def test_flux_battement_malgre_les_reveils(hass, hass_storage, hass_client, monkeypatch):
+    """Un relevé plus fréquent que le battement, sans rien de nouveau, ne doit pas faire taire la connexion."""
+    from custom_components.pc_parental import plan_lieu
+    monkeypatch.setattr(plan_lieu.PlanFluxView, "battement", 0.6)
+    monkeypatch.setattr(plan_lieu, "REGROUPER_S", 0.05)
+    client, niveau, _p = await _preparer(hass, hass_storage, hass_client)
+    await _vue(client, niveau)
+    flux = await _post(client, URL + "/flux")
+    await _evenement(flux)
+
+    async def releves():
+        while True:
+            await asyncio.sleep(0.2)
+            _coord(hass).async_update_listeners()
+
+    tache = asyncio.ensure_future(releves())
+    try:
+        async with asyncio.timeout(3):
+            for _ in range(2):
+                while not (await flux.content.readline()).startswith(b": battement"):
+                    pass
+    finally:
+        tache.cancel()
+        flux.close()
+
+
+@banc
 async def test_images(hass, hass_storage, hass_client, tmp_path):
     from PIL import Image
 

@@ -105,7 +105,7 @@ internal class PlanVeille(private val v: VeilleView, private val alerteFinie: ()
     private fun montrer(c: Canvas, w: Float, h: Float, dx: Float, dy: Float, alpha: Float, ecoule: Long, maintenant: Long, vue: PlanLieu.Vue, cam: PlanLieu.Camera?) {
         if (vue.nom.isNotEmpty()) v.titre(c, vue.nom, w, h, alpha, ecoule)
         val vision = ouvrir(cam)
-        val horsLigne = if (FluxPlan.enDirect || !FluxPlan.connu) null else heure.format(Date(FluxPlan.recuA))
+        val horsLigne = if (FluxPlan.aJour || !FluxPlan.connu) null else heure.format(Date(FluxPlan.recuA))
         val zone = RectF(w * 0.07f, h * 0.22f, w * 0.93f, h * 0.89f)
         val video = dessin.dessiner(c, zone, vue, vision, h * 0.03f, couleurs(), alpha, maintenant, horsLigne)
         val toutes = vues()
