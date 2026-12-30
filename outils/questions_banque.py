@@ -1,4 +1,4 @@
-"""Génère la banque intégrée des questions bonus (QCM), du CM1 à la 3e.
+"""Génère la banque intégrée des questions bonus (QCM), du CM1 à la 2nde.
 
     python outils/questions_banque.py
 
@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from banque import cours, figures, francais, langues, maths  # noqa: E402
 
 DOSSIER = Path(__file__).resolve().parent.parent / "custom_components" / "pc_parental" / "questions_banque"
-NIVEAUX = ("cm1", "cm2", "6e", "5e", "4e", "3e")
+NIVEAUX = ("cm1", "cm2", "6e", "5e", "4e", "3e", "2nde")
 TEXTE_MAX = 300
 EXPLICATION_MAX = 300
 AIDE_MAX = 240
@@ -32,7 +32,7 @@ SOURCES = [
     ("en", "anglais", "Anglais", lambda n: langues.vocabulaire("anglais.txt", "anglais", n, "anglais")
      + langues.irreguliers(n) + langues.temps_anglais(n)),
     ("es", "espagnol", "Espagnol", lambda n: langues.vocabulaire("espagnol.txt", "espagnol", n, "espagnol")
-     + (langues.temps_espagnol(n) if n in ("5e", "4e", "3e") else [])),
+     + (langues.temps_espagnol(n) if n in ("5e", "4e", "3e", "2nde") else [])),
 ]
 
 

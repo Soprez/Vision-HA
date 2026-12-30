@@ -1,4 +1,4 @@
-"""Questions de maths générées (calculées, donc justes par construction), par niveau, CM1 à 3e.
+"""Questions de maths générées (calculées, donc justes par construction), par niveau, CM1 à 2nde.
 
 Chaque gabarit tire des nombres avec un hasard fixé (graine par niveau) : la banque est la même à chaque génération.
 Les mauvais choix sont des erreurs typiques (retenue oubliée, opération confondue, virgule mal placée), jamais
@@ -530,6 +530,243 @@ def _petit_div(n):
 
 # ------------------------------------------------------------------ questions de cours (fixes)
 
+# ------------------------------------------------------------------ 2nde (programme de la rentrée 2026)
+
+
+def moins(x) -> str:
+    """Un nombre avec le vrai signe moins : −3, 1/2, 2,5."""
+    return fr(x) if Fraction(x).denominator != 1 else nb(x)
+
+
+def _par(x) -> str:
+    """Le même, entre parenthèses s'il est négatif (dans un calcul)."""
+    return f"({moins(x)})" if x < 0 else moins(x)
+
+
+def _terme(b) -> str:
+    return f"+ {moins(b)}" if b >= 0 else f"− {moins(-b)}"
+
+
+def _choix(r, bon, candidats, ecrire=moins, n=3):
+    return [ecrire(x) for x in choix_num(r, bon, candidats, n)]
+
+
+def intervalle(r):
+    a = r.randint(-8, 5)
+    b = a + r.randint(2, 9)
+    g, d = r.random() < 0.5, r.random() < 0.5
+    ecrit = {(x, y): f"{'[' if x else ']'}{moins(a)} ; {moins(b)}{']' if y else '['}" for x in (True, False) for y in (True, False)}
+    bon = ecrit.pop((g, d))
+    return Q(f"Quel intervalle correspond à {moins(a)} {'≤' if g else '<'} x {'≤' if d else '<'} {moins(b)} ?", bon, list(ecrit.values()),
+             x=f"Le crochet est tourné vers l'intérieur quand la borne est comprise (≤), vers l'extérieur quand elle est exclue (<) : {bon}.")
+
+
+def valeur_absolue(r):
+    a, b = r.randint(-9, 9), r.randint(1, 15)
+    if a == b:
+        return None
+    v = abs(a - b)
+    return Q(f"Combien vaut |{moins(a)} − {b}| ?", moins(v), _choix(r, v, [-v, abs(a + b), v + 1, v + 2]),
+             x=f"{moins(a)} − {b} = {moins(a - b)}. La valeur absolue est la distance à zéro, jamais négative : {v}.")
+
+
+def racine_simplifier(r):
+    k, m = r.randint(2, 7), r.choice([2, 3, 5, 6, 7])
+    n = k * k * m
+    return Q(f"Écris √{n} sous la forme a√b, avec b le plus petit possible.", f"{k}√{m}", [f"{m}√{k}" if k != m else f"{k + 1}√{m}", f"{k * k}√{m}", f"{k * k * m}√{m}"],
+             x=f"{n} = {k * k} × {m}, et √({k * k} × {m}) = √{k * k} × √{m} = {k}√{m}.")
+
+
+def puissances_regles(r):
+    a, m, n = r.choice([2, 3, 5, 7, 10]), r.randint(3, 9), r.randint(2, 6)
+    forme = r.randrange(3)
+    if m == n or m + n == m * n:
+        return None
+    ecrire = lambda e: f"{a}^{e}" if e >= 0 else f"{a}^({moins(e)})"  # noqa: E731
+    if forme == 0:
+        bon, faux, t, x = m + n, [m * n, m - n, m + n + 1], f"{a}^{m} × {a}^{n}", f"on additionne les exposants : {m} + {n} = {m + n}"
+    elif forme == 1:
+        bon, faux, t, x = m - n, [m + n, m * n, n - m], f"{a}^{m} ÷ {a}^{n}", f"on soustrait les exposants : {m} − {n} = {moins(m - n)}"
+    else:
+        bon, faux, t, x = m * n, [m + n, m - n, m * n + 1], f"({a}^{m})^{n}", f"on multiplie les exposants : {m} × {n} = {m * n}"
+    return Q(f"Écris {t} sous la forme d'une seule puissance de {a}.", ecrire(bon), [ecrire(e) for e in faux],
+             x=f"Même nombre {a} : {x}. Donc {t} = {ecrire(bon)}.")
+
+
+def factoriser(r):
+    a = r.choice([3, 4, 5, 6, 7, 8, 9, 10])
+    forme = r.randrange(3)
+    if forme == 0:
+        return Q(f"Factorise x² − {a * a}.", f"(x − {a})(x + {a})", [f"(x − {a})²", f"(x + {a})²", f"x(x − {a * a})"],
+                 x=f"a² − b² = (a − b)(a + b), avec {a * a} = {a}² : x² − {a * a} = (x − {a})(x + {a}).")
+    s, autre = ("+", "−") if forme == 1 else ("−", "+")
+    return Q(f"Factorise x² {s} {2 * a}x + {a * a}.", f"(x {s} {a})²", [f"(x {autre} {a})²", f"(x − {a})(x + {a})", f"(x {s} {2 * a})²"],
+             x=f"{a * a} = {a}² et {2 * a}x = 2 × x × {a} : c'est l'identité (a {s} b)² = a² {s} 2ab + b², donc (x {s} {a})².")
+
+
+def produit_nul(r):
+    a, b = r.sample([x for x in range(-9, 10) if x], 2)
+    if a == -b:
+        return None
+    paire = lambda u, v: f"{moins(min(u, v))} et {moins(max(u, v))}"  # noqa: E731
+    return Q(f"Quelles sont les solutions de (x {_terme(-a)})(x {_terme(-b)}) = 0 ?", paire(a, b), [paire(-a, -b), paire(a, -b), paire(-a, b)],
+             x=f"Un produit est nul quand l'un des facteurs est nul : x {_terme(-a)} = 0 donne x = {moins(a)}, et x {_terme(-b)} = 0 donne x = {moins(b)}.")
+
+
+def carre_egal(r):
+    a = r.randint(2, 15)
+    forme = r.random()
+    if forme < 0.75:
+        return Q(f"Quelles sont les solutions de x² = {a * a} ?", f"−{a} et {a}", [f"{a} seulement", f"−{a * a} et {a * a}", "aucune solution"],
+                 x=f"{a}² = {a * a} et (−{a})² = {a * a} aussi : deux solutions, −{a} et {a}.")
+    return Q(f"Combien de solutions réelles a l'équation x² = −{a * a} ?", "0", ["1", "2", str(a)],
+             x=f"Un carré n'est jamais négatif : x² = −{a * a} n'a pas de solution réelle.")
+
+
+def inequation(r):
+    a = r.choice([-6, -5, -4, -3, -2, 2, 3, 4, 5, 6])
+    x, b = r.randint(-6, 8), r.randint(1, 12)
+    c = a * x + b
+    if x == 0:
+        return None
+    sens = r.choice(["<", ">"])
+    inverse = {"<": ">", ">": "<"}
+    fin = sens if a > 0 else inverse[sens]
+    regle = "le sens ne change pas" if a > 0 else "on divise par un négatif, donc le sens change"
+    return Q(f"Résous {moins(a)}x + {b} {sens} {moins(c)}.", f"x {fin} {moins(x)}",
+             [f"x {inverse[fin]} {moins(x)}", f"x {fin} {moins(-x)}", f"x {inverse[fin]} {moins(-x)}"],
+             x=f"On enlève {b} : {moins(a)}x {sens} {moins(c - b)}, puis on divise par {moins(a)} ({regle}) : x {fin} {moins(x)}.")
+
+
+def _point(r, k=7):
+    return r.randint(-k, k), r.randint(-k, k)
+
+
+def _couple(p) -> str:
+    return f"({moins(p[0])} ; {moins(p[1])})"
+
+
+def _couples(bon, candidats):
+    vus = []
+    for c in candidats:
+        if c != bon and c not in vus:
+            vus.append(c)
+    return [_couple(c) for c in vus[:3]]
+
+
+def vecteur(r):
+    a, b = _point(r), _point(r)
+    v = (b[0] - a[0], b[1] - a[1])
+    faux = _couples(v, [(-v[0], -v[1]), (a[0] + b[0], a[1] + b[1]), (v[1], v[0]), (v[0], -v[1])])
+    if a == b or len(faux) < 3:
+        return None
+    return Q(f"A{_couple(a)} et B{_couple(b)}. Quelles sont les coordonnées du vecteur AB ?", _couple(v), faux,
+             x=f"Arrivée moins départ : {moins(b[0])} − {_par(a[0])} = {moins(v[0])} et {moins(b[1])} − {_par(a[1])} = {moins(v[1])}.")
+
+
+def milieu(r):
+    a, m = _point(r, 6), _point(r, 6)
+    b = (2 * m[0] - a[0], 2 * m[1] - a[1])
+    faux = _couples(m, [(a[0] + b[0], a[1] + b[1]), (b[0] - a[0], b[1] - a[1]), (m[0], -m[1]), (m[1], m[0]), (m[0] + 1, m[1])])
+    if a == b or len(faux) < 3:
+        return None
+    return Q(f"A{_couple(a)} et B{_couple(b)}. Quelles sont les coordonnées du milieu de [AB] ?", _couple(m), faux,
+             x=f"On fait la moyenne des coordonnées : ({moins(a[0])} + {_par(b[0])}) ÷ 2 = {moins(m[0])} et ({moins(a[1])} + {_par(b[1])}) ÷ 2 = {moins(m[1])}.")
+
+
+def distance(r):
+    p, q, d = r.choice([(3, 4, 5), (4, 3, 5), (6, 8, 10), (8, 6, 10), (5, 12, 13), (12, 5, 13)])
+    a = _point(r, 5)
+    sx, sy = r.choice([1, -1]), r.choice([1, -1])
+    b = (a[0] + sx * p, a[1] + sy * q)
+    return Q(f"Dans un repère orthonormé, A{_couple(a)} et B{_couple(b)}. Combien vaut AB ?", str(d), _choix(r, d, [p + q, d * d, d + 1, abs(p - q)]),
+             x=f"AB = √((xB − xA)² + (yB − yA)²) = √({p * p} + {q * q}) = √{d * d} = {d} (c'est Pythagore).")
+
+
+def pente(r):
+    a, dx, m = _point(r, 5), r.randint(1, 5), r.choice([-4, -3, -2, -1, 1, 2, 3, 4])
+    b = (a[0] + dx, a[1] + m * dx)
+    return Q(f"Quel est le coefficient directeur de la droite passant par A{_couple(a)} et B{_couple(b)} ?", moins(m),
+             _choix(r, m, [-m, Fraction(1, m), m * dx, m + 1] if m > 0 else [-m, Fraction(1, m), m - 1, m + 5]),
+             x=f"m = (yB − yA) ÷ (xB − xA) = {moins(m * dx)} ÷ {dx} = {moins(m)}.")
+
+
+def determinant(r):
+    u, v = _point(r, 6), _point(r, 6)
+    d = u[0] * v[1] - u[1] * v[0]
+    if 0 in u + v:
+        return None
+    return Q(f"Quel est le déterminant des vecteurs u{_couple(u)} et v{_couple(v)} ?", moins(d),
+             _choix(r, d, [u[0] * v[1] + u[1] * v[0], -d, u[0] * v[0] + u[1] * v[1], u[0] * v[0] - u[1] * v[1]]),
+             x=f"xy′ − yx′ = {moins(u[0])} × {_par(v[1])} − {_par(u[1])} × {_par(v[0])} = {moins(u[0] * v[1])} − {_par(u[1] * v[0])} = {moins(d)}"
+             + (" : les vecteurs sont colinéaires." if d == 0 else " : non nul, donc ils ne sont pas colinéaires."))
+
+
+def systeme(r):
+    x, y = r.randint(-5, 9), r.randint(-5, 9)
+    if x == y or x == -y or not x * y:
+        return None
+    s, d = x + y, x - y
+    faux = _couples((x, y), [(y, x), (s, d), (-x, y), (x, -y)])
+    return Q(f"Quel couple (x ; y) vérifie x + y = {moins(s)} et x − y = {moins(d)} ?", _couple((x, y)), faux,
+             x=f"On additionne les deux équations : 2x = {moins(s + d)}, donc x = {moins(x)} ; puis y = {moins(s)} − {_par(x)} = {moins(y)}.")
+
+
+def coefficient(r):
+    p, hausse = r.choice([2, 5, 8, 10, 12, 15, 20, 25, 30, 40, 60]), r.random() < 0.5
+    s = 1 if hausse else -1
+    c = 1 + s * Fraction(p, 100)
+    return Q(f"Par combien multiplie-t-on un prix qui {'augmente' if hausse else 'baisse'} de {p} % ?", nb(c),
+             _choix(r, c, [1 - s * Fraction(p, 100), Fraction(p, 100), 1 + Fraction(p, 10), 1 + s * Fraction(p, 1000)], nb),
+             x=f"{'Augmenter' if hausse else 'Baisser'} de {p} %, c'est multiplier par 1 {'+' if hausse else '−'} {p} ÷ 100 = {nb(c)}.")
+
+
+def evolutions(r):
+    p, q = r.choice([10, 20, 30, 40, 50]), r.choice([10, 20, 30, 40, 50])
+    c = (1 + Fraction(p, 100)) * (1 - Fraction(q, 100))
+    t = (c - 1) * 100
+    ecrire = lambda v: "retour au prix de départ" if v == 0 else f"{'hausse' if v > 0 else 'baisse'} de {nb(abs(v))} %"  # noqa: E731
+    faux = list(dict.fromkeys(ecrire(v) for v in (Fraction(p - q), -t, Fraction(p + q), t - 5, t - 10) if v != t))[:3]
+    return Q(f"Un prix augmente de {p} %, puis baisse de {q} %. Quelle est l'évolution totale ?", ecrire(t), faux,
+             x=f"On multiplie les coefficients : {nb(1 + Fraction(p, 100))} × {nb(1 - Fraction(q, 100))} = {nb(c)}, soit une {ecrire(t)}. Les pourcentages ne s'ajoutent pas."
+             if t else "Les coefficients se compensent.")
+
+
+def fonctions_reference(r):
+    forme, x = r.randrange(3), r.choice([-5, -4, -3, -2, 2, 3, 4, 5])
+    if forme == 0:
+        v = Fraction(x * x)
+        return Q(f"f est la fonction carré. Combien vaut f({moins(x)}) ?", moins(v), _choix(r, v, [2 * abs(x), -v, v + abs(x), abs(x) ** 3]) if v != 4 else ["−4", "2", "8"],
+                 x=f"f(x) = x² : {_par(x)} × {_par(x)} = {moins(v)}. Un carré est toujours positif ou nul.")
+    if forme == 1:
+        v = Fraction(x ** 3)
+        return Q(f"f est la fonction cube. Combien vaut f({moins(x)}) ?", moins(v), [moins(y) for y in dict.fromkeys((-v, Fraction(3 * x), Fraction(x * x)))],
+                 x=f"f(x) = x³ : {_par(x)} × {_par(x)} × {_par(x)} = {moins(v)}. Le cube garde le signe du nombre.")
+    v = Fraction(1, x)
+    return Q(f"f est la fonction inverse. Combien vaut f({moins(x)}) ?", moins(v), [moins(-v), moins(-x), moins(x)],
+             x=f"f(x) = 1/x, donc f({moins(x)}) = {moins(v)} : l'inverse garde le signe, ce n'est pas l'opposé.")
+
+
+def union(r):
+    a, b = r.randint(2, 6), r.randint(2, 6)
+    i = r.randint(1, min(a, b) - 1)
+    u = a + b - i
+    if u >= 10:
+        return None
+    return Q(f"P(A) = {nb(Fraction(a, 10))}, P(B) = {nb(Fraction(b, 10))} et P(A∩B) = {nb(Fraction(i, 10))}. Combien vaut P(A∪B) ?", nb(Fraction(u, 10)),
+             _choix(r, Fraction(u, 10), [Fraction(a + b, 10), Fraction(a * b, 100), Fraction(a + b + i, 10), Fraction(10 - u, 10)], nb),
+             x=f"P(A∪B) = P(A) + P(B) − P(A∩B) = {nb(Fraction(a, 10))} + {nb(Fraction(b, 10))} − {nb(Fraction(i, 10))} = {nb(Fraction(u, 10))} : on retire la partie comptée deux fois.")
+
+
+def proportion_de_proportion(r):
+    p, q = r.choice([20, 30, 40, 50, 60, 80]), r.choice([10, 20, 25, 30, 50])
+    v = Fraction(p * q, 100)
+    return Q(f"{p} % des élèves font du sport, et {q} % d'entre eux font du judo. Quel pourcentage des élèves font du judo ?", f"{nb(v)} %",
+             _choix(r, v, [p + q, abs(p - q) or 5, v * 10 if v < 10 else v / 10, Fraction(p + q, 2)], lambda y: f"{nb(y)} %"),
+             x=f"On multiplie les proportions : {nb(Fraction(p, 100))} × {nb(Fraction(q, 100))} = {nb(v / 100)}, soit {nb(v)} %.")
+
+
+# ------------------------------------------------------------------ cours (une ligne par question)
 COURS = {
     "cm1": [
         ("Combien y a-t-il de minutes dans une heure ?", "60", ["100", "30", "24"]),
@@ -664,6 +901,38 @@ COURS = {
         ("Que vaut √2 arrondi au centième ?", "1,41", ["1,42", "1,73", "1,12"]),
         ("Deux nombres sont premiers entre eux si leur seul diviseur commun est…", "1", ["0", "2", "eux-mêmes"]),
         ("Combien vaut 2^10 ?", "1 024", ["1 000", "20", "512"]),
+    ],
+    "2nde": [
+        ("Quel ensemble contient les nombres entiers relatifs ?", "ℤ", ["ℕ", "ℚ", "𝔻"]),
+        ("Lequel de ces nombres est irrationnel ?", "√2", ["1/3", "0,25", "√9"]),
+        ("Le nombre 1/3 est…", "rationnel mais pas décimal", ["décimal", "irrationnel", "entier"]),
+        ("Que vaut [0 ; 5] ∩ [3 ; 8] ?", "[3 ; 5]", ["[0 ; 8]", "[3 ; 8]", "[0 ; 3]"]),
+        ("Que vaut [0 ; 5] ∪ [3 ; 8] ?", "[0 ; 8]", ["[3 ; 5]", "[0 ; 3]", "[5 ; 8]"]),
+        ("√(a × b) est égal à… (a et b positifs)", "√a × √b", ["√a + √b", "a × √b", "√a − √b"]),
+        ("Combien vaut √(9 + 16) ?", "5", ["7", "25", "12"]),
+        ("La courbe de la fonction carré est…", "une parabole", ["une droite", "une hyperbole", "un cercle"]),
+        ("La courbe de la fonction inverse est…", "une hyperbole", ["une parabole", "une droite", "un segment"]),
+        ("La fonction carré est décroissante sur…", "]−∞ ; 0]", ["[0 ; +∞[", "ℝ tout entier", "[−1 ; 1]"]),
+        ("La fonction cube est…", "croissante sur ℝ", ["décroissante sur ℝ", "croissante puis décroissante", "constante"]),
+        ("La fonction racine carrée est définie sur…", "[0 ; +∞[", ["ℝ", "]−∞ ; 0]", "]−∞ ; 0[ ∪ ]0 ; +∞["]),
+        ("La fonction inverse n'est pas définie en…", "0", ["1", "−1", "2"]),
+        ("Une fonction affine f(x) = ax + b est décroissante quand…", "a < 0", ["b < 0", "a > 0", "b = 0"]),
+        ("Résoudre graphiquement f(x) = 3, c'est chercher…", "les abscisses des points de la courbe d'ordonnée 3", ["l'ordonnée du point d'abscisse 3", "le maximum de f", "le nombre f(3)"]),
+        ("Le maximum d'une fonction se lit…", "sur l'axe des ordonnées", ["sur l'axe des abscisses", "à l'origine", "sur la légende"]),
+        ("La relation de Chasles dit que AB + BC = … (vecteurs)", "le vecteur AC", ["le vecteur CA", "le vecteur BA", "le vecteur nul"]),
+        ("Deux vecteurs sont colinéaires quand…", "leurs coordonnées sont proportionnelles", ["ils ont la même norme", "ils sont perpendiculaires", "leur somme est nulle seulement"]),
+        ("ABCD est un parallélogramme quand…", "les vecteurs AB et DC sont égaux", ["les vecteurs AB et CD sont égaux", "AB = BC", "les vecteurs AC et BD sont égaux"]),
+        ("Deux droites non verticales sont parallèles quand…", "elles ont le même coefficient directeur", ["elles ont la même ordonnée à l'origine", "leurs coefficients sont opposés", "elles passent par l'origine"]),
+        ("L'équation x = 4 est celle d'une droite…", "verticale", ["horizontale", "de pente 4", "qui passe par l'origine"]),
+        ("Le projeté orthogonal d'un point sur une droite est…", "le point de la droite le plus proche", ["le milieu de la droite", "le symétrique du point", "le point le plus éloigné"]),
+        ("cos² x + sin² x = …", "1", ["0", "2", "cos 2x"]),
+        ("L'écart interquartile est égal à…", "Q3 − Q1", ["Q1 + Q3", "le maximum − le minimum", "la médiane ÷ 2"]),
+        ("Quelle part des valeurs est inférieure ou égale au 3e quartile ?", "au moins 75 %", ["au moins 25 %", "exactement 33 %", "au moins 90 %"]),
+        ("Que mesure l'écart-type d'une série ?", "la dispersion autour de la moyenne", ["la valeur centrale", "l'effectif total", "la valeur la plus fréquente"]),
+        ("Si deux événements sont incompatibles, P(A∪B) = …", "P(A) + P(B)", ["P(A) × P(B)", "0", "P(A) − P(B)"]),
+        ("La probabilité du contraire de A est…", "1 − P(A)", ["P(A) − 1", "1 ÷ P(A)", "−P(A)"]),
+        ("Quand on lance un dé un très grand nombre de fois, la fréquence du 6 s'approche de…", "1/6", ["1/2", "6", "0"]),
+        ("Quelle est la contraposée de « Si A, alors B » ?", "Si non B, alors non A", ["Si B, alors A", "Si non A, alors non B", "A et non B"]),
     ],
 }
 
@@ -912,6 +1181,66 @@ EXPLICATIONS_COURS = {
         'Premiers entre eux : leur PGCD vaut 1 (ex. 8 et 15).',
     'Combien vaut 2^10 ?':
         '2^10 = 2 × 2 × … (10 fois) = 1 024 (le « kilo » informatique).',
+    "Quel ensemble contient les nombres entiers relatifs ?":
+        "ℕ : entiers naturels ; ℤ : entiers relatifs ; 𝔻 : décimaux ; ℚ : rationnels ; ℝ : réels.",
+    "Lequel de ces nombres est irrationnel ?":
+        "√2 ne peut pas s'écrire comme une fraction d'entiers ; √9 = 3 et 0,25 = 1/4.",
+    "Le nombre 1/3 est…":
+        "1/3 = 0,333… ne s'arrête jamais : c'est une fraction d'entiers, donc un rationnel, mais pas un décimal.",
+    "Que vaut [0 ; 5] ∩ [3 ; 8] ?":
+        "∩ : l'intersection, les nombres qui sont dans les deux intervalles à la fois.",
+    "Que vaut [0 ; 5] ∪ [3 ; 8] ?":
+        "∪ : la réunion, les nombres qui sont dans l'un ou l'autre des intervalles.",
+    "√(a × b) est égal à… (a et b positifs)":
+        "La racine d'un produit est le produit des racines. C'est faux pour une somme : √(9 + 16) = 5, et non 7.",
+    "Combien vaut √(9 + 16) ?":
+        "On calcule d'abord sous la racine : √25 = 5. √9 + √16 = 7 est l'erreur classique.",
+    "La courbe de la fonction carré est…":
+        "La parabole a son sommet à l'origine et une forme de U.",
+    "La courbe de la fonction inverse est…":
+        "L'hyperbole a deux branches et ne coupe pas les axes : on ne divise pas par 0.",
+    "La fonction carré est décroissante sur…":
+        "Elle descend jusqu'à 0, puis remonte : décroissante sur ]−∞ ; 0], croissante sur [0 ; +∞[.",
+    "La fonction cube est…":
+        "Plus x est grand, plus x³ est grand, même chez les négatifs : (−2)³ = −8 < (−1)³ = −1.",
+    "La fonction racine carrée est définie sur…":
+        "Un carré n'est jamais négatif : √x n'existe que si x ≥ 0.",
+    "La fonction inverse n'est pas définie en…":
+        "1/x n'a pas de sens pour x = 0 : on ne divise pas par zéro.",
+    "Une fonction affine f(x) = ax + b est décroissante quand…":
+        "C'est le coefficient directeur a qui donne le sens ; b donne seulement le point de départ sur l'axe vertical.",
+    "Résoudre graphiquement f(x) = 3, c'est chercher…":
+        "On trace la droite horizontale y = 3 et on lit les abscisses des points communs. f(3), c'est l'inverse : l'image de 3.",
+    "Le maximum d'une fonction se lit…":
+        "Le maximum est la plus grande image, donc une ordonnée ; il est atteint pour une certaine abscisse.",
+    "La relation de Chasles dit que AB + BC = … (vecteurs)":
+        "Aller de A à B puis de B à C revient à aller de A à C.",
+    "Deux vecteurs sont colinéaires quand…":
+        "Ils ont la même direction : l'un est un multiple de l'autre, et leur déterminant est nul.",
+    "ABCD est un parallélogramme quand…":
+        "Attention à l'ordre : AB et DC vont dans le même sens, AB et CD en sens contraires.",
+    "Deux droites non verticales sont parallèles quand…":
+        "Même pente, même direction ; l'ordonnée à l'origine dit seulement où elles coupent l'axe vertical.",
+    "L'équation x = 4 est celle d'une droite…":
+        "Tous les points d'abscisse 4 sont alignés verticalement. y = 4 serait horizontale.",
+    "Le projeté orthogonal d'un point sur une droite est…":
+        "On trace la perpendiculaire à la droite passant par le point : c'est le plus court chemin.",
+    "cos² x + sin² x = …":
+        "C'est Pythagore dans un triangle rectangle dont l'hypoténuse mesure 1.",
+    "L'écart interquartile est égal à…":
+        "Il mesure l'étendue de la moitié centrale des valeurs ; maximum − minimum est l'étendue.",
+    "Quelle part des valeurs est inférieure ou égale au 3e quartile ?":
+        "Q1 : au moins 25 % des valeurs ; médiane : 50 % ; Q3 : au moins 75 %.",
+    "Que mesure l'écart-type d'une série ?":
+        "Petit écart-type : valeurs groupées autour de la moyenne ; grand : valeurs dispersées.",
+    "Si deux événements sont incompatibles, P(A∪B) = …":
+        "Ils ne peuvent pas se produire ensemble : P(A∩B) = 0, il n'y a rien à retirer.",
+    "La probabilité du contraire de A est…":
+        "A ou son contraire se produit forcément : les deux probabilités font 1.",
+    "Quand on lance un dé un très grand nombre de fois, la fréquence du 6 s'approche de…":
+        "Plus l'échantillon est grand, plus la fréquence observée est proche de la probabilité.",
+    "Quelle est la contraposée de « Si A, alors B » ?":
+        "Une implication et sa contraposée sont vraies ou fausses ensemble ; la réciproque « Si B, alors A » peut être fausse.",
 }
 
 # Gabarits par niveau : (fonction, combien).
@@ -944,6 +1273,10 @@ GABARITS = {
     "3e": [(lambda r: equation(r, "3e"), 12), (identite, 14), (racine, 10), (affine, 14), (premier, 8), (pgcd_q, 10),
            (scientifique, 8), (evolution, 10), (proba, 10), (pythagore, 8), (relatifs_mul, 6), (puissance, 6),
            (lambda r: fraction_op(r, "×"), 6), (developper, 6)],
+    "2nde": [(intervalle, 12), (valeur_absolue, 8), (racine_simplifier, 12), (puissances_regles, 14), (factoriser, 14),
+             (produit_nul, 12), (carre_egal, 8), (inequation, 14), (vecteur, 12), (milieu, 10), (distance, 8), (pente, 12),
+             (determinant, 10), (systeme, 10), (coefficient, 12), (evolutions, 10), (fonctions_reference, 12), (union, 8),
+             (proportion_de_proportion, 8)],
 }
 
 
@@ -975,6 +1308,24 @@ AIDES = {
     "affine": "f(x) = ax + b : on remplace x par la valeur donnée, puis on calcule.",
     "proportion": "Proportionnalité : on multiplie toujours par le même nombre (ou on passe par 1).",
     "moyenne": "Moyenne = somme des valeurs ÷ nombre de valeurs.",
+    "intervalle": "Crochet vers l'intérieur : borne comprise (≤). Crochet vers l'extérieur : borne exclue (<).",
+    "valeur_absolue": "La valeur absolue d'un nombre est sa distance à zéro.",
+    "racine_simplifier": "√(k² × m) = k√m : on cherche le plus grand carré qui divise le nombre.",
+    "puissances_regles": "aᵐ × aⁿ = aᵐ⁺ⁿ ; aᵐ ÷ aⁿ = aᵐ⁻ⁿ ; (aᵐ)ⁿ = aᵐˣⁿ.",
+    "factoriser": "a² + 2ab + b² = (a + b)² ; a² − 2ab + b² = (a − b)² ; a² − b² = (a − b)(a + b).",
+    "produit_nul": "Un produit est nul quand l'un au moins de ses facteurs est nul.",
+    "inequation": "On change le sens d'une inégalité quand on multiplie ou divise par un nombre négatif.",
+    "vecteur": "Vecteur AB : (xB − xA ; yB − yA), arrivée moins départ.",
+    "milieu": "Milieu de [AB] : ((xA + xB) ÷ 2 ; (yA + yB) ÷ 2).",
+    "distance": "AB = √((xB − xA)² + (yB − yA)²).",
+    "pente": "Coefficient directeur : (yB − yA) ÷ (xB − xA).",
+    "determinant": "Déterminant de (x ; y) et (x′ ; y′) : xy′ − yx′.",
+    "systeme": "On additionne les deux équations pour éliminer une inconnue.",
+    "coefficient": "Augmenter de p % : × (1 + p ÷ 100). Baisser de p % : × (1 − p ÷ 100).",
+    "evolutions": "Pour des évolutions successives, on multiplie les coefficients multiplicateurs.",
+    "fonctions_reference": "Carré : x² ; cube : x³ ; inverse : 1/x.",
+    "union": "P(A∪B) = P(A) + P(B) − P(A∩B).",
+    "proportion_de_proportion": "Une proportion d'une proportion : on multiplie les deux.",
     "simplifier": "Simplifier a/b : diviser a et b par un même diviseur commun.",
 }
 

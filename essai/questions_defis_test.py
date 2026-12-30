@@ -127,6 +127,20 @@ def test_matiere_reussie_quitte_la_revision(monkeypatch):
     assert not qz.defi_actif(store, P, "Maths")
 
 
+def test_defis_de_seconde_pour_la_3e(monkeypatch):
+    """2.5.12.114 : la banque de 2nde ouvre les défis à la 3e, dans chaque matière du collège."""
+    from custom_components.pc_parental import questions as qz
+
+    monkeypatch.setattr(qz, "_ALEA", random.Random(20261230))
+    dessus = {q["theme"] for q in qz.integree("2nde")}
+    assert {q["theme"] for q in qz.integree("3e")} <= dessus
+    qz, store = _store("3e")
+    _repondre(qz, store, 12, niveau="3e")
+    maths = [q for q in _tirages(qz, store) if q["theme"] == "Maths"]
+    assert {q["niveau"] for q in maths} == {"3e", "2nde"}
+    assert all(bool(q.get("defi")) == (q["niveau"] == "2nde") for q in maths)
+
+
 def test_defis_rates_ne_font_pas_un_point_faible():
     qz, store = _store()
     for _ in range(20):

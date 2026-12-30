@@ -199,6 +199,29 @@ for _v in _DEUXIEME:
 # « tomber » se conjugue avec être aux temps composés.
 CONJ["tomber"]["passé composé"] = ("je suis tombé", "tu es tombé", "il est tombé", "nous sommes tombés", "vous êtes tombés", "ils sont tombés")
 
+# Temps composés de la 2nde : l'auxiliaire change de temps, le participe reste celui du passé composé.
+AUX_COMPOSES = {
+    "plus-que-parfait": ("imparfait", {"avoir": ("avais", "avais", "avait", "avions", "aviez", "avaient"),
+                                       "être": ("étais", "étais", "était", "étions", "étiez", "étaient")}),
+    "futur antérieur": ("futur", {"avoir": ("aurai", "auras", "aura", "aurons", "aurez", "auront"),
+                                  "être": ("serai", "seras", "sera", "serons", "serez", "seront")}),
+    "conditionnel passé": ("conditionnel présent", {
+        "avoir": ("aurais", "aurais", "aurait", "aurions", "auriez", "auraient"),
+        "être": ("serais", "serais", "serait", "serions", "seriez", "seraient")}),
+}
+_AUX_PRESENT = ({"ai": "avoir", "as": "avoir", "a": "avoir", "avons": "avoir", "avez": "avoir", "ont": "avoir"}
+                | {"suis": "être", "es": "être", "est": "être", "sommes": "être", "êtes": "être", "sont": "être"})
+
+
+def compose(verbe: str, temps: str, i: int) -> str:
+    """« j'ai pris » → « j'avais pris » : la forme composée d'un verbe à un autre temps de l'auxiliaire."""
+    sujet, reste = (("je", CONJ[verbe]["passé composé"][i][2:]) if CONJ[verbe]["passé composé"][i].startswith("j'")
+                    else CONJ[verbe]["passé composé"][i].split(" ", 1))
+    aux, participe = reste.split(" ", 1)
+    forme = AUX_COMPOSES[temps][1][_AUX_PRESENT[aux]][i]
+    return ("j'" if sujet == "je" and forme[0] in "aeéiou" else sujet + " ") + f"{forme} {participe}"
+
+
 TEMPS_PAR_NIVEAU = {
     "cm1": ("présent", "imparfait", "futur", "passé composé"),
     "cm2": ("présent", "imparfait", "futur", "passé composé", "passé simple"),
@@ -206,9 +229,10 @@ TEMPS_PAR_NIVEAU = {
     "5e": ("passé simple", "conditionnel présent", "imparfait", "futur"),
     "4e": ("subjonctif présent", "conditionnel présent", "passé simple"),
     "3e": ("subjonctif présent", "conditionnel présent", "passé simple", "futur", "imparfait"),
+    "2nde": ("subjonctif présent", "passé simple", "conditionnel présent"),
 }
 PERSONNES_PAR_NIVEAU = {"cm2": (2, 5)}  # passé simple : 3e personne seulement en CM2
-COMBIEN = {"cm1": 140, "cm2": 140, "6e": 140, "5e": 120, "4e": 110, "3e": 120}
+COMBIEN = {"cm1": 140, "cm2": 140, "6e": 140, "5e": 120, "4e": 110, "3e": 120, "2nde": 60}
 
 
 def conjugaisons(niveau: str) -> list[Q]:
@@ -318,6 +342,7 @@ HOMOPHONES_NIVEAU = {
     "5e": [("quand", "quant", "qu'en"), ("c'est", "s'est"), ("leur", "leurs"), ("é", "er")],
     "4e": [("quand", "quant", "qu'en"), ("peu", "peut", "peux"), ("ce", "se")],
     "3e": [("quand", "quant", "qu'en"), ("c'est", "s'est"), ("leur", "leurs")],
+    "2nde": [],
 }
 
 
@@ -665,5 +690,22 @@ def analyse(niveau: str) -> list[Q]:
     return sortie
 
 
+def temps_composes(niveau: str) -> list[Q]:
+    """2nde : plus-que-parfait, futur antérieur et conditionnel passé (les autres temps composés en mauvais choix)."""
+    r = random.Random(f"composes-{niveau}")
+    sortie = []
+    for verbe in sorted(CONJ):
+        for temps, (aux, _formes) in AUX_COMPOSES.items():
+            i = r.randrange(6)
+            bon = compose(verbe, temps, i)
+            faux = [compose(verbe, t, i) for t in AUX_COMPOSES if t != temps] + [CONJ[verbe]["passé composé"][i]]
+            au = "à l'" if aux[0] == "i" else "au "
+            sortie.append(Q(f"Conjugue « {verbe} » au {temps} : quelle est la bonne forme ?", bon, faux, theme="Conjugaison",
+                            x=f"{temps[0].upper() + temps[1:]} = auxiliaire {au}{aux} + participe passé : {bon}."))
+    return sortie
+
+
 def generer(niveau: str) -> list[Q]:
+    if niveau == "2nde":  # orthographe et classes de mots sont acquises : grammaire et textes sont dans cours_2nde.txt
+        return conjugaisons(niveau) + temps_composes(niveau)
     return conjugaisons(niveau) + homophones(niveau) + mots(niveau) + analyse(niveau)

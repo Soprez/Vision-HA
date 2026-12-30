@@ -12,7 +12,7 @@ Trois modes, réglés par personne :
   réouverture de N minutes ; quand l'avance rejoint l'heure actuelle, l'appareil rouvre.
 
 Banque : questions générées (tables de multiplication, par niveau), banque intégrée par niveau (questions_banque/,
-QCM avec images, 2.5.12.47 ; CM1 à 3e, plusieurs fichiers par niveau, outils/questions_banque.py, 2.5.12.55 ;
+QCM avec images, 2.5.12.47 ; CM1 à 2nde (2nde en 2.5.12.114), plusieurs fichiers par niveau, outils/questions_banque.py, 2.5.12.55 ;
 « révision » ajoute les niveaux d'avant du même cycle, la 3e revoit tout depuis le CM1) et questions saisies par
 l'administrateur (réponses acceptées, mauvais choix pour un QCM, image, par niveau et/ou par personne). CSV.
 

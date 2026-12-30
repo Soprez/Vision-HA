@@ -33,7 +33,7 @@ intégrées du niveau (oui), révision des niveaux d'avant du même cycle (oui p
 
 - Tables de multiplication du niveau (générées), un quart des tirages au plus quand il y a d'autres questions.
 - Banque intégrée (`custom_components/pc_parental/questions_banque/<niveau>.json` et `<niveau>-<matière>.json`,
-  2.5.12.55) : plus de 10 000 QCM du CM1 à la 3e, d'après les programmes 2026-2027 : maths (calculs générés,
+  2.5.12.55) : plus de 13 000 QCM du CM1 à la 2nde (2nde en 2.5.12.114 : le numérique (SNT) est rangé dans « Technologie »), d'après les programmes 2026-2027 : maths (calculs générés,
   justes par construction), français (conjugaisons, homophones, pluriels, classes de mots, cours), anglais
   (2 000 mots dans les deux sens, verbes irréguliers, temps de base), espagnol de la 5e à la 3e (LV2 : 1 500 mots,
   conjugaisons), histoire, géographie, sciences, EMC. Questions illustrées (horloges, fractions, drapeaux, repère ;

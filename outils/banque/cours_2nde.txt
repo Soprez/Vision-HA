@@ -1,0 +1,412 @@
+# Questions de cours de 2nde générale et technologique (programmes 2026-2027) : histoire de l'Antiquité à la
+# Révolution, géographie des transitions, physique-chimie, SVT, SNT (thème Technologie), EMC, français, langues.
+
+### Histoire
+Dans quelle cité grecque la démocratie apparaît-elle au Ve siècle avant J.-C. ? | Athènes | Sparte | Corinthe | Troie || À Athènes, les citoyens votent les lois à l'assemblée ; Sparte est dirigée par deux rois et un petit conseil.
+Comment s'appelle l'assemblée des citoyens à Athènes ? | L'ecclésia | La boulè | L'héliée | Le sénat || L'ecclésia réunit les citoyens sur la Pnyx pour voter les lois. La boulè prépare les projets et l'héliée juge.
+Quel conseil de 500 citoyens prépare les lois à Athènes ? | La boulè | L'ecclésia | L'aréopage | Le sénat || La boulè (500 citoyens tirés au sort) prépare les lois, que l'ecclésia vote ensuite.
+Qui est exclu de la citoyenneté à Athènes ? | Les femmes, les métèques et les esclaves | Les pauvres seulement | Les soldats | Les paysans || Seuls les hommes libres, majeurs et de père et mère athéniens sont citoyens : une minorité des habitants.
+Comment appelle-t-on un étranger libre installé à Athènes ? | Un métèque | Un hilote | Un esclave | Un stratège || Le métèque est libre, paie une taxe et peut travailler, mais il ne vote pas.
+Quel stratège domine la vie politique d'Athènes au milieu du Ve siècle avant J.-C. ? | Périclès | Solon | Alexandre | Socrate || Périclès, réélu stratège pendant une quinzaine d'années, renforce la démocratie et fait construire le Parthénon.
+À quoi sert le misthos instauré par Périclès ? | À indemniser les citoyens qui participent à la vie politique | À payer les étrangers | À bannir un citoyen | À financer les temples || Le misthos est une indemnité : grâce à elle, un citoyen pauvre peut siéger sans perdre sa journée.
+Qu'est-ce que l'ostracisme à Athènes ? | Un vote pour exiler dix ans un citoyen jugé dangereux | Un impôt sur les riches | Une fête religieuse | Un tirage au sort || Les citoyens gravent un nom sur un tesson (ostrakon) : le citoyen désigné est exilé dix ans.
+Quelle alliance de cités est dominée par Athènes après les guerres médiques ? | La ligue de Délos | La ligue du Péloponnèse | La Hanse | La Sainte Ligue || La ligue de Délos (478 avant J.-C.) protège des Perses, puis Athènes en fait un empire maritime.
+Qui devient le premier empereur romain en 27 avant J.-C. ? | Auguste | Néron | Constantin | Trajan || Octave reçoit du sénat le titre d'Auguste en 27 avant J.-C. et fonde un nouveau régime.
+Quel nom donne-t-on au régime politique fondé par Auguste ? | Le principat | La république | La tyrannie | La féodalité || Auguste se dit princeps, premier des citoyens : les institutions de la République restent, mais il concentre les pouvoirs.
+Quel édit de 212 accorde la citoyenneté romaine à presque tous les hommes libres de l'Empire ? | L'édit de Caracalla | L'édit de Milan | L'édit de Nantes | L'édit de Thessalonique || L'empereur Caracalla étend la citoyenneté à tous les habitants libres de l'Empire en 212.
+Quel empereur autorise le christianisme en 313 ? | Constantin | Auguste | Néron | Marc Aurèle || Avec l'édit de Milan (313), Constantin accorde la liberté de culte ; il fonde ensuite Constantinople.
+Quelle ville Constantin fonde-t-il comme nouvelle capitale en 330 ? | Constantinople | Alexandrie | Athènes | Ravenne || Constantinople (aujourd'hui Istanbul) devient la « nouvelle Rome » à l'est de l'Empire.
+Quelles trois civilisations se côtoient autour de la Méditerranée médiévale ? | La chrétienté latine, Byzance et le monde musulman | Rome, la Grèce et l'Égypte | Les Vikings, les Celtes et les Francs | L'Inde, la Chine et la Perse || Entre le XIe et le XIIIe siècle, ces trois ensembles s'affrontent mais commercent et échangent aussi des savoirs.
+Quel pape lance l'appel à la première croisade en 1095 ? | Urbain II | Léon X | Innocent III | Grégoire VII || Urbain II appelle à Clermont, en 1095, à délivrer Jérusalem.
+Quelle ville les croisés prennent-ils en 1099 ? | Jérusalem | Constantinople | Damas | Le Caire || La première croisade se termine par la prise de Jérusalem en 1099 et la fondation d'États latins d'Orient.
+Quelle ville chrétienne est pillée par la quatrième croisade en 1204 ? | Constantinople | Rome | Venise | Jérusalem || En 1204, les croisés détournent leur route et pillent Constantinople : la rupture avec Byzance est profonde.
+Comment appelle-t-on la reconquête chrétienne de la péninsule Ibérique ? | La Reconquista | La croisade des Albigeois | L'Inquisition | La Renaissance || La Reconquista s'achève en 1492 avec la prise de Grenade.
+Quelle cité marchande italienne domine le commerce en Méditerranée orientale au Moyen Âge ? | Venise | Rome | Naples | Turin || Venise installe des comptoirs jusqu'à Constantinople et importe épices et soieries.
+Quel événement de 1453 met fin à l'Empire byzantin ? | La prise de Constantinople par les Ottomans | La chute de Grenade | La peste noire | Le sac de Rome || Mehmed II prend Constantinople en 1453 : c'est la fin de l'Empire romain d'Orient.
+Quel traité de 1494 partage le monde entre l'Espagne et le Portugal ? | Le traité de Tordesillas | Le traité de Verdun | Le traité d'Utrecht | Le traité de Westphalie || Tordesillas trace une ligne dans l'Atlantique : l'ouest à l'Espagne, l'est au Portugal (dont le Brésil).
+Quel conquistador soumet l'Empire aztèque entre 1519 et 1521 ? | Hernán Cortés | Francisco Pizarro | Magellan | Vasco de Gama || Cortés prend Tenochtitlan en 1521 ; Pizarro, lui, conquiert l'Empire inca.
+Quel conquistador soumet l'Empire inca à partir de 1532 ? | Francisco Pizarro | Hernán Cortés | Christophe Colomb | Amerigo Vespucci || Pizarro capture l'empereur Atahualpa en 1532 à Cajamarca.
+Quel navigateur atteint l'Inde par la mer en 1498 ? | Vasco de Gama | Christophe Colomb | Magellan | Marco Polo || Le Portugais Vasco de Gama contourne l'Afrique par le cap de Bonne-Espérance.
+Quelle est la cause principale de l'effondrement de la population amérindienne au XVIe siècle ? | Les maladies venues d'Europe | Une sécheresse | Un volcan | Le départ vers l'Asie || Variole, rougeole, grippe : les Amérindiens n'étaient pas immunisés. S'ajoutent les guerres et le travail forcé.
+Comment appelle-t-on le commerce entre l'Europe, l'Afrique et l'Amérique fondé sur la traite ? | Le commerce triangulaire | La route de la soie | Le mercantilisme | La Hanse || Marchandises vers l'Afrique, captifs vers l'Amérique, sucre et café vers l'Europe : trois trajets.
+Quelle culture utilise massivement des esclaves au Brésil et aux Antilles ? | La canne à sucre | Le blé | La vigne | Le riz || Les plantations sucrières, très dures, sont le moteur de la traite atlantique.
+Quel texte de 1685 fixe le statut des esclaves dans les colonies françaises ? | Le Code noir | Le Code civil | L'édit de Nantes | La Grande Charte || Le Code noir, sous Louis XIV, traite les esclaves comme des biens meubles.
+Comment s'appelle le courant de pensée de la Renaissance qui place l'homme au centre ? | L'humanisme | Le classicisme | Le romantisme | Le baroque || Les humanistes relisent les textes antiques et font confiance à la raison et à l'éducation.
+Quel humaniste de Rotterdam a écrit « Éloge de la folie » ? | Érasme | Montaigne | Rabelais | Thomas More || Érasme, prince des humanistes, publie Éloge de la folie en 1511.
+Quel moine publie 95 thèses contre les indulgences en 1517 ? | Martin Luther | Jean Calvin | Ignace de Loyola | Érasme || Luther critique la vente des indulgences à Wittenberg : c'est le début de la Réforme protestante.
+Quel concile organise la réponse catholique à la Réforme ? | Le concile de Trente | Le concile de Nicée | Le concile de Clermont | Le concile de Latran || Le concile de Trente (1545-1563) réaffirme les dogmes catholiques et réforme le clergé.
+Quelle ordonnance de 1539 impose le français dans les actes officiels ? | Villers-Cotterêts | Nantes | Blois | Moulins || François Ier signe l'ordonnance de Villers-Cotterêts : le français remplace le latin dans la justice.
+Quel édit de 1598 accorde une liberté de culte limitée aux protestants ? | L'édit de Nantes | L'édit de Fontainebleau | L'édit de Milan | Le Code noir || Henri IV signe l'édit de Nantes et met fin aux guerres de Religion.
+Quel édit révoque l'édit de Nantes en 1685 ? | L'édit de Fontainebleau | L'édit de Milan | L'édit de Beaulieu | L'édit de Villers-Cotterêts || Louis XIV interdit le protestantisme en 1685 : environ 200 000 protestants quittent la France.
+Quel massacre de protestants a lieu à Paris en août 1572 ? | La Saint-Barthélemy | La Fronde | La Semaine sanglante | Les Vêpres siciliennes || Dans la nuit du 23 au 24 août 1572, des milliers de protestants sont tués à Paris, puis en province.
+Quel ministre de Louis XIV développe les manufactures et le commerce ? | Colbert | Mazarin | Necker | Richelieu || Colbert veut enrichir le royaume en exportant plus qu'en important : on parle de colbertisme.
+Comment appelle-t-on la révolte des parlements et des nobles pendant l'enfance de Louis XIV ? | La Fronde | La Ligue | La Jacquerie | La Commune || La Fronde (1648-1653) marque le jeune roi, qui voudra ensuite contrôler la noblesse.
+Quel texte anglais de 1679 protège contre les arrestations arbitraires ? | L'Habeas Corpus | La Magna Carta | Le Bill of Rights | L'Acte d'union || L'Habeas Corpus oblige à présenter rapidement à un juge toute personne arrêtée.
+Quel texte de 1689 limite les pouvoirs du roi d'Angleterre ? | Le Bill of Rights | L'Habeas Corpus | Le Code noir | La Déclaration d'indépendance || Le roi ne peut plus lever d'impôt ni suspendre une loi sans l'accord du Parlement.
+Quel type de régime naît en Angleterre après 1689 ? | Une monarchie parlementaire | Une monarchie absolue | Une république | Un empire || Le roi règne, mais le Parlement vote les lois et l'impôt.
+En quelle année les treize colonies d'Amérique déclarent-elles leur indépendance ? | 1776 | 1789 | 1783 | 1763 || La Déclaration d'indépendance est adoptée le 4 juillet 1776 ; la paix est signée en 1783.
+Qui devient le premier président des États-Unis en 1789 ? | George Washington | Thomas Jefferson | Benjamin Franklin | Abraham Lincoln || Le chef de l'armée des insurgés est élu premier président en 1789.
+Qui a perfectionné la machine à vapeur au XVIIIe siècle ? | James Watt | Isaac Newton | Denis Diderot | Galilée || James Watt améliore la machine de Newcomen à partir de 1769 ; elle équipera mines et usines.
+Quel savant défend l'héliocentrisme et est condamné par l'Église en 1633 ? | Galilée | Newton | Copernic | Descartes || Galilée, appuyé sur sa lunette, soutient que la Terre tourne autour du Soleil ; il doit abjurer en 1633.
+Quel savant anglais formule la loi de la gravitation universelle en 1687 ? | Newton | Galilée | Kepler | Watt || Newton publie les Principia en 1687 : la même loi explique la chute des corps et le mouvement des planètes.
+Comment appelle-t-on les réunions où nobles et savants discutent des idées des Lumières ? | Les salons | Les clubs jacobins | Les états généraux | Les corporations || Les salons, souvent tenus par des femmes comme Mme Geoffrin, diffusent les idées nouvelles.
+Dans la société d'ordres, quels sont les deux ordres privilégiés ? | Le clergé et la noblesse | La noblesse et la bourgeoisie | Le clergé et le tiers état | Les paysans et les artisans || Clergé et noblesse échappent à la plupart des impôts ; le tiers état (environ 97 %) les paie.
+Quel impôt direct royal pèse surtout sur les paysans sous l'Ancien Régime ? | La taille | La dîme | La gabelle | La TVA || La taille est directe et royale ; la dîme va à l'Église et la gabelle est une taxe sur le sel.
+
+### Géographie
+Qu'est-ce que la transition démographique ? | Le passage d'une natalité et d'une mortalité élevées à des taux faibles | Le départ des campagnes vers les villes | Le vieillissement des villes | L'arrivée de migrants || La mortalité baisse d'abord, puis la natalité : entre les deux, la population augmente vite.
+Pendant la première phase de la transition démographique, qu'est-ce qui baisse d'abord ? | La mortalité | La natalité | L'espérance de vie | L'urbanisation || Les progrès de l'hygiène, de l'alimentation et de la médecine font d'abord reculer la mortalité.
+Comment calcule-t-on l'accroissement naturel ? | Naissances − décès | Naissances + décès | Arrivées − départs | Naissances ÷ décès || L'accroissement naturel ne compte que naissances et décès ; les migrations donnent le solde migratoire.
+Quel est l'ordre de grandeur de la population mondiale ? | Plus de 8 milliards | Environ 5 milliards | Environ 12 milliards | Environ 800 millions || Le cap des 8 milliards d'habitants a été franchi fin 2022 selon l'ONU.
+Quel continent a aujourd'hui la croissance démographique la plus forte ? | L'Afrique | L'Asie | L'Europe | L'Amérique || L'Afrique est encore en pleine transition démographique : sa population pourrait presque doubler d'ici 2050-2070.
+Quel est le pays le plus peuplé du monde depuis 2023 selon l'ONU ? | L'Inde | La Chine | Les États-Unis | Le Nigeria || L'Inde a dépassé la Chine en 2023 ; toutes deux comptent plus de 1,4 milliard d'habitants.
+Que mesure l'IDH ? | Le développement : santé, éducation et revenu | La densité de population | La pollution | Les inégalités entre hommes et femmes seulement || L'indice de développement humain va de 0 à 1 et combine espérance de vie, scolarisation et revenu.
+Que mesure l'indice de Gini ? | Les inégalités de revenus | La richesse totale | La fécondité | Le niveau scolaire || Il va de 0 (tout le monde a le même revenu) à 1 (une seule personne a tout).
+Que signifie le sigle PIB ? | Produit intérieur brut | Produit industriel brut | Part des investissements bancaires | Production internationale de base || Le PIB est la valeur des biens et services produits dans un pays en un an.
+Combien d'enfants par femme faut-il environ pour renouveler les générations dans un pays développé ? | 2,1 | 1,5 | 3 | 1 || Il faut un peu plus de 2, car tous les enfants n'atteignent pas l'âge d'en avoir.
+Qu'est-ce qu'un risque en géographie ? | Un aléa qui menace une population ou des biens vulnérables | Un phénomène naturel sans danger | Une catastrophe passée | Une assurance || Risque = aléa × enjeux vulnérables : un séisme dans un désert vide est un aléa, pas un risque.
+Comment appelle-t-on la capacité d'une société à surmonter une catastrophe ? | La résilience | La vulnérabilité | L'aléa | La transition || Une société résiliente se prépare, réagit et se reconstruit vite.
+Que mesure la vulnérabilité ? | La fragilité d'une société face à un aléa | La force d'un séisme | La fréquence des pluies | La hauteur d'une digue || À aléa égal, une population pauvre et mal logée subit plus de dégâts.
+Quel type d'énergie est le pétrole ? | Une énergie fossile | Une énergie renouvelable | Une énergie de flux | Une énergie décarbonée || Pétrole, charbon et gaz se sont formés en millions d'années : leur stock est limité et leur combustion rejette du CO₂.
+Quelle est la première source d'énergie consommée dans le monde ? | Le pétrole | Le nucléaire | L'éolien | Le bois || Le pétrole reste devant le charbon et le gaz ; les fossiles font environ 80 % de l'énergie mondiale.
+Quel secteur consomme le plus d'eau douce dans le monde ? | L'agriculture | L'industrie | Les ménages | Le tourisme || L'agriculture, surtout l'irrigation, représente environ 70 % des prélèvements d'eau douce.
+Qu'est-ce que le stress hydrique ? | Un manque d'eau par rapport aux besoins | Une inondation | Une pollution de l'air | Une pluie acide || On parle de stress hydrique sous 1 700 m³ d'eau par habitant et par an.
+Comment appelle-t-on la concentration des hommes et des activités dans les très grandes villes ? | La métropolisation | La périurbanisation | L'exode urbain | La gentrification || Les métropoles concentrent population, richesses et pouvoirs de décision.
+Qu'est-ce que la gentrification ? | L'installation de ménages aisés dans un quartier populaire | La construction de bidonvilles | Le départ des usines | La fermeture d'une gare || Les loyers montent, et les habitants modestes doivent souvent partir.
+À partir de combien d'habitants parle-t-on en général d'une mégapole ? | 10 millions | 1 million | 100 000 | 50 millions || Une mégapole dépasse 10 millions d'habitants (Tokyo, Delhi, Lagos…). À ne pas confondre avec une mégalopole.
+Qu'est-ce qu'une mégalopole ? | Une région urbaine formée de plusieurs grandes villes reliées | Une ville de 10 000 habitants | Une capitale | Un quartier d'affaires || Exemple : de Boston à Washington, un chapelet de métropoles sur 800 km.
+Comment appelle-t-on l'étalement de la ville sur les campagnes voisines ? | L'étalement urbain | La désertification | La littoralisation | La déprise agricole || L'étalement urbain consomme des terres agricoles et allonge les trajets.
+Qu'est-ce que la littoralisation ? | La concentration des hommes et des activités sur les côtes | L'érosion des falaises | La montée des eaux | La pêche industrielle || Ports, industries et tourisme attirent population et activités vers les littoraux.
+Quelle est la principale forme de migration internationale ? | La migration de travail | Le tourisme | L'exil politique | Les études || La plupart des migrants cherchent un emploi ou un meilleur revenu ; les réfugiés fuient un danger.
+Qui a droit au statut de réfugié ? | Une personne persécutée dans son pays | Tout touriste | Un étudiant étranger | Un travailleur saisonnier || La convention de Genève (1951) protège ceux qui craignent d'être persécutés dans leur pays.
+Comment appelle-t-on l'argent envoyé par les migrants à leur famille ? | Les transferts de fonds (remises) | Les subventions | Les droits de douane | Les dividendes || Ces envois dépassent l'aide publique au développement dans beaucoup de pays.
+Vers quel pays se dirigent le plus de touristes internationaux ? | La France | La Chine | Le Brésil | L'Égypte || La France reçoit environ 100 millions de visiteurs étrangers par an, devant l'Espagne.
+Qu'est-ce que le développement durable cherche à concilier ? | L'économie, le social et l'environnement | L'industrie et l'armée | Les villes et les ports | Le tourisme et le luxe || Répondre aux besoins du présent sans empêcher les générations futures de répondre aux leurs.
+Qu'est-ce que l'agroécologie ? | Une agriculture qui s'appuie sur les écosystèmes | Une agriculture sans paysans | L'usage de plus d'engrais | La culture sous serre chauffée || Rotation, haies, moins de pesticides : on utilise les services rendus par la nature.
+Comment appelle-t-on un milieu dont la population quitte peu à peu les terres agricoles ? | Un espace en déprise | Un front pionnier | Une métropole | Un hub || La déprise laisse place à la friche ou à la forêt ; un front pionnier, au contraire, avance.
+Qu'est-ce qu'un front pionnier ? | Une limite de mise en valeur qui avance sur un espace peu peuplé | Une ligne de défense | Un quartier d'affaires | Une frontière fermée || Exemple : l'Amazonie, où la forêt recule devant l'élevage, le soja et les mines.
+Qu'est-ce qu'un hub ? | Une plateforme de correspondance des transports | Un parc naturel | Un marché local | Un port de pêche || Un hub concentre les flux puis les redistribue, comme l'aéroport de Dubaï.
+Quel est le seuil d'extrême pauvreté dans son principe ? | Un revenu par jour trop faible pour les besoins vitaux | Le salaire minimum français | La moyenne des revenus | Le prix d'un logement || La Banque mondiale fixe un montant très bas par jour et par personne, révisé avec les prix.
+Quelle ressource est au cœur des tensions autour du Nil ? | L'eau | Le charbon | Le cuivre | Le bois || L'Égypte craint que le grand barrage construit par l'Éthiopie ne réduise le débit du Nil.
+
+### Sciences
+Quel est le nombre de protons d'un atome appelé ? | Le numéro atomique Z | Le nombre de masse A | Le nombre de neutrons N | La charge de l'ion || Z identifie l'élément chimique : tout atome qui a 6 protons est du carbone.
+Que représente le nombre de masse A d'un noyau ? | Le nombre de protons et de neutrons | Le nombre d'électrons | Le nombre de protons seul | La masse en grammes || A = Z + N : on compte tous les nucléons du noyau.
+Combien de neutrons contient un noyau de carbone 14 (Z = 6, A = 14) ? | 8 | 6 | 14 | 20 || N = A − Z = 14 − 6 = 8 neutrons.
+Comment appelle-t-on deux noyaux de même Z mais de A différents ? | Des isotopes | Des ions | Des molécules | Des allotropes || Le carbone 12 et le carbone 14 ont 6 protons tous les deux, mais 6 et 8 neutrons.
+Quel est l'ordre de grandeur de la taille d'un atome ? | 10^(−10) m | 10^(−15) m | 10^(−6) m | 10^(−3) m || L'atome mesure environ 10^(−10) m et son noyau 10^(−15) m : cent mille fois moins.
+Combien d'électrons la couche de valence d'un gaz noble a-t-elle, hélium mis à part ? | 8 | 2 | 6 | 18 || Cette structure en octet est très stable : les gaz nobles ne réagissent presque pas.
+Quel ion forme l'atome de sodium (une colonne après les gaz nobles) ? | Na⁺ | Na⁻ | Na²⁺ | Na²⁻ || Le sodium perd un électron pour avoir la même structure que le néon.
+Quel ion forme l'atome de chlore ? | Cl⁻ | Cl⁺ | Cl²⁻ | Cl²⁺ || Le chlore gagne un électron pour avoir la même structure que l'argon.
+Dans le tableau périodique, les éléments d'une même colonne ont… | le même nombre d'électrons de valence | le même nombre de neutrons | la même masse | le même nombre de couches || C'est pourquoi ils ont des propriétés chimiques proches : on parle de famille.
+Comment appelle-t-on la liaison formée par deux électrons partagés ? | Une liaison covalente | Une liaison ionique | Une liaison hydrogène | Une liaison métallique || Chaque atome apporte un électron : le doublet partagé lie les deux atomes.
+Quelle est l'unité de la quantité de matière ? | La mole | Le gramme | Le litre | Le joule || Une mole contient environ 6,02 × 10^23 entités (atomes, molécules, ions).
+Combien d'entités contient environ une mole ? | 6,02 × 10^23 | 3,00 × 10^8 | 1,60 × 10^(−19) | 9,8 × 10^23 || C'est la constante d'Avogadro.
+Quelle formule donne la concentration en masse d'un soluté ? | Cm = m ÷ V | Cm = V ÷ m | Cm = m × V | Cm = n × V || On divise la masse de soluté par le volume de solution : g/L.
+On dissout 10 g de sel dans l'eau pour obtenir 2 L de solution. Quelle est la concentration en masse ? | 5 g/L | 20 g/L | 0,2 g/L | 12 g/L || Cm = m ÷ V = 10 ÷ 2 = 5 g/L.
+Quelle opération diminue la concentration d'une solution en ajoutant du solvant ? | Une dilution | Une dissolution | Une distillation | Une décantation || La masse de soluté reste la même dans un volume plus grand.
+Pendant une dilution, quelle grandeur ne change pas ? | La masse de soluté | Le volume de solution | La concentration | La masse de solution || On n'ajoute que du solvant : la même masse de soluté se répartit dans plus de volume.
+Quelle verrerie utilise-t-on pour prélever précisément un volume ? | Une pipette jaugée | Un bécher | Un erlenmeyer | Un tube à essai || La pipette jaugée est précise ; le bécher ne donne qu'un volume approché.
+Quelle technique sépare et identifie les espèces d'un mélange sur une plaque ? | La chromatographie sur couche mince | La filtration | La centrifugation | Le dosage || Chaque espèce monte à une hauteur différente avec l'éluant.
+Quel est le test d'identification de l'eau ? | Le sulfate de cuivre anhydre bleuit | L'eau de chaux se trouble | Une bûchette se rallume | Une détonation se produit || Le sulfate de cuivre anhydre, blanc, devient bleu en présence d'eau.
+Quel gaz trouble l'eau de chaux ? | Le dioxyde de carbone | Le dioxygène | Le dihydrogène | Le diazote || Le CO₂ forme un précipité blanc dans l'eau de chaux.
+Comment calcule-t-on la masse volumique ? | ρ = m ÷ V | ρ = V ÷ m | ρ = m × V | ρ = m × g || C'est la masse d'un volume donné ; pour l'eau, environ 1 000 kg/m³, soit 1 kg/L.
+Quelle est la composition approximative de l'air ? | 78 % de diazote et 21 % de dioxygène | 78 % de dioxygène et 21 % de diazote | 50 % de chaque | 90 % de dioxyde de carbone || L'air est surtout du diazote (N₂) ; le reste est de l'argon et un peu de CO₂.
+Une transformation qui absorbe de l'énergie thermique est… | endothermique | exothermique | athermique | isotherme || Endo = vers l'intérieur : la fusion de la glace prend de l'énergie autour d'elle.
+Comment appelle-t-on le passage direct de l'état solide à l'état gazeux ? | La sublimation | La fusion | La vaporisation | La condensation || La neige carbonique (CO₂ solide) se sublime à l'air libre sans devenir liquide.
+Quel type de transformation modifie le noyau des atomes ? | Une transformation nucléaire | Une transformation chimique | Un changement d'état | Une dissolution || En chimie, seuls les électrons sont en jeu ; en nucléaire, les noyaux changent.
+Quel réactif s'épuise en premier et arrête la réaction ? | Le réactif limitant | Le réactif en excès | Le catalyseur | L'espèce spectatrice || Quand il n'y en a plus, la réaction s'arrête, même s'il reste de l'autre réactif.
+Dans quel référentiel décrit-on le mieux le mouvement des planètes ? | Héliocentrique | Terrestre | Géocentrique | Lié à un train || Le référentiel héliocentrique est lié au centre du Soleil ; le géocentrique convient aux satellites de la Terre.
+Que dit le principe d'inertie ? | Si les forces se compensent, le corps est au repos ou en mouvement rectiligne uniforme | Toute force crée un mouvement circulaire | Un corps lancé s'arrête toujours | Plus un corps est lourd, plus il tombe vite || Sans force résultante, le vecteur vitesse ne change pas : ni en valeur, ni en direction.
+De quoi dépend la force de gravitation entre deux corps ? | De leurs masses et de leur distance | De leur couleur et de leur forme | De leur vitesse seulement | De leur température || F = G × m₁ × m₂ ÷ d² : si la distance double, la force est divisée par 4.
+Si la distance entre deux astres double, leur force d'attraction est… | divisée par 4 | divisée par 2 | multipliée par 2 | inchangée || La force varie comme 1 ÷ d² : 2² = 4.
+Si la Terre exerce une force sur la Lune, la Lune exerce sur la Terre une force… | de même valeur et de sens opposé | plus petite et de sens opposé | nulle | de même sens || C'est le principe des actions réciproques : F(A sur B) = −F(B sur A).
+Quelle est la vitesse approximative du son dans l'air ? | 340 m/s | 340 km/s | 3 × 10^8 m/s | 34 m/s || Le son met environ 3 secondes pour parcourir 1 km.
+Quelle relation lie la fréquence f et la période T ? | f = 1 ÷ T | f = T | f = 2 × T | f = T² || Avec T en secondes, f est en hertz : un signal de période 0,01 s a une fréquence de 100 Hz.
+Quel est le domaine des sons audibles par l'être humain ? | De 20 Hz à 20 000 Hz | De 2 Hz à 200 Hz | De 20 kHz à 200 kHz | De 0 Hz à 100 Hz || En dessous, ce sont les infrasons ; au-dessus, les ultrasons.
+Un son plus aigu a… | une fréquence plus élevée | une fréquence plus basse | une vitesse plus grande | un niveau plus fort || La hauteur d'un son dépend de sa fréquence, pas de son intensité.
+Quelles sont les longueurs d'onde de la lumière visible ? | De 400 à 800 nm environ | De 400 à 800 mm | De 4 à 8 nm | De 1 à 10 m || Du violet (400 nm) au rouge (800 nm) ; en dessous, les ultraviolets, au-dessus, les infrarouges.
+Quelle loi décrit la réfraction de la lumière ? | n₁ × sin i₁ = n₂ × sin i₂ | U = R × I | P = m × g | F = G × m₁ × m₂ ÷ d² || C'est la loi de Snell-Descartes : la lumière change de direction en changeant de milieu.
+Quel est l'indice de réfraction de l'air, environ ? | 1,00 | 1,33 | 1,50 | 0 || L'indice vaut 1,33 pour l'eau et environ 1,5 pour le verre.
+Comment s'appelle la séparation des couleurs de la lumière blanche par un prisme ? | La dispersion | La réflexion | La diffusion | L'absorption || L'indice du verre dépend de la couleur : chaque couleur est déviée différemment.
+Que permet d'identifier un spectre de raies d'émission ? | Les éléments chimiques d'un gaz | La masse d'une étoile | La distance d'une galaxie | La vitesse du son || Chaque élément émet ses propres raies, comme une signature.
+Où se forme l'image d'un objet très éloigné par une lentille convergente ? | Dans le plan focal image | Au centre optique | Sur l'objet | À l'infini || Les rayons arrivent presque parallèles et convergent au foyer image.
+Que dit la loi d'Ohm ? | U = R × I | U = R ÷ I | P = U ÷ I | I = R × U || La tension aux bornes d'une résistance est proportionnelle à l'intensité.
+Quelle intensité traverse une résistance de 100 Ω sous 5 V ? | 0,05 A | 20 A | 500 A | 0,5 A || I = U ÷ R = 5 ÷ 100 = 0,05 A, soit 50 mA.
+Que dit la loi des mailles ? | La somme des tensions le long d'une boucle est nulle | L'intensité est nulle dans une boucle | Les résistances s'annulent | La tension est la même partout || En suivant une boucle fermée, les tensions comptées avec leur signe s'annulent.
+Que dit la loi des nœuds ? | La somme des intensités entrantes égale celle des sortantes | La tension est nulle au nœud | Les résistances s'ajoutent | L'intensité double au nœud || Le courant ne se perd pas : ce qui arrive au nœud en repart.
+Comment convertit-on 72 km/h en m/s ? | 20 m/s | 72 m/s | 259 m/s | 7,2 m/s || On divise par 3,6 : 72 ÷ 3,6 = 20 m/s.
+
+### SVT
+Quelle est l'unité de base de tous les êtres vivants ? | La cellule | L'organe | Le tissu | La molécule || Certains êtres vivants n'ont qu'une cellule (bactéries), d'autres des milliers de milliards.
+Quelle différence y a-t-il entre une cellule eucaryote et une cellule procaryote ? | L'eucaryote a un noyau | L'eucaryote n'a pas d'ADN | La procaryote est plus grande | La procaryote a des mitochondries || Chez les bactéries (procaryotes), l'ADN baigne dans le cytoplasme, sans noyau.
+Quel organite réalise la respiration cellulaire ? | La mitochondrie | Le chloroplaste | Le noyau | La vacuole || La mitochondrie utilise glucose et dioxygène pour libérer de l'énergie.
+Quel organite réalise la photosynthèse ? | Le chloroplaste | La mitochondrie | Le noyau | La paroi || Le chloroplaste contient la chlorophylle, qui capte l'énergie lumineuse.
+Qu'est-ce qu'un être vivant autotrophe ? | Il fabrique sa matière organique à partir de matière minérale | Il mange d'autres êtres vivants | Il vit sans eau | Il ne respire pas || Les plantes vertes sont autotrophes grâce à la photosynthèse ; les animaux sont hétérotrophes.
+Quelles sont les quatre bases azotées de l'ADN ? | A, T, C et G | A, U, C et G | A, B, C et D | H, O, N et P || Adénine, thymine, cytosine et guanine. L'uracile (U) appartient à l'ARN.
+Dans l'ADN, avec quelle base l'adénine s'associe-t-elle ? | La thymine | La cytosine | La guanine | L'adénine || Les bases sont complémentaires : A avec T, C avec G.
+Quelle est la forme de la molécule d'ADN ? | Une double hélice | Un anneau plat | Une sphère | Un ruban simple || Deux brins enroulés l'un autour de l'autre : structure décrite en 1953 par Watson et Crick, grâce aux clichés de Rosalind Franklin.
+Qu'est-ce que la transgenèse ? | Le transfert d'un gène d'un organisme à un autre | Une maladie génétique | La division d'une cellule | La reproduction des plantes || Le gène fonctionne dans l'organisme receveur : preuve que le code de l'ADN est universel.
+Quels sont les trois niveaux de la biodiversité ? | Les écosystèmes, les espèces et les gènes | Les plantes, les animaux et les roches | L'air, l'eau et le sol | Les villes, les champs et les forêts || La diversité s'observe entre milieux, entre espèces et entre individus d'une espèce.
+Comment appelle-t-on la variation au hasard de la fréquence des allèles dans une population ? | La dérive génétique | La sélection naturelle | La spéciation | La mutation || Son effet est plus fort dans les petites populations.
+Qu'est-ce que la sélection naturelle ? | Les individus les mieux adaptés au milieu se reproduisent davantage | Le choix d'un éleveur | Un tirage au sort des allèles | La disparition de tous les individus || Leurs allèles deviennent plus fréquents de génération en génération.
+Comment appelle-t-on la formation d'une nouvelle espèce ? | La spéciation | La dérive | La fossilisation | La germination || Deux populations isolées qui ne se reproduisent plus entre elles peuvent devenir deux espèces.
+Quelle crise biologique a fait disparaître les dinosaures non aviens ? | La crise Crétacé-Paléogène, il y a 66 millions d'années | La crise du Permien | La dernière glaciation | La crise du Carbonifère || Impact d'un astéroïde et volcanisme intense : environ trois quarts des espèces disparaissent.
+Quels sont les animaux actuels descendants de dinosaures ? | Les oiseaux | Les crocodiles | Les tortues | Les lézards || Les oiseaux descendent de petits dinosaures à plumes.
+Comment un mâle attirant augmente-t-il ses chances de reproduction ? | Par la sélection sexuelle | Par la dérive génétique | Par l'érosion | Par la photosynthèse || Plumes du paon, chants, combats : le choix du partenaire influence les allèles transmis.
+Qu'est-ce que l'érosion ? | L'usure et le départ des matériaux d'un relief | La formation d'un volcan | Le dépôt de sédiments | La fusion des roches || Eau, vent et glace arrachent des particules, ensuite transportées puis déposées.
+Dans quel ordre se forme une roche sédimentaire ? | Érosion, transport, dépôt, compaction | Dépôt, érosion, fusion, transport | Fusion, transport, érosion, dépôt | Compaction, dépôt, transport, érosion || Les sédiments déposés sont enfouis, tassés et cimentés.
+Quelle roche est une roche sédimentaire ? | Le grès | Le granite | Le basalte | Le gneiss || Le grès est fait de grains de sable cimentés ; granite et basalte viennent d'un magma.
+Quel agent transporte le plus de sédiments vers la mer ? | Les cours d'eau | Le vent | Les animaux | Les glaciers actuels || Les grands fleuves apportent chaque année des milliards de tonnes de particules aux océans.
+Que devient la taille des particules transportées quand le courant ralentit ? | Les plus grosses se déposent d'abord | Les plus fines se déposent d'abord | Elles grossissent | Rien ne se dépose || Il faut plus de vitesse pour porter un galet qu'un grain d'argile.
+Qu'est-ce qu'un agrosystème ? | Un écosystème modifié par l'homme pour produire | Une forêt sauvage | Un parc national | Un désert || L'homme y apporte eau, engrais et travail, et exporte la biomasse récoltée.
+Pourquoi apporte-t-on des engrais dans un champ ? | Parce que la récolte emporte des éléments minéraux | Pour tuer les insectes | Pour refroidir le sol | Pour remplacer la lumière || Dans une forêt, les éléments retournent au sol ; dans un champ, la récolte les exporte.
+Quel est le rôle des décomposeurs du sol ? | Transformer la matière organique en matière minérale | Fabriquer de la lumière | Capter le diazote de la roche | Transporter l'eau || Bactéries, champignons et vers recyclent les restes : les plantes réutilisent les minéraux.
+Que sont les hormones ? | Des messagers chimiques transportés par le sang | Des cellules du sang | Des vitamines | Des microbes || Elles agissent à distance sur des organes cibles qui ont les bons récepteurs.
+Quels organes commandent la production des hormones sexuelles par les gonades ? | L'hypothalamus et l'hypophyse | Le foie et la rate | Le cœur et les poumons | Les reins et la vessie || Ce complexe du cerveau stimule testicules et ovaires, surtout à partir de la puberté.
+Quelle hormone est produite par les testicules ? | La testostérone | L'insuline | L'adrénaline | La progestérone || Elle provoque le développement des caractères sexuels secondaires.
+Quel gène du chromosome Y oriente l'embryon vers la formation de testicules ? | Le gène SRY | Le gène de l'insuline | Le gène de la dopamine | Le gène ABO || Sans gène SRY actif, les gonades deviennent en général des ovaires.
+Qu'est-ce qu'un agent pathogène ? | Un microorganisme ou un virus qui provoque une maladie | Un médicament | Une cellule immunitaire | Une vitamine || Virus, bactéries, parasites et certains champignons peuvent être pathogènes.
+Quel insecte transmet le parasite du paludisme ? | Le moustique anophèle | La mouche domestique | La puce du chat | L'abeille || La femelle anophèle transmet le Plasmodium en piquant : c'est un vecteur.
+Contre quoi les antibiotiques sont-ils efficaces ? | Les bactéries | Les virus | Les allergies | Les fractures || Un antibiotique ne soigne ni grippe ni rhume ; mal utilisé, il favorise les bactéries résistantes.
+Qu'est-ce que le microbiote humain ? | L'ensemble des microorganismes qui vivent dans et sur notre corps | Les microbes d'un hôpital | Une maladie de peau | Un organe du cerveau || Celui de l'intestin aide à digérer et participe à l'immunité.
+Qu'est-ce qu'un porteur sain ? | Une personne infectée sans symptôme, qui peut transmettre | Une personne vaccinée | Une personne guérie depuis toujours | Un médecin || Il peut contaminer les autres sans le savoir : d'où l'intérêt des gestes barrières.
+Quel nom porte l'assemblage de cellules spécialisées qui remplissent la même fonction ? | Un tissu | Un organite | Un écosystème | Un gène || Cellules, tissus, organes puis appareils : des niveaux d'organisation emboîtés.
+Comment des cellules qui ont le même ADN peuvent-elles être différentes ? | Elles n'expriment pas les mêmes gènes | Elles perdent leur ADN | Elles changent d'espèce | Elles n'ont pas de membrane || Neurone et cellule de peau ont les mêmes gènes, mais n'utilisent pas les mêmes.
+
+### Technologie
+Sur quel ensemble de protocoles repose Internet ? | TCP/IP | HTML et CSS | USB et HDMI | GPS et Galileo || IP achemine les paquets d'adresse en adresse ; TCP vérifie qu'ils arrivent tous, dans l'ordre.
+Quel est le rôle du protocole TCP ? | Vérifier que tous les paquets arrivent et les remettre dans l'ordre | Donner un nom au site | Dessiner la page | Chiffrer le mot de passe || S'il manque un paquet, TCP le fait renvoyer.
+Quel appareil choisit le chemin des paquets entre les réseaux ? | Le routeur | L'écran | Le clavier | Le processeur graphique || De routeur en routeur, chaque paquet se rapproche de son adresse IP de destination.
+Combien de nombres compte une adresse IPv4 comme 192.168.0.12 ? | 4 | 2 | 6 | 8 || Quatre nombres de 0 à 255, soit 32 bits. Les adresses IPv6 sont bien plus longues.
+Quelle est la valeur maximale d'un nombre dans une adresse IPv4 ? | 255 | 999 | 100 | 128 || Chaque nombre tient sur un octet (8 bits) : de 0 à 255.
+Qu'est-ce qu'un réseau pair à pair ? | Un réseau où chaque machine est à la fois client et serveur | Un réseau à deux ordinateurs | Un réseau sans fil | Un réseau d'imprimantes || Il n'y a pas de serveur central : les échanges se font directement entre utilisateurs.
+Quel langage décrit la structure d'une page web ? | HTML | CSS | Python | SQL || HTML donne le contenu (titres, liens, images) ; CSS règle son apparence.
+Quel langage règle l'apparence d'une page web ? | CSS | HTML | HTTP | URL || Couleurs, polices, marges : c'est le rôle de CSS.
+Quelle balise HTML crée un lien hypertexte ? | <a> | <p> | <img> | <h1> || <a href="adresse">texte</a> ; <p> est un paragraphe et <img> une image.
+Que signifie le « s » de https ? | La connexion est chiffrée | Le site est gratuit | Le site est rapide | Le site est français || Les échanges sont chiffrés, mais cela ne prouve pas que le site est honnête.
+Qu'est-ce qu'une URL ? | L'adresse d'une ressource sur le web | Un virus | Un langage | Un moteur de recherche || Elle indique le protocole, le nom de domaine et le chemin de la page.
+Sur quoi repose le classement PageRank d'un moteur de recherche ? | Les liens qui pointent vers la page | La couleur du site | La date de naissance de l'auteur | Le nombre d'images || Une page citée par des pages importantes est jugée plus importante.
+Qu'est-ce qu'un cookie sur le web ? | Un petit fichier que le site enregistre dans le navigateur | Un logiciel antivirus | Une page d'erreur | Un mot de passe oublié || Il sert à retenir une session ou un panier, mais aussi à suivre la navigation.
+Comment représente-t-on un réseau social en mathématiques ? | Par un graphe | Par une pyramide | Par un cercle | Par une fraction || Les personnes sont les sommets et leurs relations les arêtes.
+Dans un graphe, qu'est-ce que le degré d'un sommet ? | Le nombre d'arêtes qui le touchent | Son angle | Sa distance au centre | Son numéro || Dans un réseau social, c'est le nombre d'amis de la personne.
+Que dit l'expérience du « petit monde » de Milgram ? | Deux personnes sont reliées par peu d'intermédiaires | La Terre est petite | Les villes grandissent | Tout le monde se connaît directement || En moyenne, environ six intermédiaires suffisaient dans son expérience de 1967.
+Que sont les données EXIF d'une photo ? | Des métadonnées : date, appareil, parfois lieu | Les couleurs des pixels | Un filtre | Un format d'impression || Une photo partagée peut donc révéler l'endroit où elle a été prise.
+Qu'est-ce qu'un pixel ? | Le plus petit élément d'une image numérique | Un type d'écran | Une couleur primaire | Un capteur de son || Une image de 4 000 × 3 000 pixels en compte 12 millions, soit 12 mégapixels.
+Combien de pixels contient une image de 2 000 × 1 000 ? | 2 millions | 3 000 | 200 000 | 20 millions || 2 000 × 1 000 = 2 000 000 de pixels, soit 2 mégapixels.
+Dans le codage RVB, combien de couleurs différentes sont possibles avec 256 valeurs par composante ? | Environ 16,7 millions | 768 | 256 | 65 536 || 256 × 256 × 256 = 16 777 216.
+Quelle couleur donne le code RVB (255, 0, 0) ? | Le rouge | Le vert | Le bleu | Le noir || Rouge au maximum, vert et bleu à zéro.
+Quelle couleur donne le code RVB (255, 255, 255) ? | Le blanc | Le noir | Le gris | Le jaune || En lumière, rouge + vert + bleu au maximum donnent du blanc.
+Combien de valeurs différentes peut coder un octet ? | 256 | 8 | 128 | 1 024 || 8 bits, 2 possibilités chacun : 2^8 = 256.
+Comment s'écrit le nombre 5 en binaire ? | 101 | 110 | 11 | 1001 || 101 = 1 × 4 + 0 × 2 + 1 × 1 = 5.
+Quel nombre s'écrit 1010 en binaire ? | 10 | 5 | 12 | 1 010 || 1 × 8 + 0 × 4 + 1 × 2 + 0 × 1 = 10.
+Combien de satellites faut-il au minimum pour se localiser précisément par GPS ? | 4 | 1 | 2 | 12 || Trois distances donnent la position, la quatrième corrige l'horloge du récepteur.
+Que mesure un récepteur GPS pour connaître sa distance à un satellite ? | La durée de trajet du signal | La couleur du signal | La température | Le champ magnétique || Distance = vitesse de la lumière × durée ; une microseconde d'erreur fait 300 m.
+Quel est le système européen de localisation par satellites ? | Galileo | GPS | GLONASS | BeiDou || GPS est américain, GLONASS russe et BeiDou chinois.
+Quel projet collaboratif propose une carte du monde libre ? | OpenStreetMap | Google Maps | Géoportail | Mappy || Chacun peut compléter OpenStreetMap, comme on le fait pour Wikipédia.
+Dans un fichier CSV, à quoi correspond en général une ligne ? | À un enregistrement (un objet décrit) | À une couleur | À un fichier | À un mot de passe || Chaque colonne est un descripteur (nom, date, prix…) ; chaque ligne, un objet.
+Que sont les données ouvertes (open data) ? | Des données que chacun peut réutiliser librement | Des données volées | Des données effacées | Des données secrètes || Des villes et des États publient horaires, budgets ou mesures d'air.
+Que vaut x après « x = 3 » puis « x = x + 2 » en Python ? | 5 | 3 | 2 | 32 || On calcule d'abord x + 2 = 5, puis on range le résultat dans x.
+Que renvoie « 17 % 5 » en Python ? | 2 | 3 | 3,4 | 85 || L'opérateur % donne le reste de la division euclidienne : 17 = 5 × 3 + 2.
+Quelle instruction Python répète un bloc tant qu'une condition est vraie ? | while | for | if | def || for répète un nombre de fois connu ; while s'arrête quand la condition devient fausse.
+Quel mot-clé Python définit une fonction ? | def | fun | return | import || def nom(paramètres): puis return pour renvoyer le résultat.
+Qu'est-ce qu'un système informatique embarqué ? | Un ordinateur intégré à un objet pour le piloter | Un ordinateur portable | Un serveur web | Une clé USB || Freinage ABS, thermostat, montre : capteurs, calcul, actionneurs.
+Quel composant agit sur le monde réel dans un objet connecté ? | L'actionneur | Le capteur | La mémoire | L'antenne || Le capteur mesure, le processeur décide, l'actionneur (moteur, relais) agit.
+Qu'est-ce qu'un algorithme de recommandation ? | Un programme qui choisit les contenus proposés d'après nos usages | Un antivirus | Un moteur de voiture | Un correcteur d'orthographe || Il peut enfermer dans une « bulle de filtre » : on ne voit que ce qui nous ressemble.
+
+### EMC
+Que garantit la liberté d'expression en France ? | Le droit de dire ses idées dans les limites de la loi | Le droit de tout dire sans limite | Le droit d'insulter | Le droit de publier la vie privée d'autrui || L'injure, la diffamation et l'incitation à la haine sont punies par la loi.
+Quelle loi de 1881 garantit la liberté de la presse ? | La loi du 29 juillet 1881 | La loi de 1905 | La loi Veil | La loi de 1901 || Elle proclame « L'imprimerie et la librairie sont libres » et fixe les abus punis.
+Quelle loi de 1905 organise la laïcité en France ? | La séparation des Églises et de l'État | La loi sur la presse | La loi sur les associations | La loi sur le travail || La République garantit la liberté de culte, mais n'en finance ni n'en reconnaît aucun.
+Quelle loi garantit la liberté d'association ? | La loi de 1901 | La loi de 1881 | La loi de 1905 | La loi de 1958 || Les associations à but non lucratif sont dites « loi 1901 ».
+Qu'est-ce qu'un État de droit ? | Un État où même le pouvoir doit respecter la loi | Un État sans police | Un État dirigé par des juges | Un État sans impôts || Le droit s'impose à tous, et des juges indépendants le font respecter.
+Quel principe veut que les pouvoirs législatif, exécutif et judiciaire soient distincts ? | La séparation des pouvoirs | La laïcité | La parité | La décentralisation || Théorisé par Montesquieu : le pouvoir arrête le pouvoir.
+Quelle institution vérifie que les lois respectent la Constitution ? | Le Conseil constitutionnel | Le Conseil d'État | La Cour de cassation | Le Sénat || Il contrôle les lois avant leur promulgation, ou après grâce à la QPC.
+Que permet la QPC ? | Contester devant un juge une loi contraire à la Constitution | Voter à distance | Changer de nom | Créer un parti || La question prioritaire de constitutionnalité existe depuis 2010.
+Quel tribunal juge les crimes en France ? | La cour d'assises ou la cour criminelle départementale | Le tribunal de police | Le conseil de prud'hommes | Le tribunal administratif || Contraventions : tribunal de police ; délits : tribunal correctionnel ; crimes : assises ou cour criminelle.
+Quel tribunal juge les délits ? | Le tribunal correctionnel | Le tribunal de police | La cour d'assises | Le conseil constitutionnel || Vol, violences, conduite sans permis sont des délits.
+Qu'est-ce que la présomption d'innocence ? | Toute personne est innocente tant qu'elle n'est pas jugée coupable | Un suspect est toujours libre | Un mineur ne peut pas être jugé | La police décide de la culpabilité || C'est à l'accusation de prouver la culpabilité, pas à l'accusé de prouver son innocence.
+Qu'est-ce qu'une discrimination ? | Un traitement défavorable fondé sur un critère interdit par la loi | Une critique d'un travail | Une note sévère | Un désaccord || Origine, sexe, handicap, religion… : la loi en liste plus de vingt.
+Quelle autorité indépendante peut-on saisir en cas de discrimination ? | Le Défenseur des droits | L'Arcom | La Cour des comptes | La CNIL || Le Défenseur des droits aide gratuitement, y compris les mineurs.
+Quelle autorité protège les données personnelles en France ? | La CNIL | L'Arcom | L'INSEE | Le CNRS || La Commission nationale de l'informatique et des libertés existe depuis 1978.
+Quelle autorité régule la télévision, la radio et les plateformes en France ? | L'Arcom | La CNIL | Le CNC | L'AFP || Née en 2022 de la fusion du CSA et de la Hadopi.
+Quel droit permet de demander la suppression de ses données ? | Le droit à l'effacement | Le droit de grève | Le droit de réponse | Le droit d'auteur || Prévu par le RGPD, on l'appelle aussi « droit à l'oubli ».
+Comment appelle-t-on une fausse information diffusée volontairement ? | De la désinformation | Un scoop | Une dépêche | Une satire || La désinformation veut tromper ; la mésinformation est une erreur relayée de bonne foi.
+Que faut-il faire d'abord devant une information surprenante ? | Chercher la source et la recouper | La partager vite | La croire si elle est en photo | Compter les « j'aime » || Qui parle ? Quand ? D'autres médias fiables le disent-ils ?
+À partir de quel âge peut-on être élu député en France ? | 18 ans | 21 ans | 23 ans | 25 ans || Depuis 2011, on peut être député ou président à 18 ans ; il faut 24 ans pour le Sénat.
+Qu'est-ce que l'égalité devant l'impôt selon la Déclaration de 1789 ? | Chacun contribue selon ses moyens | Tout le monde paie la même somme | Seuls les riches paient | L'impôt est facultatif || Article 13 : la contribution est répartie « en raison de leurs facultés ».
+Que peut faire un mineur dès 16 ans dans la vie associative ? | Créer et gérer une association avec accord ou information des parents | Voter aux élections | Se présenter au Sénat | Signer seul un crédit || La loi permet aux mineurs de créer une association ; le droit de vote arrive à 18 ans.
+Quel recensement est obligatoire à 16 ans pour les Français ? | Le recensement citoyen en mairie | Le recensement fiscal | L'inscription à la CAF | Le permis de conduire || Il permet ensuite la Journée défense et l'inscription automatique sur les listes électorales.
+
+### Français
+Quel genre littéraire raconte la vie de son auteur par lui-même ? | L'autobiographie | La biographie | L'épopée | L'essai || Auto = soi-même, bio = vie, graphie = écriture.
+Quelle figure de style compare deux éléments sans mot de comparaison ? | La métaphore | La comparaison | L'anaphore | L'euphémisme || « Cette femme est un roc » : pas de « comme », donc métaphore.
+Quelle figure reprend le même mot en début de phrases ou de vers ? | L'anaphore | L'allitération | L'oxymore | La litote || « Paris ! Paris outragé ! Paris brisé ! » : la répétition martèle.
+Quelle figure rapproche deux mots de sens contraire, comme « obscure clarté » ? | L'oxymore | L'antithèse | Le pléonasme | La gradation || L'oxymore réunit les contraires dans un même groupe de mots ; l'antithèse les oppose dans la phrase.
+Quelle figure dit moins pour faire entendre plus, comme « Va, je ne te hais point » ? | La litote | L'hyperbole | L'euphémisme | L'ironie || Chimène veut dire « je t'aime » : la litote renforce l'idée. L'euphémisme, lui, l'adoucit.
+Quelle figure adoucit une réalité pénible, comme « il nous a quittés » ? | L'euphémisme | L'hyperbole | La litote | La métonymie || On évite le mot « mort » pour atténuer.
+Quelle figure exagère, comme « mourir de rire » ? | L'hyperbole | La litote | L'ellipse | Le chiasme || L'hyperbole grossit la réalité pour frapper.
+Quelle figure désigne une chose par une autre qui lui est liée, comme « boire un verre » ? | La métonymie | La métaphore | La personnification | L'anaphore || On boit le contenu, pas le contenant : le lien est réel, pas une ressemblance.
+Quelle figure croise les mots selon l'ordre ABBA ? | Le chiasme | Le parallélisme | La gradation | L'anaphore || « Il faut manger pour vivre et non vivre pour manger ».
+Quelle figure répète une même consonne ? | L'allitération | L'assonance | La rime | L'anaphore || « Pour qui sont ces serpents qui sifflent sur vos têtes » : le son s. L'assonance répète une voyelle.
+Quelle figure répète un même son voyelle ? | L'assonance | L'allitération | L'hiatus | La métonymie || Assonance = voyelle ; allitération = consonne.
+Quelle figure attribue des traits humains à une chose ? | La personnification | La métonymie | L'oxymore | La périphrase || « La forêt murmure » : une forêt ne parle pas.
+Quelle figure remplace un mot par une expression, comme « la ville lumière » pour Paris ? | La périphrase | Le pléonasme | L'ellipse | La litote || Péri = autour : on tourne autour du mot.
+Quelle figure énumère des termes de plus en plus forts ? | La gradation | Le chiasme | L'oxymore | L'antithèse || « Je me meurs, je suis mort, je suis enterré » : l'intensité monte.
+Combien de syllabes compte un alexandrin ? | 12 | 10 | 8 | 14 || Il se coupe souvent en deux hémistiches de 6 syllabes.
+Combien de syllabes compte un décasyllabe ? | 10 | 12 | 8 | 6 || Déca = dix ; l'octosyllabe en compte 8.
+Combien de vers compte un sonnet ? | 14 | 12 | 16 | 10 || Deux quatrains puis deux tercets : 4 + 4 + 3 + 3 = 14.
+Comment appelle-t-on une strophe de quatre vers ? | Un quatrain | Un tercet | Un sizain | Un distique || Tercet : 3 vers ; distique : 2 ; sizain : 6.
+Comment appelle-t-on des rimes disposées ABAB ? | Des rimes croisées | Des rimes plates | Des rimes embrassées | Des rimes pauvres || Plates : AABB ; embrassées : ABBA.
+Comment appelle-t-on des rimes disposées ABBA ? | Des rimes embrassées | Des rimes croisées | Des rimes plates | Des rimes riches || La rime B est « embrassée » par la rime A.
+Quand une phrase déborde sur le début du vers suivant, on parle… | d'un enjambement | d'une césure | d'un hémistiche | d'un refrain || La phrase « enjambe » la fin du vers : le rythme s'en trouve bousculé.
+Dans quel recueil Baudelaire a-t-il publié « L'Albatros » ? | Les Fleurs du mal | Les Contemplations | Alcools | Romances sans paroles || Les Fleurs du mal paraît en 1857 ; « L'Albatros » est ajouté dans l'édition de 1861.
+Quel recueil Victor Hugo publie-t-il en 1856, en partie en mémoire de sa fille ? | Les Contemplations | Les Fleurs du mal | Poèmes saturniens | Méditations poétiques || Le poème « Demain, dès l'aube » en fait partie.
+Quel recueil d'Apollinaire paraît en 1913 sans ponctuation ? | Alcools | Calligrammes | Paroles | Les Fleurs du mal || « Le Pont Mirabeau » en fait partie. Calligrammes paraît en 1918.
+Quel mouvement du XIXe siècle met en avant les sentiments et la nature ? | Le romantisme | Le classicisme | Le réalisme | Les Lumières || Lamartine, Hugo, Musset : le moi, la mélancolie, la nature.
+Quel mouvement veut peindre la société telle qu'elle est, avec Balzac et Flaubert ? | Le réalisme | Le romantisme | Le surréalisme | Le symbolisme || Le roman devient « un miroir » de la société du XIXe siècle.
+Quel mouvement, mené par Zola, étudie l'influence du milieu et de l'hérédité ? | Le naturalisme | Le symbolisme | Le classicisme | L'humanisme || La série des Rougon-Macquart suit une famille sur plusieurs générations.
+Qui a écrit « La Princesse de Clèves » (1678) ? | Mme de Lafayette | Mme de Sévigné | George Sand | Colette || Souvent considéré comme le premier roman d'analyse psychologique français.
+Qui a écrit « Madame Bovary » (1857) ? | Flaubert | Balzac | Stendhal | Maupassant || Le roman vaut un procès à son auteur, qui est acquitté.
+Qui a écrit « Le Rouge et le Noir » (1830) ? | Stendhal | Flaubert | Zola | Hugo || Il raconte l'ascension et la chute d'un jeune homme ambitieux sous la Restauration.
+Qui a écrit « Phèdre » (1677) ? | Racine | Corneille | Molière | Voltaire || Racine met en scène une passion destructrice, dans une tragédie en alexandrins.
+Qui a écrit « Le Cid » (1637) ? | Corneille | Racine | Molière | Marivaux || Rodrigue doit choisir entre l'honneur et l'amour : c'est le dilemme cornélien.
+Quelles sont les trois unités du théâtre classique ? | Temps, lieu et action | Début, milieu et fin | Acte, scène et tableau | Prose, vers et chant || Une seule action, en un seul lieu, en vingt-quatre heures.
+Comment appelle-t-on une réplique que le public entend mais pas les autres personnages ? | Un aparté | Une tirade | Une didascalie | Un quiproquo || L'aparté crée une complicité avec le public.
+Comment appelle-t-on une longue réplique d'un personnage ? | Une tirade | Un aparté | Une stichomythie | Une didascalie || S'il est seul en scène, on parle de monologue.
+Comment appelle-t-on un échange de répliques très courtes ? | Une stichomythie | Une tirade | Un monologue | Un prologue || Ce duel verbal accélère le rythme de la scène.
+Que doit provoquer la tragédie chez le spectateur selon Aristote ? | La terreur et la pitié | Le rire et la surprise | La colère et l'ennui | La joie et l'espoir || En les éprouvant, le spectateur se purge de ses passions : c'est la catharsis.
+Comment appelle-t-on la première scène qui présente la situation et les personnages ? | La scène d'exposition | Le dénouement | Le nœud | La péripétie || Exposition, nœud, péripéties, dénouement.
+Comment appelle-t-on un narrateur qui sait tout de tous les personnages ? | Un narrateur omniscient | Un narrateur interne | Un narrateur externe | Un narrateur muet || Omni = tout, scient = qui sait. On parle aussi de focalisation zéro.
+Quand on ne voit que ce que voit et pense un personnage, la focalisation est… | interne | externe | zéro | nulle || Externe : on ne voit que l'extérieur, comme une caméra ; zéro : le narrateur sait tout.
+Comment appelle-t-on le début d'un roman ? | L'incipit | L'épilogue | L'excipit | La préface || L'incipit accroche et informe ; l'excipit est la fin du texte.
+Comment appelle-t-on un retour en arrière dans un récit ? | Une analepse | Une prolepse | Une ellipse | Une pause || L'analepse est le flash-back ; la prolepse annonce la suite.
+Quel registre fait naître la pitié du lecteur ? | Le registre pathétique | Le registre comique | Le registre épique | Le registre didactique || Pathos = souffrance : le texte cherche à émouvoir.
+Quel type de texte défend une idée avec des arguments ? | Un texte argumentatif | Un texte narratif | Un texte descriptif | Un texte injonctif || Thèse, arguments, exemples.
+Dans une argumentation, à quoi sert un exemple ? | À illustrer un argument par un cas concret | À remplacer la thèse | À conclure | À changer de sujet || Thèse = opinion ; argument = raison ; exemple = preuve concrète.
+Quel mot signifie « qui ne peut pas être évité » ? | Inéluctable | Inaudible | Irascible | Ineffable || Ineffable : qu'on ne peut pas dire ; irascible : qui se met vite en colère.
+Que signifie « prolixe » ? | Qui parle ou écrit trop longuement | Qui est généreux | Qui est rapide | Qui manque de mots || Contraire : concis ou laconique.
+Que signifie « laconique » ? | Qui s'exprime en très peu de mots | Qui est triste | Qui est moqueur | Qui est bavard || Le mot vient de Laconie, la région de Sparte, dont les habitants parlaient peu.
+Que signifie l'expression « tomber de Charybde en Scylla » ? | Aller d'un danger à un autre, pire | Faire un beau voyage | Se perdre en mer | Changer souvent d'avis || Charybde et Scylla sont deux monstres marins de l'Odyssée, face à face.
+Que signifie « avoir une épée de Damoclès au-dessus de la tête » ? | Vivre sous une menace permanente | Être très courageux | Être riche | Préparer une vengeance || À un banquet, Damoclès découvre une épée suspendue par un crin au-dessus de lui.
+
+### Grammaire
+Dans « Je crois qu'il viendra », quelle est la nature de « qu'il viendra » ? | Une subordonnée complétive | Une subordonnée relative | Une proposition indépendante | Une subordonnée circonstancielle || Elle complète le verbe « crois » (je crois cela) et commence par la conjonction « que ».
+Dans « Le livre que je lis est long », quelle est la nature de « que je lis » ? | Une subordonnée relative | Une subordonnée complétive | Une subordonnée circonstancielle | Une proposition principale || « que » remplace « le livre » (son antécédent) : c'est un pronom relatif.
+Dans « Le livre que je lis », quelle est la fonction de « que » ? | COD de « lis » | Sujet de « lis » | COI de « lis » | Complément de lieu || Je lis quoi ? le livre, repris par « que ».
+Dans « La ville où je vis », quelle est la nature de « où » ? | Un pronom relatif | Une conjonction de coordination | Un adverbe interrogatif | Une préposition || « où » reprend l'antécédent « la ville ».
+Dans « Bien qu'il pleuve, nous sortons », que marque la subordonnée ? | La concession | La cause | Le but | La conséquence || On attendrait le contraire : bien que + subjonctif exprime la concession.
+Dans « Il est parti parce qu'il était fatigué », que marque la subordonnée ? | La cause | La conséquence | Le but | La concession || Elle répond à « pourquoi ? » par une raison déjà là.
+Dans « Il parle fort pour qu'on l'entende », que marque la subordonnée ? | Le but | La cause | Le temps | La condition || Pour que + subjonctif : c'est l'objectif visé.
+Dans « Il a tant couru qu'il est épuisé », que marque la subordonnée ? | La conséquence | La cause | Le but | La concession || Tant… que : le résultat du fait de courir.
+Dans « Si tu viens, nous jouerons », que marque la subordonnée ? | La condition | La cause | Le temps | Le but || « Si » introduit une hypothèse dont dépend la suite.
+Quel mode suit « bien que » ? | Le subjonctif | L'indicatif | Le conditionnel | L'infinitif || Bien qu'il soit tard ; jamais « bien qu'il est ».
+Quel mode suit « après que » dans la langue soignée ? | L'indicatif | Le subjonctif | L'impératif | Le conditionnel || Le fait est accompli : « après qu'il est parti ». C'est « avant que » qui demande le subjonctif.
+Quelle phrase est correcte ? | Si j'avais su, je serais venu. | Si j'aurais su, je serais venu. | Si j'aurais su, je viendrais. | Si j'avais su, je serai venu. || Après « si » d'hypothèse, pas de conditionnel : si + plus-que-parfait, puis conditionnel passé.
+Quelle phrase est correcte avec une hypothèse au présent du conditionnel ? | Si j'étais riche, je voyagerais. | Si je serais riche, je voyagerais. | Si j'étais riche, je voyagerai. | Si je serais riche, je voyageais. || Si + imparfait, puis conditionnel présent.
+Quelle est la bonne écriture ? | Les fleurs que j'ai cueillies | Les fleurs que j'ai cueilli | Les fleurs que j'ai cueillis | Les fleurs que j'ai cueillie || Avec avoir, le participe s'accorde avec le COD placé avant : « que » = les fleurs, féminin pluriel.
+Quelle est la bonne écriture du participe ? | Elle a mangé les pommes. | Elle a mangée les pommes. | Elle a mangées les pommes. | Elle a mangés les pommes. || Le COD « les pommes » est après le verbe : pas d'accord avec avoir.
+Quelle est la bonne forme ? | Elles se sont parlé. | Elles se sont parlées. | Elles se sont parlés. | Elles se sont parlée. || On parle à quelqu'un : « se » est COI, donc le participe ne s'accorde pas.
+Dans « Ne viens pas », quel est le type de phrase ? | Injonctive, à la forme négative | Déclarative affirmative | Interrogative | Exclamative || L'ordre ou la défense s'exprime ici à l'impératif.
+Dans « Il ne mange que des fruits », que veut dire « ne… que » ? | Seulement | Jamais | Pas du tout | Toujours || C'est une restriction, pas une vraie négation : il mange seulement des fruits.
+Transforme au passif : « Le vent casse la branche. » | La branche est cassée par le vent. | La branche a cassé le vent. | La branche était cassée par le vent. | Le vent est cassé par la branche. || Le COD devient sujet, et « être » garde le temps du verbe actif, ici le présent.
+Quelle est la valeur du présent dans « L'eau bout à 100 °C » ? | Vérité générale | Présent de narration | Moment où l'on parle | Futur proche || Le fait est toujours vrai.
+Quelle est la valeur du présent dans « Soudain, en 1789, la foule prend la Bastille » ? | Présent de narration | Vérité générale | Habitude | Futur proche || Il rend vivant un fait passé.
+Quelle est la valeur de l'imparfait dans « Chaque été, nous allions à la mer » ? | L'habitude dans le passé | Un fait soudain | Une vérité générale | Un ordre || « Chaque été » signale une action répétée.
+Passe au discours indirect : « Il dit : “Je pars.” » | Il dit qu'il part. | Il dit que je pars. | Il dit : qu'il part. | Il dit s'il part. || La subordonnée commence par « que », et « je » devient « il ».
+Passe au discours indirect : « Il a dit : “Je viendrai.” » | Il a dit qu'il viendrait. | Il a dit qu'il viendra hier. | Il a dit que je viendrai. | Il a dit s'il viendrait. || Avec un verbe introducteur au passé, le futur devient conditionnel.
+
+### Anglais
+Complète : « I ___ here since 2020. » | have lived | live | am living | lived || Since + point de départ : l'action a commencé dans le passé et continue, d'où le present perfect.
+Complète : « She has worked here ___ ten years. » | for | since | during | ago || For + durée ; since + date de départ.
+Complète : « They have been friends ___ 2018. » | since | for | ago | from || Since + point de départ dans le temps.
+Complète : « I saw him two days ___. » | ago | since | for | before now || Ago se place après la durée et demande le prétérit.
+Complète : « Have you ever ___ to London? » | been | go | went | gone being || Have + participe passé ; « been to » = être allé et revenu.
+Complète : « The letter ___ yesterday. » (voix passive) | was sent | sent | is sent | has send || Passif au prétérit : was ou were + participe passé.
+Complète : « English ___ all over the world. » (voix passive) | is spoken | speaks | is speaking | spoke || Passif au présent : is ou are + participe passé (speak, spoke, spoken).
+Mets au passif : « They built this bridge in 1900. » | This bridge was built in 1900. | This bridge is built in 1900. | This bridge built in 1900. | This bridge has built in 1900. || Le complément devient sujet ; be se met au temps du verbe : built, donc was built.
+Complète : « While I ___, the phone rang. » | was sleeping | slept already | am sleeping | have slept || L'action en cours est au prétérit be + -ing ; l'action qui la coupe est au prétérit simple.
+Complète : « If I ___ rich, I would travel. » | were | am | will be | would be || Hypothèse irréelle : if + prétérit (were à toutes les personnes), puis would.
+Complète : « If it rains, we ___ at home. » | will stay | stayed | would stayed | staying || Condition probable : if + présent, puis will.
+Complète : « You ___ smoke here: it's forbidden. » | mustn't | don't have to | needn't | may || Mustn't = interdiction ; don't have to = pas d'obligation.
+Complète : « You ___ come if you don't want to. » | don't have to | mustn't | can't | must || Pas d'obligation : on est libre de venir ou non.
+Complète : « He ___ be at home: the lights are on. » (quasi-certitude) | must | can't | mustn't | shall || Must exprime ici une forte déduction ; can't, une impossibilité.
+Complète : « The man ___ lives next door is a teacher. » | who | which | whose | what || Who pour une personne, which pour une chose.
+Complète : « The girl ___ brother is a singer is my friend. » | whose | who | which | that || Whose exprime la possession : le frère de la fille.
+Complète : « This is the film ___ I told you about. » | that | who | whose | what || That (ou which) reprend une chose ; what ne peut pas avoir d'antécédent.
+Complète : « I'm looking forward to ___ you. » | seeing | see | saw | seen || Ici « to » est une préposition : elle est suivie de V-ing.
+Complète : « She enjoys ___. » | swimming | to swim | swim | swam || Enjoy est suivi de V-ing.
+Complète : « I want him ___ me. » | to help | helping | helps | that he helps || Want + complément + to + verbe.
+Complète : « He is ___ than his brother. » (tall) | taller | more tall | tallest | the taller || Adjectif court : -er + than.
+Complète : « It's ___ book I've ever read. » (good) | the best | the better | the goodest | the most good || Good, better, the best : comparatif et superlatif irréguliers.
+Complète : « There isn't ___ milk left. » | much | many | few | a lot || Much avec un indénombrable, many avec un pluriel.
+Complète : « How ___ people came? » | many | much | long | often || People est un pluriel dénombrable : many.
+Complète : « You're French, ___? » | aren't you | are you | isn't it | don't you || Le tag reprend l'auxiliaire au négatif quand la phrase est affirmative.
+Complète : « He told me that he ___ tired. » | was | is being | be | has || Discours indirect au passé : is devient was.
+Que veut dire « I used to play chess » ? | Je jouais aux échecs avant | J'ai l'habitude de jouer aux échecs | J'utilise un jeu d'échecs | Je vais jouer aux échecs || Used to + verbe : habitude passée, terminée aujourd'hui.
+Que veut dire « He might come » ? | Il se peut qu'il vienne | Il doit venir | Il est venu | Il ne viendra pas || Might exprime une possibilité incertaine.
+Que veut dire le faux ami « actually » ? | En fait | Actuellement | Activement | Bientôt || Actuellement se dit currently.
+Que veut dire le faux ami « library » ? | Bibliothèque | Librairie | Liberté | Livret || Librairie se dit bookshop.
+Que veut dire le faux ami « eventually » ? | Finalement | Éventuellement | Souvent | Peut-être || Éventuellement se dit possibly.
+
+### Espagnol
+Complète : « Yo ___ francés. » (identité) | soy | estoy | es | está || Ser pour l'identité et la nationalité ; estar pour l'état et le lieu.
+Complète : « Madrid ___ en España. » | está | es | hay | son || Estar situe dans l'espace.
+Complète : « ___ muchos turistas en la playa. » | Hay | Están | Son | Es || Hay = il y a, devant un indéfini (muchos, un, tres…).
+Complète : « Me ___ los libros. » | gustan | gusta | gusto | gustas || Le verbe s'accorde avec ce qui plaît : los libros, pluriel.
+Complète : « A mi hermano le ___ el fútbol. » | gusta | gustan | gusto | gustamos || El fútbol est au singulier : gusta.
+Complète : « Quiero que tú ___. » (venir) | vengas | vienes | vendrás | venir || Querer que + subjonctif présent.
+Complète : « Cuando era niño, ___ al fútbol cada día. » | jugaba | jugué | juego | jugaré || Habitude dans le passé : imparfait.
+Complète : « Ayer ___ al cine. » (yo, ir) | fui | iba | voy | he ido mañana || Ayer = fait passé et terminé : passé simple.
+Complète : « Si tengo tiempo, ___ a verte. » | iré | iría | fui | iba || Condition possible : si + présent, puis futur.
+Complète : « Si tuviera dinero, ___ el mundo. » | recorrería | recorreré | recorro | recorrí || Hypothèse irréelle : si + imparfait du subjonctif, puis conditionnel.
+Complète : « Estoy ___ un libro. » (leer) | leyendo | leer | leído | leo || Estar + gérondif : action en train de se faire.
+Complète : « Llevo dos años ___ español. » | estudiando | estudiar | estudiado | estudio || Llevar + durée + gérondif : depuis deux ans.
+Complète : « Acabo ___ comer. » | de | a | en | por || Acabar de + infinitif = venir de.
+Complète : « Voy ___ salir. » | a | de | en | por || Ir a + infinitif = futur proche.
+Complète : « Este regalo es ___ ti. » | para | por | a | en || Para indique le destinataire ou le but.
+Complète : « Gracias ___ tu ayuda. » | por | para | de | en || Por indique la cause ; on dit toujours gracias por.
+Complète : « Veo ___ mi amigo. » | a | de | en | por || Devant une personne déterminée, le COD est précédé de la préposition a.
+Complète : « Es ___ alto que su padre. » | más | tan | muy | mucho || Más… que = plus… que ; tan va avec como.
+Complète : « Es tan alto ___ su padre. » | como | que | de | más || Tan… como = aussi… que.
+Quel est l'impératif de « hablar » avec « tú » ? | habla | hablas | hable | hablad || À l'impératif, tú prend la forme de la 3e personne du présent ; hablad est pour vosotros.
+Quel est l'impératif irrégulier de « hacer » avec « tú » ? | haz | hace | haces | haga || Impératifs courts : haz, ven, ten, pon, sal, di, sé, ve.
+Que veut dire « ojalá llueva » ? | Pourvu qu'il pleuve | Il va pleuvoir | Il a plu | Il pleut trop || Ojalá + subjonctif exprime un souhait.
+Que veut dire « volver a leer » ? | Relire | Retourner lire un livre au magasin | Finir de lire | Cesser de lire || Volver a + infinitif = refaire l'action.
+Que veut dire le faux ami « constipado » ? | Enrhumé | Constipé | Fatigué | Guéri || Estar constipado = avoir un rhume.
+Que veut dire le faux ami « largo » ? | Long | Large | Lourd | Grand || Large se dit ancho.
+Comment vouvoie-t-on une personne en espagnol ? | Con « usted » et la 3e personne du singulier | Avec « tú » | Avec « vosotros » | Avec « nosotros » || Usted habla ; au pluriel, ustedes hablan.
+
+### Culture générale
+Qui a peint « La Joconde » ? | Léonard de Vinci | Michel-Ange | Raphaël | Botticelli || Peinte au début du XVIe siècle, elle est exposée au Louvre.
+Qui a peint le plafond de la chapelle Sixtine ? | Michel-Ange | Léonard de Vinci | Raphaël | Le Caravage || Michel-Ange le peint de 1508 à 1512, à Rome.
+Qui a peint « La Naissance de Vénus » ? | Botticelli | Titien | Raphaël | Giotto || Ce chef-d'œuvre de la Renaissance est à la galerie des Offices, à Florence.
+Quel peintre espagnol a réalisé « Les Ménines » ? | Velázquez | Goya | Picasso | Dalí || Velázquez s'y représente lui-même en 1656, à la cour d'Espagne.
+Quel peintre néerlandais a réalisé « La Jeune Fille à la perle » ? | Vermeer | Rembrandt | Van Gogh | Rubens || Vermeer la peint vers 1665 ; elle est à La Haye.
+Quel peintre maîtrise le clair-obscur dans « La Ronde de nuit » ? | Rembrandt | Vermeer | Monet | Goya || Tableau de 1642, exposé au Rijksmuseum d'Amsterdam.
+Quel tableau de Delacroix célèbre la révolution de 1830 ? | La Liberté guidant le peuple | Le Radeau de la Méduse | Le Sacre de Napoléon | Guernica || Il évoque les Trois Glorieuses. Le Radeau de la Méduse est de Géricault.
+Qui a peint « Impression, soleil levant » ? | Monet | Manet | Renoir | Cézanne || Le titre a donné son nom à l'impressionnisme (1874).
+Quel compositeur autrichien a écrit « La Flûte enchantée » ? | Mozart | Beethoven | Vivaldi | Bach || Mozart crée cet opéra en 1791, l'année de sa mort.
+Quel compositeur devenu sourd a écrit la 9e symphonie ? | Beethoven | Mozart | Chopin | Schubert || Son « Ode à la joie » est l'hymne européen.
+Qui a composé « Les Quatre Saisons » ? | Vivaldi | Bach | Haendel | Verdi || Quatre concertos pour violon publiés en 1725.
+Quel philosophe grec fut condamné à boire la ciguë ? | Socrate | Platon | Aristote | Diogène || Accusé de corrompre la jeunesse, il meurt en 399 avant J.-C. Son élève Platon a raconté son procès.
+Qui a écrit « L'allégorie de la caverne » ? | Platon | Aristote | Épicure | Socrate || Dans La République, des prisonniers prennent des ombres pour la réalité.
+Quel philosophe a écrit « Je pense, donc je suis » ? | Descartes | Pascal | Kant | Voltaire || Il doute de tout, sauf du fait qu'il pense (Discours de la méthode, 1637).
+Qui a dirigé l'Encyclopédie avec d'Alembert ? | Diderot | Rousseau | Voltaire | Montesquieu || Dix-sept volumes de texte paraissent entre 1751 et 1765.
+Dans la mythologie grecque, qui est le dieu de la mer ? | Poséidon | Zeus | Hadès | Arès || Zeus règne sur le ciel et Hadès sur les enfers.
+Quel héros grec met dix ans à rentrer à Ithaque ? | Ulysse | Achille | Hercule | Thésée || L'Odyssée d'Homère raconte son voyage après la guerre de Troie.
+Qui a tué le Minotaure ? | Thésée | Persée | Ulysse | Jason || Il retrouve la sortie du labyrinthe grâce au fil d'Ariane ; Persée, lui, tue Méduse.
+Quel auteur anglais a écrit « Hamlet » ? | Shakespeare | Dickens | Oscar Wilde | Byron || « Être ou ne pas être, telle est la question ».
+Quel auteur espagnol a écrit « Don Quichotte » ? | Cervantes | Lope de Vega | García Lorca | Calderón || Don Quichotte se bat contre des moulins qu'il prend pour des géants.
+Qui a écrit « La Divine Comédie » ? | Dante | Pétrarque | Boccace | Machiavel || Le poète y traverse l'Enfer, le Purgatoire et le Paradis.
+Quel est le plus haut sommet d'Afrique ? | Le Kilimandjaro | Le mont Kenya | Le Toubkal | Le mont Cameroun || Il culmine à 5 895 m, en Tanzanie.
+Quel canal relie la Méditerranée à la mer Rouge ? | Le canal de Suez | Le canal de Panama | Le canal de Corinthe | Le canal du Midi || Ouvert en 1869, il évite de contourner l'Afrique.
+Quel détroit sépare l'Espagne du Maroc ? | Le détroit de Gibraltar | Le Bosphore | Le détroit d'Ormuz | Le pas de Calais || Il fait environ 14 km au plus étroit et relie Atlantique et Méditerranée.
+Quelle est la capitale de l'Australie ? | Canberra | Sydney | Melbourne | Perth || Canberra a été construite pour départager Sydney et Melbourne.
+Quelle est la capitale du Canada ? | Ottawa | Toronto | Montréal | Vancouver || Toronto est la plus grande ville, mais la capitale est Ottawa.
+Quelle est la capitale du Brésil ? | Brasilia | Rio de Janeiro | São Paulo | Salvador || Ville nouvelle inaugurée en 1960, dessinée par Costa et Niemeyer.
+Quel physicien a formulé E = mc² ? | Einstein | Newton | Bohr | Planck || En 1905 : masse et énergie sont deux formes d'une même grandeur.
+Qui a reçu deux prix Nobel dans deux sciences différentes ? | Marie Curie | Einstein | Pasteur | Niels Bohr || Physique en 1903, chimie en 1911.
+Qui a posé le premier pied sur la Lune en 1969 ? | Neil Armstrong | Youri Gagarine | Buzz Aldrin | Michael Collins || Mission Apollo 11, le 21 juillet 1969 (heure de Paris). Gagarine est le premier homme dans l'espace (1961).
+Que veut dire l'expression latine « a priori » ? | Avant toute vérification | Après l'expérience | En premier lieu | Par exemple || A posteriori : après l'expérience.
+Que veut dire « persona non grata » ? | Personne indésirable | Personne célèbre | Personne reconnaissante | Personne âgée || L'expression s'emploie surtout pour un diplomate que l'on renvoie.

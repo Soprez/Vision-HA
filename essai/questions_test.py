@@ -334,7 +334,7 @@ def test_banque_integree_et_revision():
     from custom_components.pc_parental import questions as qz
 
     qz.charger_integree()
-    for niveau in ("cm1", "cm2", "6e", "5e", "4e", "3e"):
+    for niveau in ("cm1", "cm2", "6e", "5e", "4e", "3e", "2nde"):
         banque = qz.integree(niveau)
         assert len(banque) >= 500, niveau  # 2.5.12.48 : au moins 500 QCM par classe
         assert len({q["id"] for q in banque}) == len(banque), niveau  # identifiants uniques, tous fichiers confondus
@@ -443,17 +443,17 @@ def test_revision_garde_la_moitie_au_niveau():
 
 
 def test_toutes_les_matieres_au_programme():
-    """Chaque niveau du CM1 à la 3e a au moins 300 questions intégrées, dans toutes les matières attendues."""
+    """Chaque niveau du CM1 à la 2nde a au moins 300 questions intégrées, dans toutes les matières attendues."""
     from custom_components.pc_parental import questions as qz
 
     qz.charger_integree()
-    for niveau in ("cm1", "cm2", "6e", "5e", "4e", "3e"):
+    for niveau in ("cm1", "cm2", "6e", "5e", "4e", "3e", "2nde"):
         fiches = qz.integree(niveau)
         themes = {q["theme"] for q in fiches}
         attendus = {"Maths", "Français", "Anglais", "Histoire", "Géographie", "Sciences", "EMC"}
-        if niveau in ("5e", "4e", "3e"):
+        if niveau in ("5e", "4e", "3e", "2nde"):
             attendus.add("Espagnol")
-        if niveau in ("cm1", "6e", "3e"):
+        if niveau in ("cm1", "6e", "3e", "2nde"):
             attendus |= {"SVT", "Technologie", "Culture générale", "Conjugaison"}
         assert attendus <= themes, (niveau, attendus - themes)
         assert len(fiches) >= 300, (niveau, len(fiches))
