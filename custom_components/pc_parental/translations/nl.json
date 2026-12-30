@@ -2073,6 +2073,22 @@
           "name": "Adaptieve selectie",
           "description": "Meer vragen in de vakken die de afgelopen 14 dagen het vaakst fout gingen (standaard aan)."
         },
+        "defi": {
+          "name": "Uitdagingen in vakken die goed gaan",
+          "description": "Vragen van een niveau hoger in vakken die duidelijk goed gaan. Weggelaten: ongewijzigd."
+        },
+        "defi_part": {
+          "name": "Aandeel uitdagingen",
+          "description": "Eén op de 2, 3 of 4 vragen van het vak. Weggelaten: ongewijzigd."
+        },
+        "defi_valeur": {
+          "name": "Waarde van een geslaagde uitdaging",
+          "description": "1: als één goed antwoord; 2: als twee. Weggelaten: ongewijzigd."
+        },
+        "defi_exclus": {
+          "name": "Vakken zonder uitdagingen",
+          "description": "Vakken die op het niveau van de persoon blijven. Weggelaten: ongewijzigd."
+        },
         "avance": {
           "name": "Al verdiende tijd",
           "description": "Minuten al verdiend met goede antwoorden, bewaard voor het volgende blok (0 wist ze)."

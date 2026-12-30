@@ -24,7 +24,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-$script:Version           = '1.127.0'
+$script:Version           = '1.128.0'
 $script:Racine            = Split-Path -Parent $ConfigPath
 $script:JournalPath       = Join-Path $script:Racine 'agent.log'
 $script:EtatPath          = Join-Path $script:Racine 'etat.json'
@@ -104,6 +104,8 @@ $script:TrayPath          = Join-Path $script:SondeDir 'tray.ps1'
 $script:EtatSondePath     = Join-Path $script:SondeDir 'etat.json'
 $script:FermesPath        = Join-Path $script:SondeDir 'fermes.json'
 $script:MaisonPath        = Join-Path $script:SondeDir 'maison.json'
+# Les actions d'un Décideur ont leur propre dossier, à côté de celui de la sonde : voir Initialize-DossierGestion.
+$script:GestionDir        = Join-Path $env:ProgramData 'HAParental-gestion'
 $script:EstParent         = $false
 # Le nom du lieu (« Maison », « École »…), tel que le relevé le renvoie : il titre la fenêtre et les notifications.
 $script:Lieu              = ''
@@ -1031,6 +1033,49 @@ function Write-FichierSysteme {
     Move-Item -LiteralPath $tmp -Destination $Chemin -Force
 }
 
+function Test-FichierProtege {
+    <#
+        Ce fichier (ou ce dossier) n'est-il modifiable que par SYSTEM, les administrateurs ou le compte de l'agent ?
+        Propriétaire compris : il peut toujours réécrire les droits. Un lien, ou des droits illisibles : non.
+    #>
+    param([Parameter(Mandatory)][string]$Chemin, [string[]]$Tolere = @())
+    try {
+        $it = Get-Item -LiteralPath $Chemin -Force -ErrorAction Stop
+        if ($it.Attributes -band [IO.FileAttributes]::ReparsePoint) { return $false }
+        $surs = @('S-1-5-18', 'S-1-5-32-544', [Security.Principal.WindowsIdentity]::GetCurrent().User.Value)
+        $acl = $it.GetAccessControl()
+        if (-not $acl.AreAccessRulesProtected) { return $false }
+        if ($surs -notcontains $acl.GetOwner([Security.Principal.SecurityIdentifier]).Value) { return $false }
+        # Lire et exécuter, rien de plus, pour les autres comptes.
+        $lecture = [int]([Security.AccessControl.FileSystemRights]'ReadAndExecute, Synchronize')
+        foreach ($regle in $acl.GetAccessRules($true, $true, [Security.Principal.SecurityIdentifier])) {
+            if ($regle.AccessControlType -ne 'Allow') { continue }
+            $qui = $regle.IdentityReference.Value
+            if ($surs -contains $qui -or $Tolere -contains $qui) { continue }
+            if (([int]$regle.FileSystemRights -band (-bnot $lecture)) -ne 0) { return $false }
+        }
+        return $true
+    } catch { return $false }
+}
+
+function Write-ScriptProtege {
+    <#
+        Dépose un script que l'agent lance dans la session d'un utilisateur. Le dossier de la sonde est ouvert à tous
+        les comptes du PC : le script, lui, ne doit être modifiable par aucun, sinon un compte ferait exécuter son
+        code dans la session d'un autre. Rend $true s'il a fallu l'écrire (absent, changé ou droits trop larges).
+        La fin de ligne ajoutée par Windows ne compte pas comme un changement.
+    #>
+    param([Parameter(Mandatory)][string]$Chemin, [Parameter(Mandatory)][string]$Source)
+    $norme = { param($t) ([string]$t -replace "`r`n", "`n").Trim() }
+    # Les droits d'abord : une fois le fichier protégé, ce qu'on lit ensuite ne peut plus changer.
+    if ((Test-Path -LiteralPath $Chemin) -and (Test-FichierProtege -Chemin $Chemin)) {
+        $surDisque = [string](Get-Content -LiteralPath $Chemin -Raw -Encoding UTF8 -ErrorAction SilentlyContinue)
+        if ((& $norme $surDisque) -eq (& $norme $Source)) { return $false }
+    }
+    Write-FichierSysteme -Chemin $Chemin -Texte $Source
+    return $true
+}
+
 function Get-ThemesSource {
     # La table des thèmes de la fenêtre Vision (TraySource), glissée dans l'écran de blocage et le compteur : une seule source.
     $m = [regex]::Match($script:TraySource, '(?s)\$script:Themes = \[ordered\]@\{.*?\r?\n\}\r?\n')
@@ -1044,12 +1089,7 @@ function Write-VerrouScripts {
         $themes = Get-ThemesSource
         $sources = @(@($script:VerrouPath, $script:VerrouSource.Replace('# @@THEMES@@', $themes).Replace('# @@TOUR@@', $script:TourSource)),
                      @($script:CompteurPath, $script:CompteurSource.Replace('# @@THEMES@@', $themes)))
-        $norme = { param($t) ([string]$t -replace "`r`n", "`n").Trim() }
-        foreach ($s in $sources) {
-            $surDisque = ''
-            if (Test-Path $s[0]) { $surDisque = [string](Get-Content $s[0] -Raw -Encoding UTF8 -ErrorAction SilentlyContinue) }
-            if ((& $norme $surDisque) -ne (& $norme $s[1])) { Write-FichierSysteme -Chemin $s[0] -Texte $s[1] }
-        }
+        foreach ($s in $sources) { [void](Write-ScriptProtege -Chemin $s[0] -Source $s[1]) }
         return $true
     } catch { Write-Journal "Écran de blocage non écrit : $_" 'WARN'; return $false }
 }
@@ -1229,6 +1269,7 @@ function Update-PagePersonne {
 $script:EspacePath   = Join-Path $script:SondeDir 'espace.json'
 $script:EspaceSigne  = ''
 $script:EspaceRetour = $null
+$script:Entrainement = $null                    # 1.128.0 : la question d'entraînement en cours
 $script:EspaceVif    = [datetime]::MinValue    # la fenêtre est ouverte sur l'espace : l'attente passe à une seconde
 $script:EspaceCompte = ''
 $script:EspaceVite   = [datetime]::MinValue    # un geste vient de partir : dix regards par seconde
@@ -1249,7 +1290,7 @@ function Write-Espace {
             $script:EspaceSigne = ''
             return
         }
-        $texte = [pscustomobject]@{ personne = $script:PagePersonne; retour = $script:EspaceRetour } | ConvertTo-Json -Compress -Depth 7
+        $texte = [pscustomobject]@{ personne = $script:PagePersonne; retour = $script:EspaceRetour; entrainement = $script:Entrainement } | ConvertTo-Json -Compress -Depth 7
         if ($script:EspaceSigne -eq ($lecteur + $texte) -and [System.IO.File]::Exists($script:EspacePath)) { return }
         if (-not (Grant-DossierSonde)) { return }
         Write-FichierLecteur -Chemin $script:EspacePath -Texte $texte -Lecteur $lecteur
@@ -1277,6 +1318,7 @@ function Send-Espace {
             $change = $true
             continue
         }
+        if ($geste -eq 'question') { Send-Entrainement -Demande $a -Config $Config; $change = $true; continue }
         if ($geste -notmatch '^[a-z]{2,12}$') { continue }
         $corps = @{ id = $Config.id; secret = $Config.secret; geste = $geste
                     langue = $(if ($script:LangueSession) { $script:LangueSession } else { [string](Get-UICulture).Name }) }
@@ -1310,6 +1352,37 @@ function Send-Espace {
     }
     return $change
 }
+function Get-RetourHa {
+    <# Ce que Home Assistant répond avec un refus (4xx) : l'objet JSON, ou $null. #>
+    param($Erreur)
+    try { if ($Erreur.ErrorDetails -and $Erreur.ErrorDetails.Message) { return ([string]$Erreur.ErrorDetails.Message | ConvertFrom-Json) } } catch { }
+    return $null
+}
+function Send-Entrainement {
+    <# 1.128.0 : une question d'entraînement, PC ouvert, sans minutes (Home Assistant, questions_entrainement.py). #>
+    param($Demande, $Config)
+    $op = [string](Get-PropOrDefault $Demande 'op' '')
+    if (@('commencer', 'repondre') -notcontains $op) { return }
+    $corps = @{ id = $Config.id; secret = $Config.secret; op = $op
+                langue = $(if ($script:LangueSession) { $script:LangueSession } else { [string](Get-UICulture).Name }) }
+    if ($op -eq 'repondre') {
+        $corps.jeton = [string](Get-PropOrDefault $Demande 'jeton' ''); $corps.reponse = [string](Get-PropOrDefault $Demande 'reponse' '')
+        if ($corps.jeton.Length -gt 80 -or $corps.reponse.Length -gt 300) { return }
+    }
+    $script:EspaceVite = (Get-Date).AddSeconds(15)
+    $r = $null; $ok = $false
+    try {
+        $r = Invoke-Ha -Chemin '/api/pc_parental/questions/entrainement' -Corps $corps -Config $Config
+        $ok = [bool](Get-PropOrDefault $r 'ok' $false)
+    } catch { $r = Get-RetourHa $_ }
+    $texte = [string](Get-PropOrDefault $r 'retour' '')
+    if (-not $ok -and -not $texte) { $texte = T 'verrou_ecran.questions_injoignable' }
+    $script:Entrainement = @{ t = [string](Get-PropOrDefault $Demande 't' ''); ok = $ok; texte = $texte
+        juste = (Get-PropOrDefault $r 'juste' $null); attendu = [string](Get-PropOrDefault $r 'attendu' '')
+        explication = [string](Get-PropOrDefault $r 'explication' ''); serie = (Get-PropOrDefault $r 'serie' $null) }
+    $res = Get-PropOrDefault $r 'resultats' $null
+    if ($null -ne $res -and $null -ne $script:PagePersonne) { $script:PagePersonne | Add-Member -NotePropertyName 'resultats' -NotePropertyValue $res -Force }
+}
 function Sync-Espace {
     <# PC ouvert : les gestes de la fenêtre Vision et ses tâches déclarées faites. #>
     param($Config)
@@ -1325,7 +1398,11 @@ function Sync-Espace {
     Update-PagePersonne -Config $Config -Age $(if ((Get-Date) -lt $script:EspaceVif) { 120 } else { 600 })
     # Un autre compte a ouvert sa session : le fichier est refait pour lui tout de suite.
     $compte = [string](Get-PropOrDefault (Get-SessionConsole) 'User' '')
-    if ($change -or $script:PagePersonneA -ne $avant -or $compte -ne $script:EspaceCompte) { $script:EspaceCompte = $compte; Write-Espace }
+    if ($change -or $script:PagePersonneA -ne $avant -or $compte -ne $script:EspaceCompte) {
+        # La question en cours appartient à celui qui la lisait.
+        if ($compte -ne $script:EspaceCompte) { $script:Entrainement = $null }
+        $script:EspaceCompte = $compte; Write-Espace
+    }
 }
 
 function Write-VerrouEtat {
@@ -5393,8 +5470,14 @@ function Deposer($objet) {
     ($objet | ConvertTo-Json -Compress) | Set-Content -Path $nom -Encoding UTF8
 }
 function Agir($objet) {
-    $nom = Join-Path $script:Dossier ('action-{0}.json' -f [DateTime]::UtcNow.Ticks)
-    ($objet | ConvertTo-Json -Compress -Depth 4) | Set-Content -Path $nom -Encoding UTF8
+    # Dans le dossier du Décideur, fermé aux autres comptes du PC (l'agent le prépare). Écrit à part puis renommé :
+    # l'agent ne lit jamais un fichier à moitié écrit.
+    $dossier = $script:Dossier -replace '-session\\?$', '-gestion'
+    $nom = Join-Path $dossier ('action-{0}.json' -f [DateTime]::UtcNow.Ticks)
+    try {
+        [IO.File]::WriteAllText("$nom.tmp", ($objet | ConvertTo-Json -Compress -Depth 4), (New-Object Text.UTF8Encoding($false)))
+        [IO.File]::Move("$nom.tmp", $nom)
+    } catch { [void][System.Windows.MessageBox]::Show((T 'agent.action_refusee'), 'Vision') }
 }
 # Le nom du lieu, déposé par l'agent (etat.json, sinon maison.json) : « Maison » tant qu'il n'a rien dit.
 function NomLieu() {
@@ -5683,7 +5766,7 @@ function CreerFenetre() {
 [xml]$xaml = @"
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Vision" Width="620" Height="760" WindowStartupLocation="CenterScreen"
+        Title="Vision" Width="$([int][math]::Min(940, [System.Windows.SystemParameters]::WorkArea.Width))" Height="$([int][math]::Min(780, [System.Windows.SystemParameters]::WorkArea.Height))" WindowStartupLocation="CenterScreen"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent" ResizeMode="NoResize"
         Topmost="False" ShowInTaskbar="True" FontFamily="Segoe UI">
   <Window.Resources>
@@ -5882,7 +5965,9 @@ function CreerFenetre() {
 $lecteur = New-Object System.Xml.XmlNodeReader $xaml
 $script:W = [Windows.Markup.XamlReader]::Load($lecteur)
 $W.Add_MouseLeftButtonDown({ param($s, $e) if ($e.ButtonState -eq 'Pressed') { try { $script:W.DragMove() } catch { } } })
-$W.FindName('Fermer').Add_Click({ $script:Deverrouille = $false; $script:W.Hide() })
+$W.FindName('Fermer').Add_Click({ $script:Deverrouille = $false; GestionFermer; $script:W.Hide() })
+# La gestion ouverte par Windows Hello se prolonge tant qu'on se sert de la fenêtre.
+$W.Add_PreviewMouseDown({ GestionActivite }); $W.Add_PreviewKeyDown({ GestionActivite }); $W.Add_PreviewMouseWheel({ GestionActivite })
 $script:Contenu = $W.FindName('Contenu')
 $script:Onglets = $W.FindName('Onglets')
 $script:logoPath = Join-Path $script:Dossier 'vision.png'
@@ -5894,7 +5979,7 @@ if (Test-Path $script:logoPath) {
         $W.Icon = $bmp
     } catch { }
 }
-$W.Add_Closing({ param($s, $e) if ($s -ne $script:W) { return }; $e.Cancel = $true; $script:Deverrouille = $false; $script:W.Hide() })
+$W.Add_Closing({ param($s, $e) if ($s -ne $script:W) { return }; $e.Cancel = $true; $script:Deverrouille = $false; GestionFermer; $script:W.Hide() })
 # Sans cela, une fenêtre WPF ouverte depuis une boucle Windows Forms ne reçoit pas les frappes : impossible d'écrire un mot.
 try { Add-Type -AssemblyName WindowsFormsIntegration; [System.Windows.Forms.Integration.ElementHost]::EnableModelessKeyboardInterop($W) } catch { }
 $W.FindName('Plein').Add_Click({ $script:W.WindowState = $(if ($script:W.WindowState -eq 'Maximized') { 'Normal' } else { 'Maximized' }) })
@@ -5982,23 +6067,79 @@ function HelloAttendre($operation, [Type]$type) {
 }
 function HelloDisponible() {
     if ($null -ne $script:HelloVu) { return $script:HelloVu }
-    $script:HelloVu = $false
+    # Pendant la première vérification, la fenêtre vit encore : tout reste fermé jusqu'à la réponse.
+    if ($script:HelloVerif) { return $true }
+    $script:HelloVerif = $true; $vu = $false
     try {
         [void][Windows.Security.Credentials.UI.UserConsentVerifier, Windows.Security.Credentials.UI, ContentType = WindowsRuntime]
         $r = HelloAttendre ([Windows.Security.Credentials.UI.UserConsentVerifier]::CheckAvailabilityAsync()) ([Windows.Security.Credentials.UI.UserConsentVerifierAvailability])
-        $script:HelloVu = ([string]$r -eq 'Available')
+        $vu = ([string]$r -eq 'Available')
     } catch { }
-    return $script:HelloVu
+    $script:HelloVu = $vu; $script:HelloVerif = $false
+    return $vu
 }
-function HelloDemander() {
+function HelloDemander([string]$pourquoi = (T 'tray.ouvrir_vision')) {
     if ($script:HelloEnCours) { return $false }
     $script:HelloEnCours = $true
     try {
-        $r = HelloAttendre ([Windows.Security.Credentials.UI.UserConsentVerifier]::RequestVerificationAsync((T 'tray.ouvrir_vision'))) ([Windows.Security.Credentials.UI.UserConsentVerificationResult])
+        $r = HelloAttendre ([Windows.Security.Credentials.UI.UserConsentVerifier]::RequestVerificationAsync($pourquoi)) ([Windows.Security.Credentials.UI.UserConsentVerificationResult])
         return ([string]$r -eq 'Verified')
     } catch { return $false } finally { $script:HelloEnCours = $false }
 }
-function Deverrouiller() { $script:Deverrouille = $true; $script:VerrouAffiche = $false; Rafraichir }
+function Deverrouiller() { $script:Deverrouille = $true; $script:VerrouAffiche = $false; GestionProlonger; Rafraichir }
+
+# 1.128.0 : la gestion (Supervision, tout le plan, le tableau de bord) s'ouvre avec Windows Hello et se referme après
+# quelques minutes sans activité, ou avec la fenêtre. Ce n'est qu'un rideau devant une session laissée ouverte : les
+# droits, eux, sont vérifiés par l'agent et par Home Assistant à chaque geste. Sans Windows Hello sur ce compte : ouverte.
+$script:GestionJusqua = [datetime]::MinValue; $script:GestionVue = $false
+function GestionReglage() {
+    $p = PlanLu
+    if ($null -eq $p) { $p = Prop (Lire 'etat.json') 'fenetre' $null }
+    return @{ hello = [bool](Prop $p 'hello' $true); minutes = [math]::Max(2, [int](Prop $p 'minutes' 15)) }
+}
+function GestionOuverte() {
+    if ((Get-Date) -lt $script:GestionJusqua) { return $true }
+    if (-not (GestionReglage).hello) { return $true }
+    return (-not (HelloDisponible))
+}
+function GestionProlonger() { $script:GestionJusqua = (Get-Date).AddMinutes((GestionReglage).minutes) }
+function GestionActivite() { if ((Get-Date) -lt $script:GestionJusqua) { GestionProlonger } }
+function GestionFermer() { $script:GestionJusqua = [datetime]::MinValue; $script:GestionVue = $false }
+function GestionOuvrir() {
+    if (HelloDemander) { GestionProlonger; Rafraichir }
+    try { $script:W.Activate() | Out-Null } catch { }
+}
+function GestionConfirmer() {
+    # Accorder du temps ou un accès : Windows Hello est redemandé, même gestion ouverte.
+    if (-not (GestionReglage).hello -or -not (HelloDisponible)) { return $true }
+    $ok = HelloDemander (T 'gestion.confirmer')
+    if ($ok) { GestionProlonger }
+    try { $script:W.Activate() | Out-Null } catch { }
+    return $ok
+}
+function GestionCarte() {
+    $carte = Carte; $carte.MaxWidth = 460; $carte.Margin = [System.Windows.Thickness]::new(0, 30, 0, 0); $carte.HorizontalAlignment = 'Center'
+    $carte.Child.Children.Add((Txt (T 'gestion.titre') 20 'Texte' $true '0,0,0,4')) | Out-Null
+    $carte.Child.Children.Add((Txt (T 'gestion.aide' @{ n = (GestionReglage).minutes }) 12 'Texte2' $false '0,0,0,14')) | Out-Null
+    $b = Bouton (T 'verrou.bouton_hello') 'Primaire' { GestionOuvrir }
+    $b.HorizontalAlignment = 'Left'; $carte.Child.Children.Add($b) | Out-Null
+    $Contenu.Children.Add($carte) | Out-Null
+}
+function SousOnglets($defs, [string]$actif, [string]$variable) {
+    # Une rangée de boutons ; à droite, de quoi refermer la gestion quand Windows Hello l'a ouverte.
+    $r = Rangee
+    foreach ($d in $defs) {
+        $r.Children.Add((Bouton $d[1] $(if ($actif -eq $d[0]) { 'Primaire' } else { 'Secondaire' }) {
+            param($s, $e)
+            Set-Variable -Name ([string]$s.Tag[0]) -Value ([string]$s.Tag[1]) -Scope Script
+            $script:EspaceDit = [string](Prop (Prop $script:Espace 'retour' $null) 't' ''); Rafraichir
+        } @($variable, [string]$d[0]))) | Out-Null
+    }
+    $droite = New-Object System.Windows.Controls.StackPanel
+    if ($script:GestionVue -and (Get-Date) -lt $script:GestionJusqua) { $droite.Children.Add((Bouton (T 'gestion.fermer') 'Secondaire' { GestionFermer; $script:Vue = $null; Rafraichir })) | Out-Null }
+    $l = Deux $r $droite; $l.Margin = [System.Windows.Thickness]::new(0, 0, 0, 12)
+    $Contenu.Children.Add($l) | Out-Null
+}
 function PageVerrou() {
     $script:VerrouAffiche = $true
     $carte = Carte; $carte.MaxWidth = 460; $carte.Margin = [System.Windows.Thickness]::new(0, 30, 0, 0); $carte.HorizontalAlignment = 'Center'
@@ -6028,27 +6169,65 @@ function Rafraichir() {
         $Onglets.Children.Clear(); $Contenu.Children.Clear(); PageVerrou; return
     }
     $script:VerrouAffiche = $false
-    $parent = Test-Path (Join-Path $script:Dossier 'maison.json')
-    # 1.121.0 : « Mon espace », d'office pour la personne de ce PC quand Home Assistant lui en donne un.
-    $espace = ($null -ne (EspaceLu))
-    if (-not $parent -and $script:Page -eq 'maison') { $script:Page = $(if ($espace) { 'espace' } else { 'moi' }) }
-    if (-not $espace -and $script:Page -eq 'espace') { $script:Page = 'moi' }
+    $defsOnglets = @(OngletsFenetre $etat) + , @{ id = 'reglages'; nom = (T 'tray.onglet_reglages'); blocs = @() }
+    if (@($defsOnglets | ForEach-Object { $_.id }) -notcontains $script:Page) { $script:Page = [string]$defsOnglets[0].id; $script:Vue = $null }
     $Onglets.Children.Clear()
-    $defsOnglets = @()
-    if ($parent) { $defsOnglets += , @('maison', $lieu) }
-    if ($espace) { $defsOnglets += , @('espace', (T 'tray.onglet_espace')) }
-    $defsOnglets += , @('moi', (T 'tray.onglet_moi')); $defsOnglets += , @('reglages', (T 'tray.onglet_reglages'))
-    if ($true) {
-        foreach ($def in $defsOnglets) {
-            $t = New-Object System.Windows.Controls.Primitives.ToggleButton
-            $t.Content = $def[1]; $t.Style = $W.Resources['Onglet']; $t.Tag = $def[0]; $t.IsChecked = ($script:Page -eq $def[0])
-            $t.Add_Click({ param($s, $e) $script:Page = [string]$s.Tag; $script:Vue = $null; Rafraichir })
-            $Onglets.Children.Add($t) | Out-Null
-        }
+    foreach ($def in $defsOnglets) {
+        $t = New-Object System.Windows.Controls.Primitives.ToggleButton
+        $t.Content = $def.nom; $t.Style = $W.Resources['Onglet']; $t.Tag = $def.id; $t.IsChecked = ($script:Page -eq $def.id)
+        $t.Add_Click({ param($s, $e) $script:Page = [string]$s.Tag; $script:Vue = $null; Rafraichir })
+        $Onglets.Children.Add($t) | Out-Null
     }
-    $Contenu.Children.Clear()
+    $blocs = @(($defsOnglets | Where-Object { $_.id -eq $script:Page } | Select-Object -First 1).blocs)
+    $Contenu.Children.Clear(); $script:GestionVue = $false
+    if ('supervision', 'tableau' -contains $script:Page) {
+        if (-not (GestionOuverte)) { $script:Vue = $null; GestionCarte; return }
+        $script:GestionVue = $true
+    }
     if ($script:Vue) { PageSousVue; return }
-    if ($script:Page -eq 'maison') { PageMaison } elseif ($script:Page -eq 'reglages') { PageReglages } elseif ($script:Page -eq 'espace') { PageEspace } else { PageMoi $etat $ferme }
+    switch ($script:Page) {
+        'maison' { PageLieu $blocs }
+        'supervision' { PageSupervision $blocs }
+        'ecole' { PageEcole $blocs }
+        'tableau' { PageTableau }
+        'reglages' { PageReglages }
+        default { PageMoi $etat $ferme }
+    }
+}
+
+function OngletsFenetre($etat) {
+    <# Les onglets choisis dans Home Assistant (Vision, « Fenêtre Vision des PC »), moins ceux qui n'ont rien à montrer
+       ici : la gestion sans maison.json, la pièce ou l'école sans espace.json. Un onglet n'ouvre aucun droit. #>
+    $parent = Test-Path (Join-Path $script:Dossier 'maison.json')
+    $p = EspaceLu
+    $voulus = @(@(Prop (Prop $etat 'fenetre' $null) 'onglets' @()) | Where-Object { $_ })
+    if (-not $voulus.Count) {
+        # Home Assistant n'a rien dit : l'ordre d'office.
+        $voulus = @([pscustomobject]@{ id = 'maison'; nom = (T 'tray.onglet_espace'); blocs = @('piece', 'commande') },
+            [pscustomobject]@{ id = 'supervision'; nom = (NomLieu); blocs = @('demandes', 'taches', 'personnes') },
+            [pscustomobject]@{ id = 'pc'; nom = (T 'tray.onglet_moi'); blocs = @() },
+            [pscustomobject]@{ id = 'ecole'; nom = (T 'espace.ecole'); blocs = @('notes', 'devoirs', 'a_faire') })
+    }
+    $sortie = @()
+    foreach ($o in $voulus) {
+        $id = [string]$o.id
+        $blocs = @(@(Prop $o 'blocs' @()) | ForEach-Object { [string]$_ })
+        if ($id -eq 'maison') {
+            $blocs = @($blocs | Where-Object { ($_ -eq 'plan' -and $parent) -or ($_ -ne 'plan' -and $null -ne $p) })
+        } elseif ($id -eq 'supervision') { if (-not $parent) { $blocs = @() } }
+        elseif ($id -eq 'ecole') {
+            if ($null -eq $p) { $blocs = @() }
+            if ($null -eq (Prop $p 'notes' $null)) { $blocs = @($blocs | Where-Object { $_ -ne 'notes' }) }
+            if ($null -eq (Prop $p 'devoirs' $null)) { $blocs = @($blocs | Where-Object { $_ -ne 'devoirs' }) }
+            # Pas de questions réglées pour cette personne : ni entraînement, ni résultats.
+            if ($blocs -contains 'resultats' -and $null -eq (Prop $p 'resultats' $null)) { $blocs = @($blocs | Where-Object { 'questions', 'resultats' -notcontains $_ }) }
+        } elseif ($id -eq 'tableau') { $blocs = @($(if ($parent -and [string](Prop (PlanLu) 'tableau' '')) { 'tableau' })) }
+        elseif ($id -eq 'pc') { $blocs = @('pc') } else { continue }
+        $blocs = @($blocs | Where-Object { $_ })
+        if ($blocs.Count) { $sortie += , @{ id = $id; nom = [string]$o.nom; blocs = $blocs } }
+    }
+    if (-not $sortie.Count) { $sortie += , @{ id = 'pc'; nom = (T 'tray.onglet_moi'); blocs = @('pc') } }
+    return $sortie
 }
 
 function Retour([string]$titre) {
@@ -6077,10 +6256,76 @@ function ResumeAppareil($a) {
     if ($h) { return (T 'resume.fermeture_prevue' @{ heure = $h }) } else { return (T 'resume.aucune_fermeture') }
 }
 
-function PageMaison() {
+$script:SuperOnglet = 'suivi'
+function PageSupervision($blocs) {
     $maison = Lire 'maison.json'
     if ($null -eq $maison) { $Contenu.Children.Add((Txt (T 'maison.chargement') 13 'Texte2')) | Out-Null; return }
-    $demandes = @(Prop $maison 'demandes' @())
+    $suivi = @($blocs | Where-Object { $_ -ne 'resultats' }).Count -gt 0
+    $defs = @()
+    if ($suivi) { $defs += , @('suivi', (T 'gestion.suivi')) }
+    if ($blocs -contains 'resultats' -and $null -ne (Prop $maison 'resultats' $null)) { $defs += , @('resultats', (T 'resultats.titre')) }
+    if (@($defs | ForEach-Object { $_[0] }) -notcontains $script:SuperOnglet) { $script:SuperOnglet = $(if ($defs.Count) { $defs[0][0] } else { 'suivi' }) }
+    SousOnglets $(if ($defs.Count -gt 1) { $defs } else { @() }) $script:SuperOnglet 'SuperOnglet'
+    if ($script:SuperOnglet -eq 'resultats') { SupervisionResultats $maison } elseif ($suivi) { PageMaison $maison $blocs }
+}
+function SupervisionResultats($maison) {
+    $grille = New-Object System.Windows.Controls.Primitives.UniformGrid; $grille.Columns = [math]::Min(3, [math]::Max(2, @((Prop $maison 'resultats' $null).PSObject.Properties).Count)); $grille.VerticalAlignment = 'Top'
+    foreach ($x in @((Prop $maison 'resultats' $null).PSObject.Properties)) {
+        $c = Carte; $c.Margin = [System.Windows.Thickness]::new(0, 0, 12, 12)
+        $c.Child.Children.Add((Txt (PrenomDe $maison ([string]$x.Name)) 17 'Texte' $true)) | Out-Null
+        ResultatsDans $c.Child $x.Value 3
+        $grille.Children.Add($c) | Out-Null
+    }
+    if (-not $grille.Children.Count) { $Contenu.Children.Add((Txt (T 'resultats.vide') 13 'Texte2')) | Out-Null }
+    $Contenu.Children.Add($grille) | Out-Null
+}
+# Les réponses d'une personne : aujourd'hui, 30 jours, une barre par jour, puis les matières les plus travaillées.
+function ResultatsDans($sp, $r, [int]$matieres = 5) {
+    $j = Prop $r 'aujourdhui' $null; $p = Prop $r 'periode' $null
+    if ([int](Prop $p 'total' 0) -eq 0) { $sp.Children.Add((Txt (T 'resultats.vide') 13 'Texte2' $false '0,6,0,0')) | Out-Null; return }
+    $l = Rangee; $l.Margin = [System.Windows.Thickness]::new(0, 8, 0, 4)
+    foreach ($def in @(@((T 'resultats.aujourdhui'), $j), @((T 'resultats.mois'), $p))) {
+        $b = New-Object System.Windows.Controls.StackPanel; $b.Margin = [System.Windows.Thickness]::new(0, 0, 28, 0)
+        $total = [int](Prop $def[1] 'total' 0)
+        $b.Children.Add((Txt $(if ($total) { "$([int](Prop $def[1] 'taux' 0)) %" } else { [string][char]0x2013 }) 22 'Or' $true)) | Out-Null
+        $b.Children.Add((Txt $def[0] 12 'Texte')) | Out-Null
+        $b.Children.Add((Txt (T 'resultats.score' @{ justes = [int](Prop $def[1] 'justes' 0); total = $total }) 11 'Texte2')) | Out-Null
+        $l.Children.Add($b) | Out-Null
+    }
+    $sp.Children.Add($l) | Out-Null
+    $jours = @(@(Prop $r 'courbe' @()) | Where-Object { $_ })
+    $max = 1; foreach ($d in $jours) { $max = [math]::Max($max, [int]$d.justes + [int]$d.fausses) }
+    $barres = Rangee; $barres.Margin = [System.Windows.Thickness]::new(0, 8, 0, 8)
+    foreach ($d in $jours) {
+        $col = New-Object System.Windows.Controls.StackPanel; $col.Width = 34; $col.VerticalAlignment = 'Bottom'
+        $col.ToolTip = (T 'resultats.score' @{ justes = [int]$d.justes; total = ([int]$d.justes + [int]$d.fausses) })
+        foreach ($m in @(@([int]$d.fausses, 'Rouge'), @([int]$d.justes, 'Vert'))) {
+            if ($m[0] -le 0) { continue }
+            $x = New-Object System.Windows.Controls.Border; $x.Width = 18; $x.Height = [math]::Max(3, 56.0 * $m[0] / $max); $x.Background = (Pinceau $m[1])
+            $x.CornerRadius = [System.Windows.CornerRadius]::new(3); $x.Margin = [System.Windows.Thickness]::new(0, 0, 0, 2); $col.Children.Add($x) | Out-Null
+        }
+        $jour = [datetime]::ParseExact([string]$d.jour, 'yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture)
+        $n = Txt $jour.ToString('ddd') 10 'Texte2'; $n.TextAlignment = 'Center'; $n.TextWrapping = 'NoWrap'; $col.Children.Add($n) | Out-Null
+        $barres.Children.Add($col) | Out-Null
+    }
+    $sp.Children.Add($barres) | Out-Null
+    foreach ($t in @(@(Prop $r 'themes' @()) | Where-Object { $_ } | Select-Object -First $matieres)) {
+        $total = [int]$t.justes + [int]$t.fausses
+        $nom = Txt ([string]$t.nom) 13 'Texte'
+        $l = Deux $nom (Txt (T 'resultats.score' @{ justes = [int]$t.justes; total = $total }) 12 'Texte2'); $l.Margin = [System.Windows.Thickness]::new(0, 6, 0, 3)
+        $sp.Children.Add($l) | Out-Null
+        $fond = New-Object System.Windows.Controls.Grid; $fond.Height = 6
+        foreach ($m in @(@([double]$t.justes, 'Vert'), @([double]$t.fausses, 'Rouge'))) {
+            $cd = New-Object System.Windows.Controls.ColumnDefinition; $cd.Width = [System.Windows.GridLength]::new($m[0], 'Star'); $fond.ColumnDefinitions.Add($cd)
+            $x = New-Object System.Windows.Controls.Border; $x.Background = (Pinceau $m[1]); $x.CornerRadius = [System.Windows.CornerRadius]::new(3); $x.Margin = [System.Windows.Thickness]::new(0, 0, 2, 0)
+            [System.Windows.Controls.Grid]::SetColumn($x, $fond.ColumnDefinitions.Count - 1); $fond.Children.Add($x) | Out-Null
+        }
+        $sp.Children.Add($fond) | Out-Null
+    }
+}
+
+function PageMaison($maison, $blocs) {
+    $demandes = @($(if ($blocs -contains 'demandes') { Prop $maison 'demandes' @() }) | Where-Object { $_ })
     # Module Demandes coupé : la section disparaît (Home Assistant garde ce qui attendait).
     if ($demandes.Count -gt 0 -and (ModuleActif 'demandes')) {
         # Les demandes d'accès, puis les tâches à valider, chacune sous son titre.
@@ -6126,6 +6371,7 @@ function PageMaison() {
             foreach ($def in $choix) {
                 $r.Children.Add((Bouton $def[0] $def[3] {
                     param($s, $e); $t = $s.Tag
+                    if ([string]$t.decision -ne 'non' -and -not (GestionConfirmer)) { return }
                     Agir @{ action = 'acces'; pc = [string]$t.pc; demande = [string]$t.id; decision = [string]$t.decision; minutes = [int]$t.minutes; mode = [string]$t.mode }
                     $s.Parent.IsEnabled = $false
                     # Répondu : la demande quitte l'écran tout de suite, sans attendre le prochain relevé.
@@ -6138,7 +6384,7 @@ function PageMaison() {
         }
     }
     # 1.117.0 : les tâches de la maison (Home Assistant 2.5.12.91) ; un clic ouvre leur écran.
-    $tm = Prop $maison 'taches'
+    $tm = $(if ($blocs -contains 'taches') { Prop $maison 'taches' } else { $null })
     if ($null -ne $tm) {
         $c = Carte; $c.Cursor = [System.Windows.Input.Cursors]::Hand
         $c.Add_MouseLeftButtonUp({ $script:Vue = @{ type = 'taches' }; Rafraichir })
@@ -6150,8 +6396,10 @@ function PageMaison() {
         $c.Child.Children.Add((Deux $gauche (Txt ([string][char]0x203A) 20 'Texte3'))) | Out-Null
         $Contenu.Children.Add($c) | Out-Null
     }
-    # Les actifs : une carte par personne, tous ses appareils dessus. Un clic ouvre sa fiche.
+    if ($blocs -notcontains 'personnes') { return }
+    # Les actifs : une carte par personne, tous ses appareils dessus. Un clic ouvre sa fiche. Deux par rangée.
     $Contenu.Children.Add((Section (T 'maison.les_actifs'))) | Out-Null
+    $deuxPar = New-Object System.Windows.Controls.Primitives.UniformGrid; $deuxPar.Columns = 2; $deuxPar.VerticalAlignment = 'Top'
     $groupes = @(GroupesMaison $maison)
     if ($groupes.Count -eq 0) { $Contenu.Children.Add((Txt (T 'maison.aucun_inscrit') 13 'Texte2')) | Out-Null }
     foreach ($g in $groupes) {
@@ -6179,8 +6427,9 @@ function PageMaison() {
             if ($d -and [string](Prop $d 'mode') -eq 'open') { $ligne += '  ·  ' + (ResumeAppareil $a).ToLower() }
             $sp.Children.Add((Txt $ligne 12 'Texte2' $false '0,6,0,0')) | Out-Null
         }
-        $Contenu.Children.Add($c) | Out-Null
+        $c.Margin = [System.Windows.Thickness]::new(0, 0, 12, 12); $deuxPar.Children.Add($c) | Out-Null
     }
+    $Contenu.Children.Add($deuxPar) | Out-Null
     $Contenu.Children.Add((Txt (T 'maison.actualise' @{ heure = (Format-Heure (Get-Date) -Locale) }) 11 'Texte3' $false '4,4,0,0')) | Out-Null
 }
 
@@ -6252,7 +6501,9 @@ function RelireBientot() { $script:ApresGesteReste = 3; $script:ApresGeste.Stop(
 # Donner du temps : la durée d'abord, l'appareil ensuite. Un seul appareil : pas de seconde question.
 function DonnerTemps([int]$minutes, $ids) {
     $ids = @($ids | ForEach-Object { [string]$_ })
-    if ($ids.Count -eq 0 -or $minutes -lt 1) { return }
+    if ($ids.Count -eq 0 -or $minutes -lt 1 -or -not (GestionConfirmer)) { return }
+    # Pendant la question de Windows, la fiche a pu être quittée.
+    if (-not $script:Vue) { return }
     Agir @{ action = 'temps'; pc = $ids[0]; appareils = $ids; minutes = $minutes }
     $script:Vue.temps = $null
     $script:Vue.dit = (T 'temps.donne' @{ duree = (DureeMin $minutes) })
@@ -7121,14 +7372,14 @@ function VuePlanning($a) {
         } @{ appareil = $a; plage = $p; retour = $ici }
         $b2 = Bouton $(if ($active) { (T 'planning.desactiver') } else { (T 'planning.reactiver') }) 'Secondaire' {
             param($s, $e); $x = $s.Tag
-            Agir @{ action = 'plage'; op = 'modifier'; pc = [string]$x.pc; id = [int]$x.id; active = [bool]$x.vers }
+            Agir @{ action = 'plage'; op = 'modifier'; pc = [string]$x.pc; regle = [int]$x.id; active = [bool]$x.vers }
             $s.Content = '✓'; $s.IsEnabled = $false; RelireBientot
         } @{ pc = (Prop $a 'id'); id = (Prop $p 'id'); vers = (-not $active) }
         # Supprimer demande un second clic : une plage effacée ne se retrouve pas.
         $b3 = Bouton (T 'planning.supprimer') 'Secondaire' {
             param($s, $e); $x = $s.Tag
             if (-not $x.sur) { $x.sur = $true; $s.Content = (T 'planning.supprimer_vraiment'); $s.Style = $script:W.Resources['Danger']; return }
-            Agir @{ action = 'plage'; op = 'supprimer'; pc = [string]$x.pc; id = [int]$x.id }
+            Agir @{ action = 'plage'; op = 'supprimer'; pc = [string]$x.pc; regle = [int]$x.id }
             $s.Content = '✓'; $s.IsEnabled = $false; RelireBientot
         } @{ pc = (Prop $a 'id'); id = (Prop $p 'id'); sur = $false }
         foreach ($b in @($b1, $b2, $b3)) { $b.Margin = [System.Windows.Thickness]::new(0, 0, 8, 6); $r.Children.Add($b) | Out-Null }
@@ -7237,7 +7488,7 @@ function VuePlage($a, $p) {
         elseif ($d -notmatch $motif -or $f -notmatch $motif) { $faute = (T 'plage.faute_heures') }
         $jours = @($x.jours | ForEach-Object { [bool]$_.Tag.on })
         if (-not $faute -and -not ($jours -contains $true)) { $faute = (T 'plage.faute_jour') }
-        $corps = @{ action = 'plage'; op = $(if ($x.id) { 'modifier' } else { 'creer' }); pc = $x.pc; id = $x.id; nom = $n; debut = $d; fin = $f; jours = $jours }
+        $corps = @{ action = 'plage'; op = $(if ($x.id) { 'modifier' } else { 'creer' }); pc = $x.pc; regle = $x.id; nom = $n; debut = $d; fin = $f; jours = $jours }
         if (-not $x.elements) {
             $cats = @($x.cats | Where-Object { [bool]$_.Tag.on } | ForEach-Object { [string]$_.Tag.valeur })
             if ([bool]$x.tout.Tag.on) { $corps.portee = 'session'; $corps.etiquettes = @() }
@@ -7595,7 +7846,7 @@ function EspacePlan($p) {
         $aide.IsHitTestVisible = $false; [System.Windows.Controls.Canvas]::SetRight($aide, 22); [System.Windows.Controls.Canvas]::SetBottom($aide, 14)
         $toile.Children.Add($aide) | Out-Null
         $cadre.Cursor = [System.Windows.Input.Cursors]::SizeWE
-        $cadre.Add_MouseLeftButtonDown({ param($s, $e) $script:EspaceSaisie = @($e.GetPosition($s).X, $script:EspaceAngle); [void]$s.CaptureMouse() })
+        $cadre.Add_MouseLeftButtonDown({ param($s, $e) $e.Handled = $true; $script:EspaceSaisie = @($e.GetPosition($s).X, $script:EspaceAngle); [void]$s.CaptureMouse() })
         $cadre.Add_MouseMove({ param($s, $e)
             if ($null -eq $script:EspaceSaisie) { return }
             $i = TourBoucle ([int][math]::Round($script:EspaceSaisie[1] - ($e.GetPosition($s).X - $script:EspaceSaisie[0]) / 26.0)) $script:EspaceN
@@ -7677,7 +7928,7 @@ function EspaceCommande($p) {
         $Contenu.Children.Add($carte) | Out-Null
     }
 }
-function EspaceEcole($p) {
+function EspaceNotes($p) {
     $notes = Prop $p 'notes' $null
     if ($null -ne $notes) {
         $Contenu.Children.Add((Section (T 'verrou_ecran.onglet_notes'))) | Out-Null
@@ -7697,7 +7948,8 @@ function EspaceEcole($p) {
         }
         $Contenu.Children.Add($carte) | Out-Null
     }
-    if ($null -eq (Prop $p 'devoirs' $null)) { return }
+}
+function EspaceDevoirs($p) {
     $Contenu.Children.Add((Section (T 'verrou_ecran.onglet_devoirs'))) | Out-Null
     $carte = Carte 'Haute'; $sp = $carte.Child; $jour = ''
     $liste = @(@($p.devoirs) | Where-Object { $_ })
@@ -7745,25 +7997,361 @@ function EspaceAFaire($p) {
     }
     $Contenu.Children.Add($carte) | Out-Null
 }
-function PageEspace() {
+# ---- L'école (1.128.0) : s'entraîner et ses résultats, les notes, les devoirs, ce qu'il y a à faire --------
+$script:EcoleOnglet = 'questions'; $script:QVu = ''; $script:QEnvoi = ''; $script:QEnvoiA = [datetime]::MinValue; $script:QTexte = ''
+function EntrainementDeposer([string]$op, [string]$jeton = '', [string]$reponse = '') {
+    if ($script:QEnvoi) { return }
+    $o = @{ t = [string][DateTime]::UtcNow.Ticks; geste = 'question'; op = $op; jeton = $jeton; reponse = $reponse }
+    try { ($o | ConvertTo-Json -Compress) | Set-Content -Path (Join-Path $script:Dossier ('espace-{0}.json' -f $o.t)) -Encoding UTF8 } catch { return }
+    $script:QEnvoi = $o.t; $script:QEnvoiA = Get-Date; $script:QTexte = ''
+    Rafraichir
+}
+function PageEcole($blocs) {
     $p = EspaceLu
-    $r = Rangee; $r.Margin = [System.Windows.Thickness]::new(0, 0, 0, 12)
-    $piece = [string](Prop $p 'piece' ''); if (-not $piece) { $piece = T 'espace.piece' }
-    $defs = @(, @('piece', $piece)); $defs += , @('commande', (T 'espace.commande'))
-    if ($null -ne (Prop $p 'devoirs' $null) -or $null -ne (Prop $p 'notes' $null)) { $defs += , @('ecole', (T 'espace.ecole')) }
+    $defs = @()
+    if (@($blocs | Where-Object { 'questions', 'resultats' -contains $_ }).Count) { $defs += , @('questions', (T 'entrainement.onglet')) }
+    if ($blocs -contains 'notes') { $defs += , @('notes', (T 'verrou_ecran.onglet_notes')) }
+    if ($blocs -contains 'devoirs') { $defs += , @('devoirs', (T 'verrou_ecran.onglet_devoirs')) }
     $n = @(@(Prop $p 'a_faire' @()) | Where-Object { $_ }).Count
-    $defs += , @('a_faire', ((T 'espace.a_faire') + $(if ($n) { " · $n" } else { '' })))
-    if (@($defs | ForEach-Object { $_[0] }) -notcontains $script:EspaceOnglet) { $script:EspaceOnglet = 'piece' }
-    foreach ($d in $defs) {
-        $r.Children.Add((Bouton $d[1] $(if ($script:EspaceOnglet -eq $d[0]) { 'Primaire' } else { 'Secondaire' }) { param($s, $e) $script:EspaceOnglet = [string]$s.Tag; $script:EspaceDit = [string](Prop (Prop $script:Espace 'retour' $null) 't' ''); Rafraichir } $d[0])) | Out-Null
+    if ($blocs -contains 'a_faire') { $defs += , @('a_faire', ((T 'espace.a_faire') + $(if ($n) { " · $n" } else { '' }))) }
+    if (@($defs | ForEach-Object { $_[0] }) -notcontains $script:EcoleOnglet) { $script:EcoleOnglet = [string]$defs[0][0] }
+    SousOnglets $defs $script:EcoleOnglet 'EcoleOnglet'
+    EspaceRetour
+    switch ($script:EcoleOnglet) {
+        'questions' { EcoleQuestions $p $blocs }
+        'notes' { EspaceNotes $p }
+        'devoirs' { EspaceDevoirs $p }
+        default { EspaceAFaire $p }
     }
-    $Contenu.Children.Add($r) | Out-Null
+}
+function EcoleQuestions($p, $blocs) {
+    $g = New-Object System.Windows.Controls.Grid
+    if ($blocs -contains 'questions') {
+        $cd = New-Object System.Windows.Controls.ColumnDefinition; $cd.Width = [System.Windows.GridLength]::new(3, 'Star'); $g.ColumnDefinitions.Add($cd)
+        $c = Carte 'Haute'; $c.VerticalAlignment = 'Top'; $c.Margin = [System.Windows.Thickness]::new(0, 0, 12, 12); EntrainementDans $c.Child; $g.Children.Add($c) | Out-Null
+    }
+    $r = Prop $p 'resultats' $null
+    if ($blocs -contains 'resultats' -and $null -ne $r) {
+        $cd = New-Object System.Windows.Controls.ColumnDefinition; $cd.Width = [System.Windows.GridLength]::new(2, 'Star'); $g.ColumnDefinitions.Add($cd)
+        $c = Carte; $c.VerticalAlignment = 'Top'; [System.Windows.Controls.Grid]::SetColumn($c, $g.ColumnDefinitions.Count - 1)
+        $c.Child.Children.Add((Txt (T 'resultats.titre') 17 'Texte' $true)) | Out-Null
+        ResultatsDans $c.Child $r 5; $g.Children.Add($c) | Out-Null
+    }
+    $Contenu.Children.Add($g) | Out-Null
+}
+function EntrainementDans($sp) {
+    $e = Prop $script:Espace 'entrainement' $null
+    $script:QVu = [string](Prop $e 't' '')
+    # Une réponse de Home Assistant, ou vingt secondes de silence : on peut de nouveau envoyer.
+    if ($script:QEnvoi -and ($script:QVu -eq $script:QEnvoi -or ((Get-Date) - $script:QEnvoiA).TotalSeconds -gt 20)) { $script:QEnvoi = '' }
+    $serie = Prop $e 'serie' $null; $q = Prop $serie 'question' $null
+    $sp.Children.Add((Txt (T 'entrainement.titre') 17 'Texte' $true)) | Out-Null
+    if ($null -ne $e -and -not [bool]$e.ok) { $sp.Children.Add((Txt ([string]$e.texte) 13 'Rouge' $false '0,6,0,0')) | Out-Null }
+    if ($null -eq $q) {
+        $sp.Children.Add((Txt (T 'entrainement.aide') 13 'Texte2' $false '0,4,0,14')) | Out-Null
+        $b = Bouton $(if ($script:QEnvoi) { T 'verrou_ecran.questions_attente' } else { T 'verrou_ecran.questions_commencer' }) 'Primaire' { EntrainementDeposer 'commencer' }
+        $b.HorizontalAlignment = 'Left'; $b.IsEnabled = (-not $script:QEnvoi); $sp.Children.Add($b) | Out-Null
+        return
+    }
+    $sp.Children.Add((Txt (T 'entrainement.score' @{ bonnes = [int](Prop $serie 'bonnes' 0); erreurs = [int](Prop $serie 'erreurs' 0) }) 12 'Texte2' $false '0,2,0,0')) | Out-Null
+    if ($null -ne (Prop $e 'juste' $null)) {
+        $juste = [bool]$e.juste
+        $sp.Children.Add((Txt $(if ($juste) { T 'verrou_ecran.questions_juste' } else { T 'verrou_ecran.questions_faux' @{ reponse = [string]$e.attendu } }) 14 $(if ($juste) { 'Vert' } else { 'Rouge' }) $true '0,10,0,0')) | Out-Null
+        if ([string]$e.explication) { $sp.Children.Add((Txt ([string]$e.explication) 12 'Texte2' $false '0,2,0,0')) | Out-Null }
+        $sp.Children.Add((Separateur)) | Out-Null
+    }
+    if ([string](Prop $q 'theme' '')) { $sp.Children.Add((Txt ([string]$q.theme) 11 'Or' $true '0,10,0,0')) | Out-Null }
+    $sp.Children.Add((Txt ([string]$q.texte) 19 'Texte' $true '0,4,0,10')) | Out-Null
+    foreach ($cle in 'image', 'aide_image') {
+        $image = $(if ([string](Prop $q $cle '')) { ImageDe ([string](Prop $q $cle '')) } else { $null })
+        if ($null -ne $image) {
+            $i = New-Object System.Windows.Controls.Image; $i.Source = $image; $i.MaxHeight = 180; $i.HorizontalAlignment = 'Left'; $i.Stretch = 'Uniform'
+            $i.StretchDirection = 'DownOnly'; $i.Margin = [System.Windows.Thickness]::new(0, 0, 0, 10); $sp.Children.Add($i) | Out-Null
+        }
+    }
+    if ([string](Prop $q 'aide' '')) { $sp.Children.Add((Txt ([string]$q.aide) 12 'Texte2' $false '0,0,0,10')) | Out-Null }
+    $choix = @(@(Prop $q 'choix' @()) | Where-Object { [string]$_ })
+    if ($choix.Count) {
+        foreach ($c in $choix) {
+            $b = Bouton '' 'Secondaire' { param($s, $e) EntrainementDeposer 'repondre' ([string]$s.Tag[0]) ([string]$s.Tag[1]) } @([string]$q.jeton, [string]$c)
+            $b.Content = Txt ([string]$c) 14; $b.Margin = [System.Windows.Thickness]::new(0, 0, 0, 8); $b.HorizontalAlignment = 'Stretch'; $b.IsEnabled = (-not $script:QEnvoi)
+            $sp.Children.Add($b) | Out-Null
+        }
+        return
+    }
+    $champ = Champ (T 'verrou_ecran.questions_indice'); $champ.IsEnabled = (-not $script:QEnvoi); $champ.Margin = [System.Windows.Thickness]::new(0)
+    $script:QChamp = $champ; $script:QJeton = [string]$q.jeton
+    if ($script:QTexte) { $champ.Text = $script:QTexte; $champ.Foreground = (Pinceau 'Texte') }
+    $champ.Add_TextChanged({ param($s, $e) $script:QTexte = (Valeur $s) })
+    $champ.Add_KeyDown({ param($s, $e) if ([string]$e.Key -eq 'Return' -and (Valeur $s)) { $e.Handled = $true; EntrainementDeposer 'repondre' $script:QJeton (Valeur $s) } })
+    $ok = Bouton $(if ($script:QEnvoi) { T 'verrou_ecran.questions_attente' } else { T 'verrou_ecran.questions_valider' }) 'Primaire' { if (Valeur $script:QChamp) { EntrainementDeposer 'repondre' $script:QJeton (Valeur $script:QChamp) } }
+    $ok.IsEnabled = (-not $script:QEnvoi); $ok.Margin = [System.Windows.Thickness]::new(0)
+    $sp.Children.Add((Deux $champ $ok)) | Out-Null
+    # Une question après l'autre, au clavier.
+    if (-not $script:QEnvoi) { [void]$champ.Dispatcher.BeginInvoke([System.Windows.Threading.DispatcherPriority]::Input, [action]{ try { [void]$script:QChamp.Focus() } catch { } }) }
+}
+function ImageDe([string]$base64) {
+    try {
+        $bi = New-Object System.Windows.Media.Imaging.BitmapImage
+        $bi.BeginInit(); $bi.CacheOption = 'OnLoad'; $bi.StreamSource = New-Object System.IO.MemoryStream(, [Convert]::FromBase64String($base64.Trim())); $bi.EndInit(); $bi.Freeze()
+        return $bi
+    } catch { return $null }
+}
+function EspaceRetour() {
     $retour = Prop $script:Espace 'retour' $null
     if ($null -ne $retour -and [string]$retour.texte -and [string]$retour.t -ne $script:EspaceDit) {
         $Contenu.Children.Add((Txt ([string]$retour.texte) 13 $(if ([bool]$retour.ok) { 'Vert' } else { 'Rouge' }) $false '4,0,0,10')) | Out-Null
     }
-    if ($script:EspaceOnglet -eq 'commande') { EspaceCommande $p } elseif ($script:EspaceOnglet -eq 'ecole') { EspaceEcole $p }
-    elseif ($script:EspaceOnglet -eq 'a_faire') { EspaceAFaire $p } else { EspacePiece $p }
+}
+
+# ---- Le lieu (1.128.0) : tout le plan pour un {decideur}, sa pièce et sa télécommande pour chacun -----------
+$script:LieuVu = $false
+function PageLieu($blocs) {
+    $p = EspaceLu; $plan = $blocs -contains 'plan'
+    $defs = @()
+    # Une rangée pour tout : les niveaux du plan, puis sa pièce et sa télécommande.
+    $ouverte = ($plan -and (GestionOuverte))
+    if ($script:EspaceOnglet -like 'plan:*') {
+        $voulu = $script:EspaceOnglet.Substring(5); $script:EspaceOnglet = 'plan'
+        if ($voulu -ne $script:PlanNiveau) { $script:PlanNiveau = $voulu; $script:PlanPiece = ''; $script:PlanAngle = 0 }
+    }
+    $niveaux = @($(if ($ouverte) { Prop (PlanLu) 'niveaux' @() }) | Where-Object { $_ })
+    if ($niveaux.Count -and @($niveaux | ForEach-Object { [string]$_.id }) -notcontains $script:PlanNiveau) { $script:PlanNiveau = [string]$niveaux[0].id }
+    foreach ($n in $niveaux) { $defs += , @(('plan:' + [string]$n.id), $(if ([string]$n.nom) { [string]$n.nom } else { NomLieu })) }
+    if ($plan -and -not $niveaux.Count) { $defs += , @('plan', (T 'plan.titre')) }
+    if ($blocs -contains 'piece') { $piece = [string](Prop $p 'piece' ''); $defs += , @('piece', $(if ($piece) { $piece } else { T 'espace.piece' })) }
+    if ($blocs -contains 'commande') { $defs += , @('commande', (T 'espace.commande')) }
+    # Première ouverture : le plan pour qui l'a, sauf s'il est encore fermé et que sa pièce, elle, ne l'est pas.
+    if (-not $script:LieuVu) { $script:LieuVu = $true; $script:EspaceOnglet = $(if ($plan) { 'plan' } else { [string]$defs[0][0] }); if ($plan -and -not $ouverte -and $defs.Count -gt 1) { $script:EspaceOnglet = [string]$defs[1][0] } }
+    if (-not ($plan -and $script:EspaceOnglet -eq 'plan') -and @($defs | ForEach-Object { $_[0] }) -notcontains $script:EspaceOnglet) { $script:EspaceOnglet = $(if ($plan) { 'plan' } else { [string]$defs[0][0] }) }
+    $script:GestionVue = ($ouverte -and $script:EspaceOnglet -eq 'plan')
+    SousOnglets $defs $(if ($script:EspaceOnglet -eq 'plan' -and $niveaux.Count) { 'plan:' + $script:PlanNiveau } else { $script:EspaceOnglet }) 'EspaceOnglet'
+    if ($script:EspaceOnglet -eq 'plan') { if ($ouverte) { PlanPage } else { GestionCarte }; return }
+    EspaceRetour
+    if ($script:EspaceOnglet -eq 'commande') { EspaceCommande $p } else { EspacePiece $p }
+}
+
+$script:PlanDossier = $script:Dossier -replace '-session\\?$', '-gestion'
+$script:Plan = $null; $script:PlanEcrit = [datetime]::MinValue; $script:PlanLireA = [datetime]::MinValue
+$script:PlanNiveau = ''; $script:PlanPiece = ''; $script:PlanAngle = 0; $script:PlanSaisie = $null; $script:PlanDit = ''
+$script:PlanCache = @{}; $script:PlanTours = @{}; $script:PlanVoulu = $null; $script:PlanPoses = @(); $script:PlanAttend = @{}
+function PlanLu() {
+    # Relu seulement quand le fichier a changé. Le dossier est fermé aux autres comptes du PC.
+    $f = Join-Path $script:PlanDossier 'plan.json'
+    if (-not [IO.File]::Exists($f)) { $script:Plan = $null; $script:PlanEcrit = [datetime]::MinValue; return $null }
+    $quand = [IO.File]::GetLastWriteTimeUtc($f)
+    if ($quand -ne $script:PlanEcrit) {
+        try { $script:Plan = [IO.File]::ReadAllText($f) | ConvertFrom-Json; $script:PlanEcrit = $quand } catch { }
+    }
+    return $script:Plan
+}
+function PlanDeposer([string]$geste, [string]$appareil = '', $valeur = $null) {
+    $o = @{ t = [string][DateTime]::UtcNow.Ticks; geste = $geste; appareil = $appareil }
+    if ($null -ne $valeur) { $o.valeur = [double]$valeur }
+    $nom = Join-Path $script:PlanDossier ('geste-{0}.json' -f $o.t)
+    try {
+        [IO.File]::WriteAllText("$nom.tmp", ($o | ConvertTo-Json -Compress), (New-Object Text.UTF8Encoding($false)))
+        [IO.File]::Move("$nom.tmp", $nom)
+    } catch { }
+}
+function PlanTic() {
+    if ($null -ne $script:PlanVoulu -and -not $script:PlanVoulu.envoye -and ((Get-Date) - $script:PlanVoulu.a).TotalMilliseconds -ge 700) {
+        $script:PlanVoulu.envoye = $true; PlanDeposer 'consigne' $script:PlanVoulu.cle $script:PlanVoulu.v
+    }
+    if ($script:Page -ne 'maison' -or $script:EspaceOnglet -ne 'plan' -or -not $script:GestionVue) { return }
+    if (((Get-Date) - $script:PlanLireA).TotalSeconds -ge 20) { $script:PlanLireA = Get-Date; PlanDeposer 'lire' }
+    if ($null -ne $script:PlanSaisie) { return }
+    $avant = $script:PlanEcrit; [void](PlanLu)
+    if ($script:PlanEcrit -ne $avant) { $script:PlanAttend = @{}; Rafraichir }
+}
+function PlanImage($n, [int]$i) {
+    # Lue au besoin, gardée tant que la version ne change pas ; au-delà de 72 images, on repart de zéro.
+    $cle = '{0}|{1}|{2:00}' -f [string]$n.id, [string]$n.version, $i
+    if ($script:PlanCache.ContainsKey($cle)) { return $script:PlanCache[$cle] }
+    $image = $null
+    try { $image = ImageDe ([IO.File]::ReadAllText((Join-Path $script:PlanDossier ('plan-{0}-{1:00}.txt' -f [string]$n.id, $i)))) } catch { }
+    if ($null -eq $image) { return $null }
+    if ($script:PlanCache.Count -ge 72) { $script:PlanCache = @{} }
+    $script:PlanCache[$cle] = $image
+    return $image
+}
+function PlanTour($n) {
+    if (-not [bool](Prop $n 'tour' $false)) { return $null }
+    $cle = [string]$n.id + '|' + [string]$n.version
+    if (-not $script:PlanTours.ContainsKey($cle)) {
+        try { $script:PlanTours[$cle] = [IO.File]::ReadAllText((Join-Path $script:PlanDossier ('plan-{0}-tour.json' -f [string]$n.id))) | ConvertFrom-Json } catch { return $null }
+    }
+    return $script:PlanTours[$cle]
+}
+function PlanPlace($piece, [int]$i) {
+    # Sur un plan qui tourne, la place de la pièce dépend de l'angle ; sinon, celle du réglage.
+    if ($null -eq $script:PlanT) { if ($null -eq (Prop $piece 'x' $null)) { return $null }; return @([double]$piece.x, [double]$piece.y) }
+    $places = Prop $script:PlanT ([string]$piece.id) $null
+    if ($null -eq $places -or $null -eq $places[$i]) { return $null }
+    return @([double]$places[$i][0], [double]$places[$i][1])
+}
+function PlanTourner([int]$i) {
+    $n = $script:PlanN; $i = $(if ($null -ne $script:PlanT) { TourBoucle $i ([int]$n.images) } else { 0 })
+    $image = PlanImage $n $i
+    if ($null -eq $image) { return }
+    $script:PlanAngle = $i; $script:PlanFond.ImageSource = $image
+    $l = [double]$script:PlanTaille[0]; $h = [double]$script:PlanTaille[1]
+    foreach ($b in $script:PlanPoses) {
+        $place = PlanPlace $b.Tag $i
+        if ($null -eq $place) { $b.Visibility = 'Collapsed'; continue }
+        $b.Visibility = 'Visible'
+        $x = $l * $place[0] / 100.0 - $b.DesiredSize.Width / 2.0; $y = $h * $place[1] / 100.0 - $b.DesiredSize.Height / 2.0
+        [System.Windows.Controls.Canvas]::SetLeft($b, [math]::Max([double]8, [math]::Min([double]($l - $b.DesiredSize.Width - 8), [double]$x)))
+        [System.Windows.Controls.Canvas]::SetTop($b, [math]::Max([double]8, [math]::Min([double]($h - $b.DesiredSize.Height - 8), [double]$y)))
+    }
+}
+function PlanNomPiece($piece) {
+    $t = [string]$piece.nom
+    if ($null -ne (Prop $piece 'temperature' $null)) { $t += '  ' + ([double]$piece.temperature).ToString('0.#', [Globalization.CultureInfo]::CurrentCulture) + '°' }
+    # Un point : quelque chose est allumé dans cette pièce.
+    if ([int](Prop $piece 'allumees' 0) + [int](Prop $piece 'ecrans' 0) -gt 0) { $t += '  ' + [char]0x25CF }
+    return $t
+}
+function PlanBoutonPiece($piece) {
+    $b = Bouton (PlanNomPiece $piece) $(if ($script:PlanPiece -eq [string]$piece.id) { 'Primaire' } else { 'Secondaire' }) { param($s, $e) $script:PlanPiece = [string]$s.Tag.id; $script:PlanDit = [string](Prop (Prop $script:Plan 'retour' $null) 't' ''); Rafraichir } $piece
+    return $b
+}
+function PlanDessin($n) {
+    # L'image du niveau, ses pièces posées dessus ; $null si elle n'est pas (encore) là.
+    if (-not [bool](Prop $n 'prete' $false)) { return $null }
+    $script:PlanN = $n; $script:PlanT = PlanTour $n
+    if ([bool](Prop $n 'tour' $false) -and $null -eq $script:PlanT) { return $null }
+    if ($script:PlanAngle -ge [int]$n.images) { $script:PlanAngle = 0 }
+    $image = PlanImage $n $script:PlanAngle
+    if ($null -eq $image) { return $null }
+    $l = [double]$image.PixelWidth; $h = [double]$image.PixelHeight; $script:PlanTaille = @($l, $h)
+    $toile = New-Object System.Windows.Controls.Canvas; $toile.Width = $l; $toile.Height = $h
+    $fond = New-Object System.Windows.Media.ImageBrush; $fond.ImageSource = $image; $fond.Stretch = 'Fill'; $script:PlanFond = $fond
+    $cadre = New-Object System.Windows.Controls.Border; $cadre.Width = $l; $cadre.Height = $h; $cadre.Background = $fond; $cadre.Child = $toile
+    $cadre.CornerRadius = [System.Windows.CornerRadius]::new($l / 45)
+    $script:PlanPoses = @()
+    # Des noms toujours lisibles : environ douze points une fois l'image réduite à la place qu'elle a.
+    $u = 12.0 / [math]::Min(560.0 / $l, 500.0 / $h)
+    foreach ($piece in @(@($n.pieces) | Where-Object { $_ })) {
+        $b = PlanBoutonPiece $piece; $b.Margin = [System.Windows.Thickness]::new(0); $b.FontSize = $u; $b.Padding = [System.Windows.Thickness]::new($u * 0.7, $u * 0.35, $u * 0.7, $u * 0.35)
+        $b.Measure([System.Windows.Size]::new([double]::PositiveInfinity, [double]::PositiveInfinity))
+        $toile.Children.Add($b) | Out-Null; $script:PlanPoses += $b
+    }
+    PlanTourner $script:PlanAngle
+    if ($null -ne $script:PlanT) {
+        $aide = Txt (T 'verrou_ecran.tourner') ($u * 0.9) 'Texte2'; $aide.IsHitTestVisible = $false; $aide.Foreground = [System.Windows.Media.SolidColorBrush][System.Windows.Media.Color]::FromArgb(200, 255, 255, 255)
+        [System.Windows.Controls.Canvas]::SetRight($aide, $u); [System.Windows.Controls.Canvas]::SetBottom($aide, $u * 0.7); $toile.Children.Add($aide) | Out-Null
+        $cadre.Cursor = [System.Windows.Input.Cursors]::SizeWE
+        $cadre.Add_MouseLeftButtonDown({ param($s, $e) $e.Handled = $true; $script:PlanSaisie = @($e.GetPosition($s).X, $script:PlanAngle); [void]$s.CaptureMouse() })
+        $cadre.Add_MouseMove({ param($s, $e)
+            if ($null -eq $script:PlanSaisie) { return }
+            # La largeur du plan vaut un demi-tour.
+            $i = TourBoucle ([int][math]::Round($script:PlanSaisie[1] - ($e.GetPosition($s).X - $script:PlanSaisie[0]) * [int]$script:PlanN.images / (2.0 * $s.Width))) ([int]$script:PlanN.images)
+            if ($i -ne $script:PlanAngle) { PlanTourner $i }
+        })
+        $cadre.Add_MouseLeftButtonUp({ param($s, $e) $script:PlanSaisie = $null; $s.ReleaseMouseCapture() })
+        $cadre.Add_LostMouseCapture({ $script:PlanSaisie = $null })
+    }
+    $vb = New-Object System.Windows.Controls.Viewbox; $vb.Stretch = 'Uniform'; $vb.MaxHeight = 500; $vb.HorizontalAlignment = 'Center'; $vb.VerticalAlignment = 'Top'; $vb.Child = $cadre
+    return $vb
+}
+function PlanPage() {
+    $plan = PlanLu
+    $niveaux = @(@(Prop $plan 'niveaux' @()) | Where-Object { $_ })
+    if (-not $niveaux.Count) { $Contenu.Children.Add((Txt (T 'plan.attente') 13 'Texte2')) | Out-Null; return }
+    $n = @($niveaux | Where-Object { [string]$_.id -eq $script:PlanNiveau })[0]
+    if ($null -eq $n) { $n = $niveaux[0]; $script:PlanNiveau = [string]$n.id }
+    $retour = Prop $plan 'retour' $null
+    if ($null -ne $retour -and [string]$retour.texte -and [string]$retour.t -ne $script:PlanDit) { $Contenu.Children.Add((Txt ([string]$retour.texte) 13 $(if ([bool]$retour.ok) { 'Vert' } else { 'Rouge' }) $false '4,0,0,10')) | Out-Null }
+    $pieces = @(@($n.pieces) | Where-Object { $_ })
+    if (-not $pieces.Count) { $Contenu.Children.Add((Txt (T 'plan.vide') 13 'Texte2')) | Out-Null }
+    $g = New-Object System.Windows.Controls.Grid
+    foreach ($w in @([System.Windows.GridLength]::new(1, 'Star'), [System.Windows.GridLength]::new(290))) { $cd = New-Object System.Windows.Controls.ColumnDefinition; $cd.Width = $w; $g.ColumnDefinitions.Add($cd) }
+    $gauche = New-Object System.Windows.Controls.StackPanel; $gauche.Margin = [System.Windows.Thickness]::new(0, 0, 14, 0)
+    $dessin = PlanDessin $n
+    if ($null -ne $dessin) { $gauche.Children.Add($dessin) | Out-Null }
+    # Sans image, ou pour une pièce qui n'y est pas placée : un bouton par pièce.
+    $reste = @($pieces | Where-Object { $null -eq $dessin -or ($null -eq $script:PlanT -and $null -eq (Prop $_ 'x' $null)) -or ($null -ne $script:PlanT -and $null -eq (Prop $script:PlanT ([string]$_.id) $null)) })
+    if ($reste.Count) {
+        $l = New-Object System.Windows.Controls.WrapPanel; $l.Margin = [System.Windows.Thickness]::new(0, 10, 0, 0)
+        foreach ($piece in $reste) { $b = PlanBoutonPiece $piece; $b.Margin = [System.Windows.Thickness]::new(0, 0, 8, 8); $l.Children.Add($b) | Out-Null }
+        $gauche.Children.Add($l) | Out-Null
+    }
+    $g.Children.Add($gauche) | Out-Null
+    $c = Carte 'Haute'; $c.VerticalAlignment = 'Top'; [System.Windows.Controls.Grid]::SetColumn($c, 1)
+    $choisie = @($pieces | Where-Object { [string]$_.id -eq $script:PlanPiece })[0]
+    if ($null -eq $choisie) { $c.Child.Children.Add((Txt (T 'plan.choisir') 13 'Texte2')) | Out-Null } else { PlanAppareils $c.Child $choisie }
+    $g.Children.Add($c) | Out-Null
+    $Contenu.Children.Add($g) | Out-Null
+}
+function PlanAppareils($sp, $piece) {
+    $sp.Children.Add((Txt ([string]$piece.nom) 17 'Texte' $true)) | Out-Null
+    if ($null -ne (Prop $piece 'temperature' $null)) { $sp.Children.Add((Txt (T 'espace.mesure' @{ n = (EspaceDegres $piece.temperature) }) 12 'Texte2' $false '0,2,0,0')) | Out-Null }
+    $liste = @(@(Prop $piece 'appareils' @()) | Where-Object { $_ })
+    if (-not $liste.Count) { $sp.Children.Add((Txt (T 'plan.sans_appareil') 12 'Texte2' $false '0,10,0,0')) | Out-Null; return }
+    $pile = New-Object System.Windows.Controls.StackPanel
+    foreach ($a in $liste) {
+        $pile.Children.Add((Separateur)) | Out-Null
+        $gestes = @(@($a.gestes) | Where-Object { $_ }); $genre = [string]$a.genre
+        $pile.Children.Add((Txt ([string]$a.nom) 14 'Texte' $true)) | Out-Null
+        if ($genre -eq 'chauffage') {
+            $v = Prop $a 'consigne' $null
+            if ($null -ne $script:PlanVoulu -and $script:PlanVoulu.cle -eq [string]$a.cle) {
+                if ($script:PlanVoulu.envoye -and ($v -eq $script:PlanVoulu.v -or ((Get-Date) - $script:PlanVoulu.a).TotalSeconds -gt 20)) { $script:PlanVoulu = $null } else { $v = $script:PlanVoulu.v }
+            }
+            if (-not [bool]$a.la -or $null -eq $v) { $pile.Children.Add((Txt $(if ([bool]$a.la) { T 'espace.eteint' } else { T 'plan.injoignable' }) 12 'Texte2')) | Out-Null; continue }
+            if (-not $gestes.Count) { $pile.Children.Add((Txt (EspaceDegres $v) 16 'Or' $true)) | Out-Null; continue }
+            $r = Rangee; $r.Margin = [System.Windows.Thickness]::new(0, 6, 0, 0)
+            foreach ($d in @(@([string][char]0x2212, -0.5), @('+', 0.5))) {
+                $b = Bouton $d[0] 'Secondaire' { param($s, $e) $x = $s.Tag
+                    $n = [double]$x.v + [double]$x.pas
+                    if ($null -ne (Prop $x.a 'min' $null)) { $n = [math]::Max([double]$x.a.min, $n) }
+                    if ($null -ne (Prop $x.a 'max' $null)) { $n = [math]::Min([double]$x.a.max, $n) }
+                    # Un seul réglage à la fois en attente : celui d'une autre pièce part tout de suite.
+                    if ($null -ne $script:PlanVoulu -and -not $script:PlanVoulu.envoye -and $script:PlanVoulu.cle -ne [string]$x.a.cle) { PlanDeposer 'consigne' $script:PlanVoulu.cle $script:PlanVoulu.v }
+                    $script:PlanVoulu = @{ cle = [string]$x.a.cle; v = $n; a = (Get-Date); envoye = $false }; Rafraichir
+                } @{ a = $a; v = $v; pas = $d[1] }
+                $b.Width = 46; $b.FontSize = 17; $b.Padding = [System.Windows.Thickness]::new(0, 4, 0, 4)
+                if ($d[1] -gt 0) { $t = Txt (EspaceDegres $v) 18 'Or' $true; $t.Width = 84; $t.TextAlignment = 'Center'; $t.VerticalAlignment = 'Center'; $t.Margin = [System.Windows.Thickness]::new(0, 0, 8, 0); $r.Children.Add($t) | Out-Null }
+                $r.Children.Add($b) | Out-Null
+            }
+            $pile.Children.Add($r) | Out-Null
+            continue
+        }
+        $etat = $(if (-not [bool]$a.la) { T 'plan.injoignable' } elseif ($genre -eq 'volet') { if ([bool]$a.allume) { T 'plan.ouvert' } else { T 'plan.ferme' } } elseif ([bool]$a.allume) { T 'espace.allume' } else { T 'espace.eteint' })
+        $pile.Children.Add((Txt $etat 12 $(if ([bool]$a.la -and [bool]$a.allume) { 'Vert' } else { 'Texte2' }))) | Out-Null
+        if (-not $gestes.Count) { continue }
+        $r = New-Object System.Windows.Controls.WrapPanel; $r.Margin = [System.Windows.Thickness]::new(0, 6, 0, 0)
+        foreach ($g in $gestes) {
+            # Allumé : seul « Éteindre » sert, et l'inverse.
+            if (($g -eq 'allumer' -and [bool]$a.allume -and $gestes -contains 'eteindre') -or ($g -eq 'eteindre' -and -not [bool]$a.allume -and $gestes -contains 'allumer')) { continue }
+            $b = Bouton $(if ('ouvrir', 'fermer' -contains $g) { T ('plan.g_' + $g) } else { T ('espace.g_' + $g) }) 'Secondaire' { param($s, $e) $s.IsEnabled = $false; $script:PlanAttend[[string]$s.Tag[1] + [string]$s.Tag[0]] = Get-Date; PlanDeposer ([string]$s.Tag[0]) ([string]$s.Tag[1]) } @($g, [string]$a.cle)
+            $b.Padding = [System.Windows.Thickness]::new(12, 5, 12, 5); $b.Margin = [System.Windows.Thickness]::new(0, 0, 6, 6)
+            $b.IsEnabled = -not $script:PlanAttend.ContainsKey([string]$a.cle + $g)
+            $r.Children.Add($b) | Out-Null
+        }
+        $pile.Children.Add($r) | Out-Null
+    }
+    $sv = New-Object System.Windows.Controls.ScrollViewer; $sv.VerticalScrollBarVisibility = 'Auto'; $sv.MaxHeight = 440; $sv.Content = $pile
+    $sp.Children.Add($sv) | Out-Null
+}
+
+# ---- Le tableau de bord (1.128.0) : Home Assistant dans sa propre fenêtre, avec le compte de la personne ------
+# L'agent ne donne aucun jeton : la connexion est celle de la personne, gardée par son navigateur, dans sa session Windows.
+function PageTableau() {
+    $adresse = [string](Prop (PlanLu) 'tableau' '')
+    $c = Carte 'Haute'; $c.MaxWidth = 560; $c.HorizontalAlignment = 'Left'
+    $c.Child.Children.Add((Txt (T 'tableau.titre') 20 'Texte' $true '0,0,0,4')) | Out-Null
+    $c.Child.Children.Add((Txt (T 'tableau.aide') 13 'Texte2' $false '0,0,0,14')) | Out-Null
+    if ($adresse -like 'http://*') { $c.Child.Children.Add((Txt (T 'tableau.sans_chiffre') 12 'Or' $false '0,0,0,14')) | Out-Null }
+    $b = Bouton (T 'tableau.ouvrir') 'Primaire' { param($s, $e) TableauOuvrir ([string]$s.Tag) } $adresse
+    $b.HorizontalAlignment = 'Left'; $c.Child.Children.Add($b) | Out-Null
+    $Contenu.Children.Add($c) | Out-Null
+}
+function TableauOuvrir([string]$adresse) {
+    if ($adresse -notmatch '^https?://[^\s"]+$') { return }
+    $edge = @("${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe", "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe") | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+    try { if ($edge) { Start-Process -FilePath $edge -ArgumentList "--app=$adresse" } else { Start-Process $adresse } } catch { }
 }
 # Tant que la fenêtre montre l'espace : l'agent est prévenu (données fraîches, gestes portés aussitôt), le réglage du
 # chauffage part après le dernier appui, et la page se refait seulement quand espace.json change.
@@ -7774,11 +8362,19 @@ $script:EspaceTic.Add_Tick({
         if (-not $script:EspaceEnvoye -and ((Get-Date) - $script:EspaceVouluA).TotalMilliseconds -ge 700) {
             $script:EspaceEnvoye = $true; EspaceDeposer 'consigne' '' $script:EspaceVoulu
         }
-        if (-not $script:W.IsVisible -or $script:Page -ne 'espace' -or $script:VerrouAffiche) { return }
+        if (-not $script:W.IsVisible -or $script:VerrouAffiche -or $script:HelloEnCours) { return }
+        # La gestion s'est refermée d'elle-même : ce qu'elle montrait quitte l'écran.
+        if ($script:GestionVue -and -not (GestionOuverte)) { $script:Vue = $null; Rafraichir; return }
+        PlanTic
+        if ('maison', 'ecole' -notcontains $script:Page) { return }
         if (((Get-Date) - $script:EspaceLireA).TotalSeconds -ge 30) { $script:EspaceLireA = Get-Date; EspaceDeposer 'lire' }
         $avant = $script:EspaceEcrit
         [void](EspaceLu)
-        if ($script:EspaceEcrit -ne $avant) { Rafraichir }
+        if ($script:EspaceEcrit -eq $avant) { return }
+        # Une réponse en cours de frappe ne s'efface pas : la page ne se refait que pour une nouvelle question.
+        $t = [string](Prop (Prop $script:Espace 'entrainement' $null) 't' '')
+        if ($script:Page -eq 'ecole' -and $script:EcoleOnglet -eq 'questions' -and $t -eq $script:QVu) { return }
+        Rafraichir
     } catch { }
 })
 $script:EspaceTic.Start()
@@ -7957,7 +8553,7 @@ $horloge.Add_Tick({
     if ($e -and (Prop $e 'texte')) { $txt = [string](Prop $e 'texte') }
     if ($txt.Length -gt 63) { $txt = $txt.Substring(0, 63) }
     $tray.Text = $txt
-    if ($script:W.IsVisible -and $script:Page -eq 'maison' -and (-not $script:Vue -or ([string]$script:Vue.type -eq 'personne' -and -not $script:Vue.temps))) { Rafraichir }
+    if ($script:W.IsVisible -and $script:Page -eq 'supervision' -and -not $script:HelloEnCours -and (-not $script:Vue -or ([string]$script:Vue.type -eq 'personne' -and -not $script:Vue.temps))) { Rafraichir }
 })
 $horloge.Start()
 
@@ -8228,7 +8824,7 @@ function MsgMontrer($m) {
     } elseif ([string](Prop $m 'lien' '') -eq 'espace' -and $null -ne (EspaceLu)) {
         # 1.121.0 : « Il y a du nouveau » (Home Assistant, annonces_personne.py) : « Regarder » ouvre la nouveauté.
         $boutons.Children.Add((MsgBouton (T 'message.plus_tard') $false { MsgFermer $script:MsgCourant 'ferme' })) | Out-Null
-        $boutons.Children.Add((MsgBouton (T 'message.regarder') $true { MsgFermer $script:MsgCourant 'lu'; $script:Page = 'espace'; $script:Vue = $null; Montrer })) | Out-Null
+        $boutons.Children.Add((MsgBouton (T 'message.regarder') $true { MsgFermer $script:MsgCourant 'lu'; $script:Page = 'maison'; $script:Vue = $null; Montrer })) | Out-Null
     } else {
         $boutons.Children.Add((MsgBouton (T 'message.plus_tard') $false { MsgFermer $script:MsgCourant 'ferme' })) | Out-Null
         $boutons.Children.Add((MsgBouton (T 'message.jai_lu') $true { MsgFermer $script:MsgCourant 'lu' })) | Out-Null
@@ -8545,14 +9141,8 @@ function Remove-EcranDeVeille {
 function Write-ToastScript {
     # Dépose (ou rafraîchit) les scripts d'affichage et le logo à côté de la sonde.
     try {
-        if ((-not (Test-Path $script:ToastPath)) -or
-            ((Get-Content $script:ToastPath -Raw -ErrorAction SilentlyContinue) -ne $script:ToastSource)) {
-            Set-Content -Path $script:ToastPath -Value $script:ToastSource -Encoding UTF8
-        }
-        if ((-not (Test-Path $script:DemandePath)) -or
-            ((Get-Content $script:DemandePath -Raw -ErrorAction SilentlyContinue) -ne $script:DemandeSource)) {
-            Set-Content -Path $script:DemandePath -Value $script:DemandeSource -Encoding UTF8
-        }
+        [void](Write-ScriptProtege -Chemin $script:ToastPath -Source $script:ToastSource)
+        [void](Write-ScriptProtege -Chemin $script:DemandePath -Source $script:DemandeSource)
         if ($script:LogoBase64) {
             # Le logo suit l'agent : un ancien dessin resté sur le disque est remplacé.
             $octetsLogo = [Convert]::FromBase64String($script:LogoBase64)
@@ -8560,24 +9150,10 @@ function Write-ToastScript {
                 [IO.File]::WriteAllBytes($script:LogoPath, $octetsLogo)
             }
         }
-        # Set-Content ajoute une fin de ligne : on compare les textes normalises,
-        # sinon le script passerait pour change a chaque tour et l'icone serait
-        # relancee (donc la fenetre fermee) toutes les vingt secondes.
-        $norme = { param($x) (([string]$x) -replace "`r`n", "`n").Trim() }
-        $surDisque = ''
-        if (Test-Path $script:TrayPath) {
-            $surDisque = [string](Get-Content $script:TrayPath -Raw -Encoding UTF8 -ErrorAction SilentlyContinue)
-        }
-        if ((Invoke-Command $norme -ArgumentList $surDisque) -ne (Invoke-Command $norme -ArgumentList $script:TraySource)) {
-            Set-Content -Path $script:TrayPath -Value $script:TraySource -Encoding UTF8
-            $script:TrayRenouvelee = $true
-        }
+        # L'icone n'est relancee (donc la fenetre fermee) que si le script a vraiment ete reecrit.
+        if (Write-ScriptProtege -Chemin $script:TrayPath -Source $script:TraySource) { $script:TrayRenouvelee = $true }
         # 1.97.0 : le moteur des animations des messages (relu à chaque lancement : pas besoin de relancer l'icône).
-        $animMsgDisque = ''
-        if (Test-Path $script:AnimMsgPath) { $animMsgDisque = [string](Get-Content $script:AnimMsgPath -Raw -Encoding UTF8 -ErrorAction SilentlyContinue) }
-        if ((Invoke-Command $norme -ArgumentList $animMsgDisque) -ne (Invoke-Command $norme -ArgumentList $script:AnimMsgSource)) {
-            Set-Content -Path $script:AnimMsgPath -Value $script:AnimMsgSource -Encoding UTF8
-        }
+        [void](Write-ScriptProtege -Chemin $script:AnimMsgPath -Source $script:AnimMsgSource)
         return $true
     } catch {
         Write-Journal "Script de notification non écrit : $_" 'WARN'
@@ -8691,15 +9267,7 @@ function Start-Sonde {
     # version ne doit pas tourner jusqu'à la fermeture de session.
     $renouvelee = $false
     try {
-        $surDisque = ''
-        if (Test-Path $script:SondePath) {
-            $surDisque = [string](Get-Content $script:SondePath -Raw -Encoding UTF8 -ErrorAction SilentlyContinue)
-        }
-        $norme = { param($t) ([string]$t -replace "`r`n", "`n").Trim() }
-        if ((& $norme $surDisque) -ne (& $norme $script:SondeSource)) {
-            Set-Content -Path $script:SondePath -Value $script:SondeSource -Encoding UTF8
-            $renouvelee = $true
-        }
+        $renouvelee = Write-ScriptProtege -Chemin $script:SondePath -Source $script:SondeSource
     } catch {
         Write-Journal "Sonde non écrite : $_" 'WARN'
         return
@@ -8772,19 +9340,9 @@ function Start-SondeSon {
     if (-not (Grant-DossierSonde)) { return }
     $renouvelee = $false
     try {
-        $surDisque = ''
-        if (Test-Path $script:SonPath) { $surDisque = [string](Get-Content $script:SonPath -Raw -Encoding UTF8 -ErrorAction SilentlyContinue) }
-        $norme = { param($t) ([string]$t -replace "`r`n", "`n").Trim() }
-        if ((& $norme $surDisque) -ne (& $norme $script:SonSource)) {
-            Set-Content -Path $script:SonPath -Value $script:SonSource -Encoding UTF8
-            $renouvelee = $true
-        }
+        $renouvelee = Write-ScriptProtege -Chemin $script:SonPath -Source $script:SonSource
         # 1.95.0 : l'animation « trop de bruit », que la sonde lance (pas besoin de relancer la sonde).
-        $animDisque = ''
-        if (Test-Path $script:AnimPath) { $animDisque = [string](Get-Content $script:AnimPath -Raw -Encoding UTF8 -ErrorAction SilentlyContinue) }
-        if ((& $norme $animDisque) -ne (& $norme $script:AnimSource)) {
-            Set-Content -Path $script:AnimPath -Value $script:AnimSource -Encoding UTF8
-        }
+        [void](Write-ScriptProtege -Chemin $script:AnimPath -Source $script:AnimSource)
     } catch { Write-Journal "Sonde son non écrite : $_" 'WARN'; return }
     $vivantes = @(Get-SondesSon -Session $session.Id)
     if ($renouvelee -and $vivantes.Count -gt 0) { Stop-SondesSon $vivantes; $vivantes = @() }
@@ -9463,7 +10021,9 @@ function Write-EtatSonde {
         }
         # « modules » : la fenêtre masque ce qui est coupé ($null = tout actif, comme le serveur ancien).
         # « soutien », « decideur » : le merci ou le lien de soutien dans le menu de l'icône, le clin d'œil de la veille.
-        @{ ferme = $ferme; texte = $texte; lieu = $script:Lieu; modules = $script:Modules; soutien = $script:Soutien; decideur = $script:EstParent } | ConvertTo-Json -Compress |
+        @{ ferme = $ferme; texte = $texte; lieu = $script:Lieu; modules = $script:Modules; soutien = $script:Soutien; decideur = $script:EstParent
+           # 1.128.0 : les onglets de la fenêtre, choisis dans Home Assistant.
+           fenetre = $script:Fenetre } | ConvertTo-Json -Compress -Depth 6 |
             Set-Content -Path $script:EtatSondePath -Encoding UTF8
     } catch { }
 }
@@ -9640,6 +10200,43 @@ function Write-FichierLecteur {
     } finally { $fs.Dispose() }
 }
 
+function Initialize-DossierGestion {
+    <#
+        Le dossier où la fenêtre d'un Décideur dépose ses actions (donner du temps, autoriser…). Le dossier de la sonde
+        est ouvert à tous les comptes du PC : une action n'y prouve pas qui l'a déposée. Celui-ci n'est ouvert qu'à
+        SYSTEM, aux administrateurs et au compte $Lecteur (celui qui a droit à maison.json).
+        Un dossier du même nom créé par un autre compte n'est jamais repris : pas de gestion sur ce PC tant qu'un
+        administrateur ne l'a pas retiré. Rend $true quand le dossier est prêt.
+    #>
+    param([Parameter(Mandatory)][string]$Lecteur)
+    try {
+        $sec = New-Object Security.AccessControl.DirectorySecurity
+        $sec.SetAccessRuleProtection($true, $false)
+        foreach ($sid in @('S-1-5-18', 'S-1-5-32-544')) {
+            $sec.AddAccessRule((New-Object Security.AccessControl.FileSystemAccessRule((New-Object Security.Principal.SecurityIdentifier($sid)), 'FullControl', 'ContainerInherit,ObjectInherit', 'None', 'Allow')))
+        }
+        $compte = New-Object Security.Principal.SecurityIdentifier($Lecteur)
+        # Sur le dossier : y créer des fichiers. Sur ses propres fichiers : les écrire et les renommer.
+        $sec.AddAccessRule((New-Object Security.AccessControl.FileSystemAccessRule($compte, 'ReadAndExecute, CreateFiles', 'None', 'None', 'Allow')))
+        $sec.AddAccessRule((New-Object Security.AccessControl.FileSystemAccessRule($compte, 'Modify', 'ObjectInherit', 'InheritOnly', 'Allow')))
+        if (-not (Test-Path -LiteralPath $script:GestionDir)) {
+            [void][IO.Directory]::CreateDirectory($script:GestionDir, $sec)
+        }
+        $avant = @((Get-Item -LiteralPath $script:GestionDir -Force).GetAccessControl().GetAccessRules($true, $true, [Security.Principal.SecurityIdentifier]) |
+            ForEach-Object { $_.IdentityReference.Value } | Where-Object { $_ -notin @('S-1-5-18', 'S-1-5-32-544') } | Select-Object -Unique)
+        # Le compte d'avant (un autre administrateur du PC) y avait droit : c'est l'agent qui le lui avait donné.
+        if (-not (Test-FichierProtege -Chemin $script:GestionDir -Tolere $avant)) {
+            Write-Journal "Dossier de gestion d'une autre origine ($($script:GestionDir)) : gestion coupée sur ce PC." 'WARN'
+            return $false
+        }
+        if ($avant.Count -ne 1 -or $avant[0] -ne $Lecteur) { [IO.Directory]::SetAccessControl($script:GestionDir, $sec) }
+        return $true
+    } catch {
+        Write-Journal "Dossier de gestion non préparé : $_" 'WARN'
+        return $false
+    }
+}
+
 function Sync-Maison {
     <#
         Sur le PC d'un parent (étiquette « Parents » dans Vision), l'agent va
@@ -9651,6 +10248,8 @@ function Sync-Maison {
     #>
     param($Config, [bool]$Force = $false)
     $lecteur = if ($script:EstParent) { Get-LecteurMaison } else { '' }
+    # Sans dossier sûr pour ses actions, la fenêtre reste en mode ordinaire.
+    if ($lecteur -and ($Force -or $lecteur -ne $script:LecteurMaison) -and -not (Initialize-DossierGestion -Lecteur $lecteur)) { $lecteur = '' }
     if (-not $lecteur) {
         try { if ([System.IO.File]::Exists($script:MaisonPath)) { [System.IO.File]::Delete($script:MaisonPath) } }
         catch { Write-Journal "maison.json non retiré : $_" 'WARN' }
@@ -9674,6 +10273,141 @@ function Sync-Maison {
         }
     } catch {
         Write-Journal "Espace gestion non rafraîchi : $_" 'WARN'
+    }
+}
+
+# ------------------------------------------------------------------ Le plan de la fenêtre (1.128.0, docs/fenetre-pc.md)
+# Les niveaux, les pièces, leurs appareils et l'adresse du tableau de bord, pour la fenêtre d'un Décideur. Tout est posé
+# dans le dossier de gestion, lisible par le seul compte qui gère ce PC ; ses gestes (geste-*.json) en partent aussi.
+$script:PlanPath    = Join-Path $script:GestionDir 'plan.json'
+$script:PlanNiveaux = $null
+$script:PlanRetour  = $null
+$script:PlanLuA     = [datetime]::MinValue
+$script:PlanVif     = [datetime]::MinValue    # la fenêtre est ouverte sur le plan
+$script:PlanRelire  = [datetime]::MaxValue    # après un geste, une fois le nouvel état connu
+$script:PlanSigne   = ''
+$script:PlanSuite   = @{}                     # vue → { version ; prochaine image }
+$script:PlanFini    = @{}                     # vue → version des images déjà posées
+if (-not (Test-Path 'variable:script:Fenetre')) { $script:Fenetre = $null }
+
+function Test-GesteDepose {
+    return ($script:EstParent -and [System.IO.Directory]::Exists($script:GestionDir) -and [System.IO.Directory]::GetFiles($script:GestionDir, 'geste-*.json').Length -gt 0)
+}
+function Get-AdresseTableau {
+    <# L'adresse du tableau de bord : une adresse chiffrée si Home Assistant en a une, sinon celle dont l'agent se sert. #>
+    param($Config, [string]$Chemin)
+    $toutes = @(@([string]$Config.url) + @($script:AdressesHa) | ForEach-Object { ([string]$_).TrimEnd('/') } | Where-Object { $_ -match '^https?://[^\s"/]+$' })
+    if (-not $toutes.Count -or $Chemin -notmatch '^/[A-Za-z0-9_\-./]*$') { return '' }
+    $sure = @($toutes | Where-Object { $_ -like 'https://*' })
+    return ($(if ($sure.Count) { $sure[0] } else { $toutes[0] }) + $Chemin)
+}
+function Sync-PlanImages {
+    <# Les images d'un niveau, une à une, sans jamais tenir un tour plus d'une seconde et demie. #>
+    param($Niveau, [string]$Lecteur, $Config, [datetime]$Fin)
+    $vue = [string](Get-PropOrDefault $Niveau 'id' ''); $version = [string](Get-PropOrDefault $Niveau 'version' '')
+    $n = [math]::Min(72, [int](Get-PropOrDefault $Niveau 'images' 0))
+    if (-not $version -or $n -lt 1 -or $vue -notmatch '^[a-z0-9_-]{1,40}$') { return $false }
+    $marque = Join-Path $script:GestionDir "plan-$vue.txt"
+    $signe = "$Lecteur|$version"
+    if (-not $script:PlanFini.ContainsKey($vue)) {
+        $script:PlanFini[$vue] = ''
+        try { if ([System.IO.File]::Exists($marque)) { $script:PlanFini[$vue] = [System.IO.File]::ReadAllText($marque).Trim() } } catch { }
+    }
+    if ($script:PlanFini[$vue] -eq $signe) { return $true }
+    $corps = @{ id = $Config.id; secret = $Config.secret; vue = $vue }
+    if (-not $script:PlanSuite.ContainsKey($vue) -or $script:PlanSuite[$vue].signe -ne $signe) {
+        $script:PlanSuite[$vue] = @{ signe = $signe; image = 0; tour = [bool](Get-PropOrDefault $Niveau 'tour' $false) }
+    }
+    $suite = $script:PlanSuite[$vue]
+    if ($suite.tour) {
+        $r = Invoke-Ha -Chemin '/api/pc_parental/maison/plan' -Corps ($corps + @{ tour = $true }) -Config $Config
+        Write-FichierLecteur -Chemin (Join-Path $script:GestionDir "plan-$vue-tour.json") -Texte ([string]$r.tour) -Lecteur $Lecteur
+        $suite.tour = $false
+    }
+    while ($suite.image -lt $n) {
+        if ((Get-Date) -ge $Fin) { return $false }
+        $r = Invoke-Ha -Chemin '/api/pc_parental/maison/plan' -Corps ($corps + @{ image = $suite.image }) -Config $Config
+        Write-FichierLecteur -Chemin (Join-Path $script:GestionDir ('plan-{0}-{1:00}.txt' -f $vue, $suite.image)) -Texte ([string]$r.image) -Lecteur $Lecteur
+        $suite.image++
+    }
+    Write-FichierLecteur -Chemin $marque -Texte $signe -Lecteur $Lecteur
+    $script:PlanFini[$vue] = $signe
+    return $true
+}
+function Sync-Plan {
+    <# plan.json à jour : toutes les dix secondes fenêtre ouverte dessus, toutes les dix minutes sinon. #>
+    param($Config)
+    $lecteur = $script:LecteurMaison
+    if (-not $script:EstParent -or -not $lecteur) {
+        if ([System.IO.File]::Exists($script:PlanPath)) { [System.IO.File]::Delete($script:PlanPath) }
+        # Ce PC n'est plus celui d'un gestionnaire : ses images partent aussi. Session fermée : elles restent, protégées.
+        if (-not $script:EstParent -and [System.IO.Directory]::Exists($script:GestionDir)) {
+            foreach ($f in [System.IO.Directory]::GetFiles($script:GestionDir, 'plan-*')) { [System.IO.File]::Delete($f) }
+            $script:PlanFini = @{}; $script:PlanSuite = @{}
+        }
+        $script:PlanSigne = ''; $script:PlanNiveaux = $null; $script:PlanLuA = [datetime]::MinValue
+        return
+    }
+    $onglets = @(@(Get-PropOrDefault $script:Fenetre 'onglets' @()) | Where-Object { $_ })
+    $plan = @($onglets | Where-Object { [string]$_.id -eq 'maison' -and @(Get-PropOrDefault $_ 'blocs' @()) -contains 'plan' }).Count -gt 0
+    $tableau = ''
+    if (@($onglets | Where-Object { [string]$_.id -eq 'tableau' }).Count) { $tableau = Get-AdresseTableau -Config $Config -Chemin ([string](Get-PropOrDefault $script:Fenetre 'tableau' '/lovelace')) }
+    if (-not $plan) { $script:PlanNiveaux = $null }
+    else {
+        $maintenant = Get-Date
+        $age = ($maintenant - $script:PlanLuA).TotalSeconds
+        if ($age -ge $(if ($maintenant -lt $script:PlanVif) { 10 } else { 600 }) -or $maintenant -ge $script:PlanRelire) {
+            $script:PlanLuA = $maintenant; $script:PlanRelire = [datetime]::MaxValue
+            try { $script:PlanNiveaux = @((Invoke-Ha -Chemin '/api/pc_parental/maison/plan' -Corps @{ id = $Config.id; secret = $Config.secret } -Config $Config).niveaux | ForEach-Object { $_ }) }
+            catch { if ((Get-CodeHttp $_) -eq 403) { $script:PlanNiveaux = $null } else { throw } }
+        }
+        $fin = (Get-Date).AddSeconds(1.5)
+        foreach ($n in @($script:PlanNiveaux | Where-Object { $_ })) {
+            $prete = $false
+            try { $prete = [bool](Sync-PlanImages -Niveau $n -Lecteur $lecteur -Config $Config -Fin $fin) } catch { Write-Journal "Images du plan : $_" 'WARN' }
+            $n | Add-Member -NotePropertyName prete -NotePropertyValue $prete -Force
+        }
+    }
+    Write-Plan -Lecteur $lecteur -Tableau $tableau
+}
+function Write-Plan {
+    param([string]$Lecteur, [string]$Tableau)
+    $texte = [pscustomobject]@{ tableau = $Tableau; hello = [bool](Get-PropOrDefault $script:Fenetre 'hello' $true)
+        minutes = [int](Get-PropOrDefault $script:Fenetre 'minutes' 15); niveaux = @($script:PlanNiveaux | Where-Object { $_ }); retour = $script:PlanRetour } | ConvertTo-Json -Compress -Depth 8
+    if ($script:PlanSigne -eq ($Lecteur + $texte) -and [System.IO.File]::Exists($script:PlanPath)) { return }
+    Write-FichierLecteur -Chemin $script:PlanPath -Texte $texte -Lecteur $Lecteur
+    $script:PlanSigne = $Lecteur + $texte
+}
+function Send-Gestes {
+    <# Les gestes faits sur le plan. Mêmes règles que Send-Actions : le dossier de gestion, et le compte qui gère ce PC. #>
+    param($Config)
+    if ($null -eq $Config -or -not (Test-GesteDepose)) { return }
+    $lecteur = Get-LecteurMaison
+    foreach ($f in @(Get-ChildItem -LiteralPath $script:GestionDir -Filter 'geste-*.json' | Where-Object { $_.Extension -eq '.json' } | Sort-Object Name | Select-Object -First 5)) {
+        $a = $null
+        $sien = Test-AuteurGestion -Fichier $f -Lecteur $lecteur
+        $vieux = ((Get-Date) - $f.LastWriteTime).TotalSeconds -gt 30
+        if ($sien) { try { $a = Get-Content -LiteralPath $f.FullName -Raw -Encoding UTF8 | ConvertFrom-Json } catch { } }
+        else { Write-Journal "Geste d'un compte qui ne gère pas ce PC : écarté ($($f.Name))." 'WARN' }
+        Remove-Item -LiteralPath $f.FullName -Force -ErrorAction SilentlyContinue
+        if ($null -eq $a -or $vieux) { continue }
+        $script:PlanVif = (Get-Date).AddSeconds(45)
+        $geste = [string](Get-PropOrDefault $a 'geste' '')
+        if ($geste -eq 'lire') { continue }
+        $cle = [string](Get-PropOrDefault $a 'appareil' '')
+        if ($geste -notmatch '^[a-z]{2,12}$' -or $cle -notmatch '^[0-9a-f]{10}$') { continue }
+        $corps = @{ id = $Config.id; secret = $Config.secret; appareil = $cle; geste = $geste
+                    langue = $(if ($script:LangueSession) { $script:LangueSession } else { [string](Get-UICulture).Name }) }
+        if ($geste -eq 'consigne') { try { $corps.valeur = [double](Get-PropOrDefault $a 'valeur' 0) } catch { continue } }
+        $script:EspaceVite = (Get-Date).AddSeconds(15)
+        $r = $null; $ok = $false
+        try { $r = Invoke-Ha -Chemin '/api/pc_parental/maison/geste' -Corps $corps -Config $Config; $ok = [bool](Get-PropOrDefault $r 'ok' $false) }
+        catch { $r = Get-RetourHa $_ }
+        $texte = [string](Get-PropOrDefault $r 'retour' '')
+        if (-not $ok -and -not $texte) { $texte = T 'verrou_ecran.questions_injoignable' }
+        if ($null -ne (Get-PropOrDefault $r 'niveaux' $null)) { $script:PlanNiveaux = @($r.niveaux | ForEach-Object { $_ }) }
+        $script:PlanRetour = @{ t = [string](Get-PropOrDefault $a 't' ''); ok = $ok; texte = $texte }
+        $script:PlanRelire = (Get-Date).AddSeconds(2)
     }
 }
 
@@ -10037,21 +10771,45 @@ function Send-Accuses {
     }
 }
 
+function Test-AuteurGestion {
+    <# Ce fichier appartient-il au compte qui gère ce PC, session ouverte ? #>
+    param($Fichier, [string]$Lecteur)
+    $auteur = ''
+    try { $auteur = $Fichier.GetAccessControl('Owner').GetOwner([Security.Principal.SecurityIdentifier]).Value } catch { }
+    # S-1-5-32-544 : Windows met le groupe Administrateurs comme propriétaire quand la session est élevée.
+    return ([bool]$Lecteur -and @($Lecteur, 'S-1-5-32-544') -contains $auteur)
+}
+
 function Send-Actions {
     # Les actions du parent déposées par la fenêtre (action-*.json) partent à
     # Home Assistant avec le secret de ce PC ; puis l'espace est rafraîchi.
+    # Seulement depuis le dossier de gestion, et seulement si le fichier appartient au compte de la session ouverte
+    # et que ce compte administre le PC (la même règle que pour maison.json).
     param($Config)
-    if ($null -eq $Config -or -not $script:EstParent -or -not (Test-Path $script:SondeDir)) { return }
-    $fichiers = @(Get-ChildItem -Path $script:SondeDir -Filter 'action-*.json' -ErrorAction SilentlyContinue |
-        Sort-Object LastWriteTime | Select-Object -First 5)
+    if ($null -eq $Config) { return }
+    # Les gestes ne se lisent que dans le dossier de gestion ; un reste d'une ancienne fenêtre est retiré.
+    foreach ($f in @(Get-ChildItem -Path $script:SondeDir -Filter 'action-*.json' -ErrorAction SilentlyContinue)) {
+        Remove-Item -LiteralPath $f.FullName -Force -ErrorAction SilentlyContinue
+        Write-Journal "Action de gestion hors du dossier de gestion : écartée ($($f.Name))." 'WARN'
+    }
+    if (-not $script:EstParent -or -not (Test-Path -LiteralPath $script:GestionDir)) { return }
+    $fichiers = @(Get-ChildItem -LiteralPath $script:GestionDir -Filter 'action-*.json' -ErrorAction SilentlyContinue |
+        Where-Object { $_.Extension -eq '.json' } | Sort-Object LastWriteTime | Select-Object -First 5)
+    if (-not $fichiers.Count) { return }
+    $lecteur = Get-LecteurMaison
     $fait = $false
     foreach ($f in $fichiers) {
         $a = $null
+        if (-not (Test-AuteurGestion -Fichier $f -Lecteur $lecteur)) {
+            Remove-Item -LiteralPath $f.FullName -Force -ErrorAction SilentlyContinue
+            Write-Journal "Action de gestion d'un compte qui ne gère pas ce PC : écartée ($($f.Name))." 'WARN'
+            continue
+        }
         try { $a = Get-Content $f.FullName -Raw -Encoding UTF8 | ConvertFrom-Json } catch { }
         Remove-Item $f.FullName -Force -ErrorAction SilentlyContinue
         if ($null -eq $a -or -not (Get-PropOrDefault $a 'action' '')) { continue }
         $corps = @{ id = $Config.id; secret = $Config.secret }
-        foreach ($p in $a.PSObject.Properties) { $corps[$p.Name] = $p.Value }
+        foreach ($p in $a.PSObject.Properties) { if (@('id', 'secret') -notcontains $p.Name) { $corps[$p.Name] = $p.Value } }
         try {
             $r = Invoke-Ha -Chemin '/api/pc_parental/parent' -Corps $corps -Config $Config
             $retour = [string](Get-PropOrDefault $r 'retour' '')
@@ -10264,11 +11022,13 @@ function Wait-Tour {
         # 1.121.0 : l'espace de la personne. Fenêtre ouverte dessus : un regard par seconde ; juste après un geste (la
         # télécommande), dix, sans jamais retarder l'annonce d'un logiciel lancé.
         try { Sync-Espace -Config $script:ConfigCourante } catch { Write-Journal "Espace : $_" 'WARN' }
-        if ((Get-Date) -lt $script:EspaceVif) { $restant = [Math]::Min(1, $restant) }
+        if (Test-GesteDepose) { try { Send-Gestes -Config $script:ConfigCourante } catch { Write-Journal "Plan : $_" 'WARN' } }
+        if ((Get-Date) -lt $script:PlanVif) { try { Sync-Plan -Config $script:ConfigCourante } catch { Write-Journal "Plan : $_" 'WARN' } }
+        if ((Get-Date) -lt $script:EspaceVif -or (Get-Date) -lt $script:PlanVif) { $restant = [Math]::Min(1, $restant) }
         $vite = (Get-Date) -lt $script:EspaceVite
         if ($vite) {
             for ($i = 0; $i -lt 10; $i++) {
-                if ((Test-EspaceDepose) -or ($script:VeilleActive -and (Get-Event -SourceIdentifier $script:VeilleApps -ErrorAction SilentlyContinue))) { break }
+                if ((Test-EspaceDepose) -or (Test-GesteDepose) -or ($script:VeilleActive -and (Get-Event -SourceIdentifier $script:VeilleApps -ErrorAction SilentlyContinue))) { break }
                 Start-Sleep -Milliseconds 100
             }
         }
@@ -10864,7 +11624,8 @@ function Invoke-AutoDesinstallation {
         "Start-Sleep -Seconds 5",
         "Unregister-ScheduledTask -TaskName '$($script:NomTache)' -Confirm:`$false -ErrorAction SilentlyContinue",
         "Remove-Item -LiteralPath '$($script:Racine)' -Recurse -Force -ErrorAction SilentlyContinue",
-        "Remove-Item -LiteralPath '$($script:SondeDir)' -Recurse -Force -ErrorAction SilentlyContinue"
+        "Remove-Item -LiteralPath '$($script:SondeDir)' -Recurse -Force -ErrorAction SilentlyContinue",
+        "Remove-Item -LiteralPath '$($script:GestionDir)' -Recurse -Force -ErrorAction SilentlyContinue"
     ) -join '; '
     Start-Process -FilePath 'powershell.exe' -WindowStyle Hidden -ArgumentList @(
         '-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', $menage
@@ -11863,10 +12624,7 @@ function Write-DepEcranScript {
     try {
         if (-not $script:DepEcranSource) { return $false }   # pas encore reçu de Home Assistant
         $source = $script:DepEcranSource.Replace('# @@THEMES@@', (Get-ThemesSource))
-        $surDisque = ''
-        if (Test-Path -LiteralPath $script:DepEcranPath) { $surDisque = [string](Get-Content -LiteralPath $script:DepEcranPath -Raw -Encoding UTF8 -ErrorAction SilentlyContinue) }
-        $norme = { param($t) ([string]$t -replace "`r`n", "`n").Trim() }
-        if ((& $norme $surDisque) -ne (& $norme $source)) { Write-FichierSysteme -Chemin $script:DepEcranPath -Texte $source }
+        [void](Write-ScriptProtege -Chemin $script:DepEcranPath -Source $source)
         return $true
     } catch { Write-Journal "Témoin du dépannage non écrit : $_" 'WARN'; return $false }
 }
@@ -12205,7 +12963,9 @@ function Start-Agent {
             $script:EstParent = [bool](Get-PropOrDefault $decision 'parent' $false)
             $script:Lieu = [string](Get-PropOrDefault $decision 'lieu' $script:Lieu)
             $script:Soutien = [bool](Get-PropOrDefault (Get-PropOrDefault $decision 'soutien' $null) 'actif' $false)
+            $script:Fenetre = Get-PropOrDefault $decision 'fenetre' $null
             try { Sync-Maison -Config $config } catch { }
+            try { Sync-Plan -Config $config } catch { Write-Journal "Plan : $_" 'WARN' }
             Write-EtatSonde -Decision $decision
             # Niveau sonore (1.93.4) : un confort, jamais au prix de l'agent.
             try { Sync-Son -Decision $decision } catch { Write-Journal "Niveau sonore : $_" 'WARN' }

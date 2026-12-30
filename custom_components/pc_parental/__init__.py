@@ -1369,7 +1369,8 @@ def _async_register_services(hass: HomeAssistant) -> None:
                        call.data.get("objectif", _qz.OBJECTIF_DEFAUT), call.data.get("minutes", _qz.MINUTES_DEFAUT),
                        call.data.get("max", _qz.MAX_DEFAUT), call.data.get("tables", True),
                        call.data.get("integree", True), call.data.get("revision"), call.data.get("chrono", 0),
-                       call.data.get("adaptatif", True))
+                       call.data.get("adaptatif", True), call.data.get("defi"), call.data.get("defi_part"),
+                       call.data.get("defi_valeur"), call.data.get("defi_exclus"))
             if "avance" in call.data:
                 _qz.poser_avance(coord.store, personne, call.data["avance"])
         except ValueError as err:
@@ -1390,6 +1391,10 @@ def _async_register_services(hass: HomeAssistant) -> None:
         vol.Optional("revision"): cv.boolean,
         vol.Optional("chrono"): vol.All(vol.Coerce(int), vol.Range(min=-1, max=60)),
         vol.Optional("adaptatif"): cv.boolean,
+        vol.Optional("defi"): cv.boolean,
+        vol.Optional("defi_part"): vol.All(vol.Coerce(int), vol.In([2, 3, 4])),
+        vol.Optional("defi_valeur"): vol.All(vol.Coerce(int), vol.In([1, 2])),
+        vol.Optional("defi_exclus"): vol.All(cv.ensure_list, [cv.string]),
         vol.Optional("avance"): vol.All(vol.Coerce(int), vol.Range(min=0, max=720)),
     }), supports_response=SupportsResponse.OPTIONAL)
 

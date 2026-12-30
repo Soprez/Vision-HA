@@ -2073,6 +2073,22 @@
           "name": "Adaptive Auswahl",
           "description": "Mehr Fragen in den Fächern, die in den letzten 14 Tagen am häufigsten falsch waren (standardmäßig an)."
         },
+        "defi": {
+          "name": "Herausforderungen in starken Fächern",
+          "description": "Fragen der nächsthöheren Stufe in klar beherrschten Fächern. Fehlt es: unverändert."
+        },
+        "defi_part": {
+          "name": "Anteil der Herausforderungen",
+          "description": "Eine von 2, 3 oder 4 Fragen des Fachs. Fehlt es: unverändert."
+        },
+        "defi_valeur": {
+          "name": "Wert einer gelösten Herausforderung",
+          "description": "1: wie eine richtige Antwort; 2: wie zwei. Fehlt es: unverändert."
+        },
+        "defi_exclus": {
+          "name": "Fächer ohne Herausforderungen",
+          "description": "Fächer, die auf der Stufe der Person bleiben. Fehlt es: unverändert."
+        },
         "avance": {
           "name": "Bereits gewonnene Zeit",
           "description": "Durch richtige Antworten bereits gewonnene Minuten, für die nächste Sperre aufbewahrt (0 löscht sie)."

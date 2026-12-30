@@ -12,7 +12,7 @@ Trois modes, réglés par personne :
   réouverture de N minutes ; quand l'avance rejoint l'heure actuelle, l'appareil rouvre.
 
 Banque : questions générées (tables de multiplication, par niveau), banque intégrée par niveau (questions_banque/,
-QCM avec images, 2.5.12.47 ; CM1 à 3e, plusieurs fichiers par niveau, outils/questions_banque.py, 2.5.12.55 ;
+QCM avec images, 2.5.12.47 ; CM1 à 2nde (2nde en 2.5.12.114), plusieurs fichiers par niveau, outils/questions_banque.py, 2.5.12.55 ;
 « révision » ajoute les niveaux d'avant du même cycle, la 3e revoit tout depuis le CM1) et questions saisies par
 l'administrateur (réponses acceptées, mauvais choix pour un QCM, image, par niveau et/ou par personne). CSV.
 
@@ -22,6 +22,7 @@ Un appareil fermé à la main (Décideur, automatisation : dérogation « fermé
 en mode « avance », seulement dans les N minutes avant l'heure de fin de cette fermeture (sans heure de fin : rien).
 
 Stockage : `store.questions = {"banque": [...], "reglages": {personne: {...}}, "suivi": {personne: {...}}}`.
+`defis` (2.5.12.112) : par personne et matière, les dernières réponses qui font monter ou redescendre (voir DEFI_MONTEE).
 """
 from __future__ import annotations
 
@@ -108,6 +109,19 @@ _TABLES_PALIER = {1: (1, 2, 5, 10), 2: (1, 2, 3, 4, 5, 10), 3: tuple(range(1, 11
 # Une opération seule de la banque (« 35 × 30 = ? ») : réservée au palier 5 de son échelle.
 _OPERATION = re.compile(r"^[\d\u00a0\u202f ,]+ ([+\u2212×÷]) [\d\u00a0\u202f ,]+ = \?$")
 
+# 2.5.12.112 (demande de l'auteur) : les « défis ». Dans une matière nettement réussie au niveau de la personne, une
+# partie des questions vient du niveau au-dessus ; un défi réussi vaut plus, une erreur ne coûte pas plus.
+#   montée : DEFI_MONTEE[1] justes sur les DEFI_MONTEE[0] dernières réponses du niveau ;
+#   retour : DEFI_RETOUR[1] justes ou moins sur les DEFI_RETOUR[0] derniers défis.
+# Une matière sans question au-dessus (fin de la banque) quitte seulement la révision des niveaux d'avant.
+# La valeur ne dépasse pas 2 : au-delà, répondre au hasard à un QCM de quatre choix rapporterait du temps.
+DEFI_MONTEE = (12, 10)
+DEFI_RETOUR = (10, 4)
+DEFI_QUESTIONS_MIN = 5       # il en faut au moins autant au-dessus, sinon les mêmes reviennent sans cesse
+DEFI_PARTS = (2, 3, 4)       # une question sur 2, 3 ou 4 de la matière
+DEFI_VALEURS = (1, 2)
+DEFI_EXCLUS_MAX = 40
+
 
 class Refus(Exception):
     """Un geste refusé : `cle` est la raison (catalogue « qz.<cle> »), `champs` ses valeurs."""
@@ -130,6 +144,7 @@ def donnees(store) -> dict[str, Any]:
     d.setdefault("suivi", {})
     d.setdefault("stats", {})
     d.setdefault("paliers", {})
+    d.setdefault("defis", {})
     return d
 
 
@@ -142,6 +157,8 @@ def charger(brut: Any) -> dict[str, Any]:
         "suivi": {str(k): dict(v) for k, v in dict(brut.get("suivi") or {}).items() if isinstance(v, dict)},
         "stats": {str(k): dict(v) for k, v in dict(brut.get("stats") or {}).items() if isinstance(v, dict)},
         "paliers": {str(k): dict(v) for k, v in dict(brut.get("paliers") or {}).items() if isinstance(v, dict)},
+        "defis": {str(k): {str(t): dict(e) for t, e in v.items() if isinstance(e, dict)}
+                  for k, v in dict(brut.get("defis") or {}).items() if isinstance(v, dict)},
     }
 
 
@@ -155,8 +172,11 @@ def reglage(store, personne: str) -> dict[str, Any] | None:
 def regler(store, personne: str, niveau: str, mode: str = "immediat", objectif: int = OBJECTIF_DEFAUT,
            minutes: int = MINUTES_DEFAUT, plafond: int = MAX_DEFAUT, tables: bool = True,
            integree: bool = True, revision: bool | None = None, chrono: int = CHRONO_AUTO,
-           adaptatif: bool = True) -> None:
-    """Pose (ou retire, niveau vide) le réglage d'une personne. ValueError(champ) si refusé."""
+           adaptatif: bool = True, defi: bool | None = None, defi_part: int | None = None,
+           defi_valeur: int | None = None, defi_exclus: Any = None) -> None:
+    """Pose (ou retire, niveau vide) le réglage d'une personne. ValueError(champ) si refusé.
+
+    Les champs « defi… » (2.5.12.112) absents gardent leur valeur : une automatisation d'avant ne coupe pas les défis."""
     personne = str(personne or "").strip()
     if not personne.startswith("person."):
         raise ValueError("personne")
@@ -181,10 +201,22 @@ def regler(store, personne: str, niveau: str, mode: str = "immediat", objectif: 
     if revision is None:
         revision = niveau in REVISION_DEFAUT
     avant = d["reglages"].get(personne)
+    a = avant or {}
+    defi = bool(a.get("defi", False) if defi is None else defi)
+    defi_part = int(a.get("defi_part", DEFI_PARTS[0]) if defi_part is None else defi_part)
+    defi_valeur = int(a.get("defi_valeur", DEFI_VALEURS[-1]) if defi_valeur is None else defi_valeur)
+    if defi_part not in DEFI_PARTS or defi_valeur not in DEFI_VALEURS:
+        raise ValueError("defi")
+    if defi_exclus is None:
+        defi_exclus = a.get("defi_exclus") or []
+    elif isinstance(defi_exclus, str):
+        defi_exclus = [defi_exclus]
+    defi_exclus = sorted({str(t).strip()[:40] for t in defi_exclus if str(t).strip()})[:DEFI_EXCLUS_MAX]
     d["reglages"][personne] = {"niveau": niveau, "mode": mode, "objectif": objectif, "minutes": minutes,
                                "max": plafond, "tables": bool(tables), "integree": bool(integree),
                                "revision": bool(revision), "chrono": chrono,
-                               "adaptatif": bool(adaptatif)}
+                               "adaptatif": bool(adaptatif), "defi": defi, "defi_part": defi_part,
+                               "defi_valeur": defi_valeur, "defi_exclus": defi_exclus}
     # Un réglage changé annule la série en cours et l'avance acquise (pas le compte du jour). 2.5.12.83 : l'avance
     # reste si le mode et les minutes par réponse ne changent pas (changer le temps par question ne la coûte pas).
     (d["suivi"].get(personne) or {}).pop("serie", None)
@@ -443,22 +475,134 @@ def reserve(store, personne: str) -> list[dict[str, Any]]:
     r = reglage(store, personne)
     if not r:
         return []
-    niveaux = niveaux_vus(r["niveau"], bool(r.get("revision")))
+    return _reserve(store, personne, r, niveaux_vus(r["niveau"], bool(r.get("revision"))))
+
+
+def _reserve(store, personne: str, r: dict[str, Any], niveaux: list[str], calculs_aussi: bool = True) -> list[dict[str, Any]]:
     sortie = [_fiche(q["id"], q["question"], q["reponses"], q.get("faux"), q.get("image", ""), q.get("theme", ""),
                      niveau=next((n for n in niveaux if n in (q.get("niveaux") or [])), r["niveau"]),
                      explication=q.get("explication", ""))
               for q in donnees(store)["banque"]
-              if q.get("actif", True) and (set(niveaux) & set(q.get("niveaux") or []) or personne in (q.get("personnes") or []))]
+              if q.get("actif", True) and (set(niveaux) & set(q.get("niveaux") or [])
+                                           or calculs_aussi and personne in (q.get("personnes") or []))]
     avec_echelles = bool(r.get("tables", True))
     ouvertes = {e for e in ECHELLES if not avec_echelles or palier(store, personne, e) >= PALIER_MAX}
     if r.get("integree", True):
         for n in niveaux:
             # fiches déjà prêtes (niveau compris, lecture seule) : pas de copie par question
             sortie += [q for q in integree(n) if not q.get("echelle") or q["echelle"] in ouvertes]
-    if avec_echelles:
+    if avec_echelles and calculs_aussi:
         for e in ECHELLES:
             sortie += calculs(r["niveau"], e, palier(store, personne, e))
     return sortie
+
+
+# ------------------------------------------------------------------ défis (2.5.12.112)
+
+
+def niveau_dessus(niveau: str) -> str:
+    """Le niveau juste au-dessus ("" s'il n'y en a pas)."""
+    i = NIVEAUX.index(niveau) + 1 if niveau in NIVEAUX else len(NIVEAUX)
+    return NIVEAUX[i] if i < len(NIVEAUX) else ""
+
+
+def _theme(q: dict[str, Any]) -> str:
+    return str(q.get("theme") or "").strip()[:40] or "autre"
+
+
+def questions_dessus(store, personne: str) -> dict[str, list[dict[str, Any]]]:
+    """Par matière, les questions du niveau au-dessus ; une matière trop pauvre n'y est pas."""
+    r = reglage(store, personne)
+    dessus = niveau_dessus(r["niveau"]) if r else ""
+    par_theme: dict[str, list[dict[str, Any]]] = {}
+    # Une question saisie pour les deux niveaux reste une question normale.
+    communes = {q["id"] for q in donnees(store)["banque"] if r and r["niveau"] in (q.get("niveaux") or [])}
+    if dessus:
+        for q in _reserve(store, personne, r, [dessus], calculs_aussi=False):
+            if q["id"] not in communes:
+                par_theme.setdefault(_theme(q), []).append(q)
+    return {t: qs for t, qs in par_theme.items() if len(qs) >= DEFI_QUESTIONS_MIN}
+
+
+def _defi(store, personne: str, theme: str) -> dict[str, Any]:
+    """L'état d'une matière : `actif`, `h` (réponses au niveau), `hd` (défis), `t` (temps des bonnes réponses, s).
+
+    Il ne vaut que pour le niveau où il a été mesuré : après un changement de classe, tout repart de zéro."""
+    niveau = str((reglage(store, personne) or {}).get("niveau") or "")
+    e = (donnees(store)["defis"].get(personne) or {}).get(theme)
+    if isinstance(e, dict) and e.get("niveau") == niveau:
+        return e
+    return {"niveau": niveau, "actif": False, "h": [], "hd": [], "t": []}
+
+
+def defi_actif(store, personne: str, theme: str) -> bool:
+    r = reglage(store, personne) or {}
+    return bool(r.get("defi")) and theme not in (r.get("defi_exclus") or []) and bool(_defi(store, personne, theme).get("actif"))
+
+
+def noter_defi(store, personne: str, q: dict[str, Any], juste: bool, temps: float | None = None) -> None:
+    """Compte une réponse pour les défis : la matière monte ou revient quand c'est net."""
+    r = reglage(store, personne)
+    if not r or q.get("groupe") == "tables" or not (q.get("defi") or q.get("niveau") == r["niveau"]):
+        return
+    theme = _theme(q)
+    e = _defi(store, personne, theme)
+    n_m, j_m = DEFI_MONTEE
+    n_r, j_r = DEFI_RETOUR
+    cle, taille = ("hd", n_r) if q.get("defi") else ("h", n_m)
+    e[cle] = [*(e.get(cle) or []), 1 if juste else 0][-taille:]
+    if juste and temps is not None and not q.get("defi"):
+        e["t"] = [*(e.get("t") or []), round(max(0.0, temps), 1)][-n_m:]
+    donnees(store)["defis"].setdefault(personne, {})[theme] = e
+    if not r.get("defi") or theme in (r.get("defi_exclus") or []):
+        return
+    if not e.get("actif"):
+        if len(e["h"]) >= n_m and sum(e["h"]) >= j_m and (r.get("revision") or theme in questions_dessus(store, personne)):
+            e["actif"], e["hd"] = True, []
+        return
+    # Sans question au-dessus (seule la révision est quittée), le retour se juge sur les réponses du niveau.
+    derniers = e["hd"] if q.get("defi") else ([] if theme in questions_dessus(store, personne) else e["h"][-n_r:])
+    if len(derniers) >= n_r and sum(derniers) <= j_r:
+        e["actif"], e["h"], e["hd"] = False, [], []
+
+
+def forcer_defi(store, personne: str, theme: str, actif: bool) -> bool:
+    """Un Décideur lance ou retire les défis d'une matière. ValueError(champ) si refusé."""
+    r = reglage(store, personne)
+    if not r:
+        raise ValueError("personne")
+    theme = str(theme or "").strip()[:40]
+    if not theme or theme not in defis_ouverts(store, personne):
+        raise ValueError("defi")
+    donnees(store)["defis"].setdefault(personne, {})[theme] = {
+        **_defi(store, personne, theme), "actif": bool(actif), "h": [], "hd": []}
+    return bool(actif)
+
+
+def defis_ouverts(store, personne: str) -> dict[str, bool]:
+    """Les matières où un défi a un sens : True avec des questions au-dessus, False si seule la révision peut s'arrêter."""
+    r = reglage(store, personne)
+    if not r:
+        return {}
+    sortie = dict.fromkeys(questions_dessus(store, personne), True)
+    if len(niveaux_vus(r["niveau"], bool(r.get("revision")))) > 1:
+        for q in _reserve(store, personne, r, [r["niveau"]], calculs_aussi=False):
+            sortie.setdefault(_theme(q), False)
+    return dict(sorted(sortie.items()))
+
+
+def etat_defis(store, personne: str) -> list[dict[str, Any]]:
+    """Pour la carte : chaque matière, ses défis en cours et le compte des dernières réponses."""
+    r = reglage(store, personne) or {}
+    lignes = []
+    for theme, dessus in defis_ouverts(store, personne).items():
+        e = _defi(store, personne, theme)
+        t = sorted(e.get("t") or [])
+        h, hd = list(e.get("h") or []), list(e.get("hd") or [])
+        lignes.append({"theme": theme, "actif": defi_actif(store, personne, theme), "dessus": dessus,
+                       "exclu": theme in (r.get("defi_exclus") or []), "justes": sum(h), "reponses": len(h),
+                       "defis_justes": sum(hd), "defis": len(hd), "temps": t[len(t) // 2] if t else None})
+    return lignes
 
 
 # ------------------------------------------------------------------ calculs progressifs
@@ -637,6 +781,8 @@ def limite(r: dict[str, Any] | None, q: dict[str, Any], choix: list[str] | None 
         nq = str(q.get("niveau") or "")
         if nq in NIVEAUX and niveau in NIVEAUX:
             t -= min(4, 2 * max(0, NIVEAUX.index(niveau) - NIVEAUX.index(nq)))
+            if NIVEAUX.index(nq) > NIVEAUX.index(niveau):
+                t += 3  # 2.5.12.112 : un défi demande plus de réflexion
     return int(round(max(CHRONO_MIN, min(CHRONO_MAX, t))))
 
 
@@ -668,6 +814,13 @@ def _tirer(store, personne: str, serie: dict[str, Any], maintenant: float, lectu
         poids = [min(len(par_theme[t]), POIDS_THEME_MAX) * facteurs.get(t or "autre", 1.0) for t in themes]
         theme = _ALEA.choices(themes, weights=poids)[0]
         libres = par_theme[theme]
+    # 2.5.12.112 : une matière réussie quitte la révision et reçoit des défis du niveau au-dessus.
+    defi = False
+    if pool is not tables and libres[0]["groupe"] != "tables" and defi_actif(store, personne, theme := _theme(libres[0])):
+        dessus = questions_dessus(store, personne).get(theme) or []
+        defi = bool(dessus) and _ALEA.random() < 1 / int(r.get("defi_part") or DEFI_PARTS[0])
+        choisies = dessus if defi else [q for q in autres if q["niveau"] == niveau and _theme(q) == theme]
+        libres = [q for q in choisies if q["id"] not in vues] or choisies or libres
     q = _ALEA.choice(libres)
     serie.setdefault("vues", []).append(q["id"])
     serie["vues"] = serie["vues"][-200:]
@@ -678,11 +831,15 @@ def _tirer(store, personne: str, serie: dict[str, Any], maintenant: float, lectu
     serie["question"] = {"jeton": secrets.token_urlsafe(12), "id": q["id"], "texte": q["texte"], "attendu": q["reponses"],
                          "pose": maintenant, "choix": choix, "image": q["image"], "theme": q["theme"],
                           "niveau": q.get("niveau") or "", "groupe": q["groupe"], "explication": q.get("explication") or ""}
+    if defi:
+        serie["question"]["defi"] = True
+        serie["question"]["valeur"] = int(r.get("defi_valeur") or 1)
     if q.get("echelle"):
         serie["question"]["echelle"] = q["echelle"]
     if q.get("aide"):
         cle = q["theme"] if q["groupe"] != "tables" else (THEME_CALCUL if q["theme"] == THEME_CALCUL else THEME_TABLES)
-        if aide_utile(store, personne, cle, _jour_de(maintenant)):
+        # La notion d'un défi n'a peut-être pas été vue en classe : sa leçon s'affiche toujours.
+        if defi or aide_utile(store, personne, cle, _jour_de(maintenant)):
             serie["question"]["aide"] = q["aide"]
             if q.get("aide_image"):
                 serie["question"]["aide_image"] = q["aide_image"]
@@ -703,6 +860,8 @@ def public(serie: dict[str, Any] | None, objectif: int) -> dict[str, Any] | None
             vue["choix"] = list(q["choix"])
         if q.get("theme") and q.get("groupe") != "tables":  # « tables », « calcul » : des clés, pas des libellés
             vue["theme"] = q["theme"]
+        if q.get("defi"):  # 2.5.12.112 : questions_http en fait la ligne « Maths · Défi … » dans la langue de l'appareil
+            vue["defi"] = {"niveau": q.get("niveau") or "", "valeur": int(q.get("valeur") or 1)}
         if q.get("aide"):
             vue["aide"] = q["aide"]  # 2.5.12.76 : la notion à côté de la question (une règle, pas la réponse)
             # 2.5.12.81 (demande de l'auteur) : la leçon à droite de la question, avec son illustration.
@@ -744,7 +903,9 @@ def commencer(store, personne: str, maintenant: float, jour: str, possible: str 
 
 
 def repondre(store, personne: str, jeton: str, reponse: Any, maintenant: float, jour: str) -> dict[str, Any]:
-    """Corrige une réponse. Rend {"juste", "attendu", "explication", "fin": None|"gagne", "serie"}.
+    """Corrige une réponse. Rend {"juste", "attendu", "explication", "fin": None|"gagne", "serie", "valeur"}.
+
+    `valeur` (2.5.12.112) : combien de bonnes réponses vaut celle-ci (un défi réussi en vaut deux, sauf réglage).
 
     "gagne" : l'appelant donne le temps (`accorder`). Refus("jeton"/"trop_vite"/"expiree") si la réponse n'est pas lue.
     """
@@ -766,9 +927,11 @@ def repondre(store, personne: str, jeton: str, reponse: Any, maintenant: float, 
         juste = normaliser(reponse) in {normaliser(a) for a in attendu}
     serie["question"] = None
     noter(store, personne, q, juste, jour)
+    noter_defi(store, personne, q, juste, ecoule - int(q.get("lecture") or 0))
+    valeur = max(1, int(q.get("valeur") or 1))
     r = reglage(store, personne) or {"objectif": OBJECTIF_DEFAUT}
     if juste:
-        serie["bonnes"] = int(serie.get("bonnes") or 0) + 1
+        serie["bonnes"] = int(serie.get("bonnes") or 0) + (1 if r.get("mode") == "par_bonne" else valeur)
     else:
         serie["erreurs"] = int(serie.get("erreurs") or 0) + 1
         if r.get("mode") != "par_bonne":
@@ -785,7 +948,7 @@ def repondre(store, personne: str, jeton: str, reponse: Any, maintenant: float, 
     else:
         _tirer(store, personne, serie, maintenant, 0 if juste else LECTURE_APRES_ERREUR)
     return {"juste": juste, "attendu": attendu[0] if attendu else "", "explication": q.get("explication") or "",
-            "expiree": ecoule > DELAI_MAX, "hors_temps": hors_temps,
+            "expiree": ecoule > DELAI_MAX, "hors_temps": hors_temps, "valeur": valeur,
             "fin": fin, "serie": serie if not fin else {"bonnes": serie["bonnes"], "erreurs": serie["erreurs"]}}
 
 
@@ -818,8 +981,10 @@ def _credit_vivant(s: dict[str, Any]) -> dict[str, Any] | None:
     return c
 
 
-def crediter(store, personne: str, jour: str, fin_coupure: float = 0.0) -> int:
+def crediter(store, personne: str, jour: str, fin_coupure: float = 0.0, valeur: int = 1) -> int:
     """Mode « par_bonne » : une bonne réponse avance de N minutes la réouverture de chaque appareil fermé.
+
+    `valeur` : un défi réussi compte pour plusieurs bonnes réponses (2.5.12.112).
 
     Rend les minutes d'avance acquises (rognées au maximum du jour). `fin_coupure` n'est plus qu'indicatif.
     """
@@ -828,7 +993,7 @@ def crediter(store, personne: str, jour: str, fin_coupure: float = 0.0) -> int:
         return 0
     s = _suivi(store, personne, jour)
     c = _credit_vivant(s) or {"min": 0, "depuis": maintenant()}
-    donne = min(int(r["minutes"]), reste(store, personne, jour))
+    donne = min(int(r["minutes"]) * max(1, int(valeur)), reste(store, personne, jour))
     s["accorde"] = int(s.get("accorde") or 0) + donne
     c["min"] = int(c.get("min") or 0) + donne
     c.setdefault("depuis", maintenant())
@@ -1035,7 +1200,11 @@ def _jour_de(instant: float) -> str:
 
 
 def _recentes(store, personne: str, aujourdhui: str, jours: int) -> dict[str, list[int]]:
-    """[justes, fausses] par thème (tous niveaux confondus) sur les `jours` derniers jours."""
+    """[justes, fausses] par thème sur les `jours` derniers jours, sans les niveaux au-dessus de la personne.
+
+    2.5.12.112 : des défis ratés ne font pas d'une matière réussie un point faible."""
+    niveau = str((reglage(store, personne) or {}).get("niveau") or "")
+    dessus = set(NIVEAUX[NIVEAUX.index(niveau) + 1:]) if niveau in NIVEAUX else set()
     p = donnees(store)["stats"].get(personne) or {}
     if not aujourdhui:
         return {}
@@ -1048,6 +1217,8 @@ def _recentes(store, personne: str, aujourdhui: str, jours: int) -> dict[str, li
         if not debut <= d <= aujourdhui:
             continue
         for cle, (bj, bf) in cases.items():
+            if cle.partition("|")[0] in dessus:
+                continue
             t = par_theme.setdefault(cle.partition("|")[2], [0, 0])
             t[0] += bj
             t[1] += bf

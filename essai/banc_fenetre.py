@@ -1,0 +1,194 @@
+"""Banc d'essai de la fenêtre Vision du PC : la fenêtre sortie de l'agent, avec des données inventées, qui se photographie
+page par page hors de l'écran puis sort. Rien n'est envoyé : ni agent, ni Home Assistant, ni Windows Hello (simulé).
+
+    python essai/banc_fenetre.py <dossier de sortie> [dossier d'un tour : 00.jpg…, tour.json]
+puis, sur un PC Windows, dans ce dossier :
+    powershell -STA -ExecutionPolicy Bypass -File fenetre.ps1 -Dossier <dossier de sortie>\\essai-session
+Les images : essai-session\\photo-*.png ; le journal : essai-session\\essai.log.
+"""
+from __future__ import annotations
+
+import base64
+import json
+import pathlib
+import re
+import sys
+
+AGENT = pathlib.Path(__file__).parents[1] / "custom_components/pc_parental/client/ha-parental-agent.ps1"
+FONCTIONS = ("ConvertTo-Dico", "Initialize-Langues", "Set-Langue", "T", "Tn", "Format-Heure")
+FIN = "if ($Depart) { $script:Page = $Depart; Montrer }"
+
+BANC = r'''
+# ---- Banc d'essai
+$tray.Visible = $false; $script:Deverrouille = $true
+$script:HelloLa = $false; $script:HelloOui = $true; $script:HelloVus = 0
+function HelloDisponible() { return $script:HelloLa }
+function HelloDemander([string]$pourquoi) { $script:HelloVus++; return $script:HelloOui }
+$script:EspaceTic.Stop(); $horloge.Stop()
+$script:W.WindowStartupLocation = 'Manual'; $script:W.Left = -4000; $script:W.Top = 0; $script:W.ShowActivated = $false; $script:W.ShowInTaskbar = $false
+$journal = Join-Path $script:Dossier 'essai.log'; 'debut' | Set-Content $journal
+$script:Rates = 0
+function Verifier([string]$quoi, $obtenu, $attendu) {
+    if ("$obtenu" -eq "$attendu") { "ok    $quoi" | Add-Content $journal } else { $script:Rates++; "RATE  $quoi : obtenu « $obtenu », attendu « $attendu »" | Add-Content $journal }
+}
+function Photo([string]$nom) {
+    $script:W.Dispatcher.Invoke([action]{}, [System.Windows.Threading.DispatcherPriority]::ContextIdle)
+    $rtb = New-Object System.Windows.Media.Imaging.RenderTargetBitmap([int]$script:W.ActualWidth, [int]$script:W.ActualHeight, 96, 96, [System.Windows.Media.PixelFormats]::Pbgra32)
+    $rtb.Render($script:W.Content)
+    $enc = New-Object System.Windows.Media.Imaging.PngBitmapEncoder; $enc.Frames.Add([System.Windows.Media.Imaging.BitmapFrame]::Create($rtb))
+    $fs = [System.IO.File]::Create((Join-Path $script:Dossier "photo-$nom.png")); $enc.Save($fs); $fs.Close()
+    $sv = $script:Contenu.Parent
+    "photo $nom : hauteur $([int]$script:Contenu.ActualHeight) pour $([int]$sv.ViewportHeight) visibles" | Add-Content $journal
+}
+function Boutons($racine) {
+    if ($null -eq $racine) { return }
+    if ($racine -is [System.Windows.Controls.Primitives.ButtonBase]) { $racine; return }
+    if ($racine -is [System.Windows.Controls.Panel]) { foreach ($e in $racine.Children) { Boutons $e } }
+    elseif ($racine -is [System.Windows.Controls.Decorator]) { Boutons $racine.Child }
+    elseif ($racine -is [System.Windows.Controls.ContentControl]) { Boutons $racine.Content }
+}
+function Cliquer([string]$debut) {
+    $b = @(Boutons $script:Contenu | Where-Object { $x = $_.Content; if ($x -is [System.Windows.Controls.TextBlock]) { $x = $x.Text }; ([string]$x).StartsWith($debut) })[0]
+    if ($null -eq $b) { $script:Rates++; "RATE  bouton introuvable : $debut" | Add-Content $journal; return }
+    $b.RaiseEvent((New-Object System.Windows.RoutedEventArgs([System.Windows.Controls.Primitives.ButtonBase]::ClickEvent)))
+}
+function Deposes([string]$dossier, [string]$filtre) {
+    foreach ($f in @(Get-ChildItem -Path $dossier -Filter $filtre | Sort-Object Name)) { (Get-Content $f.FullName -Raw -Encoding UTF8).Trim() | ConvertFrom-Json; Remove-Item $f.FullName -Force }
+}
+function NomsOnglets() { return (@($script:Onglets.Children | ForEach-Object { [string]$_.Tag }) -join ',') }
+$gestion = $script:PlanDossier
+try {
+    $script:Page = 'maison'; Rafraichir; $script:W.Show()
+    Verifier 'onglets du gestionnaire' (NomsOnglets) 'maison,supervision,pc,ecole,tableau,reglages'
+    Photo '01-plan'
+    $script:PlanPiece = 'salon'; Rafraichir; PlanTourner 9; Photo '02-plan-tourne-salon'
+    Cliquer (T 'espace.g_eteindre'); $g = @(Deposes $gestion 'geste-*.json')
+    Verifier 'un geste déposé' $g.Count 1; Verifier 'le bon geste' ($g[0].geste + ' ' + $g[0].appareil) 'eteindre aaaaaaaaaa'
+    Cliquer '+'; Cliquer '+'; Verifier 'consigne en attente' $script:PlanVoulu.v 21
+    Verifier 'rien envoyé tant qu''on appuie' @(Deposes $gestion 'geste-*.json').Count 0
+    $script:PlanVoulu.a = (Get-Date).AddSeconds(-1); $script:PlanLireA = Get-Date; PlanTic; $g = @(Deposes $gestion 'geste-*.json')
+    Verifier 'un seul réglage part' "$($g.Count) $($g[0].geste) $($g[0].valeur)" '1 consigne 21'
+    Cliquer 'Étage'; Verifier 'niveau changé' "$($script:PlanNiveau) $($script:EspaceOnglet)" 'vue-2 plan'; Photo '03-niveau-sans-image'
+    $script:EspaceOnglet = 'piece'; Rafraichir; Photo '04-ma-piece'
+    $script:EspaceOnglet = 'commande'; Rafraichir; Photo '05-commande'
+    $script:Page = 'supervision'; Rafraichir; Photo '06-suivi'
+    $script:SuperOnglet = 'resultats'; Rafraichir; Photo '07-resultats'
+    $script:Page = 'ecole'; Rafraichir; Photo '08-questions'
+    Cliquer '56'; $g = @(Deposes $script:Dossier 'espace-*.json')
+    Verifier 'réponse déposée' "$($g[0].geste) $($g[0].op) $($g[0].jeton) $($g[0].reponse)" 'question repondre j1 56'
+    foreach ($o in 'notes', 'devoirs', 'a_faire') { $script:EcoleOnglet = $o; Rafraichir; Photo "09-$o" }
+    $script:Page = 'tableau'; Rafraichir; Photo '10-tableau'
+    $script:Page = 'pc'; Rafraichir; Photo '11-ce-pc'
+    $script:Page = 'reglages'; Rafraichir; Photo '12-reglages'
+
+    # Windows Hello : la gestion est fermée, s'ouvre, se referme seule, et se redemande pour accorder.
+    $script:HelloLa = $true; $script:LieuVu = $false; $script:Page = 'maison'; Rafraichir
+    Verifier 'fermée : sa pièce d''abord' $script:EspaceOnglet 'piece'
+    $script:EspaceOnglet = 'plan'; Rafraichir; Photo '13-plan-ferme'
+    Verifier 'fermée : aucune pièce montrée' @(Boutons $script:Contenu | Where-Object { [string]$_.Content -like 'Cuisine*' }).Count 0
+    $script:Page = 'supervision'; $script:SuperOnglet = 'suivi'; $script:Vue = @{ type = 'personne'; personne = 'person.lea' }; Rafraichir; Photo '14-supervision-fermee'
+    Verifier 'fermée : la fiche aussi' ($null -eq $script:Vue) 'True'
+    Cliquer (T 'verrou.bouton_hello'); Verifier 'ouverte par Windows Hello' (GestionOuverte) 'True'; Photo '15-supervision-ouverte'
+    [void](Deposes $gestion 'action-*.json'); $script:HelloVus = 0; $script:HelloOui = $false
+    Cliquer (T 'maison.bouton_1h'); Verifier 'accord refusé par Windows Hello' "$($script:HelloVus) $(@(Deposes $gestion 'action-*.json').Count)" '1 0'
+    $script:HelloOui = $true; Cliquer (T 'maison.bouton_1h'); $g = @(Deposes $gestion 'action-*.json'); Verifier 'accord donné' "$($g.Count) $($g[0].action) $($g[0].decision)" '1 acces temporaire'
+    $script:HelloVus = 0; Rafraichir; Cliquer (T 'maison.bouton_refuser'); Verifier 'refuser ne demande rien' "$($script:HelloVus) $(@(Deposes $gestion 'action-*.json').Count)" '0 1'
+    $script:GestionJusqua = (Get-Date).AddSeconds(-1); Verifier 'refermée après le délai' (GestionOuverte) 'False'
+
+    # Une adresse posée dans le dossier ouvert à tous ne sert jamais.
+    Remove-Item (Join-Path $gestion 'plan.json') -Force; Remove-Item (Join-Path $script:Dossier 'maison.json') -Force
+    $script:HelloLa = $false; $script:Page = 'maison'; $script:LieuVu = $false; Rafraichir
+    Verifier 'sans gestion' (NomsOnglets) 'maison,pc,ecole,reglages'; Photo '16-demandeur'
+    if ($script:Rates) { "$($script:Rates) échec(s)" | Add-Content $journal } else { 'tout est bon' | Add-Content $journal }
+} catch { ('ERREUR: ' + $_ + ' @ ' + $_.ScriptStackTrace) | Add-Content $journal }
+$script:W.Hide(); $tray.Dispose()
+exit 0
+'''
+
+
+def _entre(texte: str, debut: str, fin: str) -> str:
+    a = texte.index(debut) + len(debut)
+    return texte[a:texte.index(fin, a)]
+
+
+def _reponses(j, f, t):
+    return {"aujourdhui": {"justes": j, "fausses": f, "total": j + f, "taux": round(100 * j / (j + f)) if j + f else None},
+            "periode": {"justes": 84 + t, "fausses": 21, "total": 105 + t, "taux": round(100 * (84 + t) / (105 + t))},
+            "courbe": [{"jour": f"2026-01-{d:02d}", "justes": (d * 5 + t) % 13, "fausses": (d * 3) % 5} for d in range(5, 12)],
+            "themes": [{"nom": n, "justes": a, "fausses": b} for n, a, b in
+                       (("Tables", 40, 4), ("Français", 22, 9), ("Histoire", 12, 5), ("Anglais", 10, 3))]}
+
+
+def donnees(tour: pathlib.Path | None, racine: pathlib.Path) -> None:
+    session, gestion = racine / "essai-session", racine / "essai-gestion"
+    for d in (session, gestion):
+        d.mkdir(parents=True, exist_ok=True)
+
+    def poser(d, nom, o):
+        (d / nom).write_text(json.dumps(o, ensure_ascii=False), encoding="utf-8")
+
+    onglets = [("maison", "Chez nous", ["plan", "piece", "commande"]),
+               ("supervision", "Supervision", ["demandes", "taches", "personnes", "resultats"]), ("pc", "Ce PC", []),
+               ("ecole", "École", ["questions", "resultats", "notes", "devoirs", "a_faire"]), ("tableau", "Tableau de bord", [])]
+    poser(session, "etat.json", {"ferme": False, "texte": "Accès ouvert", "lieu": "Chez nous", "decideur": True, "fenetre": {
+        "hello": True, "minutes": 15, "tableau": "/lovelace", "onglets": [{"id": i, "nom": n, "blocs": b} for i, n, b in onglets]}})
+
+    def app(cle, nom, genre, allume, gestes, **x):
+        return {"cle": cle * 10, "nom": nom, "la": True, "genre": genre, "allume": allume, "gestes": gestes, **x}
+
+    salon = [app("a", "Lampadaire", "lampe", True, ["allumer", "eteindre"]),
+             app("b", "Radiateur", "chauffage", True, ["consigne"], mesure=19.4, consigne=20.0, min=5, max=25),
+             app("c", "Télé", "lecteur", True, ["eteindre", "moins", "muet", "plus", "lecture"]),
+             app("d", "Volet", "volet", False, ["ouvrir", "fermer"]), {**app("e", "Guirlande", "prise", False, []), "la": False}]
+    noms = {"salon": "Salon", "chambre": "Chambre", "bureau": "Bureau", "entree": "Entrée", "cuisine": "Cuisine"}
+    pieces = [{"id": k, "nom": n, "temperature": 19.4 - i * 0.6 if k != "entree" else None, "allumees": int(i == 0), "ecrans": 0,
+               "appareils": salon if k == "salon" else [], "x": 10 + 18 * i, "y": 50} for i, (k, n) in enumerate(noms.items())]
+    niveau = {"id": "vue-1", "nom": "Rez-de-chaussée", "pieces": pieces}
+    if tour is not None:
+        images = sorted(tour.glob("[0-9][0-9].jpg"))
+        for i, f in enumerate(images):
+            (gestion / f"plan-vue-1-{i:02d}.txt").write_text(base64.b64encode(f.read_bytes()).decode())
+        poser(gestion, "plan-vue-1-tour.json", json.loads((tour / "tour.json").read_text())["pieces"])
+        niveau.update(images=len(images), tour=True, version="v1", prete=True)
+    autre = {"id": "vue-2", "nom": "Étage", "prete": False, "pieces": [{**p, "id": p["id"] + "2"} for p in pieces[1:]]}
+    poser(gestion, "plan.json", {"tableau": "https://exemple.test/lovelace", "hello": True, "minutes": 15, "niveaux": [niveau, autre], "retour": None})
+
+    def pc(i, nom, qui, ouvert, android=False):
+        return {"id": i, "nom": nom, "personne": qui, "en_ligne": True, "verrouille": not ouvert, "android": android, "focus": "Navigateur"}
+
+    gens = [("person.alix", "Alix"), ("person.lea", "Léa"), ("person.tom", "Tom"), ("person.zoe", "Zoé")]
+    poser(session, "maison.json", {"ok": True, "lieu": "Chez nous",
+        "demandes": [{"pc": "p1", "id": "d1", "prenom": "Léa", "libelle": "jeu.exe", "genre": "apps", "motif": "avec Tom", "duree": "1h"}],
+        "taches": {"liste": [{"id": "t1", "texte": "Ranger"}]},
+        "personnes": [{"entite": e, "prenom": n, "appareils": [f"p{i}", f"q{i}"]} for i, (e, n) in enumerate(gens)],
+        "maison": [{"entite": e, "prenom": n} for e, n in gens],
+        "appareils": [x for i, (e, n) in enumerate(gens) for x in (pc(f"p{i}", f"PC {n}", e, i % 2 == 0), pc(f"q{i}", f"Téléphone {n}", e, True, True))],
+        "resultats": {e: _reponses(8 - i, 2 + i, i) for i, (e, n) in enumerate(gens[1:])}})
+    poser(session, "fermes.json", {"apps": [{"nom": "jeu", "raison": "Jeux"}], "sites": [], "recents": []})
+    tv = {**salon[2], "genre": "tele", "gestes": ["eteindre", "haut", "bas", "gauche", "droite", "ok", "retour", "accueil", "plus", "moins", "muet"], "volume": 30}
+    poser(session, "espace.json", {"personne": {"piece": "Bureau", "vue": None, "appareils": [{**salon[0], "gestes": ["allumer", "eteindre"]}, tv],
+        "chauffage": {"mesure": 19.1, "consigne": 20, "prevu": 20, "min": 18, "max": 22, "reglable": True, "chauffe": True},
+        "notes": {"moyenne": 14.2, "liste": [{"date": "2026-01-08", "matiere": "Maths", "note": "15/20", "classe": "12,1", "sujet": "Fractions"}]},
+        "devoirs": [{"date": "2026-01-12", "matiere": "Histoire", "texte": "Lire la page 42.", "fait": False}, {"date": "2026-01-13", "matiere": "Anglais", "texte": "Verbes irréguliers.", "fait": True}],
+        "a_faire": [{"id": "t1", "texte": "Ranger le bureau", "attente": False}], "resultats": _reponses(8, 2, 0)}, "retour": None,
+        "entrainement": {"t": "1", "ok": True, "texte": "", "juste": False, "attendu": "Paris", "explication": "Paris est la capitale de la France.",
+                         "serie": {"bonnes": 4, "erreurs": 1, "question": {"jeton": "j1", "texte": "7 × 8 = ?", "theme": "Tables", "choix": ["54", "56", "63", "64"]}}}})
+
+
+def script() -> str:
+    agent = AGENT.read_text(encoding="utf-8-sig").replace("\r\n", "\n")
+    langues = {f.stem: json.loads(f.read_text(encoding="utf-8")) for f in sorted((AGENT.parent / "langues").glob("*.json"))}
+    b64 = base64.b64encode(json.dumps(langues, ensure_ascii=False).encode()).decode()
+    fonctions = "\n".join(re.search(rf"^function {f} \{{\n.*?^\}}\n", agent, re.S | re.M).group(0) for f in FONCTIONS)
+    preambule = (f"$script:LanguesB64 = '{b64}'\n{fonctions}\nInitialize-Langues -Json "
+                 "([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($script:LanguesB64)))\nSet-Langue -Langue 'fr-FR'\n")
+    fenetre = _entre(agent, "$script:TraySource = @'\n", "\n'@\n").replace("# @@LANGUE@@", preambule)
+    fenetre = fenetre.replace("# @@TOUR@@", _entre(agent, "$script:TourSource = @'\n", "\n'@\n")).replace("'Local\\VisionTray'", "'Local\\VisionTrayEssai'")
+    assert fenetre.count(FIN) == 1
+    return fenetre[:fenetre.index(FIN)] + BANC
+
+
+if __name__ == "__main__":
+    sortie = pathlib.Path(sys.argv[1])
+    donnees(pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else None, sortie)
+    (sortie / "fenetre.ps1").write_text(script(), encoding="utf-8-sig", newline="\r\n")

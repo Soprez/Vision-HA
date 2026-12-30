@@ -56,7 +56,25 @@ const TEXTES = /*i18n-json*/{
     "son_moment": "En ce moment : {seuil} ({source}) ; niveau {niveau}.",
     "son_source_general": "seuil général",
     "son_niveau_inconnu": "inconnu",
-    "son_eteint": "Mesure éteinte."
+    "son_eteint": "Mesure éteinte.",
+    "partie_fenetre": "Fenêtre Vision des PC",
+    "fenetre_aide": "Les onglets de la fenêtre, dans l'ordre, et ce que chacun montre. Un onglet affiche, il ne donne aucun droit. « Réglages » est toujours là, en dernier.",
+    "fenetre_pour": "Pour qui",
+    "fenetre_comme_role": "Comme son rôle.",
+    "fenetre_a_part": "Réglage à part.",
+    "fenetre_revenir": "Revenir au réglage du rôle",
+    "fenetre_office": "Revenir aux onglets d'office",
+    "fenetre_nom": "Nom de l'onglet {n}",
+    "fenetre_monter": "Monter {n}",
+    "fenetre_descendre": "Descendre {n}",
+    "fenetre_montrer": "Montrer {n}",
+    "fenetre_hello": "Demander Windows Hello",
+    "fenetre_hello_aide": "Pour ouvrir la supervision et le plan, et avant chaque temps accordé. Sans Windows Hello sur le PC, rien n'est demandé.",
+    "fenetre_minutes": "Refermer après (minutes sans rien toucher)",
+    "fenetre_tableau": "Tableau de bord à ouvrir",
+    "fenetre_tableau_aide": "Un chemin de ce Home Assistant, comme /lovelace. Chacun s'y connecte avec son propre compte.",
+    "fenetre_roles": "Rôles",
+    "fenetre_personnes": "Personnes"
   },
   "en": {
     "carte_nom": "Vision — Restricted settings",
@@ -106,7 +124,25 @@ const TEXTES = /*i18n-json*/{
     "son_moment": "Right now: {seuil} ({source}); level {niveau}.",
     "son_source_general": "general threshold",
     "son_niveau_inconnu": "unknown",
-    "son_eteint": "Measuring is off."
+    "son_eteint": "Measuring is off.",
+    "partie_fenetre": "Vision window on PCs",
+    "fenetre_aide": "The window's tabs, in order, and what each one shows. A tab displays, it grants no right. “Settings” is always there, last.",
+    "fenetre_pour": "For whom",
+    "fenetre_comme_role": "Same as their role.",
+    "fenetre_a_part": "Own settings.",
+    "fenetre_revenir": "Go back to the role's settings",
+    "fenetre_office": "Go back to the default tabs",
+    "fenetre_nom": "Name of tab {n}",
+    "fenetre_monter": "Move {n} up",
+    "fenetre_descendre": "Move {n} down",
+    "fenetre_montrer": "Show {n}",
+    "fenetre_hello": "Ask for Windows Hello",
+    "fenetre_hello_aide": "To open supervision and the plan, and before granting time. If the PC has no Windows Hello, nothing is asked.",
+    "fenetre_minutes": "Close again after (minutes without activity)",
+    "fenetre_tableau": "Dashboard to open",
+    "fenetre_tableau_aide": "A path on this Home Assistant, like /lovelace. Everyone signs in with their own account.",
+    "fenetre_roles": "Roles",
+    "fenetre_personnes": "People"
   },
   "de": {
     "carte_nom": "Vision — Geschützte Einstellungen",
@@ -156,7 +192,25 @@ const TEXTES = /*i18n-json*/{
     "son_moment": "Gerade: {seuil} ({source}); Pegel {niveau}.",
     "son_source_general": "allgemeine Schwelle",
     "son_niveau_inconnu": "unbekannt",
-    "son_eteint": "Messung aus."
+    "son_eteint": "Messung aus.",
+    "partie_fenetre": "Vision-Fenster auf PCs",
+    "fenetre_aide": "Die Tabs des Fensters der Reihe nach und was jeder zeigt. Ein Tab zeigt nur an, er gibt keine Rechte. „Einstellungen“ ist immer da, ganz hinten.",
+    "fenetre_pour": "Für wen",
+    "fenetre_comme_role": "Wie die Rolle.",
+    "fenetre_a_part": "Eigene Einstellung.",
+    "fenetre_revenir": "Zur Einstellung der Rolle zurück",
+    "fenetre_office": "Zu den Standard-Tabs zurück",
+    "fenetre_nom": "Name des Tabs {n}",
+    "fenetre_monter": "{n} nach oben",
+    "fenetre_descendre": "{n} nach unten",
+    "fenetre_montrer": "{n} anzeigen",
+    "fenetre_hello": "Windows Hello verlangen",
+    "fenetre_hello_aide": "Zum Öffnen von Aufsicht und Plan und vor jeder gewährten Zeit. Ohne Windows Hello auf dem PC wird nichts verlangt.",
+    "fenetre_minutes": "Wieder schließen nach (Minuten ohne Eingabe)",
+    "fenetre_tableau": "Zu öffnendes Dashboard",
+    "fenetre_tableau_aide": "Ein Pfad dieses Home Assistant, z. B. /lovelace. Alle melden sich mit dem eigenen Konto an.",
+    "fenetre_roles": "Rollen",
+    "fenetre_personnes": "Personen"
   },
   "es": {
     "carte_nom": "Vision — Ajustes reservados",
@@ -206,7 +260,25 @@ const TEXTES = /*i18n-json*/{
     "son_moment": "Ahora: {seuil} ({source}); nivel {niveau}.",
     "son_source_general": "umbral general",
     "son_niveau_inconnu": "desconocido",
-    "son_eteint": "Medición apagada."
+    "son_eteint": "Medición apagada.",
+    "partie_fenetre": "Ventana Vision de los PC",
+    "fenetre_aide": "Las pestañas de la ventana, en orden, y lo que muestra cada una. Una pestaña muestra, no da ningún derecho. «Ajustes» siempre está, al final.",
+    "fenetre_pour": "Para quién",
+    "fenetre_comme_role": "Como su rol.",
+    "fenetre_a_part": "Ajuste propio.",
+    "fenetre_revenir": "Volver al ajuste del rol",
+    "fenetre_office": "Volver a las pestañas predeterminadas",
+    "fenetre_nom": "Nombre de la pestaña {n}",
+    "fenetre_monter": "Subir {n}",
+    "fenetre_descendre": "Bajar {n}",
+    "fenetre_montrer": "Mostrar {n}",
+    "fenetre_hello": "Pedir Windows Hello",
+    "fenetre_hello_aide": "Para abrir la supervisión y el plano, y antes de conceder tiempo. Si el PC no tiene Windows Hello, no se pide nada.",
+    "fenetre_minutes": "Cerrar de nuevo tras (minutos sin actividad)",
+    "fenetre_tableau": "Panel que se abre",
+    "fenetre_tableau_aide": "Una ruta de este Home Assistant, como /lovelace. Cada uno entra con su propia cuenta.",
+    "fenetre_roles": "Roles",
+    "fenetre_personnes": "Personas"
   },
   "it": {
     "carte_nom": "Vision — Impostazioni riservate",
@@ -256,7 +328,25 @@ const TEXTES = /*i18n-json*/{
     "son_moment": "Ora: {seuil} ({source}); livello {niveau}.",
     "son_source_general": "soglia generale",
     "son_niveau_inconnu": "sconosciuto",
-    "son_eteint": "Misura spenta."
+    "son_eteint": "Misura spenta.",
+    "partie_fenetre": "Finestra Vision dei PC",
+    "fenetre_aide": "Le schede della finestra, in ordine, e cosa mostra ciascuna. Una scheda mostra, non dà alcun diritto. «Impostazioni» c'è sempre, per ultima.",
+    "fenetre_pour": "Per chi",
+    "fenetre_comme_role": "Come il suo ruolo.",
+    "fenetre_a_part": "Impostazione propria.",
+    "fenetre_revenir": "Torna all'impostazione del ruolo",
+    "fenetre_office": "Torna alle schede predefinite",
+    "fenetre_nom": "Nome della scheda {n}",
+    "fenetre_monter": "Sposta su {n}",
+    "fenetre_descendre": "Sposta giù {n}",
+    "fenetre_montrer": "Mostra {n}",
+    "fenetre_hello": "Chiedi Windows Hello",
+    "fenetre_hello_aide": "Per aprire la supervisione e la piantina, e prima di concedere tempo. Se il PC non ha Windows Hello, non viene chiesto nulla.",
+    "fenetre_minutes": "Richiudi dopo (minuti senza attività)",
+    "fenetre_tableau": "Plancia da aprire",
+    "fenetre_tableau_aide": "Un percorso di questo Home Assistant, come /lovelace. Ognuno accede con il proprio account.",
+    "fenetre_roles": "Ruoli",
+    "fenetre_personnes": "Persone"
   },
   "nl": {
     "carte_nom": "Vision — Afgeschermde instellingen",
@@ -306,7 +396,25 @@ const TEXTES = /*i18n-json*/{
     "son_moment": "Nu: {seuil} ({source}); niveau {niveau}.",
     "son_source_general": "algemene drempel",
     "son_niveau_inconnu": "onbekend",
-    "son_eteint": "Meten staat uit."
+    "son_eteint": "Meten staat uit.",
+    "partie_fenetre": "Vision-venster op pc's",
+    "fenetre_aide": "De tabbladen van het venster, op volgorde, en wat elk toont. Een tabblad toont alleen, het geeft geen rechten. ‘Instellingen’ staat er altijd, als laatste.",
+    "fenetre_pour": "Voor wie",
+    "fenetre_comme_role": "Zoals de rol.",
+    "fenetre_a_part": "Eigen instelling.",
+    "fenetre_revenir": "Terug naar de instelling van de rol",
+    "fenetre_office": "Terug naar de standaardtabbladen",
+    "fenetre_nom": "Naam van tabblad {n}",
+    "fenetre_monter": "{n} omhoog",
+    "fenetre_descendre": "{n} omlaag",
+    "fenetre_montrer": "{n} tonen",
+    "fenetre_hello": "Windows Hello vragen",
+    "fenetre_hello_aide": "Om toezicht en plattegrond te openen, en voordat je tijd geeft. Zonder Windows Hello op de pc wordt niets gevraagd.",
+    "fenetre_minutes": "Weer sluiten na (minuten zonder activiteit)",
+    "fenetre_tableau": "Dashboard om te openen",
+    "fenetre_tableau_aide": "Een pad van deze Home Assistant, zoals /lovelace. Iedereen meldt zich aan met zijn eigen account.",
+    "fenetre_roles": "Rollen",
+    "fenetre_personnes": "Personen"
   }
 }/*i18n-json:fin*/;
 // Les catégories : cette carte n'en affiche pas.
@@ -405,7 +513,7 @@ const messageGeste = (e) => {
   return tr("erreur_defaut");
 };
 const MOTS = ["decideur", "decideurs", "demandeur", "demandeurs"];
-const PARTIES = ["lieu", "fonctions", "droits", "son"];
+const PARTIES = ["lieu", "fonctions", "droits", "fenetre", "son"];
 
 class VisionReglagesCard extends HTMLElement {
   constructor() {
@@ -416,6 +524,7 @@ class VisionReglagesCard extends HTMLElement {
     this._fait = "";
     this._occupe = false;
     this._ouvertes = new Set(["lieu"]);
+    this._cible = "";       // fenêtre des PC : « genre|id » du rôle ou de la personne montrée
     this._confirmer = "";   // le module dont la coupure attend une confirmation (protections)
   }
 
@@ -479,7 +588,7 @@ class VisionReglagesCard extends HTMLElement {
           ${this._erreur ? `<div class="erreur" role="alert">${esc(this._erreur)}
             ${this._confirmer ? `<div class="boutons"><button class="danger" data-action="confirmer">${esc(tr("couper_quand_meme"))}</button></div>` : ""}</div>` : ""}
           ${this._fait ? `<div class="fait" role="status">${esc(this._fait)}</div>` : ""}
-          ${PARTIES.filter((p) => p !== "son" || Array.isArray(d.son)).map((p) => this._partie(p)).join("")}
+          ${PARTIES.filter((p) => (p !== "son" || Array.isArray(d.son)) && (p !== "fenetre" || d.fenetre)).map((p) => this._partie(p)).join("")}
         </div>
       </ha-card>`;
     this._brancher();
@@ -491,7 +600,7 @@ class VisionReglagesCard extends HTMLElement {
       <button class="pli" data-pli="${p}" aria-expanded="${ouverte}" aria-controls="z-${p}">
         <span class="titre">${esc(tr("partie_" + p))}</span><span class="chevron" aria-hidden="true">${ouverte ? "▾" : "▸"}</span>
       </button>
-      ${ouverte ? `<div class="zone" id="z-${p}">${p === "lieu" ? this._lieu() : p === "fonctions" ? this._fonctions() : p === "son" ? this._son() : this._droits()}</div>` : ""}
+      ${ouverte ? `<div class="zone" id="z-${p}">${p === "lieu" ? this._lieu() : p === "fonctions" ? this._fonctions() : p === "son" ? this._son() : p === "fenetre" ? this._fenetre() : this._droits()}</div>` : ""}
     </section>`;
   }
 
@@ -568,8 +677,81 @@ class VisionReglagesCard extends HTMLElement {
       </fieldset>`).join("")}`;
   }
 
+  // 2.5.12.115 : les onglets de la fenêtre Vision des PC, par rôle, avec une exception possible par personne.
+  _cibleFenetre() {
+    const c = this._d.fenetre.cibles;
+    return c.find((x) => `${x.genre}|${x.id}` === this._cible) || c[0];
+  }
+
+  _fenetre() {
+    const f = this._d.fenetre;
+    const c = this._cibleFenetre();
+    const dis = this._occupe ? "disabled" : "";
+    const options = (genre) => f.cibles.filter((x) => x.genre === genre).map((x) =>
+      `<option value="${esc(`${x.genre}|${x.id}`)}" ${x === c ? "selected" : ""}>${esc(x.nom)}</option>`).join("");
+    return `<p class="aide">${esc(tr("fenetre_aide"))}</p>
+      <label class="champ"><span>${esc(tr("fenetre_pour"))}</span>
+        <select data-fen-cible ${dis}><optgroup label="${esc(tr("fenetre_roles"))}">${options("role")}</optgroup>
+          ${options("personne") ? `<optgroup label="${esc(tr("fenetre_personnes"))}">${options("personne")}</optgroup>` : ""}</select></label>
+      ${c.genre === "personne" ? `<p class="aide">${esc(tr(c.propre ? "fenetre_a_part" : "fenetre_comme_role"))}</p>` : ""}
+      ${c.onglets.map((o, i) => this._onglet(o, i, c, f, dis)).join("")}
+      ${c.propre ? `<div class="boutons"><button class="discret" data-fen-retour ${dis}>${esc(tr(c.genre === "personne" ? "fenetre_revenir" : "fenetre_office"))}</button></div>` : ""}
+      <label class="choix hello"><input type="checkbox" data-fen-hello ${f.hello ? "checked" : ""} ${dis}><span>${esc(tr("fenetre_hello"))}</span></label>
+      <p class="aide">${esc(tr("fenetre_hello_aide"))}</p>
+      <label class="champ court"><span>${esc(tr("fenetre_minutes"))}</span>
+        <input type="number" data-fen-minutes min="${esc(f.bornes[0])}" max="${esc(f.bornes[1])}" step="1" value="${esc(f.minutes)}" ${dis}></label>
+      <label class="champ"><span>${esc(tr("fenetre_tableau"))}</span>
+        <input data-fen-tableau maxlength="120" value="${esc(f.tableau)}" ${dis}></label>
+      <p class="aide">${esc(tr("fenetre_tableau_aide"))}</p>
+      <div class="boutons"><button class="principal" data-fen-commun ${dis}>${esc(tr("enregistrer"))}</button></div>`;
+  }
+
+  _onglet(o, i, c, f, dis) {
+    const nom = f.noms[o.id];
+    // Ce que ce rôle ne peut pas montrer n'est pas proposé : le serveur l'écarterait.
+    const possibles = (c.blocs || {})[o.id] || [];
+    return `<fieldset class="role onglet" data-fen-onglet="${esc(o.id)}">
+      <div class="tete">
+        <label class="choix"><input type="checkbox" data-fen-actif aria-label="${esc(tr("fenetre_montrer", { n: nom }))}" ${o.actif ? "checked" : ""} ${dis}><span></span></label>
+        <input class="nom" data-fen-nom maxlength="${esc(f.nom_max)}" value="${esc(o.nom)}" placeholder="${esc(nom)}" aria-label="${esc(tr("fenetre_nom", { n: nom }))}" ${dis}>
+        <button class="fleche" data-fen-pas="-1" aria-label="${esc(tr("fenetre_monter", { n: nom }))}" ${i === 0 ? "disabled" : dis}>▲</button>
+        <button class="fleche" data-fen-pas="1" aria-label="${esc(tr("fenetre_descendre", { n: nom }))}" ${i === c.onglets.length - 1 ? "disabled" : dis}>▼</button>
+      </div>
+      ${o.actif && possibles.length ? `<div class="blocs">${possibles.map((b) => `<label class="choix">
+        <input type="checkbox" data-fen-bloc="${esc(b)}" ${o.blocs.includes(b) ? "checked" : ""} ${dis}><span>${esc(f.blocs[b])}</span></label>`).join("")}</div>` : ""}
+    </fieldset>`;
+  }
+
+  _brancherFenetre(r) {
+    const choix = r.querySelector("[data-fen-cible]");
+    if (!choix) return;
+    choix.addEventListener("change", () => { this._cible = choix.value; this._rendre(); });
+    const c = this._cibleFenetre();
+    const cle = c.genre === "role" ? { role: c.id } : { personne: c.id };
+    const envoyer = (onglets) => this._envoyer({ op: "fenetre", ...cle, onglets });
+    const lire = () => [...r.querySelectorAll("[data-fen-onglet]")].map((bloc) => {
+      const id = bloc.dataset.fenOnglet;
+      const cases = [...bloc.querySelectorAll("[data-fen-bloc]")];
+      return { id, nom: bloc.querySelector("[data-fen-nom]").value, actif: bloc.querySelector("[data-fen-actif]").checked,
+        blocs: cases.length ? cases.filter((x) => x.checked).map((x) => x.dataset.fenBloc) : c.onglets.find((o) => o.id === id).blocs };
+    });
+    r.querySelectorAll("[data-fen-actif], [data-fen-nom], [data-fen-bloc]").forEach((i) => i.addEventListener("change", () => envoyer(lire())));
+    r.querySelectorAll("[data-fen-pas]").forEach((b) => b.addEventListener("click", () => {
+      const liste = lire();
+      const i = liste.findIndex((o) => o.id === b.closest("[data-fen-onglet]").dataset.fenOnglet);
+      liste.splice(i + Number(b.dataset.fenPas), 0, liste.splice(i, 1)[0]);
+      envoyer(liste);
+    }));
+    const retour = r.querySelector("[data-fen-retour]");
+    if (retour) retour.addEventListener("click", () => envoyer(null));
+    r.querySelector("[data-fen-commun]").addEventListener("click", () => this._envoyer({ op: "fenetre",
+      hello: r.querySelector("[data-fen-hello]").checked, minutes: Number(r.querySelector("[data-fen-minutes]").value),
+      tableau: r.querySelector("[data-fen-tableau]").value }));
+  }
+
   _brancher() {
     const r = this.shadowRoot;
+    this._brancherFenetre(r);
     r.querySelectorAll("[data-pli]").forEach((b) => b.addEventListener("click", () => {
       const p = b.dataset.pli;
       if (this._ouvertes.has(p)) this._ouvertes.delete(p); else this._ouvertes.add(p);
@@ -648,6 +830,18 @@ class VisionReglagesCard extends HTMLElement {
       .choix { padding:6px 0; }
       .sensible { color:var(--warning-color); }
       .son .champ input { max-width:12em; }
+      .champ select { font:inherit; padding:10px 12px; border:1px solid var(--divider-color); border-radius:8px; min-width:0; max-width:100%;
+        background:var(--card-background-color); color:var(--primary-text-color); }
+      .court input { max-width:8em; }
+      .hello { margin-top:16px; }
+      .onglet .tete { display:flex; align-items:center; gap:8px; }
+      .onglet .nom { flex:1; min-width:0; font:inherit; font-weight:500; padding:8px 10px; border:1px solid var(--divider-color); border-radius:8px;
+        background:var(--card-background-color); color:var(--primary-text-color); }
+      .onglet .blocs { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap:0 12px; margin-left:30px; }
+      .fleche { font:inherit; flex:none; width:40px; height:40px; border:1px solid var(--divider-color); border-radius:8px; background:none;
+        color:var(--primary-text-color); cursor:pointer; }
+      button.discret { font:inherit; min-height:40px; padding:8px 16px; border-radius:20px; border:1px solid var(--divider-color); background:none;
+        color:var(--primary-text-color); cursor:pointer; max-width:100%; overflow-wrap:anywhere; }
       .marge { font-size:.85em; color:var(--secondary-text-color); }
     </style>`;
   }

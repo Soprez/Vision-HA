@@ -98,3 +98,23 @@ swear ; swore ; sworn ; jurer
 tear ; tore ; torn ; déchirer
 upset ; upset ; upset ; contrarier
 weep ; wept ; wept ; pleurer
+## 2nde
+arise ; arose ; arisen ; survenir
+bear ; bore ; borne ; supporter (endurer)
+bend ; bent ; bent ; plier
+bind ; bound ; bound ; lier
+breed ; bred ; bred ; élever (des animaux)
+cling ; clung ; clung ; s'accrocher
+creep ; crept ; crept ; ramper
+deal ; dealt ; dealt ; traiter (une affaire)
+flee ; fled ; fled ; s'enfuir
+forbid ; forbade ; forbidden ; interdire
+foresee ; foresaw ; foreseen ; pressentir
+grind ; ground ; ground ; moudre
+lay ; laid ; laid ; poser à plat
+overcome ; overcame ; overcome ; surmonter
+sting ; stung ; stung ; piquer (insecte)
+swing ; swung ; swung ; se balancer
+undergo ; underwent ; undergone ; subir
+weave ; wove ; woven ; tisser
+withdraw ; withdrew ; withdrawn ; retirer

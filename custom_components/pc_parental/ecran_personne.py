@@ -248,12 +248,18 @@ def donnees(hass: HomeAssistant, store, pc: dict[str, Any]) -> dict[str, Any]:
         return {"ok": True, "personne": None}
     fiche = hass.states.get(personne)
     seul = store.proprietaires(pc) == [personne]
+    from . import fenetre_pc, questions_entrainement
+
+    resultats = None
+    if seul and fenetre_pc.montre(store, pc, "ecole", "resultats"):
+        resultats = questions_entrainement.resultats(store, personne, dt_util.now().strftime("%Y-%m-%d"), textes.pour(hass, pc))
     return {"ok": True, "personne": {
         "prenom": str(fiche.name) if fiche is not None else "",
         "piece": str(r.get("piece") or ""),
         "temperature": temperature(hass, str(r.get("temperature") or "")),
         "devoirs": devoirs(hass, str(r.get("devoirs") or "")) if seul else None,
         "notes": notes(hass, str(r.get("notes") or ""), str(r.get("moyenne") or "")) if seul else None,
+        "resultats": resultats,
         **espace_personne.donnees(hass, store, pc, r),
         "a_faire": espace_personne.a_faire(hass, store, pc),
     }}

@@ -12,6 +12,7 @@ Trois réglages qui n'étaient que dans Configurer, à un seul endroit, sans flu
     POST /api/pc_parental/reglages/admin  {"op": "lieu", "lieu", "mots": {decideur…}}
                                           {"op": "module", "module", "actif", "confirmer"?}
                                           {"op": "droit", "role", "fonction", "actif"}
+                                          {"op": "fenetre", …}   (2.5.12.115, fenetre_pc.regler)
 """
 from __future__ import annotations
 
@@ -22,7 +23,7 @@ from aiohttp import web
 from homeassistant.components.http import HomeAssistantView
 from homeassistant.core import HomeAssistant
 
-from . import assistant, langues, lieu, modules, roles, textes, vocabulaire
+from . import assistant, fenetre_pc, langues, lieu, modules, roles, textes, vocabulaire
 from .const import DOMAIN, PRODUIT
 
 _LOGGER = logging.getLogger(__name__)
@@ -56,6 +57,7 @@ def etat(hass: HomeAssistant, coord) -> dict[str, Any]:
             "fonctions": [{"id": f, "nom": roles.libelle_fonction(f, lg), "sensible": s} for f, (_n, s) in roles.FONCTIONS.items()],
         },
         "son": _son_etat(store),
+        "fenetre": fenetre_pc.etat(hass, store, lg),
     }
 
 
@@ -171,6 +173,16 @@ async def regler(hass: HomeAssistant, coord, corps: dict[str, Any], par: str) ->
         _LOGGER.warning("%s : niveau sonore de « %s » réglé (%s, par %s).", PRODUIT, pc.get("name"),
                         {k: v for k, v in donnees.items()}, par)
         return textes.t("reglages.son_fait", lg, appareil=str(pc.get("name") or ""))
+    if op == "fenetre":
+        # 2.5.12.115 : les onglets de la fenêtre Vision des PC ; chaque PC les reprend à son prochain relevé.
+        try:
+            fenetre_pc.regler(store, corps)
+        except fenetre_pc.Refus as err:
+            raise textes.Erreur(f"fenetre.refus_{err}") from err
+        await store.async_save()
+        _LOGGER.warning("%s : fenêtre des PC réglée (%s, par %s).", PRODUIT,
+                        corps.get("role") or corps.get("personne") or "commun", par)
+        return textes.t("fenetre.fait", lg)
     if op == "droit":
         ident, fonction = str(corps.get("role") or ""), str(corps.get("fonction") or "")
         r = store.roles.get(ident)
