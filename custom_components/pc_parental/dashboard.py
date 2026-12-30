@@ -997,6 +997,9 @@ def _vue_veille(hass: HomeAssistant, coord: PcParentalCoordinator) -> dict[str, 
                 },
             ],
         })
+        # 2.5.12.110 : les vues du plan du lieu, pour l'accueil et l'écran de veille des appareils choisis.
+        sections.insert(1, {"type": "grid", "column_span": 2, "cards": [
+            {"type": "custom:vision-plan-card", "grid_options": {"columns": "full"}}]})
     if reglages:
         sections.append({
             "type": "grid",

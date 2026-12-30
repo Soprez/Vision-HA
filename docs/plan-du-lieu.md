@@ -1,0 +1,66 @@
+# Plan du lieu
+
+Un niveau du lieu sur l'accueil et l'écran de veille des appareils Android (télé, tablette, téléphone) : ses pièces, leur
+température, leurs lumières allumées, et la caméra qui vient de détecter quelqu'un.
+
+## Mettre en place
+
+1. Dans Home Assistant, ranger les pièces par étage (**Paramètres › Pièces**) et mettre les capteurs, lampes et
+   thermostats dans leur pièce. Vision ne demande rien d'autre : il lit cette organisation.
+2. Dans Vision, page **Écran de veille**, carte **Plan du lieu**, ajouter une vue : le niveau, les appareils, où la montrer
+   (accueil, écran de veille), les informations et les caméras.
+3. Sur l'accueil d'un appareil choisi, ajouter le widget **Plan du lieu**. L'écran de veille prend la vue tout seul ; dans
+   l'appli, *Tableaux* permet de la masquer ou de changer sa durée sur cet appareil.
+
+Seul un administrateur de Home Assistant voit et change ces réglages.
+
+## L'image du plan (facultative)
+
+Sans image, chaque pièce a sa carte. Avec une image (PNG, JPEG ou WebP, 8 Mo au plus), chaque pièce placée a son étiquette ;
+une pièce qui n'est pas placée ne s'affiche pas. Une seconde image, la même vue lumières allumées, éclaire les pièces dont on
+connaît le contour ; sans elle, la pièce est teintée.
+
+Les images sont réduites à 1600 px, débarrassées de leurs métadonnées, et gardées dans `<config>/pc_parental/plans/`. Elles
+ne passent jamais par `/local/` : seul un appareil à qui la vue est donnée peut les lire. Elles suivent les sauvegardes de Home
+Assistant.
+
+Le contour d'une pièce n'a pas encore d'éditeur. Il se donne par l'API d'administration, en pour cent de l'image :
+
+```json
+{"action": "vue", "id": "vue-1", "vue": {"pieces": {"<id de la pièce>": {"x": 24, "y": 31, "forme": [[3, 4], [46, 4], [46, 60], [3, 60]]}}}}
+```
+
+## Les caméras
+
+| Réglage | Ce que montre l'appareil |
+| --- | --- |
+| Jamais | le plan seul |
+| À la détection (défaut) | la caméra dès qu'elle détecte, puis pendant le délai réglé (10 à 60 s) |
+| Toujours | les caméras choisies, à tour de rôle, à côté du plan |
+
+- Le capteur proposé d'abord est celui de personne, puis de présence, puis de mouvement.
+- Une même caméra ne revient pas dans la minute, et une détection qui ne finit pas rend l'écran au bout de trois minutes.
+- Une photo s'affiche d'abord, la vidéo la remplace dès qu'elle est prête.
+- « À la détection », Home Assistant refuse la caméra à l'appareil le reste du temps.
+- La détection passe devant l'écran de veille ouvert. Elle n'allume pas la télé et ne couvre aucune appli. Une flèche de la
+  télécommande la referme.
+
+**Caméras de l'écran de veille : pour qui** retire à un profil (écrans communs, Décideurs, Demandeurs) les caméras communes
+de l'écran de veille. Tant que rien n'est décoché, tous les appareils les reçoivent, comme avant.
+
+## Sans Home Assistant
+
+Le dernier plan reste affiché, valeurs grisées avec leur heure, et « Caméras indisponibles ».
+
+## Limites
+
+- Quand l'écran de veille montre les vraies cartes de Home Assistant, le plan ne prend pas son tour ; les détections, si.
+- Le plan ne commande rien et ne tourne pas. L'agent Windows ne le montre pas.
+
+## Pour l'appli
+
+Requêtes `POST` avec l'identifiant et le secret de l'appareil (`plan_lieu.py`) :
+
+- `/api/pc_parental/plan` : `{"ok": true, "vues": [...]}` ;
+- `/api/pc_parental/plan/flux` : le même contenu en événements, à chaque changement (`event: fin` quand le droit change) ;
+- `/api/pc_parental/plan/image` avec `vue` et `genre` (`eteint`, `allume`) : l'image en WebP.

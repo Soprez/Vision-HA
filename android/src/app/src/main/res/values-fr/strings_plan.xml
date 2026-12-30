@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 1.120.0 : le plan du lieu, sur l'accueil et l'écran de veille. -->
+<resources>
+    <string name="accueil_widget_plan">Plan du lieu</string>
+    <string name="plan_valeurs_de">Valeurs de %1$s</string>
+    <string name="plan_cameras_indisponibles">Caméras indisponibles</string>
+    <string name="plan_vide">Aucune pièce à montrer</string>
+    <string name="plan_detection">Détection : %1$s</string>
+</resources>

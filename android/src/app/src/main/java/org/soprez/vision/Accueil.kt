@@ -355,6 +355,9 @@ object Accueil {
         // 1.106.0 : les rendez-vous d'aujourd'hui et de demain et les tâches encore à faire ; Home Assistant ne le propose
         // (widgets_disponibles) qu'avec un rendez-vous ou une liste de tâches réglée.
         Widget("agenda", Tr.s(R.string.accueil_widget_agenda), 4, 2),
+        // 1.120.0 : le plan du lieu (niveau, pièces, caméra à la détection) ; Home Assistant ne le propose que sur un appareil
+        // à qui un administrateur a donné une vue.
+        Widget("plan", Tr.s(R.string.accueil_widget_plan), 4, 3),
         Widget("maison", Tr.s(R.string.accueil_widget_presents), 4, 1),
     )
     fun widget(code: String): Widget? = WIDGETS.firstOrNull { it.code == code }
@@ -366,7 +369,7 @@ object Accueil {
      * personnes…) : proposés seulement si le lieu a ces données (l'auteur : Vision va dans d'autres foyers, rien en dur).
      * Les autres (horloge stylisée, temps d'écran, demandes) suivent seulement les modules.
      */
-    val DEPENDANTS = setOf("horloge", "chauffage", "fioul", "ecole", "infos", "devoirs", "camera", "batteries", "enfants", "maison", "questions", "agenda")
+    val DEPENDANTS = setOf("horloge", "chauffage", "fioul", "ecole", "infos", "devoirs", "camera", "batteries", "enfants", "maison", "questions", "agenda", "plan")
 
     /** Retient « widgets_disponibles » du dernier relevé /veille (absent : un ancien Home Assistant, rien ne change). */
     fun noterDisponibles(ctx: Context, r: JSONObject) {

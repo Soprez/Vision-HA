@@ -69,10 +69,20 @@ def cameras_permises(coord: PcParentalCoordinator) -> set[str]:
 
 
 def camera_permise_pour(coord: PcParentalCoordinator, moi: dict[str, Any], entite: str) -> bool:
-    """Choisie pour la veille, ou résolue pour CET appareil dans une case typée (veille_cases)."""
-    from . import veille_cases
+    """Choisie pour la veille et pour le profil de cet appareil, ou résolue pour CET appareil dans une case typée
+    (veille_cases), ou montrée en ce moment par une de ses vues du plan (plan_lieu)."""
+    from . import plan_lieu, veille_cases
 
-    return entite in cameras_permises(coord) or veille_cases.camera_permise(str(moi.get("id") or ""), entite)
+    return (profil_a_cameras(coord, moi) and entite in cameras_permises(coord)
+            or veille_cases.camera_permise(str(moi.get("id") or ""), entite)
+            or plan_lieu.camera_permise(coord.hass, coord.store, moi, entite))
+
+
+def profil_a_cameras(coord: PcParentalCoordinator, moi: dict[str, Any] | None) -> bool:
+    """2.5.12.110 : les caméras communes vont-elles au profil de cet appareil (affichage, Décideur, Demandeur) ?
+    Tant qu'un administrateur n'a rien choisi, tous les appareils les reçoivent, comme avant."""
+    publics = coord.store.veille_cameras_publics
+    return publics is None or moi is None or tableaux.profil(coord.hass, coord, moi)["public"] in publics
 
 
 def _entite_meteo(hass: HomeAssistant) -> str:
@@ -448,11 +458,11 @@ async def etat_veille(hass: HomeAssistant, coord: PcParentalCoordinator, moi: di
         "tuiles": tuiles,
         "maison": _maison(hass, coord),
         "courbe": await _courbe(hass, coord),
-        "cameras": _cameras(hass, coord),
+        "cameras": _cameras(hass, coord) if profil_a_cameras(coord, moi) else [],
         "esports": esports(hass).demander(),
         "courses": esports(hass).courses_connues(),
         "avenir": esports(hass).avenir_connu(),
-        "reglages": plus.reglages(coord),
+        "reglages": plus.reglages(coord, moi),
         "ecole": plus.ecole(hass),
         "agenda": await plus.agenda(hass, coord, moi),
         "pluie": plus.pluie(hass),
@@ -468,6 +478,11 @@ async def etat_veille(hass: HomeAssistant, coord: PcParentalCoordinator, moi: di
         "erreurs": list(_dernieres_erreurs),
     }
     etat["widgets_disponibles"] = widgets_disponibles(etat)
+    # 2.5.12.110 : le widget « Plan du lieu », seulement sur un appareil qui a une vue pour l'accueil.
+    from . import plan_lieu
+
+    if plan_lieu.sur_accueil(coord.store, moi):
+        etat["widgets_disponibles"].append("plan")
     return etat
 
 

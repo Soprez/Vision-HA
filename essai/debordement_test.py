@@ -59,6 +59,7 @@ LECTURES = {
     "messages": "pc_parental/messages",
     "appairage": "pc_parental/appairage",
     "reglages": "pc_parental/reglages/admin",  # refonte lot 5
+    "plan": "pc_parental/plan/admin",  # 2.5.12.110 : Plan du lieu
     "canaux": "pc_parental/canaux",  # 2.5.6 : Réglages › Mes notifications
 }
 # Des noms réalistes mais longs (l'allemand et les noms composés sont les plus longs).
@@ -324,6 +325,28 @@ async def test_aucune_carte_ne_deborde(hass, hass_storage, hass_client, tmp_path
         _coord.store.poser_limite(_pc, "Roblox", 90)
     await _coord.store.async_save()
 
+    # 2.5.12.110 : une vue du plan, avec une image, des pièces placées et une caméra aux noms longs.
+    import base64
+    import io
+
+    from homeassistant.helpers import area_registry, floor_registry
+    from PIL import Image
+
+    from custom_components.pc_parental import plan_lieu as _plan
+
+    etage = floor_registry.async_get(hass).async_create("Erdgeschoss mit Garten")
+    pieces = [area_registry.async_get(hass).async_create(n, floor_id=etage.floor_id).id
+              for n in ("Wohnzimmer mit Küche", "Gästebadezimmer unten", "Arbeitszimmer")]
+    hass.states.async_set("camera.exemple", "idle", {"friendly_name": "Überwachungskamera Haupteingang (Straßenseite)"})
+    _vue = _plan.enregistrer(_coord.store, "", {
+        "nom": "Erdgeschoss, Blick von der Straßenseite", "niveau": etage.floor_id, "appareils": list(_coord.store.pcs),
+        "cameras": {"camera.exemple": "binary_sensor.eingang_person"},
+        "pieces": {p: {"x": x, "y": y} for p, x, y in zip(pieces, (25, 60, 75), (30, 55, 80))}})
+    _octets = io.BytesIO()
+    Image.new("RGB", (800, 500), (185, 175, 162)).save(_octets, "PNG")
+    _plan._poser_image(_plan.dossier(hass, _vue), "eteint", _octets.getvalue())
+    image_plan = {"ok": True, "image": base64.b64encode(_plan._lire_image(_plan.dossier(hass, _vue), "eteint")).decode()}
+
     # Les données, telles que Vision les sert, dans chaque langue (les textes du serveur suivent la langue de HA).
     plages = next(e for e in hass.states.async_all("sensor") if "plages" in e.attributes)
     for langue in LANGUES:
@@ -334,6 +357,9 @@ async def test_aucune_carte_ne_deborde(hass, hass_storage, hass_client, tmp_path
             r = await client.get("/api/" + chemin)
             assert r.status == 200, (chemin, r.status, await r.text())
             (dossier / f"{nom}.json").write_text(json.dumps({chemin: await r.json()}, ensure_ascii=False), encoding="utf-8")
+        lu = json.loads((dossier / "plan.json").read_text(encoding="utf-8"))
+        (dossier / "plan.json").write_text(json.dumps({**lu, "__image": image_plan, "__etats": {
+            "binary_sensor.eingang_person": {"state": "off", "attributes": {"friendly_name": "Person am Eingang"}}}}, ensure_ascii=False), encoding="utf-8")
         # 2.5.1 : les lectures de l'écran par élément, servies au banc comme Vision les sert.
         maison = json.loads((dossier / "maison.json").read_text(encoding="utf-8"))
         for corps in ({"action": "categorie", "etiquette": "Jeux"}, {"action": "recherche", "texte": "minecraft"}, {"action": "recents"}):

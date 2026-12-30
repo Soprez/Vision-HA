@@ -2962,7 +2962,7 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
         // n'arrivait jamais au cadre et le widget ne pouvait plus être déplacé ni retiré.
         c.setOnLongClickListener { soulever(cadre, c, pl.cle) }
         cadre.setOnDragListener { v, e -> if (e.action == DragEvent.ACTION_DRAG_ENDED && enDrag == pl.cle) finDrag(v, e) { ouvrirRedim(pl.cle) }; false }
-        if (d == null && pl.code != "horloge" && pl.code != ZoneHaut.HORLOGE) c.alpha = 0.6f
+        if (d == null && pl.code != "horloge" && pl.code != "plan" && pl.code != ZoneHaut.HORLOGE) c.alpha = 0.6f
         return cadre
     }
 
@@ -2983,10 +2983,12 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
             "batteries" -> widgetBatteries()
             "questions" -> widgetQuestions()
             "agenda" -> widgetAgenda()
+            "plan" -> widgetPlan()
             "maison" -> widgetMaison()
             else -> carte().also { it.addView(texte(code, 13f, theme.encre3)) }
         }
-        if (donnees == null && code != "horloge" && code != ZoneHaut.HORLOGE) c.alpha = 0.6f
+        // Le plan garde son dernier état et dit lui-même quand Home Assistant ne répond pas.
+        if (donnees == null && code != "horloge" && code != "plan" && code != ZoneHaut.HORLOGE) c.alpha = 0.6f
         return c
     }
 
@@ -3688,6 +3690,9 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
      * agendas de Home Assistant sauf l'école ; la journée entière d'abord), le prochain marqué d'un point qui bat, et les
      * tâches encore à faire de la liste de la maison (celle des écrans de blocage), en lecture seule.
      */
+    /** 1.120.0 : le plan du lieu ([PlanVue]), sur une carte comme les autres. */
+    private fun widgetPlan(): View = PlanVue(this, theme, px(if (tele) 12f else 13f).toFloat(), px(16f).toFloat()).apply { background = fondCarte(if (tele) 8f else 24f) }
+
     private fun widgetAgenda(): View {
         val c = w(getString(R.string.accueil_widget_agenda))
         val a = donnees?.optJSONArray("agenda")
@@ -3877,7 +3882,7 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
             for (i in 0 until g.childCount) {
                 val v = g.getChildAt(i); val p = v.tag as? Accueil.Place ?: continue
                 // Les widgets Android se tiennent à jour eux-mêmes, ceux de Home Assistant par le flux.
-                if (p.estWidget && p.code != "horloge" && !WidgetsAndroid.estAndroid(p.code) && !WidgetsHa.estHa(p.code) && enDrag == null) {
+                if (p.estWidget && p.code != "horloge" && p.code != "plan" && !WidgetsAndroid.estAndroid(p.code) && !WidgetsHa.estHa(p.code) && enDrag == null) {
                     val n = vueWidget(p); n.tag = p
                     val ancienneImage = v.findViewWithTag<ImageView>("cam_img")
                     // 1.82.1 (glitchs) : même contenu → on garde la vue à l'écran (aucun clignotement) ; la caméra
@@ -3902,6 +3907,7 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
             // 1.106.0 : la caméra en direct n'est pas reconstruite à chaque relevé (le flux repartirait) : seulement si la
             // liste des caméras change.
             if (code == "camera" && ancien?.findViewWithTag<View>("cam_direct") != null && signatureCameras() + "|" + DispositionAccueil.camerasMosaique(this) + "|" + DispositionAccueil.signatureCamerasCachees(this) == camerasTeleSig) continue
+            if (code == "plan" && ancien != null) continue   // il se tient à jour seul (PlanVue)
             val n = contenuWidget(code)
             if (ancien != null && Ui.empreinteVue(n) == Ui.empreinteVue(ancien)) continue
             remplacementsWidgets++

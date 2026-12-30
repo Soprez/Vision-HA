@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 1.120.0 : le plan du lieu, sur l'accueil et l'écran de veille. -->
+<resources>
+    <string name="accueil_widget_plan">Plattegrond</string>
+    <string name="plan_valeurs_de">Waarden van %1$s</string>
+    <string name="plan_cameras_indisponibles">Camera’s niet beschikbaar</string>
+    <string name="plan_vide">Geen ruimte om te tonen</string>
+    <string name="plan_detection">Detectie: %1$s</string>
+</resources>

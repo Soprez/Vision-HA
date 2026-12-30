@@ -298,6 +298,15 @@ class VeilleWeb(private val cadre: FrameLayout, private val native: VeilleView) 
     fun naviguer(delta: Int) { PageVeille.js("window.__visionVeille&&window.__visionVeille.aller(${if (delta < 0) -1 else 1})") }
     fun basculerPause() { PageVeille.js("window.__visionVeille&&window.__visionVeille.figer()") }
 
+    /** 1.120.0 : une détection s'affiche à la place de la page, puis la page revient (elle continue de vivre dessous). */
+    fun effacer(oui: Boolean) {
+        val w = web ?: return
+        if (!montree) return
+        main.removeCallbacks(fonduFini)
+        w.animate().cancel(); w.alpha = if (oui) 0f else 1f
+        native.couverte = !oui
+    }
+
     /** Un mot à montrer en bas à droite de la page (une demande d'accès en attente) ; vide pour l'effacer. */
     fun annoncer(texte: String) {
         annonce = texte

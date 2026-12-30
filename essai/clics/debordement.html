@@ -53,7 +53,7 @@
       if (lecture) return JSON.parse(JSON.stringify(lecture));
       if (methode !== "GET") return new Promise(() => {});  // une écriture n'aboutit jamais ici : rien ne bouge
       window.__lectures.en_cours++;
-      try { return JSON.parse(JSON.stringify(donnees[chemin.split("?")[0]] || {})); }
+      try { if (chemin.includes("?image=")) return donnees.__image; return JSON.parse(JSON.stringify(donnees[chemin.split("?")[0]] || {})); }
       finally { window.__lectures.en_cours--; window.__lectures.faites++; }
     },
     callService: async () => new Promise(() => {}),

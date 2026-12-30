@@ -10,7 +10,7 @@ import java.security.MessageDigest
  * 1.94 (point 4, conception §1.11) : le cache disque des images de l'appareil, un seul pour les médias des messages riches
  * (image, GIF) ; les pochettes ([CachePochettes]) et les logos gardent le leur en attendant d'y être repris.
  *
- * - `cacheDir/images/<famille>/<sha1 de la clé>` ; familles [NOTIF], [GIF], [POCHETTE], [CAMERA], [LOGO] ; Android peut vider
+ * - `cacheDir/images/<famille>/<sha1 de la clé>` ; familles [NOTIF], [GIF], [POCHETTE], [CAMERA], [LOGO], [PLAN] ; Android peut vider
  *   `cacheDir` sous pression : on recharge ;
  * - la clé est celle de l'image, pas son adresse signée (le jeton change, l'image non) ;
  * - purge LRU à chaque écriture : les moins récemment lus partent d'abord, jusqu'à tenir dans la taille réglée ; une famille ne
@@ -24,7 +24,8 @@ object CacheImages {
     const val POCHETTE = "pochette"
     const val CAMERA = "camera"
     const val LOGO = "logo"
-    val FAMILLES = listOf(NOTIF, GIF, POCHETTE, CAMERA, LOGO)
+    const val PLAN = "plan"
+    val FAMILLES = listOf(NOTIF, GIF, POCHETTE, CAMERA, LOGO, PLAN)
 
     const val PLAFOND_FAMILLE = 0.6
     const val PLAFOND_TELEPHONE_MO = 256L

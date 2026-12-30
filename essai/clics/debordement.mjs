@@ -52,6 +52,7 @@ const CARTES = [
   { id: "apparence", fichier: "vision-apparence-card", el: "vision-apparence-card", donnees: "apparence", config: {} },
   { id: "dashboards", fichier: "vision-dashboards-card", el: "vision-dashboards-card", donnees: "dashboards", config: {} },
   { id: "widgets", fichier: "vision-widgets-card", el: "vision-widgets-card", donnees: "widgets", config: {} },
+  { id: "plan", fichier: "vision-plan-card", el: "vision-plan-card", donnees: "plan", config: {} },
   { id: "veille", fichier: "vision-veille-card", el: "vision-veille-card", donnees: "veille", config: {} },
   // Refonte lot 3 : la fiche d'une personne, un cas par onglet (les cartes intégrées viennent avec leurs données).
   ...["resume", "horaires", "contenus", "reveils", "recompenses", "ecrans", "role"].map((o) => ({

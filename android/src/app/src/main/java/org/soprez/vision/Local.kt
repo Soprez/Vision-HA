@@ -223,7 +223,7 @@ object Local {
     /** Les choix par tableau : {"horloge": {"actif": true, "duree": 15}, "entites:abc": {...}}. */
     private fun choix(ctx: Context): JSONObject = try { JSONObject(p(ctx).getString("tableaux", "{}") ?: "{}") } catch (_: Exception) { JSONObject() }
 
-    fun cleTableau(code: String, id: String): String = if (code == "entites" || code == "dash") "$code:$id" else code
+    fun cleTableau(code: String, id: String): String = if (code == "entites" || code == "dash" || code == "plan") "$code:$id" else code
 
     /** Les cartes d'un tableau de bord que cet appareil ne montre pas. */
     fun cartesMasquees(ctx: Context, cle: String): Set<String> {

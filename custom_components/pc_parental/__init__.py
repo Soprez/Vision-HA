@@ -347,6 +347,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     entry.async_on_unload(_sources.ecouter(hass, coordinator))
 
+    # 2.5.12.110 : le plan du lieu, la fin des détections (une caméra reste visible quelques secondes de plus).
+    from . import plan_lieu as _plan
+
+    entry.async_on_unload(_plan.ecouter(hass, coordinator))
+
     # 2.5.12.91 : une tâche ajoutée ou cochée ailleurs (voix, Google, script) est vue tout de suite (taches_gestion.py).
     from . import taches_gestion as _taches_g
 

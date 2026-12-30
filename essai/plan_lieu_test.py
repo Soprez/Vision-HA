@@ -1,0 +1,251 @@
+"""2.5.12.110 : le plan du lieu sur l'accueil et la veille (plan_lieu.py), et les caméras communes par profil.
+
+Ce qu'on vérifie :
+- une vue ne part qu'aux appareils cochés, avec les pièces, températures et lumières lues dans Home Assistant ;
+- une caméra « à la détection » n'est servie que pendant la détection et les secondes réglées ; « jamais » : jamais ;
+- un redémarrage ou un capteur qui revient n'est pas une détection ;
+- la détection arrive par le flux sans attendre un relevé ; un appareil retiré est débranché ;
+- les images : réduites, sans métadonnées, servies aux seuls appareils de la vue ; un autre fichier est refusé ;
+- les réglages : administrateurs seulement ; ils survivent à un redémarrage ;
+- les caméras communes de la veille peuvent être réservées à certains profils ; sans réglage, rien ne change.
+
+    python -m pytest essai/plan_lieu_test.py -q -o asyncio_mode=auto
+"""
+from __future__ import annotations
+
+import asyncio
+import base64
+import io
+import json
+import shutil
+import time
+
+from code_gestion_test import BANC, DOMAIN, PC, TEL, _coord, _monter, _rodage, banc
+
+if BANC:
+    from code_gestion_test import _integrations, expected_lingering_tasks, expected_lingering_timers  # noqa: F401
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+URL = "/api/pc_parental/plan"
+CAM, DETECTEUR = "camera.entree", "binary_sensor.entree_person_occupancy"
+
+
+def _image(taille=(400, 200), forme="PNG", **plus) -> bytes:
+    from PIL import Image
+
+    s = io.BytesIO()
+    Image.new("RGB", taille, (200, 180, 150)).save(s, forme, **plus)
+    return s.getvalue()
+
+
+async def _preparer(hass, hass_storage, hass_client):
+    from homeassistant.helpers import area_registry as ar, device_registry as dr, entity_registry as er, floor_registry as fr
+
+    await _monter(hass, hass_storage)
+    # Le dossier de configuration des essais est partagé : les images d'un passage précédent n'y restent pas.
+    shutil.rmtree(hass.config.path("pc_parental", "plans"), ignore_errors=True)
+    client = await hass_client()
+    await _rodage(hass, client)
+    etage = fr.async_get(hass).async_create("Niveau 1")
+    areas, registre = ar.async_get(hass), er.async_get(hass)
+    a = areas.async_create("Pièce A", floor_id=etage.floor_id)
+    b = areas.async_create("Pièce B", floor_id=etage.floor_id)
+    ailleurs = areas.async_create("Pièce C")
+    entree = MockConfigEntry(domain="essai", title="essai")
+    entree.add_to_hass(hass)
+    appareil = dr.async_get(hass).async_get_or_create(config_entry_id=entree.entry_id, identifiers={("essai", "cam")})
+
+    def poser(eid, etat, area=None, device=None, **attributs):
+        domaine, objet = eid.split(".")
+        registre.async_get_or_create(domaine, "essai", objet, suggested_object_id=objet, config_entry=entree,
+                                     device_id=device, original_device_class=attributs.get("device_class"))
+        if area:
+            registre.async_update_entity(eid, area_id=area)
+        hass.states.async_set(eid, etat, attributs)
+
+    poser("sensor.temp_a", "20.46", a.id, device_class="temperature")
+    poser("light.a1", "on", a.id)
+    poser("light.a2", "off", a.id)
+    poser("climate.b", "heat", b.id, current_temperature=18)
+    poser("light.c", "on", ailleurs.id)
+    poser(CAM, "recording", device=appareil.id, friendly_name="Entrée")
+    poser("binary_sensor.entree_motion", "off", device=appareil.id, device_class="motion")
+    poser(DETECTEUR, "off", device=appareil.id, device_class="occupancy")
+    return client, etage.floor_id, (a.id, b.id)
+
+
+async def _admin(client, action, statut=200, **plus):
+    r = await client.post(URL + "/admin", json={"action": action, **plus})
+    assert r.status == statut, await r.text()
+    return await r.json()
+
+
+async def _post(client, chemin, pc=TEL, **plus):
+    return await client.post(chemin, json={"id": pc[0], "secret": pc[2], **plus})
+
+
+async def _vue(client, niveau, **plus):
+    rep = await _admin(client, "vue", vue={"niveau": niveau, "appareils": [TEL[0]], "cameras": {CAM: DETECTEUR}, **plus})
+    return rep["vues"][-1]
+
+
+@banc
+async def test_vue_reservee_aux_appareils_coches(hass, hass_storage, hass_client):
+    client, niveau, (a, b) = await _preparer(hass, hass_storage, hass_client)
+    v = await _vue(client, niveau)
+    assert v["cameras_mode"] == "detection" and v["ou"] == ["accueil", "veille"] and v["apres"] == 20
+    rep = await (await _post(client, URL)).json()
+    vue = rep["vues"][0]
+    assert vue["nom"] == "Niveau 1"
+    assert [(p["nom"], p["temperature"], p.get("allumees")) for p in vue["pieces"]] == [("Pièce A", 20.5, 1), ("Pièce B", 18, None)]
+    assert vue["cameras"] == [] and vue["detections"] == []
+    assert (await (await _post(client, URL, PC)).json())["vues"] == []
+    assert (await client.post(URL, json={"id": TEL[0], "secret": "faux"})).status == 401
+    # L'écran de veille l'annonce, et l'accueil propose le widget : à cet appareil seulement.
+    for pc, attendu in ((TEL, True), (PC, False)):
+        veille = await (await _post(client, "/api/pc_parental/veille", pc)).json()
+        assert ("plan" in [t["code"] for t in veille["tableaux"]["liste"]]) is attendu
+        assert ("plan" in [t["code"] for t in veille["reglages"]["tableaux"]]) is attendu  # la liste des réglages de l'appareil
+        assert ("plan" in veille["widgets_disponibles"]) is attendu
+
+
+@banc
+async def test_camera_seulement_pendant_la_detection(hass, hass_storage, hass_client):
+    from unittest.mock import patch
+
+    from custom_components.pc_parental import plan_lieu
+
+    client, niveau, _p = await _preparer(hass, hass_storage, hass_client)
+    v = await _vue(client, niveau)
+    store = _coord(hass).store
+
+    def permise(pc=TEL):
+        return plan_lieu.camera_permise(hass, store, store.pcs[pc[0]], CAM)
+
+    async def poser(etat):
+        hass.states.async_set(DETECTEUR, etat, {"device_class": "occupancy"})
+        await hass.async_block_till_done()
+
+    assert not permise()
+    assert (await _post(client, "/api/pc_parental/veille/image", entite=CAM)).status == 404
+    # Un capteur qui revient (redémarrage) n'est pas la fin d'une détection.
+    await poser("unavailable")
+    await poser("off")
+    assert not permise()
+    await poser("on")
+    assert permise() and not permise(PC)
+    assert (await (await _post(client, URL)).json())["vues"][0]["detections"][0]["actif"] is True
+    await poser("off")
+    d = (await (await _post(client, URL)).json())["vues"][0]["detections"][0]
+    assert permise() and d["actif"] is False and 0 < d["reste"] <= 20 and d["nom"] == "Entrée"
+    plus_tard = time.monotonic() + 31
+    with patch.object(plan_lieu.time, "monotonic", return_value=plus_tard):
+        assert not permise()
+    await _admin(client, "vue", id=v["id"], vue={"cameras_mode": "jamais"})
+    await poser("on")
+    assert not permise()
+    await _admin(client, "vue", id=v["id"], vue={"cameras_mode": "toujours"})
+    await poser("off")
+    assert permise() and not permise(PC)
+
+
+async def _evenement(flux):
+    async with asyncio.timeout(5):
+        while True:
+            ligne = (await flux.content.readline()).decode()
+            if ligne.startswith("event: fin"):
+                return "fin"
+            if ligne.startswith("data: "):
+                return json.loads(ligne[6:])["vues"]
+
+
+@banc
+async def test_flux_immediat(hass, hass_storage, hass_client):
+    client, niveau, _p = await _preparer(hass, hass_storage, hass_client)
+    await _vue(client, niveau)
+    flux = await _post(client, URL + "/flux")
+    assert flux.status == 200
+    assert (await _evenement(flux))[0]["detections"] == []
+    hass.states.async_set("light.c", "off")  # une autre pièce : rien à envoyer
+    depart = time.monotonic()
+    hass.states.async_set(DETECTEUR, "on", {"device_class": "occupancy"})
+    assert (await _evenement(flux))[0]["detections"][0]["id"] == CAM
+    assert time.monotonic() - depart < 3
+    del _coord(hass).store.pcs[TEL[0]]
+    hass.states.async_set(DETECTEUR, "off", {"device_class": "occupancy"})
+    assert await _evenement(flux) == "fin"
+
+
+@banc
+async def test_images(hass, hass_storage, hass_client, tmp_path):
+    from PIL import Image
+
+    hass.config.config_dir = str(tmp_path)
+    client, niveau, (a, _b) = await _preparer(hass, hass_storage, hass_client)
+    v = await _vue(client, niveau, pieces={a: {"x": 30, "y": 40.5, "forme": [[0, 0], [50, 0], [50, 101], [50, 90]]},
+                                           "faux": {"x": 200, "y": 1}})
+    assert v["pieces"] == {a: {"x": 30, "y": 40.5, "forme": [[0, 0], [50, 0], [50, 90]]}}
+    exif = Image.Exif()
+    exif[0x010E] = "secret"
+    photo = base64.b64encode(_image((3200, 1600), "JPEG", exif=exif)).decode()
+    rep = await _admin(client, "image", id=v["id"], genre="eteint", image="data:image/jpeg;base64," + photo)
+    assert rep["vues"][0]["images"]["ratio"] == 2
+    vue = (await (await _post(client, URL)).json())["vues"][0]
+    assert [p["id"] for p in vue["pieces"]] == [a]  # sur une image, les pièces placées seulement
+    r = await _post(client, URL + "/image", vue=v["id"], genre="eteint")
+    octets = await r.read()
+    assert r.status == 200 and b"secret" not in octets
+    with Image.open(io.BytesIO(octets)) as im:
+        assert im.format == "WEBP" and im.size == (1600, 800)
+    for pc, plus in ((PC, {"vue": v["id"]}), (TEL, {"vue": "../x"}), (TEL, {"vue": v["id"], "genre": "allume"}),
+                     (TEL, {"vue": v["id"], "genre": "../eteint"})):
+        assert (await _post(client, URL + "/image", pc, **plus)).status == 404
+    for mauvais in (base64.b64encode(b"<svg/>").decode(), "pas du base64 !"):
+        assert (await _admin(client, "image", 400, id=v["id"], genre="eteint", image=mauvais))["error"] == "image"
+    await _admin(client, "supprimer", id=v["id"])
+    assert not (tmp_path / "pc_parental" / "plans" / v["id"]).exists()
+
+
+@banc
+async def test_reglages(hass, hass_storage, hass_client, hass_client_no_auth, hass_admin_user):
+    client, niveau, _p = await _preparer(hass, hass_storage, hass_client)
+    etat = await (await client.get(URL + "/admin")).json()
+    assert [n["nom"] for n in etat["niveaux"]] == ["Niveau 1"]
+    # Le capteur « personne » passe devant le mouvement ; les PC ne sont pas proposés.
+    assert [d["id"] for d in etat["cameras"][0]["detecteurs"]] == [DETECTEUR, "binary_sensor.entree_motion"]
+    assert [x["id"] for x in etat["appareils"]] == [TEL[0]]
+    v = await _vue(client, niveau, apres=999, cameras_mode="n'importe quoi", appareils=[TEL[0], "inconnu"], inconnu=1)
+    assert v["apres"] == 60 and v["cameras_mode"] == "detection" and v["appareils"] == [TEL[0]] and "inconnu" not in v
+    assert (await _admin(client, "vue", id=v["id"], vue={"nom": "Bas"}))["vues"][0]["niveau"] == niveau
+    assert (await _admin(client, "vue", 400, id="absente", vue={}))["error"] == "vue"
+    assert (await (await hass_client_no_auth()).get(URL + "/admin")).status == 401
+    from custom_components.pc_parental.store import PcStore
+
+    await _coord(hass).store.async_save()
+    neuf = PcStore(hass)
+    await neuf.async_load()
+    assert neuf.plan_vues == _coord(hass).store.plan_vues and neuf.plan_vues[v["id"]]["nom"] == "Bas"
+    hass_admin_user.groups = []
+    assert (await client.get(URL + "/admin")).status == 403
+
+
+@banc
+async def test_cameras_communes_par_profil(hass, hass_storage, hass_client):
+    from custom_components.pc_parental import veille
+
+    client, _n, _p = await _preparer(hass, hass_storage, hass_client)
+    coord = _coord(hass)
+    coord.store.veille_cameras = [CAM]
+    hass.states.async_set("person.demandeur_1", "home", {"friendly_name": "Demandeur 1"})
+    coord.store.pcs[PC[0]]["person"] = "person.demandeur_1"  # un Demandeur ; TEL n'a personne : écran commun
+
+    async def recues(pc):
+        return [c["id"] for c in (await (await _post(client, "/api/pc_parental/veille", pc)).json())["cameras"]]
+
+    assert await recues(PC) == await recues(TEL) == [CAM]  # sans réglage, comme avant
+    await _admin(client, "cameras_publics", publics=["affichage", "parent"])
+    assert await recues(PC) == [] and await recues(TEL) == [CAM]
+    assert not veille.camera_permise_pour(coord, coord.store.pcs[PC[0]], CAM)
+    assert (await _post(client, "/api/pc_parental/veille/flux", PC, entite=CAM)).status == 404
+    rep = await _admin(client, "cameras_publics", publics=["affichage", "parent", "enfant"])
+    assert coord.store.veille_cameras_publics is None and len(rep["cameras_publics"]) == 3

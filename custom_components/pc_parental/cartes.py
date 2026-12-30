@@ -39,6 +39,7 @@ CARTES = (
     "vision-reglages-card.js",  # refonte lot 5 : Réglages › Réservé
     "vision-canaux-card.js",  # 2.5.6 : Réglages › Mes notifications (chaque Décideur)
     "vision-sources-card.js",  # 2.5.12.72 : Réglages › Agendas et tâches (source intégrée ou externe, comptes de chacun)
+    "vision-plan-card.js",  # 2.5.12.110 : le plan du lieu sur l'accueil et la veille
     "vision-ensemble-card.js",  # 2.5.12.14 : vue d'ensemble (tous les appareils, toutes les personnes), avec filtres
     "vision-autorisations-card.js",  # 2.5.12.17 : Autorisations refondues (blocages pour tous, logiciels et leurs sites, gestes)
     "vision-apparence-card.js",

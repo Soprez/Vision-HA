@@ -529,6 +529,9 @@ async def pour_appareil(hass: HomeAssistant, coord: PcParentalCoordinator, pc: d
         from . import veille_dash
         if modules.coupe(coord.store, "veille_tableaux"):
             return {"profil": qui["public"], "ecran": ecran, "liste": liste}
+        from . import plan_lieu
+
+        liste.extend(plan_lieu.tableaux(hass, coord.store, pc))  # 2.5.12.110 : les vues du plan de cet appareil
         liste.extend(await veille_dash.tableaux(hass, coord, ecran, qui, str((pc or {}).get("id") or "")))
     except Exception:  # noqa: BLE001
         import logging

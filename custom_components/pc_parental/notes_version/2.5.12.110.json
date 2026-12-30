@@ -1,0 +1,48 @@
+{
+  "version": "2.5.12.110",
+  "date": "2026-12-30",
+  "points": [
+    {
+      "cibles": [
+        "tele",
+        "telephone"
+      ],
+      "texte": {
+        "fr": "Plan du lieu sur l'accueil et l'écran de veille : les pièces d'un niveau, leur température et leurs lumières allumées.",
+        "en": "Floor plan on the start screen and screensaver: the rooms of a floor, their temperature and the lights that are on.",
+        "de": "Grundriss auf Startseite und Bildschirmschoner: die Räume einer Etage, ihre Temperatur und eingeschaltete Lichter.",
+        "es": "Plano del lugar en el inicio y el salvapantallas: las habitaciones de una planta, su temperatura y las luces encendidas.",
+        "it": "Pianta del luogo sulla schermata iniziale e sul salvaschermo: le stanze di un piano, la temperatura e le luci accese.",
+        "nl": "Plattegrond op het startscherm en de schermbeveiliging: kamers van een verdieping, temperatuur en brandende lampen."
+      }
+    },
+    {
+      "cibles": [
+        "tele",
+        "telephone"
+      ],
+      "texte": {
+        "fr": "Quand une caméra choisie détecte quelqu'un, son image s'affiche aussitôt sur le plan ou l'écran de veille.",
+        "en": "When a chosen camera detects someone, its picture appears at once on the plan or the screensaver.",
+        "de": "Erkennt eine gewählte Kamera jemanden, erscheint ihr Bild sofort auf dem Grundriss oder Bildschirmschoner.",
+        "es": "Cuando una cámara elegida detecta a alguien, su imagen aparece enseguida en el plano o el salvapantallas.",
+        "it": "Quando una telecamera scelta rileva qualcuno, la sua immagine appare subito sulla pianta o sul salvaschermo.",
+        "nl": "Als een gekozen camera iemand detecteert, verschijnt het beeld meteen op de plattegrond of de schermbeveiliging."
+      }
+    },
+    {
+      "cibles": [
+        "ha"
+      ],
+      "texte": {
+        "fr": "Carte « Plan du lieu » (page Écran de veille) : niveau, appareils, image facultative, caméras et profils concernés.",
+        "en": "“Floor plan” card (Screensaver page): floor, devices, optional picture, cameras and the profiles that receive them.",
+        "de": "Karte „Grundriss“ (Seite Bildschirmschoner): Etage, Geräte, optionales Bild, Kameras und die Profile, die sie sehen.",
+        "es": "Tarjeta «Plano del lugar» (página Salvapantallas): planta, dispositivos, imagen opcional, cámaras y perfiles.",
+        "it": "Scheda «Pianta del luogo» (pagina Salvaschermo): piano, dispositivi, immagine facoltativa, telecamere e profili.",
+        "nl": "Kaart ‘Plattegrond’ (pagina Schermbeveiliging): verdieping, apparaten, optionele afbeelding, camera’s en profielen."
+      },
+      "public": "decideurs"
+    }
+  ]
+}

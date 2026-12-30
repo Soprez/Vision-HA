@@ -13,6 +13,11 @@ import android.widget.FrameLayout
  * ou quand la tuile quitte l'écran, et se rouvre au retour.
  */
 class CameraDirecte(ctx: Context, rayon: Float) : FrameLayout(ctx) {
+    companion object {
+        /** 1.120.0 : la tuile qui montre une détection garde pour elle le seul décodeur de la télé ; les autres rendent le leur. */
+        var prioritaire: CameraDirecte? = null
+    }
+
     private val couche = CamerasCouche(ctx).apply { this.rayon = rayon }
     private var ouvert = false
 
@@ -36,7 +41,7 @@ class CameraDirecte(ctx: Context, rayon: Float) : FrameLayout(ctx) {
     // Le lecteur ne rend la vidéo visible qu'une fois la première image reçue : on la repose toutes les demi-secondes.
     private val suivre = object : Runnable {
         override fun run() {
-            val voir = isAttachedToWindow && windowVisibility == VISIBLE && !Veille.ouverte()
+            val voir = isAttachedToWindow && windowVisibility == VISIBLE && !Veille.ouverte() && (prioritaire == null || prioritaire === this@CameraDirecte)
             if (voir != ouvert) { ouvert = voir; if (!voir) couche.cacher() }
             poser()
             if (isAttachedToWindow) postDelayed(this, 500)

@@ -42,17 +42,17 @@ def _jour_long(d: datetime.date) -> str:
                     mois=textes.t(f"format.mois_{d.month}"))
 
 
-def reglages(coord: PcParentalCoordinator) -> dict[str, Any]:
+def reglages(coord: PcParentalCoordinator, moi: dict[str, Any] | None = None) -> dict[str, Any]:
     s = coord.store
     return {
         "theme": str(getattr(s, "veille_theme", "") or THEME_DEFAUT),
         "nuit": str(getattr(s, "veille_nuit", NUIT_DEFAUT) or ""),
         "themes": THEMES,
-        "tableaux": _tableaux_legers(coord),
+        "tableaux": _tableaux_legers(coord, moi),
     }
 
 
-def _tableaux_legers(coord: PcParentalCoordinator) -> list[dict[str, Any]]:
+def _tableaux_legers(coord: PcParentalCoordinator, moi: dict[str, Any] | None = None) -> list[dict[str, Any]]:
     """La liste des tableaux pour les réglages de la télé : nom, actif, durée (sans les cases)."""
     from . import veille_tableaux as vt
 
@@ -69,6 +69,9 @@ def _tableaux_legers(coord: PcParentalCoordinator) -> list[dict[str, Any]]:
         sortie.extend(veille_dash.legers(coord.hass, coord))
     except Exception:  # noqa: BLE001
         pass
+    from . import plan_lieu
+
+    sortie.extend(plan_lieu.legers(coord.hass, coord.store, moi))  # 2.5.12.110 : les vues du plan de cet appareil
     return sortie
 
 

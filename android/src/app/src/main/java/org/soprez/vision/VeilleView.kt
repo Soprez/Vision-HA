@@ -254,7 +254,7 @@ class VeilleView(ctx: Context) : View(ctx) {
 
     // ------------------------------------------------------------ tableaux
 
-    private enum class Genre { HORLOGE, METEO, VIGILANCE, MAISON, TUILES, COURBE, CAMERAS, ESPORTS, COURSES, ECOLE, AGENDA, AVENIR, CHAUFFAGE, BATTERIES, PHOTOS, ENTITES, DASH }
+    private enum class Genre { HORLOGE, METEO, VIGILANCE, MAISON, TUILES, COURBE, CAMERAS, ESPORTS, COURSES, ECOLE, AGENDA, AVENIR, CHAUFFAGE, BATTERIES, PHOTOS, ENTITES, DASH, PLAN }
     private class Tableau(val genre: Genre, val tuiles: List<Tuile> = emptyList(), val cameras: List<Camera> = emptyList(), val jeu: Jeu? = null,
                           val sport: Sport? = null, val ecole: Ecole? = null, val photos: List<String> = emptyList(), val def: Def? = null, val dureeMs: Long = 0L, val page: PageDash? = null)
 
@@ -269,6 +269,9 @@ class VeilleView(ctx: Context) : View(ctx) {
     private val images = java.util.concurrent.ConcurrentHashMap<String, Image>()
     @Volatile private var camerasVoulues: List<Camera> = emptyList()
     private var filCameras: Thread? = null
+
+    /** 1.120.0 : les vues du plan du lieu et les détections. */
+    private val plan by lazy { PlanVeille(this) { changeA = SystemClock.uptimeMillis() } }
 
     private var tableaux: List<Tableau> = listOf(Tableau(Genre.HORLOGE))
     private var indice = 0
@@ -307,6 +310,7 @@ class VeilleView(ctx: Context) : View(ctx) {
             if (now - dernierControleNuit > 60_000 || Local.version != versionReglages) { dernierControleNuit = now; rafraichirTheme() }
             DeriveVeille.decalage(now, deriveAmplitude, deriveXY)
             web?.deriver(deriveXY[0], deriveXY[1])
+            plan.controler(now)
             if (!couverte) invalidate()
             when {
                 couverte -> postDelayed(this, 1000)
@@ -411,6 +415,7 @@ class VeilleView(ctx: Context) : View(ctx) {
     fun naviguer(delta: Int) {
         val now = SystemClock.uptimeMillis()
         interactionA = now
+        if (plan.fermer()) { invalidate(); return }
         web?.takeIf { it.montree }?.let { it.naviguer(delta); return }
         if (tableaux.size <= 1) return
         val n = tableaux.size
@@ -436,6 +441,7 @@ class VeilleView(ctx: Context) : View(ctx) {
 
     fun arreter() {
         soutien.arreter()
+        plan.arreter()
         web?.arreter()
         couverte = false
         cameras?.cacher()
@@ -514,7 +520,10 @@ class VeilleView(ctx: Context) : View(ctx) {
         // La page de veille montre la demande d'accès en attente, comme ce dessin le fait.
         web?.annoncer(d?.demandes?.firstOrNull()?.let { x -> context.getString(R.string.lanceur_demande_quoi, x.prenom, x.libelle) + (if (d.demandes.size > 1) "  +${d.demandes.size - 1}" else "") + "  ·  " + ilYA(x.ts) } ?: "")
         // Les flux des caméras s'ouvrent dès le départ et restent ouverts : toujours prêts.
-        if (d != null && d.cameras.isNotEmpty()) cameras?.prechauffer(d.cameras.map { it.id })
+        // 1.120.0 : sauf avec le plan du lieu, qui a besoin du seul décodeur de la télé au moment d'une détection.
+        val vuesPlan = d?.defs.orEmpty().filter { it.code == "plan" && tableauxPour(d!!, it).isNotEmpty() }.map { it.id }.toSet()
+        plan.suivre(vuesPlan)
+        if (d != null && d.cameras.isNotEmpty() && vuesPlan.isEmpty()) cameras?.prechauffer(d.cameras.map { it.id })
         val liste = ArrayList<Tableau>()
         val defs = d?.defs
         if (d != null && defs != null) {
@@ -535,7 +544,8 @@ class VeilleView(ctx: Context) : View(ctx) {
     private fun tableauxPour(d: Donnees, def: Def): List<Tableau> {
         // L'appareil a le dernier mot : affiché ou non, et combien de temps.
         // Seuls restent l'horloge (propre à l'appli) et les tableaux de bord de Home Assistant.
-        if (def.code != "horloge" && def.code != "dash") return emptyList()
+        // 1.120.0 : et les vues du plan du lieu.
+        if (def.code != "horloge" && def.code != "dash" && def.code != "plan") return emptyList()
         // Module « tableaux de veille » coupé : l'horloge seule.
         if (!Modules.tableauVeille(Modules.actifs(context), def.code)) return emptyList()
         val cle = Local.cleTableau(def.code, def.id)
@@ -565,6 +575,7 @@ class VeilleView(ctx: Context) : View(ctx) {
                 listOf(Tableau(Genre.PHOTOS, photos = (0 until minOf(3, d.photos.size)).map { d.photos[(depart + it) % d.photos.size] }, dureeMs = ms))
             } else emptyList()
             "entites" -> if (def.cases.isNotEmpty()) listOf(Tableau(Genre.ENTITES, def = def, dureeMs = ms)) else emptyList()
+            "plan" -> listOf(Tableau(Genre.PLAN, def = def, dureeMs = ms))
             // Un tableau de bord Home Assistant : autant d'écrans qu'il en faut, enchaînés en fondu.
             "dash" -> {
                 // Home Assistant rend les cartes disponibles ; l'appareil choisit celles qu'il montre.
@@ -610,6 +621,23 @@ class VeilleView(ctx: Context) : View(ctx) {
         val w = width.toFloat(); val h = height.toFloat()
         if (w <= 0 || h <= 0) return
         val t = (maintenant - depart) / 1000f
+        // 1.120.0 : une détection passe devant tout tableau (et devant la page de Home Assistant), le temps de la voir.
+        if (plan.alerte != null) {
+            dessinerFond(c, w, h, t)
+            val z = ZoneSure.echelle(context)
+            val niveau = c.save()
+            if (z != 1f) c.scale(z, z, w / 2, h / 2)
+            DeriveVeille.decalage(maintenant, deriveAmplitude, deriveXY)
+            typees.debutImage(null, null)
+            c.translate(deriveXY[0].toFloat(), deriveXY[1].toFloat())
+            typees.finImage()
+            plan.dessinerAlerte(c, w, h, deriveXY[0].toFloat(), deriveXY[1].toFloat(), maintenant)
+            dessinerPetiteHorloge(c, w, h)
+            c.restoreToCount(niveau)
+            intervalle = CadenceVeille.REPOS_MS
+            derniereImage = 0L
+            return
+        }
         // La page de veille est là : un fond uni, de sa couleur, et rien d'autre dessous.
         if (couverte || web?.montree == true) { c.drawColor(fond or 0xFF000000.toInt()); return }
         // Elle arrive : l'heure reste à l'écran en l'attendant, seule sur le même fond uni. Elle s'efface
@@ -677,6 +705,7 @@ class VeilleView(ctx: Context) : View(ctx) {
         // Les flux vidéo s'ouvrent vingt secondes avant le tableau des caméras (Home Assistant met
         // une dizaine de secondes à servir un flux) ; le reste du temps, la couche est vide.
         val chauffe = suivant?.genre == Genre.CAMERAS && tableau.genre != Genre.CAMERAS && reste < 20_000
+        if (tableau.genre != Genre.PLAN) plan.quitter()
         if (tableau.genre != Genre.CAMERAS) cameras?.let {
             if (chauffe) it.prechauffer(suivant!!.cameras.map { cam -> cam.id })
             it.masquer()
@@ -702,6 +731,7 @@ class VeilleView(ctx: Context) : View(ctx) {
             Genre.ENTITES -> tableau.def?.let { dessinerEntites(c, w, h, alpha, ecoule, t, it) }
             Genre.DASH -> tableau.page?.let { dessinerDash(c, w, h, alpha, ecoule, t, it) }
             Genre.PHOTOS -> dessinerPhotos(c, w, h, alpha, ecoule, t, tableau.photos)
+            Genre.PLAN -> plan.dessiner(c, w, h, derive[0], derive[1], alpha, ecoule, maintenant, tableau.def?.id.orEmpty())
         }
         // 1.93.05 (retour 35) : plus de pluie sur la page horloge ; seulement sur la page météo.
         if (tableau.genre == Genre.METEO) dessinerPluie(c, w, h, alpha, ecoule, t, false)
@@ -821,7 +851,7 @@ class VeilleView(ctx: Context) : View(ctx) {
         return pTexte.measureText(s)
     }
 
-    private fun titre(c: Canvas, s: String, w: Float, h: Float, alpha: Float, ecoule: Long) {
+    internal fun titre(c: Canvas, s: String, w: Float, h: Float, alpha: Float, ecoule: Long) {
         val p = etape(ecoule, 0, 700)
         ecrire(c, s.uppercase(Locale.getDefault()), w * 0.08f - (1f - p) * h * 0.03f, h * 0.17f, h * 0.034f, pourpre, alpha * p, gras, espacement = 0.14f)
         pForme.style = Paint.Style.FILL
