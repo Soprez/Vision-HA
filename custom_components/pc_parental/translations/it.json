@@ -2596,6 +2596,28 @@
           "description": "Vedere tutto, o solo le entità condivise."
         }
       }
+    },
+    "fenetre_regler": {
+      "name": "Finestra Vision sui PC — impostazioni",
+      "description": "Impostazioni comuni a tutti i PC: modalità del luogo, plancia, tempo di chiusura, Windows Hello. Un campo assente mantiene il suo valore.",
+      "fields": {
+        "mode": {
+          "name": "Modalità del luogo",
+          "description": "Il menu a tendina mostrato nella finestra. Vuoto: nessuna modalità."
+        },
+        "tableau": {
+          "name": "Plancia",
+          "description": "Percorso aperto dal pulsante Home Assistant, come /lovelace."
+        },
+        "minutes": {
+          "name": "Chiudi dopo",
+          "description": "Minuti senza attività."
+        },
+        "hello": {
+          "name": "Windows Hello",
+          "description": "Chiedere Windows Hello prima della gestione."
+        }
+      }
     }
   },
   "entity": {

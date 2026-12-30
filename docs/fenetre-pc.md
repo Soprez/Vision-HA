@@ -1,6 +1,6 @@
 # La fenêtre Vision d'un PC
 
-Vision 2.5.12.115, agent 1.128.0. Les onglets de la fenêtre, leur ordre, leur nom et ce qu'ils contiennent se choisissent dans
+Vision 2.5.12.120, agent 1.129.0. Les onglets de la fenêtre, leur ordre, leur nom et ce qu'ils contiennent se choisissent dans
 Home Assistant : Vision, Réglages, « Fenêtre Vision des PC ». Un réglage par rôle, et une exception possible par personne.
 
 | Onglet | Contenu | Pour qui |
@@ -9,7 +9,7 @@ Home Assistant : Vision, Réglages, « Fenêtre Vision des PC ». Un réglage pa
 | Supervision | demandes, tâches, personnes, résultats aux questions | rôles avec « Gérer » |
 | Ce PC | état, demandes d'accès | tous |
 | École | s'entraîner, résultats, notes, devoirs, à faire | tous |
-| Tableau de bord | un tableau de Home Assistant | rôles avec « Gérer » |
+| Tableau de bord | mode du lieu, chauffage, enregistrements des caméras | rôles avec « Gérer » |
 
 « Réglages » reste toujours en dernier. Un onglet qui n'a rien à montrer sur ce PC ne paraît pas.
 
@@ -30,7 +30,8 @@ sans Windows Hello garde la gestion ouverte, comme avant.
 - Les niveaux et les images sont ceux du plan du lieu (`plan-du-lieu.md`). Rien à cocher : le PC d'un rôle avec « Gérer »
   montre toutes les vues du plan ; dès qu'une vue est donnée à ce PC, il ne montre que les siennes. Aucune vue créée : un
   niveau par étage de Home Assistant, avec un bouton par pièce.
-- Avec un tour d'images, le plan tourne en le faisant glisser.
+- Avec un tour d'images, le plan tourne en le faisant glisser, puis rejoint la vue nette la plus proche. Un clic sur une
+  pièce s'en approche et montre ses appareils ; un clic à côté revient au plan entier ; la molette rapproche ou éloigne.
 - Commandes : lampes (et prises présentées comme telles), ventilateurs, chauffage, télés et enceintes, volets. Le rôle doit aussi avoir
   « Piloter ». **Jamais** de serrure, d'alarme, de porte, de portail ni de garage.
 - L'agent garde plan et images dans un dossier que seul le compte qui gère ce PC peut lire.
@@ -42,11 +43,24 @@ résultats, sans changer la difficulté des séries. Il faut des questions régl
 
 ## Le tableau de bord
 
-Il s'ouvre dans une fenêtre d'Edge sans barre d'adresse (à défaut, dans le navigateur du PC). La connexion est celle de la
-personne, avec son propre compte Home Assistant, gardée par le navigateur dans sa session Windows. L'agent ne donne ni jeton
-ni mot de passe. Si Home Assistant a une adresse `https`, c'est elle qui sert ; sinon la page prévient.
+La fenêtre dessine elle-même ce qui vient de Home Assistant : ni navigateur, ni compte à connecter. Quatre blocs, à cocher
+par rôle :
 
-La fermeture de la gestion ne ferme pas cette fenêtre ni ne déconnecte ce compte.
+- **Mode du lieu** : une liste déroulante de Home Assistant (`input_select` ou `select`), choisie dans les réglages de la
+  fenêtre. Sans choix, le bloc ne paraît pas.
+- **Chauffage** : chaque thermostat rangé dans une pièce de Home Assistant, avec sa température et sa consigne. Une entité
+  `climate` sans pièce n'est pas montrée.
+- **Enregistrements** : les passages vus par Frigate ces sept derniers jours (60 au plus), par caméra. Un clic lit la vidéo
+  dans la fenêtre. Il faut l'intégration Frigate dans Home Assistant.
+- **Ouvrir Home Assistant** : le tableau choisi, dans une fenêtre d'Edge à part (à défaut, le navigateur du PC), avec le
+  compte de la personne. Fermer la gestion ne ferme pas cette fenêtre.
+
+Changer le mode ou une consigne demande aussi « Piloter ». Les vidéos passent par Home Assistant : le PC ne connaît ni
+l'adresse de Frigate, ni celle des caméras. Une seule vidéo à la fois est posée dans le dossier protégé du PC, effacée dès
+qu'on la quitte. Les caméras en H.265 demandent le module « Extensions vidéo HEVC » de Windows ; sans lui, la fenêtre montre
+l'aperçu réduit de Frigate.
+
+L'action `pc_parental.fenetre_regler` change ces réglages depuis Home Assistant : `mode`, `tableau`, `minutes`, `hello`.
 
 ## Essayer sans installer
 

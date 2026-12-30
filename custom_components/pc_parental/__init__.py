@@ -1521,6 +1521,19 @@ def _async_register_services(hass: HomeAssistant) -> None:
         coord.async_update_listeners()
         return {"actif": coord.store.entites_tout_voir}
 
+    async def _fenetre_regler(call: ServiceCall) -> dict:
+        """2.5.12.120 : la fenêtre Vision des PC (fenetre_pc.py), ce qui vaut pour tous : mode du lieu, tableau, délai, Hello."""
+        from . import fenetre_pc
+
+        coord = _coordinator()
+        try:
+            fenetre_pc.regler(coord.store, dict(call.data))
+        except fenetre_pc.Refus as exc:
+            raise HomeAssistantError(textes.t(f"fenetre.refus_{exc}", textes.ha(hass))) from exc
+        await coord.store.async_save()
+        coord.async_update_listeners()
+        return {k: coord.store.fenetre_pc[k] for k in ("mode", "tableau", "minutes", "hello")}
+
     async def _son_regler(call: ServiceCall) -> dict:
         """Niveau sonore : les réglages d'un appareil (administrateurs et automatisations). Module coupé : erreur."""
         from . import son as _son
@@ -1581,6 +1594,13 @@ def _async_register_services(hass: HomeAssistant) -> None:
 
     service_admin(hass, "widgets_tout_voir", _widgets_tout_voir, schema=vol.Schema({
         vol.Required("actif"): cv.boolean,
+    }), supports_response=SupportsResponse.OPTIONAL)
+
+    service_admin(hass, "fenetre_regler", _fenetre_regler, schema=vol.Schema({
+        vol.Optional("mode"): cv.string,
+        vol.Optional("tableau"): cv.string,
+        vol.Optional("minutes"): vol.Coerce(int),
+        vol.Optional("hello"): cv.boolean,
     }), supports_response=SupportsResponse.OPTIONAL)
 
     service_admin(hass, "son_regler", _son_regler, schema=vol.Schema({

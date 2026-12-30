@@ -2596,6 +2596,28 @@
           "description": "Alles sehen oder nur geteilte Entitäten."
         }
       }
+    },
+    "fenetre_regler": {
+      "name": "Vision-Fenster auf PCs — Einstellungen",
+      "description": "Einstellungen für alle PCs: Modus des Ortes, Dashboard, Schließzeit, Windows Hello. Ein fehlendes Feld behält seinen Wert.",
+      "fields": {
+        "mode": {
+          "name": "Modus des Ortes",
+          "description": "Die im Fenster gezeigte Auswahlliste. Leer: kein Modus."
+        },
+        "tableau": {
+          "name": "Dashboard",
+          "description": "Pfad, den die Home-Assistant-Taste öffnet, z. B. /lovelace."
+        },
+        "minutes": {
+          "name": "Schließen nach",
+          "description": "Minuten ohne Aktivität."
+        },
+        "hello": {
+          "name": "Windows Hello",
+          "description": "Windows Hello vor der Verwaltung verlangen."
+        }
+      }
     }
   },
   "entity": {

@@ -617,8 +617,18 @@
   "plan.g_ouvrir": "Öffnen",
   "plan.g_fermer": "Schließen",
   "tableau.titre": "Dashboard",
-  "tableau.aide": "Home Assistant öffnet sich in einem eigenen Fenster, mit deinem Konto. Du meldest dich nur einmal an.",
-  "tableau.ouvrir": "Dashboard öffnen",
+  "tableau.aide": "Öffnet sich in einem eigenen Fenster, mit deinem Konto von Home Assistant.",
+  "tableau.ouvrir": "Home Assistant öffnen",
   "tableau.sans_chiffre": "Diese Adresse ist nicht verschlüsselt: nur im eigenen Netzwerk öffnen.",
-  "plan.titre": "Grundriss"
+  "plan.titre": "Grundriss",
+  "plan.entier": "Alles zeigen",
+  "tableau.attente": "Home Assistant wird gelesen…",
+  "tableau.sans_chauffage": "Keine Heizung einem Bereich in Home Assistant zugeordnet.",
+  "tableau.enregistrements": "Aufnahmen",
+  "tableau.toutes": "Alle",
+  "tableau.sans_camera": "Aufnahmen benötigen Frigate, verbunden mit Home Assistant.",
+  "tableau.sans_film": "Nichts in den letzten {n} Tagen.",
+  "tableau.film_attente": "Das Video kommt…",
+  "tableau.film_echec": "Dieses Video lässt sich nicht abspielen: Es ist vielleicht schon gelöscht.",
+  "tableau.film_leger": "Verkleinerte Vorschau: Diesem Windows fehlt die HEVC-Videoerweiterung."
 }

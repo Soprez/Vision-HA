@@ -2596,6 +2596,28 @@
           "description": "Tout voir, ou seulement les entités partagées."
         }
       }
+    },
+    "fenetre_regler": {
+      "name": "Fenêtre Vision des PC — réglages",
+      "description": "Les réglages communs à tous les PC : mode du lieu, tableau de bord, délai de fermeture, Windows Hello. Un champ absent garde sa valeur.",
+      "fields": {
+        "mode": {
+          "name": "Mode du lieu",
+          "description": "La liste déroulante montrée dans la fenêtre. Vide : pas de mode."
+        },
+        "tableau": {
+          "name": "Tableau de bord",
+          "description": "Le chemin qu'ouvre le bouton Home Assistant, comme /lovelace."
+        },
+        "minutes": {
+          "name": "Refermer après",
+          "description": "Minutes sans activité."
+        },
+        "hello": {
+          "name": "Windows Hello",
+          "description": "Demander Windows Hello avant la gestion."
+        }
+      }
     }
   },
   "entity": {

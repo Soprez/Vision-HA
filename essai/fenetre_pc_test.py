@@ -27,6 +27,7 @@ if BANC:
 ADMIN = "/api/pc_parental/reglages/admin"
 PLAN = "/api/pc_parental/maison/plan"
 GESTE = "/api/pc_parental/maison/geste"
+TABLEAU = "/api/pc_parental/maison/tableau"
 ENTRAINEMENT = "/api/pc_parental/questions/entrainement"
 
 
@@ -238,6 +239,15 @@ async def test_plan_qui_tourne(hass, hass_storage, hass_client):
     for faux in ({"image": 3}, {"image": -1}, {"image": "x"}):
         assert (await _post(client, PLAN, PC, vue=vue, **faux))[0] == 404
     assert (await _post(client, PLAN, PC, vue="../..", image=0))[0] == 404
+    # Des images nettes pour l'arrêt : celles qui existent, rangées au numéro qu'elles remplacent.
+    (tour / "net-0.jpg").write_bytes(_jpg((1, 2, 3)))
+    (tour / "tour.json").write_text(json.dumps({"pieces": {piece: [[10, 10], None, [30, 40]]},
+                                                "nettes": {"2": 0, "1": 7, "9": 0}}), encoding="utf-8")
+    net = (await _post(client, PLAN, PC))[1]["niveaux"][0]
+    assert net["nettes"] == [2] and net["version"] != n["version"]
+    rep = (await _post(client, PLAN, PC, vue=vue, nette=2))[1]
+    assert base64.b64decode(rep["image"]) == _jpg((1, 2, 3))
+    assert (await _post(client, PLAN, PC, vue=vue, nette=1))[0] == 404
     # Aucune vue cochée pour ce PC : qui gère le lieu voit quand même le plan.
     store.plan_vues[vue]["appareils"] = []
     n = (await _post(client, PLAN, PC))[1]["niveaux"]
@@ -249,6 +259,140 @@ async def test_plan_qui_tourne(hass, hass_storage, hass_client):
     assert [x["id"] for x in (await _post(client, PLAN, PC))[1]["niveaux"]] == [seule]
     assert (await _post(client, PLAN, PC, vue=vue, image=0))[0] == 404
     shutil.rmtree(d, ignore_errors=True)
+
+
+# ----------------------------------------------------------------------------- Le tableau de bord
+
+
+class _Reponse:
+    def __init__(self, statut=200, octets=b"", lignes=None):
+        self.status, self._octets, self._lignes, self.content_length = statut, octets, lignes, len(octets) or None
+        self.content = self
+
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, *_a):
+        return False
+
+    def raise_for_status(self):
+        import aiohttp
+
+        if self.status >= 400:
+            raise aiohttp.ClientError(str(self.status))
+
+    async def json(self):
+        return self._lignes
+
+    async def read(self, _n=-1):
+        return self._octets
+
+    async def iter_chunked(self, n):
+        for i in range(0, len(self._octets), n):
+            yield self._octets[i:i + n]
+
+
+@banc
+async def test_tableau_mode_et_chauffage(hass, hass_storage, hass_client):
+    client, store, _niveau, _piece, appels = await _maison(hass, hass_storage, hass_client)
+    choisir = async_mock_service(hass, "input_select", "select_option")
+    hass.states.async_set("input_select.mode", "Normal", {"options": ["Normal", "Absent"], "friendly_name": "Mode"})
+    statut, rep = await _post(client, TABLEAU, PC)
+    # Sans mode choisi par un administrateur, ni Frigate : rien d'inventé.
+    assert statut == 200 and rep["mode"] is None and rep["enregistrements"] is None
+    assert [(x["piece"], x["consigne"], x["gestes"]) for x in rep["chauffage"]] == [("Pièce A", 19.0, ["consigne"])]
+    assert "climate." not in json.dumps(rep)
+    assert (await _post(client, GESTE, PC, geste="mode", option="Absent"))[0] == 404
+    for faux in ("light.a", "input_select.", "input_select.a b"):
+        assert (await _regler(client, mode=faux))[0] == 400
+    assert (await _regler(client, mode="input_select.mode"))[0] == 200
+    rep = (await _post(client, TABLEAU, PC))[1]["mode"]
+    assert (rep["options"], rep["choisi"], rep["piloter"]) == (["Normal", "Absent"], "Normal", True)
+    assert (await _post(client, GESTE, PC, geste="mode", option="Absent"))[0] == 200
+    assert choisir[-1].data == {"entity_id": "input_select.mode", "option": "Absent"}
+    assert (await _post(client, GESTE, PC, geste="mode", option="Autre"))[0] == 404 and len(choisir) == 1
+    # Sans le plan, le tableau ne commande que le chauffage.
+    onglets = [{"id": "pc", "actif": True}, {"id": "tableau", "actif": True, "blocs": ["chauffage"]}, {"id": "maison", "actif": False}]
+    assert (await _regler(client, role="parent", onglets=onglets))[0] == 200
+    assert (await _post(client, GESTE, PC, appareil=_cle("climate.a"), geste="consigne", valeur=20))[0] == 200
+    assert (await _post(client, GESTE, PC, appareil=_cle("light.a"), geste="allumer"))[0] == 404
+    assert (await _post(client, GESTE, PC, geste="mode", option="Absent"))[0] == 404
+    rep = (await _post(client, TABLEAU, PC))[1]
+    assert rep["mode"] is None and rep["chauffage"]
+    # Sans « Piloter » : on voit, on ne change rien. Sans « Gérer » : rien.
+    assert (await _regler(client, role="parent", onglets=None))[0] == 200
+    store.roles["parent"]["fonctions"] = [f for f in store.roles["parent"]["fonctions"] if f != "entites_piloter"]
+    rep = (await _post(client, TABLEAU, PC))[1]
+    assert rep["mode"]["piloter"] is False and rep["chauffage"][0]["gestes"] == []
+    assert (await _post(client, GESTE, PC, geste="mode", option="Absent"))[0] == 403 and len(choisir) == 1
+    assert (await _post(client, TABLEAU, AUTRE))[0] == 403
+    assert (await _post(client, TABLEAU, (PC[0], "", "faux")))[0] == 401
+    # Un onglet réglé avant la 2.5.12.120 n'avait rien à cocher : il montre tout.
+    store.fenetre_pc["roles"]["parent"] = [{"id": "tableau", "nom": "", "actif": True, "blocs": []}]
+    f = await _releve(client, PC)
+    assert f["onglets"][0]["blocs"] == ["mode", "chauffage", "enregistrements", "lien"]
+
+
+@banc
+async def test_enregistrements(hass, hass_storage, hass_client, monkeypatch):
+    from homeassistant.config_entries import ConfigEntryState
+
+    from custom_components.pc_parental import tableau_pc
+
+    client, _store = await _preparer(hass, hass_storage, hass_client)
+    MockConfigEntry(domain="frigate", title="F", data={"url": "http://frigate.exemple:5000"},
+                    state=ConfigEntryState.LOADED).add_to_hass(hass)
+    demandes, video = [], b"\x00" * 600_000
+    lignes = [
+        {"id": "r1", "camera": "jardin", "severity": "alert", "start_time": 1000.4, "end_time": 1008.0,
+         "data": {"objects": ["person", "person-verified", "chose"], "detections": ["1000.4-abc"]}},
+        {"id": "r2", "camera": "allee_nord", "severity": "detection", "start_time": 2000.0, "end_time": None,
+         "data": {"objects": ["car"], "detections": ["../../config"]}},
+        {"id": "r3", "camera": "../x", "start_time": 1.0, "data": {}}, {"camera": "jardin"}, None]
+
+    async def demander(_hass, _entree, chemin, params=None, delai=15):
+        demandes.append(chemin)
+        if chemin == "/api/review":
+            return _Reponse(lignes=lignes)
+        if chemin.endswith("thumbnail.jpg"):
+            return _Reponse(octets=_jpg())
+        return _Reponse(octets=video) if chemin.endswith(("clip.mp4", "preview.mp4")) else _Reponse(404)
+
+    monkeypatch.setattr(tableau_pc, "_demander", demander)
+    rep = (await _post(client, TABLEAU, PC))[1]
+    liste = rep["enregistrements"]["liste"]
+    # Le plus récent d'abord ; ni l'adresse de Frigate, ni ses identifiants ne partent.
+    assert [(x["camera"], x["duree"], x["alerte"], x["image"]) for x in liste] == [("Allee nord", 0, False, False), ("Jardin", 8, True, True)]
+    assert liste[1]["objets"].count(",") == 1 and "Chose" in liste[1]["objets"]
+    assert not any(m in json.dumps(rep) for m in ("frigate", "1000.4", "allee_nord", "r1"))
+    await _post(client, TABLEAU, PC)
+    assert demandes.count("/api/review") == 1
+    cle = liste[1]["cle"]
+    assert base64.b64decode((await _post(client, TABLEAU, PC, vignette=cle))[1]["image"]).startswith(b"\xff\xd8")
+    assert (await _post(client, TABLEAU, PC, vignette=liste[0]["cle"]))[0] == 404
+    r = await client.post(TABLEAU, json={"id": PC[0], "secret": PC[2], "video": cle})
+    assert r.status == 200 and r.content_type == "video/mp4" and await r.read() == video
+    assert demandes[-1] == "/api/jardin/start/997/end/1011/clip.mp4"
+    r = await client.post(TABLEAU, json={"id": PC[0], "secret": PC[2], "video": cle, "leger": True})
+    assert r.status == 200 and demandes[-1].endswith("/preview.mp4")
+    for faux in ({"video": "0123456789"}, {"video": "../x"}, {"vignette": ""}):
+        assert (await _post(client, TABLEAU, PC, **faux))[0] == 404
+    assert (await _post(client, TABLEAU, AUTRE, video=cle))[0] == 403
+    # Frigate se tait un instant : la page garde ce qu'elle montrait.
+    async def muet(*_a, **_k):
+        raise TimeoutError
+
+    monkeypatch.setattr(tableau_pc, "_demander", muet)
+    hass.data[tableau_pc._CACHE]["a"] = 1e-9
+    monkeypatch.setattr(tableau_pc, "GARDE_S", 0)
+    assert len((await _post(client, TABLEAU, PC))[1]["enregistrements"]["liste"]) == 2
+    r = await client.post(TABLEAU, json={"id": PC[0], "secret": PC[2], "video": cle})
+    assert r.status == 404
+    # Bloc décoché : ni liste, ni vidéo.
+    onglets = [{"id": "tableau", "actif": True, "blocs": ["chauffage"]}]
+    assert (await _regler(client, role="parent", onglets=onglets))[0] == 200
+    assert (await _post(client, TABLEAU, PC))[1]["enregistrements"] is None
+    assert (await _post(client, TABLEAU, PC, vignette=cle))[0] == 404
 
 
 # ----------------------------------------------------------------------------- S'entraîner

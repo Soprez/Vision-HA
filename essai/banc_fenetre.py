@@ -13,6 +13,7 @@ import json
 import pathlib
 import re
 import sys
+import time
 
 AGENT = pathlib.Path(__file__).parents[1] / "custom_components/pc_parental/client/ha-parental-agent.ps1"
 FONCTIONS = ("ConvertTo-Dico", "Initialize-Langues", "Set-Langue", "T", "Tn", "Format-Heure")
@@ -52,16 +53,22 @@ function Cliquer([string]$debut) {
     if ($null -eq $b) { $script:Rates++; "RATE  bouton introuvable : $debut" | Add-Content $journal; return }
     $b.RaiseEvent((New-Object System.Windows.RoutedEventArgs([System.Windows.Controls.Primitives.ButtonBase]::ClickEvent)))
 }
+function Patienter([int]$ms) {
+    # Laisse vivre la fenêtre : minuteries, vidéo.
+    $cadre = New-Object System.Windows.Threading.DispatcherFrame; $m = New-Object System.Windows.Threading.DispatcherTimer; $m.Interval = [TimeSpan]::FromMilliseconds($ms)
+    $script:Attente = $cadre; $m.Add_Tick({ param($s, $e) $s.Stop(); $script:Attente.Continue = $false }); $m.Start(); [System.Windows.Threading.Dispatcher]::PushFrame($cadre)
+}
 function Deposes([string]$dossier, [string]$filtre) {
     foreach ($f in @(Get-ChildItem -Path $dossier -Filter $filtre | Sort-Object Name)) { (Get-Content $f.FullName -Raw -Encoding UTF8).Trim() | ConvertFrom-Json; Remove-Item $f.FullName -Force }
 }
 function NomsOnglets() { return (@($script:Onglets.Children | ForEach-Object { [string]$_.Tag }) -join ',') }
 $gestion = $script:PlanDossier
 try {
-    $script:Page = 'maison'; Rafraichir; $script:W.Show()
+    $script:Page = 'maison'; Rafraichir; $script:W.Show(); PlanArriver
     Verifier 'onglets du gestionnaire' (NomsOnglets) 'maison,supervision,pc,ecole,tableau,reglages'
     Photo '01-plan'
-    $script:PlanPiece = 'salon'; Rafraichir; PlanTourner 9; Photo '02-plan-tourne-salon'
+    $script:PlanTrajet = $null; PlanTourner 9; Photo '02a-plan-tourne'; PlanLancer; Verifier 'rejoint une vue nette' (@($script:PlanN.nettes) -contains (TourBoucle ([int]$script:PlanTrajet.vers) ([int]$script:PlanN.images))) 'True'; PlanArriver
+    $script:PlanPiece = 'salon'; Rafraichir; Verifier 'un mouvement vers la pièce' ($null -ne $script:PlanTrajet) 'True'; Patienter 900; Verifier 'arrivé' "$($null -eq $script:PlanTrajet) $($script:PlanVue.z)" 'True 2.1'; Photo '02-plan-salon-de-pres'
     Cliquer (T 'espace.g_eteindre'); $g = @(Deposes $gestion 'geste-*.json')
     Verifier 'un geste déposé' $g.Count 1; Verifier 'le bon geste' ($g[0].geste + ' ' + $g[0].appareil) 'eteindre aaaaaaaaaa'
     Cliquer '+'; Cliquer '+'; Verifier 'consigne en attente' $script:PlanVoulu.v 21
@@ -78,6 +85,21 @@ try {
     Verifier 'réponse déposée' "$($g[0].geste) $($g[0].op) $($g[0].jeton) $($g[0].reponse)" 'question repondre j1 56'
     foreach ($o in 'notes', 'devoirs', 'a_faire') { $script:EcoleOnglet = $o; Rafraichir; Photo "09-$o" }
     $script:Page = 'tableau'; Rafraichir; Photo '10-tableau'
+    [void](Deposes $gestion 'geste-*.json'); Cliquer 'Absent'; $g = @(Deposes $gestion 'geste-*.json'); Verifier 'mode demandé' "$($g[0].geste) $($g[0].option)" 'mode Absent'
+    Cliquer '+'; Verifier 'chauffage voulu' "$($script:PlanVoulu.cle) $($script:PlanVoulu.v)" '0000000000 19.5'; $script:PlanVoulu = $null
+    Cliquer 'Jardin'; Verifier 'une caméra' $script:FilmCamera 'Jardin'; Cliquer ([string][char]0x203A); Verifier 'page suivante' $script:FilmPage 1; Photo '10b-tableau-jardin'
+    [void](Deposes $gestion 'geste-*.json'); FilmOuvrir $script:Tableau.enregistrements.liste[1]; $g = @(Deposes $gestion 'geste-*.json'); Photo '10c-video-attente'
+    Verifier 'vidéo demandée' "$($g[0].geste) $($g[0].appareil) $($g[0].t -eq $script:Film.t)" 'video 000000001f True'
+    $video = Join-Path $script:Dossier 'essai.mp4'
+    if (Test-Path $video) {
+        Copy-Item $video (Join-Path $gestion "film-$($script:Film.t).mp4")
+        $script:Tableau | Add-Member film ([pscustomobject]@{ t = $script:Film.t; ok = $true }) -Force; FilmSuivre; Rafraichir; for ($k = 0; $k -lt 40 -and -not $script:Film.media.HasVideo; $k++) { Patienter 250 }; "      vidéo ouverte après $k quarts de seconde" | Add-Content $journal; Patienter 1200; FilmTic
+        Verifier 'la vidéo joue' "$($script:Film.etat) $($script:Film.media.HasVideo) $($script:Film.media.Position.TotalSeconds -gt 0.5)" 'pret True True'; Photo '10d-video'
+        $avant = $script:Film.media.Position; Rafraichir; Patienter 400; Verifier 'elle continue quand la page se refait' ($script:Film.media.Position -gt $avant) 'True'
+    }
+    FilmFermer; $g = @(Deposes $gestion 'geste-*.json'); Verifier 'quittée' "$($null -eq $script:Film) $($g[-1].geste)" 'True videofin'
+    # Une vidéo qui ne vient pas : l'aperçu est demandé, puis on le dit.
+    FilmOuvrir $script:Tableau.enregistrements.liste[1]; FilmRate; Verifier 'aperçu demandé' "$($script:Film.leger) $($script:Film.etat)" 'True attente'; FilmRate; Verifier 'puis dit' $script:Film.etat 'echec'; Photo '10e-video-echec'; FilmFermer; [void](Deposes $gestion 'geste-*.json')
     $script:Page = 'pc'; Rafraichir; Photo '11-ce-pc'
     $script:Page = 'reglages'; Rafraichir; Photo '12-reglages'
 
@@ -129,7 +151,7 @@ def donnees(tour: pathlib.Path | None, racine: pathlib.Path) -> None:
 
     onglets = [("maison", "Chez nous", ["plan", "piece", "commande"]),
                ("supervision", "Supervision", ["demandes", "taches", "personnes", "resultats"]), ("pc", "Ce PC", []),
-               ("ecole", "École", ["questions", "resultats", "notes", "devoirs", "a_faire"]), ("tableau", "Tableau de bord", [])]
+               ("ecole", "École", ["questions", "resultats", "notes", "devoirs", "a_faire"]), ("tableau", "Tableau de bord", ["mode", "chauffage", "enregistrements", "lien"])]
     poser(session, "etat.json", {"ferme": False, "texte": "Accès ouvert", "lieu": "Chez nous", "decideur": True, "fenetre": {
         "hello": True, "minutes": 15, "tableau": "/lovelace", "onglets": [{"id": i, "nom": n, "blocs": b} for i, n, b in onglets]}})
 
@@ -144,14 +166,32 @@ def donnees(tour: pathlib.Path | None, racine: pathlib.Path) -> None:
     pieces = [{"id": k, "nom": n, "temperature": 19.4 - i * 0.6 if k != "entree" else None, "allumees": int(i == 0), "ecrans": 0,
                "appareils": salon if k == "salon" else [], "x": 10 + 18 * i, "y": 50} for i, (k, n) in enumerate(noms.items())]
     niveau = {"id": "vue-1", "nom": "Rez-de-chaussée", "pieces": pieces}
+    images: list[pathlib.Path] = []
     if tour is not None:
-        images = sorted(tour.glob("[0-9][0-9].jpg"))
+        images = sorted((f for f in tour.glob("*.jpg") if f.stem.isdigit()), key=lambda f: int(f.stem))
+        reglage = json.loads((tour / "tour.json").read_text())
+        nettes = {int(i): tour / f"net-{k}.jpg" for i, k in (reglage.get("nettes") or {}).items()}
+        for i, f in nettes.items():
+            (gestion / f"plan-vue-1-net-{i}.txt").write_text(base64.b64encode(f.read_bytes()).decode())
+        places = {k: v for k, v in zip(noms, reglage["pieces"].values())}
         for i, f in enumerate(images):
             (gestion / f"plan-vue-1-{i:02d}.txt").write_text(base64.b64encode(f.read_bytes()).decode())
-        poser(gestion, "plan-vue-1-tour.json", json.loads((tour / "tour.json").read_text())["pieces"])
-        niveau.update(images=len(images), tour=True, version="v1", prete=True)
+        poser(gestion, "plan-vue-1-tour.json", places)
+        niveau.update(images=len(images), tour=True, nettes=list(nettes), version="v1", prete=True)
     autre = {"id": "vue-2", "nom": "Étage", "prete": False, "pieces": [{**p, "id": p["id"] + "2"} for p in pieces[1:]]}
     poser(gestion, "plan.json", {"tableau": "https://exemple.test/lovelace", "hello": True, "minutes": 15, "niveaux": [niveau, autre], "retour": None})
+
+    # Le tableau de bord : le mode, six chauffages dont un injoignable, trente passages devant deux caméras.
+    chauffages = [{**salon[1], "cle": f"{i:010x}", "piece": n, "mesure": 18.5 + i / 2, "consigne": 19 + i % 3, "allume": i % 2 == 0, "la": i != 5}
+                  for i, n in enumerate([*noms.values(), "Couloir"])]
+    films = [{"cle": f"{i:09x}f", "camera": ("Jardin", "Allée nord")[i % 2], "debut": int(time.time()) - 5400 * i, "duree": 6 + i * 7 % 90 if i else 0,
+              "objets": ("Personne", "Voiture", "Personne, Chien")[i % 3], "alerte": i % 3 == 0, "image": i != 2} for i in range(30)]
+    poser(gestion, "tableau.json", {"mode": {"nom": "Mode du lieu", "options": ["Normal", "Absent", "Retour"], "choisi": "Normal", "la": True, "piloter": True},
+                                    "chauffage": chauffages, "enregistrements": {"jours": 7, "liste": films}, "film": None, "retour": None})
+    if images:
+        for i, f in enumerate(films[:12]):
+            if f["image"]:
+                (gestion / f"vign-{f['cle']}.txt").write_text(base64.b64encode(images[i * 7 % len(images)].read_bytes()).decode())
 
     def pc(i, nom, qui, ouvert, android=False):
         return {"id": i, "nom": nom, "personne": qui, "en_ligne": True, "verrouille": not ouvert, "android": android, "focus": "Navigateur"}

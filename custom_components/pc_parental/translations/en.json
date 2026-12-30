@@ -2596,6 +2596,28 @@
           "description": "See everything, or only shared entities."
         }
       }
+    },
+    "fenetre_regler": {
+      "name": "Vision window on PCs — settings",
+      "description": "Settings shared by every PC: mode of the place, dashboard, closing delay, Windows Hello. A missing field keeps its value.",
+      "fields": {
+        "mode": {
+          "name": "Mode of the place",
+          "description": "The dropdown helper shown in the window. Empty: no mode shown."
+        },
+        "tableau": {
+          "name": "Dashboard",
+          "description": "Path opened by the Home Assistant button, like /lovelace."
+        },
+        "minutes": {
+          "name": "Close after",
+          "description": "Minutes without activity."
+        },
+        "hello": {
+          "name": "Windows Hello",
+          "description": "Ask for Windows Hello before management."
+        }
+      }
     }
   },
   "entity": {

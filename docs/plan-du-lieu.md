@@ -42,12 +42,15 @@ Le contour d'une pièce n'a pas encore d'éditeur. Il se donne par l'API d'admin
 ## Un plan qui tourne (facultatif, PC seulement)
 
 Une suite d'images du même niveau, une par angle, dans `<config>/pc_parental/plans/<vue>/tour/` : `00.jpg`, `01.jpg`… (2 à
-72 images, 3 Mo au plus chacune, toutes à la même taille), et `tour.json`, la place de chaque pièce sur chaque image, en pour
+180 images, 3 Mo au plus chacune, toutes à la même taille), et `tour.json`, la place de chaque pièce sur chaque image, en pour
 cent (`null` : cachée sous cet angle) :
 
 ```json
 {"pieces": {"<id de la pièce>": [[24, 31], [25.5, 30], null]}}
 ```
+
+Facultatif : `"nettes": {"0": 0, "45": 1}` nomme des images plus fines, `net-0.jpg`, `net-1.jpg`… (16 au plus), montrées quand
+le plan s'arrête sur l'image 0 ou 45 du tour. Même cadre que l'image qu'elles remplacent.
 
 Un tour incomplet ou illisible est ignoré, avec un avertissement dans le journal : l'image fixe reste. Il n'y a pas encore
 de bouton pour l'envoyer depuis Home Assistant.

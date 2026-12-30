@@ -617,8 +617,18 @@
   "plan.g_ouvrir": "Openen",
   "plan.g_fermer": "Sluiten",
   "tableau.titre": "Dashboard",
-  "tableau.aide": "Home Assistant opent in een eigen venster, met je account. Je logt maar één keer in.",
-  "tableau.ouvrir": "Dashboard openen",
+  "tableau.aide": "Opent in een eigen venster, met je Home Assistant-account.",
+  "tableau.ouvrir": "Home Assistant openen",
   "tableau.sans_chiffre": "Dit adres is niet versleuteld: open het alleen op je eigen netwerk.",
-  "plan.titre": "Plattegrond"
+  "plan.titre": "Plattegrond",
+  "plan.entier": "Alles tonen",
+  "tableau.attente": "Home Assistant wordt gelezen…",
+  "tableau.sans_chauffage": "Geen verwarming toegewezen aan een ruimte in Home Assistant.",
+  "tableau.enregistrements": "Opnamen",
+  "tableau.toutes": "Alle",
+  "tableau.sans_camera": "Opnamen vereisen Frigate, verbonden met Home Assistant.",
+  "tableau.sans_film": "Niets in de laatste {n} dagen.",
+  "tableau.film_attente": "De video komt eraan…",
+  "tableau.film_echec": "Deze video kan niet worden afgespeeld: misschien is hij al gewist.",
+  "tableau.film_leger": "Verkleind voorbeeld: deze Windows heeft geen HEVC-video-extensie."
 }

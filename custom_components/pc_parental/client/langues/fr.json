@@ -617,8 +617,18 @@
   "plan.g_ouvrir": "Ouvrir",
   "plan.g_fermer": "Fermer",
   "tableau.titre": "Tableau de bord",
-  "tableau.aide": "Home Assistant s'ouvre dans sa propre fenêtre, avec ton compte. Tu te connectes une seule fois.",
-  "tableau.ouvrir": "Ouvrir le tableau de bord",
+  "tableau.aide": "S'ouvre dans sa propre fenêtre, avec ton compte Home Assistant.",
+  "tableau.ouvrir": "Ouvrir Home Assistant",
   "tableau.sans_chiffre": "Cette adresse n'est pas chiffrée : à ouvrir seulement sur ton propre réseau.",
-  "plan.titre": "Plan"
+  "plan.titre": "Plan",
+  "plan.entier": "Tout voir",
+  "tableau.attente": "Lecture de Home Assistant…",
+  "tableau.sans_chauffage": "Aucun chauffage rangé dans une pièce de Home Assistant.",
+  "tableau.enregistrements": "Enregistrements",
+  "tableau.toutes": "Toutes",
+  "tableau.sans_camera": "Les enregistrements demandent Frigate, relié à Home Assistant.",
+  "tableau.sans_film": "Aucun passage ces {n} derniers jours.",
+  "tableau.film_attente": "La vidéo arrive…",
+  "tableau.film_echec": "Cette vidéo ne se lit pas : elle est peut-être déjà effacée.",
+  "tableau.film_leger": "Aperçu réduit : ce Windows n'a pas le module vidéo HEVC."
 }

@@ -617,8 +617,18 @@
   "plan.g_ouvrir": "Abrir",
   "plan.g_fermer": "Cerrar",
   "tableau.titre": "Panel de control",
-  "tableau.aide": "Home Assistant se abre en su propia ventana, con tu cuenta. Solo inicias sesión una vez.",
-  "tableau.ouvrir": "Abrir el panel",
+  "tableau.aide": "Se abre en su propia ventana, con tu cuenta de Home Assistant.",
+  "tableau.ouvrir": "Abrir Home Assistant",
   "tableau.sans_chiffre": "Esta dirección no está cifrada: ábrela solo en tu propia red.",
-  "plan.titre": "Plano"
+  "plan.titre": "Plano",
+  "plan.entier": "Ver todo",
+  "tableau.attente": "Leyendo Home Assistant…",
+  "tableau.sans_chauffage": "Ninguna calefacción asignada a un área en Home Assistant.",
+  "tableau.enregistrements": "Grabaciones",
+  "tableau.toutes": "Todas",
+  "tableau.sans_camera": "Las grabaciones requieren Frigate, conectado a Home Assistant.",
+  "tableau.sans_film": "Nada en los últimos {n} días.",
+  "tableau.film_attente": "El vídeo está llegando…",
+  "tableau.film_echec": "Este vídeo no se puede reproducir: quizá ya se borró.",
+  "tableau.film_leger": "Vista reducida: este Windows no tiene la extensión de vídeo HEVC."
 }

@@ -73,6 +73,9 @@ const TEXTES = /*i18n-json*/{
     "fenetre_minutes": "Refermer après (minutes sans rien toucher)",
     "fenetre_tableau": "Tableau de bord à ouvrir",
     "fenetre_tableau_aide": "Un chemin de ce Home Assistant, comme /lovelace. Chacun s'y connecte avec son propre compte.",
+    "fenetre_mode": "Mode du lieu",
+    "fenetre_mode_aide": "La liste déroulante de Home Assistant à changer depuis l'onglet « Tableau de bord ».",
+    "fenetre_mode_aucun": "Aucun",
     "fenetre_roles": "Rôles",
     "fenetre_personnes": "Personnes"
   },
@@ -141,6 +144,9 @@ const TEXTES = /*i18n-json*/{
     "fenetre_minutes": "Close again after (minutes without activity)",
     "fenetre_tableau": "Dashboard to open",
     "fenetre_tableau_aide": "A path on this Home Assistant, like /lovelace. Everyone signs in with their own account.",
+    "fenetre_mode": "Mode of the place",
+    "fenetre_mode_aide": "The Home Assistant dropdown to change from the “Dashboard” tab.",
+    "fenetre_mode_aucun": "None",
     "fenetre_roles": "Roles",
     "fenetre_personnes": "People"
   },
@@ -209,6 +215,9 @@ const TEXTES = /*i18n-json*/{
     "fenetre_minutes": "Wieder schließen nach (Minuten ohne Eingabe)",
     "fenetre_tableau": "Zu öffnendes Dashboard",
     "fenetre_tableau_aide": "Ein Pfad dieses Home Assistant, z. B. /lovelace. Alle melden sich mit dem eigenen Konto an.",
+    "fenetre_mode": "Modus des Ortes",
+    "fenetre_mode_aide": "Die Auswahlliste von Home Assistant, die der Tab „Dashboard“ ändert.",
+    "fenetre_mode_aucun": "Keiner",
     "fenetre_roles": "Rollen",
     "fenetre_personnes": "Personen"
   },
@@ -277,6 +286,9 @@ const TEXTES = /*i18n-json*/{
     "fenetre_minutes": "Cerrar de nuevo tras (minutos sin actividad)",
     "fenetre_tableau": "Panel que se abre",
     "fenetre_tableau_aide": "Una ruta de este Home Assistant, como /lovelace. Cada uno entra con su propia cuenta.",
+    "fenetre_mode": "Modo del lugar",
+    "fenetre_mode_aide": "La lista desplegable de Home Assistant que se cambia desde la pestaña «Panel de control».",
+    "fenetre_mode_aucun": "Ninguno",
     "fenetre_roles": "Roles",
     "fenetre_personnes": "Personas"
   },
@@ -345,6 +357,9 @@ const TEXTES = /*i18n-json*/{
     "fenetre_minutes": "Richiudi dopo (minuti senza attività)",
     "fenetre_tableau": "Plancia da aprire",
     "fenetre_tableau_aide": "Un percorso di questo Home Assistant, come /lovelace. Ognuno accede con il proprio account.",
+    "fenetre_mode": "Modalità del luogo",
+    "fenetre_mode_aide": "Il menu a tendina di Home Assistant da cambiare dalla scheda «Plancia».",
+    "fenetre_mode_aucun": "Nessuno",
     "fenetre_roles": "Ruoli",
     "fenetre_personnes": "Persone"
   },
@@ -413,6 +428,9 @@ const TEXTES = /*i18n-json*/{
     "fenetre_minutes": "Weer sluiten na (minuten zonder activiteit)",
     "fenetre_tableau": "Dashboard om te openen",
     "fenetre_tableau_aide": "Een pad van deze Home Assistant, zoals /lovelace. Iedereen meldt zich aan met zijn eigen account.",
+    "fenetre_mode": "Modus van de plek",
+    "fenetre_mode_aide": "De keuzelijst van Home Assistant die je wijzigt op het tabblad ‘Dashboard’.",
+    "fenetre_mode_aucun": "Geen",
     "fenetre_roles": "Rollen",
     "fenetre_personnes": "Personen"
   }
@@ -700,6 +718,10 @@ class VisionReglagesCard extends HTMLElement {
       <p class="aide">${esc(tr("fenetre_hello_aide"))}</p>
       <label class="champ court"><span>${esc(tr("fenetre_minutes"))}</span>
         <input type="number" data-fen-minutes min="${esc(f.bornes[0])}" max="${esc(f.bornes[1])}" step="1" value="${esc(f.minutes)}" ${dis}></label>
+      <label class="champ"><span>${esc(tr("fenetre_mode"))}</span>
+        <select data-fen-mode ${dis}><option value="">${esc(tr("fenetre_mode_aucun"))}</option>${(f.modes || []).map((m) =>
+      `<option value="${esc(m.id)}" ${m.id === f.mode ? "selected" : ""}>${esc(m.nom)}</option>`).join("")}</select></label>
+      <p class="aide">${esc(tr("fenetre_mode_aide"))}</p>
       <label class="champ"><span>${esc(tr("fenetre_tableau"))}</span>
         <input data-fen-tableau maxlength="120" value="${esc(f.tableau)}" ${dis}></label>
       <p class="aide">${esc(tr("fenetre_tableau_aide"))}</p>
@@ -746,7 +768,7 @@ class VisionReglagesCard extends HTMLElement {
     if (retour) retour.addEventListener("click", () => envoyer(null));
     r.querySelector("[data-fen-commun]").addEventListener("click", () => this._envoyer({ op: "fenetre",
       hello: r.querySelector("[data-fen-hello]").checked, minutes: Number(r.querySelector("[data-fen-minutes]").value),
-      tableau: r.querySelector("[data-fen-tableau]").value }));
+      tableau: r.querySelector("[data-fen-tableau]").value, mode: r.querySelector("[data-fen-mode]").value }));
   }
 
   _brancher() {

@@ -2596,6 +2596,28 @@
           "description": "Alles zien, of alleen gedeelde entiteiten."
         }
       }
+    },
+    "fenetre_regler": {
+      "name": "Vision-venster op pc's — instellingen",
+      "description": "Instellingen voor alle pc's: modus van de plek, dashboard, sluittijd, Windows Hello. Een ontbrekend veld behoudt zijn waarde.",
+      "fields": {
+        "mode": {
+          "name": "Modus van de plek",
+          "description": "De keuzelijst die het venster toont. Leeg: geen modus."
+        },
+        "tableau": {
+          "name": "Dashboard",
+          "description": "Pad dat de knop Home Assistant opent, zoals /lovelace."
+        },
+        "minutes": {
+          "name": "Sluiten na",
+          "description": "Minuten zonder activiteit."
+        },
+        "hello": {
+          "name": "Windows Hello",
+          "description": "Windows Hello vragen vóór het beheer."
+        }
+      }
     }
   },
   "entity": {

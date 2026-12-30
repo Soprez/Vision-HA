@@ -1,0 +1,65 @@
+{
+  "version": "2.5.12.120",
+  "date": "2026-12-30",
+  "points": [
+    {
+      "cibles": [
+        "ha",
+        "pc"
+      ],
+      "public": "decideurs",
+      "texte": {
+        "fr": "Le plan 3D de la fenêtre PC tourne sans à-coups, zoome sur la pièce choisie et devient nette à l'arrêt.",
+        "en": "The 3D plan in the PC window turns smoothly, zooms on the chosen room and gets sharp when it stops.",
+        "de": "Der 3D-Grundriss im PC-Fenster dreht sich flüssig, zoomt auf den gewählten Raum und wird im Stand scharf.",
+        "es": "El plano 3D de la ventana del PC gira con fluidez, se acerca a la habitación elegida y se ve nítida al parar.",
+        "it": "La pianta 3D nella finestra PC ruota fluida, ingrandisce la stanza scelta e diventa nitida quando si ferma.",
+        "nl": "De 3D-plattegrond in het pc-venster draait vloeiend, zoomt in op de gekozen kamer en wordt scherp bij stilstand."
+      }
+    },
+    {
+      "cibles": [
+        "ha",
+        "pc"
+      ],
+      "public": "decideurs",
+      "texte": {
+        "fr": "Onglet « Tableau de bord » : chauffage de chaque pièce et mode du lieu, réglables sans quitter la fenêtre.",
+        "en": "“Dashboard” tab: heating in each room and place mode, set without leaving the window.",
+        "de": "Tab „Dashboard“: Heizung jedes Raums und Modus des Ortes, einstellbar ohne das Fenster zu verlassen.",
+        "es": "Pestaña «Panel de control»: calefacción de cada habitación y modo del lugar, sin salir de la ventana.",
+        "it": "Scheda «Plancia»: riscaldamento di ogni stanza e modalità del luogo, senza lasciare la finestra.",
+        "nl": "Tabblad ‘Dashboard’: verwarming per kamer en modus van de plek, zonder het venster te verlaten."
+      }
+    },
+    {
+      "cibles": [
+        "ha",
+        "pc"
+      ],
+      "public": "decideurs",
+      "texte": {
+        "fr": "Les enregistrements des caméras (Frigate) se regardent dans la fenêtre, sans rien télécharger.",
+        "en": "Camera recordings (Frigate) play inside the window, with nothing to download.",
+        "de": "Kameraaufnahmen (Frigate) laufen direkt im Fenster, ohne etwas herunterzuladen.",
+        "es": "Las grabaciones de las cámaras (Frigate) se ven en la ventana, sin descargar nada.",
+        "it": "Le registrazioni delle telecamere (Frigate) si guardano nella finestra, senza scaricare nulla.",
+        "nl": "Camera-opnamen (Frigate) speel je af in het venster, zonder iets te downloaden."
+      }
+    },
+    {
+      "cibles": [
+        "ha"
+      ],
+      "public": "decideurs",
+      "texte": {
+        "fr": "Réglages de la fenêtre : la liste déroulante du mode du lieu, et ce que montre le tableau de bord par rôle.",
+        "en": "Window settings: the dropdown for the place mode, and what the dashboard shows for each role.",
+        "de": "Fenstereinstellungen: die Auswahlliste für den Modus und was das Dashboard je Rolle zeigt.",
+        "es": "Ajustes de la ventana: la lista desplegable del modo y lo que muestra el panel según el rol.",
+        "it": "Impostazioni della finestra: il menu a tendina della modalità e ciò che la plancia mostra per ruolo.",
+        "nl": "Vensterinstellingen: de keuzelijst voor de modus en wat het dashboard per rol toont."
+      }
+    }
+  ]
+}

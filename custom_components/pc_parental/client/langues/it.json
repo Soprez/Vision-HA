@@ -617,8 +617,18 @@
   "plan.g_ouvrir": "Apri",
   "plan.g_fermer": "Chiudi",
   "tableau.titre": "Plancia",
-  "tableau.aide": "Home Assistant si apre in una finestra propria, con il tuo account. Accedi una sola volta.",
-  "tableau.ouvrir": "Apri la plancia",
+  "tableau.aide": "Si apre in una finestra propria, con il tuo account Home Assistant.",
+  "tableau.ouvrir": "Apri Home Assistant",
   "tableau.sans_chiffre": "Questo indirizzo non è cifrato: aprilo solo sulla tua rete.",
-  "plan.titre": "Pianta"
+  "plan.titre": "Pianta",
+  "plan.entier": "Vedi tutto",
+  "tableau.attente": "Lettura di Home Assistant…",
+  "tableau.sans_chauffage": "Nessun riscaldamento assegnato a un'area in Home Assistant.",
+  "tableau.enregistrements": "Registrazioni",
+  "tableau.toutes": "Tutte",
+  "tableau.sans_camera": "Le registrazioni richiedono Frigate, collegato a Home Assistant.",
+  "tableau.sans_film": "Nulla negli ultimi {n} giorni.",
+  "tableau.film_attente": "Il video sta arrivando…",
+  "tableau.film_echec": "Questo video non si può riprodurre: forse è già stato eliminato.",
+  "tableau.film_leger": "Anteprima ridotta: questo Windows non ha l'estensione video HEVC."
 }

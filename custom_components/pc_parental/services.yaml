@@ -1360,6 +1360,28 @@ widgets_tout_voir:
       required: true
       selector:
         boolean: {}
+fenetre_regler:
+  fields:
+    mode:
+      selector:
+        entity:
+          domain:
+            - input_select
+            - select
+    tableau:
+      example: /lovelace
+      selector:
+        text: null
+    minutes:
+      selector:
+        number:
+          min: 2
+          max: 60
+          unit_of_measurement: min
+          mode: box
+    hello:
+      selector:
+        boolean: null
 son_regler:
   fields:
     pc:

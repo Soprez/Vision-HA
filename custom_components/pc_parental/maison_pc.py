@@ -6,7 +6,9 @@ celle du plan du lieu (plan_lieu.py) ; si l'administrateur a posé un tour, le p
     POST /api/pc_parental/maison/plan    {"id", "secret"}                                → les niveaux
                                          {"id", "secret", "vue", "tour": true}           → où sont les pièces, par image
                                          {"id", "secret", "vue", "image": n}             → une image (base64, JPEG)
+                                         {"id", "secret", "vue", "nette": n}             → la même, plus fine
     POST /api/pc_parental/maison/geste   {"id", "secret", "appareil", "geste", "valeur"?}
+                                         {"id", "secret", "geste": "mode", "option"}     → le mode du lieu (tableau_pc.py)
 
 Règles :
 - le rôle de l'appareil doit avoir « Gérer » ; pour commander, il lui faut aussi « Piloter » (entites_piloter) ;
@@ -15,8 +17,10 @@ Règles :
 - ni serrure, ni alarme, ni porte de garage ou portail : rien de ce qui ouvre le lieu ne se commande d'ici ;
 - une télé suivie par Vision et fermée ne se rouvre pas d'ici (espace_personne.py).
 
-Un tour : <config>/pc_parental/plans/<vue>/tour/00.jpg, 01.jpg… et tour.json {"pieces": {pièce: [[x, y] ou null, …]}},
-une place par image, en pour cent.
+Un tour : <config>/pc_parental/plans/<vue>/tour/00.jpg, 01.jpg… (000.jpg… au-delà de cent, 180 au plus) et tour.json
+{"pieces": {pièce: [[x, y] ou null, …]}}, une place par image, en pour cent. Facultatif, 2.5.12.120 : "nettes": {"0": 0,
+"45": 1…}, une image à montrer quand le plan s'arrête (net-0.jpg, net-1.jpg…), rangée au numéro de l'image du tour qu'elle
+remplace ; même cadre, plus fine.
 """
 from __future__ import annotations
 
@@ -24,6 +28,7 @@ import base64
 import io
 import json
 import logging
+import re
 from pathlib import Path
 from typing import Any
 
@@ -42,7 +47,8 @@ URL_GESTE = "/api/pc_parental/maison/geste"
 COMMANDES = ("light", "fan", "climate", "media_player", "cover")
 # Un volet se commande ; ce qui n'est pas sûrement un volet (porte, portail, garage, sans précision), jamais.
 VOLETS = ("shutter", "blind", "curtain", "shade", "awning")
-TOUR_MAX = 72
+TOUR_MAX = 180
+NETTES_MAX = 16
 IMAGE_OCTETS = 3_000_000
 VUES_MAX = 12
 APPAREILS_MAX = 30
@@ -165,7 +171,19 @@ def _dossier_tour(d: Path) -> list[Path]:
     t = d / "tour"
     if not t.is_dir():
         return []
-    return sorted(p for p in t.glob("[0-9][0-9].jpg") if p.is_file() and p.stat().st_size <= IMAGE_OCTETS)[:TOUR_MAX]
+    return sorted((p for p in t.glob("*.jpg") if re.fullmatch(r"[0-9]{2,3}", p.stem) and p.is_file()
+                   and p.stat().st_size <= IMAGE_OCTETS), key=lambda p: int(p.stem))[:TOUR_MAX]
+
+
+def _nettes(d: Path, n: int) -> dict[int, Path]:
+    """{numéro de l'image du tour: image nette} ; une ligne fausse est laissée de côté, le tour reste bon."""
+    try:
+        brut = json.loads((d / "tour" / "tour.json").read_text(encoding="utf-8")).get("nettes") or {}
+        voulues = {int(i): d / "tour" / f"net-{int(k)}.jpg" for i, k in brut.items()}
+    except (OSError, ValueError, TypeError, AttributeError):
+        return {}
+    bonnes = {i: p for i, p in sorted(voulues.items()) if 0 <= i < n and p.is_file() and p.stat().st_size <= IMAGE_OCTETS}
+    return dict(list(bonnes.items())[:NETTES_MAX])
 
 
 def _tour(d: Path, n: int) -> dict[str, list[list[float] | None]] | None:
@@ -192,8 +210,9 @@ def _fichiers(d: Path) -> dict[str, Any]:
     """{"images", "tour", "version"} ; vide sans image."""
     tour = _dossier_tour(d)
     if tour and _tour(d, len(tour)) is not None:
-        liste = [*tour, d / "tour" / "tour.json"]
-        return {"images": len(tour), "tour": True, "version": _version(d.name, liste)}
+        nettes = _nettes(d, len(tour))
+        liste = [*tour, *nettes.values(), d / "tour" / "tour.json"]
+        return {"images": len(tour), "tour": True, "nettes": list(nettes), "version": _version(d.name, liste)}
     eteint = d / "eteint.webp"
     return {"images": 1, "tour": False, "version": _version(d.name, [eteint])} if eteint.is_file() else {}
 
@@ -203,8 +222,11 @@ def _version(nom: str, fichiers: list[Path]) -> str:
     return f"{nom}-{len(s)}-{max(x.st_mtime_ns for x in s) // 1_000_000}-{sum(x.st_size for x in s)}"
 
 
-def _image(d: Path, n: int) -> bytes | None:
+def _image(d: Path, n: int, nette: bool = False) -> bytes | None:
     f = _fichiers(d)
+    if nette:
+        p = _nettes(d, f["images"]).get(n) if f.get("tour") else None
+        return p.read_bytes() if p is not None else None
     if not f or not 0 <= n < f["images"]:
         return None
     if f["tour"]:
@@ -226,8 +248,14 @@ def _image(d: Path, n: int) -> bytes | None:
 
 async def commander(hass: HomeAssistant, store, pc: dict[str, Any], cle: str, geste: str, valeur: Any) -> str:
     """Fait le geste ; rend le nom de l'appareil. ep.Refus sinon."""
-    pieces = {a.id for _i, v in _vues(hass, store, pc) for a in plan_lieu._pieces_du_niveau(hass, v["niveau"])}
+    pieces = {a.id for _i, v in _vues(hass, store, pc) for a in plan_lieu._pieces_du_niveau(hass, v["niveau"])} \
+        if fenetre_pc.montre(store, pc, "maison", "plan") else set()
     entite = next((e for liste in _commandables(hass, pieces).values() for e in liste if ep.cle(e) == cle), "")
+    if not entite and fenetre_pc.montre(store, pc, "tableau", "chauffage"):
+        # Le tableau de bord montre le chauffage de toutes les pièces, et lui seul.
+        toutes = {a.id for a in ar.async_get(hass).async_list_areas()}
+        entite = next((e for liste in _commandables(hass, toutes).values() for e in liste
+                       if e.startswith("climate.") and ep.cle(e) == cle), "")
     if not entite:
         raise ep.Refus("espace.inconnu", 404)
     permis = _gestes(hass, store, entite)
@@ -261,6 +289,10 @@ class _Porte(HomeAssistantView):
     def __init__(self, hass: HomeAssistant) -> None:
         self.hass = hass
 
+    def _montre(self, store, pc: dict[str, Any]) -> bool:
+        """L'onglet du PC montre-t-il ce que cette porte sert ?"""
+        return fenetre_pc.montre(store, pc, "maison", "plan")
+
     async def _ouvrir(self, request: web.Request):
         """(store, appareil, corps, None) ou (None, None, None, réponse d'erreur)."""
         try:
@@ -277,7 +309,7 @@ class _Porte(HomeAssistantView):
         if pc is None:
             return None, None, None, self.json({"ok": False, "error": "auth"}, status_code=401)
         textes.noter_langue(pc, corps)
-        if not roles.a(store, pc, "gerer") or not fenetre_pc.montre(store, pc, "maison", "plan"):
+        if not roles.a(store, pc, "gerer") or not self._montre(store, pc):
             return None, None, None, self.json(
                 {"ok": False, "error": "gerer", "retour": textes.t("commun.reserve_decideurs", textes.pour(self.hass, pc))},
                 status_code=403)
@@ -309,10 +341,10 @@ class MaisonPlanView(_Porte):
             return self.json({"ok": tour is not None, "tour": json.dumps(tour) if tour is not None else ""},
                              status_code=200 if tour is not None else 404)
         try:
-            n = int(corps.get("image", 0))
+            n = int(corps.get("nette", corps.get("image", 0)))
         except (TypeError, ValueError):
             n = -1
-        octets = await self.hass.async_add_executor_job(_image, d, n)
+        octets = await self.hass.async_add_executor_job(_image, d, n, "nette" in corps)
         if octets is None:
             return self.json({"ok": False, "error": "image"}, status_code=404)
         return self.json({"ok": True, "image": base64.b64encode(octets).decode("ascii")})
@@ -321,6 +353,9 @@ class MaisonPlanView(_Porte):
 class MaisonGesteView(_Porte):
     url = URL_GESTE
     name = "api:pc_parental:maison_geste"
+
+    def _montre(self, store, pc: dict[str, Any]) -> bool:
+        return any(fenetre_pc.montre(store, pc, *x) for x in (("maison", "plan"), ("tableau", "chauffage"), ("tableau", "mode")))
 
     async def post(self, request: web.Request) -> web.Response:
         from . import journal_gestes
@@ -335,7 +370,14 @@ class MaisonGesteView(_Porte):
                 raise ep.Refus("fenetre.sans_piloter", 403)
             if ep._trop(self.hass, str(pc["id"])):
                 raise ep.Refus("espace.trop", 429)
-            nom = await commander(self.hass, store, pc, str(corps.get("appareil") or ""), geste, corps.get("valeur"))
+            if geste == "mode":
+                from . import tableau_pc
+
+                if not fenetre_pc.montre(store, pc, "tableau", "mode"):
+                    raise ep.Refus("espace.inconnu", 404)
+                nom = await tableau_pc.choisir_mode(self.hass, store, str(corps.get("option") or ""))
+            else:
+                nom = await commander(self.hass, store, pc, str(corps.get("appareil") or ""), geste, corps.get("valeur"))
         except ep.Refus as e:
             return self.json({"ok": False, "error": e.code.split(".", 1)[1], "retour": textes.t(e.code, langue, **e.champs)},
                              status_code=e.statut)

@@ -570,7 +570,7 @@ class PcStore:
         self.plan_vues: dict[str, dict[str, Any]] = {}
         # 2.5.12.115 : les onglets de la fenêtre Vision des PC, par rôle et par personne (fenetre_pc.py).
         self.fenetre_pc: dict[str, Any] = {"roles": {}, "personnes": {}, "hello": True, "minutes": 15,
-                                           "tableau": "/lovelace"}
+                                           "tableau": "/lovelace", "mode": ""}
         # Suffixe du flux secondaire des caméras pour la télé (« _sub » chez Frigate) ; vide = flux normal.
         self.veille_flux_suffixe: str = ""
         # Thème de couleurs de l'écran de veille, et plage horaire du mode nuit (« 23:00-07:00 », vide = jamais).

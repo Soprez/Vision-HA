@@ -2596,6 +2596,28 @@
           "description": "Ver todo, o solo las entidades compartidas."
         }
       }
+    },
+    "fenetre_regler": {
+      "name": "Ventana de Vision en los PC — ajustes",
+      "description": "Ajustes comunes a todos los PC: modo del lugar, panel, tiempo de cierre, Windows Hello. Un campo ausente conserva su valor.",
+      "fields": {
+        "mode": {
+          "name": "Modo del lugar",
+          "description": "La lista desplegable que muestra la ventana. Vacío: sin modo."
+        },
+        "tableau": {
+          "name": "Panel",
+          "description": "Ruta que abre el botón de Home Assistant, como /lovelace."
+        },
+        "minutes": {
+          "name": "Cerrar tras",
+          "description": "Minutos sin actividad."
+        },
+        "hello": {
+          "name": "Windows Hello",
+          "description": "Pedir Windows Hello antes de la gestión."
+        }
+      }
     }
   },
   "entity": {

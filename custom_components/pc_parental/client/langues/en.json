@@ -617,8 +617,18 @@
   "plan.g_ouvrir": "Open",
   "plan.g_fermer": "Close",
   "tableau.titre": "Dashboard",
-  "tableau.aide": "Home Assistant opens in its own window, with your account. You sign in only once.",
-  "tableau.ouvrir": "Open the dashboard",
+  "tableau.aide": "Opens in its own window, with your Home Assistant account.",
+  "tableau.ouvrir": "Open Home Assistant",
   "tableau.sans_chiffre": "This address is not encrypted: open it only on your own network.",
-  "plan.titre": "Floor plan"
+  "plan.titre": "Floor plan",
+  "plan.entier": "See all",
+  "tableau.attente": "Reading Home Assistant…",
+  "tableau.sans_chauffage": "No heating assigned to an area in Home Assistant.",
+  "tableau.enregistrements": "Recordings",
+  "tableau.toutes": "All",
+  "tableau.sans_camera": "Recordings need Frigate, connected to Home Assistant.",
+  "tableau.sans_film": "Nothing seen in the last {n} days.",
+  "tableau.film_attente": "The video is on its way…",
+  "tableau.film_echec": "This video cannot be played: it may already be deleted.",
+  "tableau.film_leger": "Reduced preview: this Windows has no HEVC video extension."
 }

@@ -1268,8 +1268,9 @@ def async_register(hass: HomeAssistant) -> None:
     questions_http.enregistrer(hass)  # 2.5.12.43 : questions bonus
     hass.http.register_view(espace_personne.EspaceActionView(hass))  # 2.5.12.102 : chauffage et appareils de la pièce
     hass.http.register_view(ecran_personne.EcranPersonneView(hass))  # 2.5.12.94 : la page de la personne
-    from . import maison_pc, questions_entrainement
+    from . import maison_pc, questions_entrainement, tableau_pc
 
+    tableau_pc.enregistrer_vues(hass)  # 2.5.12.120 : mode du lieu, chauffage, enregistrements
     maison_pc.enregistrer_vues(hass)  # 2.5.12.115 : la maison dans la fenêtre d'un PC de Décideur
     hass.http.register_view(questions_entrainement.EntrainementView(hass))  # 2.5.12.115 : s'entraîner, sans minutes
     hass.http.register_view(PcParentalAndroidView(hass))
