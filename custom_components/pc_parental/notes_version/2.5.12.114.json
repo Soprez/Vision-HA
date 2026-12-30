@@ -1,0 +1,48 @@
+{
+  "version": "2.5.12.114",
+  "date": "2026-12-30",
+  "points": [
+    {
+      "cibles": [
+        "ha"
+      ],
+      "texte": {
+        "fr": "Questions bonus : plus de 1 500 questions de seconde, avec l'explication de chaque réponse.",
+        "en": "Bonus questions: over 1,500 questions for the French 2nde year, each answer explained.",
+        "de": "Bonusfragen: über 1.500 Fragen für die französische Klasse 2nde, jede Antwort mit Erklärung.",
+        "es": "Preguntas extra: más de 1500 preguntas del curso francés de 2nde, con la explicación de cada respuesta.",
+        "it": "Domande bonus: oltre 1500 domande per la classe francese 2nde, con la spiegazione di ogni risposta.",
+        "nl": "Bonusvragen: ruim 1500 vragen voor het Franse leerjaar 2nde, met uitleg bij elk antwoord."
+      },
+      "public": "decideurs"
+    },
+    {
+      "cibles": [
+        "ha"
+      ],
+      "texte": {
+        "fr": "Les défis fonctionnent aussi en 3e : ils viennent de la seconde.",
+        "en": "Challenges now work in 3e too: they come from the 2nde bank.",
+        "de": "Herausforderungen gibt es jetzt auch in der Klasse 3e: Sie stammen aus der 2nde.",
+        "es": "Los retos funcionan también en 3e: vienen del curso de 2nde.",
+        "it": "Le sfide funzionano anche in 3e: vengono dalla 2nde.",
+        "nl": "Uitdagingen werken nu ook in 3e: ze komen uit de 2nde."
+      },
+      "public": "decideurs"
+    },
+    {
+      "cibles": [
+        "ha"
+      ],
+      "texte": {
+        "fr": "Seconde : maths, français, histoire-géographie, sciences, numérique, EMC, anglais et espagnol.",
+        "en": "2nde covers maths, French, history, geography, science, computing, civics, English and Spanish.",
+        "de": "2nde umfasst Mathe, Französisch, Geschichte, Geografie, Naturwissenschaften, Informatik, Englisch, Spanisch.",
+        "es": "2nde: matemáticas, francés, historia, geografía, ciencias, informática, educación cívica, inglés y español.",
+        "it": "2nde: matematica, francese, storia, geografia, scienze, informatica, educazione civica, inglese e spagnolo.",
+        "nl": "2nde: wiskunde, Frans, geschiedenis, aardrijkskunde, natuurwetenschappen, informatica, Engels en Spaans."
+      },
+      "public": "decideurs"
+    }
+  ]
+}

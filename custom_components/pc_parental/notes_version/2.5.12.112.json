@@ -1,0 +1,48 @@
+{
+  "version": "2.5.12.112",
+  "date": "2026-12-30",
+  "points": [
+    {
+      "cibles": [
+        "ha"
+      ],
+      "texte": {
+        "fr": "Questions bonus : des défis du niveau au-dessus dans les matières réussies ; un défi réussi peut compter double.",
+        "en": "Bonus questions: challenges from the next level up in strong subjects; a correct challenge can count double.",
+        "de": "Bonusfragen: Herausforderungen der nächsten Stufe in starken Fächern; eine gelöste kann doppelt zählen.",
+        "es": "Preguntas extra: retos del nivel superior en las materias fuertes; un reto acertado puede valer el doble.",
+        "it": "Domande bonus: sfide del livello superiore nelle materie forti; una sfida riuscita può valere il doppio.",
+        "nl": "Bonusvragen: uitdagingen van een niveau hoger in sterke vakken; een geslaagde kan dubbel tellen."
+      },
+      "public": "decideurs"
+    },
+    {
+      "cibles": [
+        "ha"
+      ],
+      "texte": {
+        "fr": "Une matière monte avec 10 justes sur 12 et revient seule au niveau si trop de défis sont ratés.",
+        "en": "A subject moves up with 10 correct out of 12 and returns to the level by itself if too many challenges fail.",
+        "de": "Ein Fach steigt bei 10 von 12 richtigen Antworten und kehrt bei zu vielen Fehlern von selbst zurück.",
+        "es": "Una materia sube con 10 aciertos de 12 y vuelve sola al nivel si se fallan demasiados retos.",
+        "it": "Una materia sale con 10 risposte giuste su 12 e torna da sola al livello se troppe sfide falliscono.",
+        "nl": "Een vak gaat omhoog met 10 van de 12 goed en keert vanzelf terug als te veel uitdagingen mislukken."
+      },
+      "public": "decideurs"
+    },
+    {
+      "cibles": [
+        "ha"
+      ],
+      "texte": {
+        "fr": "Défis réglables par personne dans l'onglet Questions : part, valeur, matières exclues. Désactivés au départ.",
+        "en": "Challenges are set per person in the Questions tab: share, value, excluded subjects. Off to begin with.",
+        "de": "Herausforderungen je Person im Tab Fragen einstellbar: Anteil, Wert, ausgenommene Fächer. Anfangs aus.",
+        "es": "Retos ajustables por persona en la pestaña Preguntas: proporción, valor, materias excluidas. Desactivados al inicio.",
+        "it": "Sfide regolabili per persona nella scheda Domande: quota, valore, materie escluse. All'inizio disattivate.",
+        "nl": "Uitdagingen per persoon instelbaar in het tabblad Vragen: aandeel, waarde, uitgesloten vakken. Eerst uit."
+      },
+      "public": "decideurs"
+    }
+  ]
+}

@@ -1496,7 +1496,7 @@ class PcParentalParentView(HomeAssistantView):
         # en message) : on ne la lui met pas dans la liste.
         if "android" in (moi.get("platform"), (moi.get("agent") or {}).get("platform")) and not version_au_moins(str((moi.get("agent") or {}).get("version") or ""), (1, 80, 0)):
             etat["demandes"] = [d for d in etat.get("demandes") or [] if d.get("genre") != "deverrouillage"]
-        # 2.5.12.113 : les réponses aux questions de chacun, dans la Supervision de la fenêtre du PC.
+        # 2.5.12.115 : les réponses aux questions de chacun, dans la Supervision de la fenêtre du PC.
         if moi.get("platform") != "android":
             from . import fenetre_pc, questions_entrainement as qe
 

@@ -159,6 +159,8 @@ def temps_anglais(niveau: str) -> list[Q]:
                             [f"{s} didn't {p if p != b else s3} {COMPLEMENTS[b]} yesterday.", f"{s} don't {b} {COMPLEMENTS[b]} yesterday.",
                              f"{s} not {p} {COMPLEMENTS[b]} yesterday."],
                             x=f"Au prétérit, la négation est « didn't » + verbe à la base (sans -ed) : didn't {b}, pas didn't {p}."))
+    if niveau == "2nde":  # voix passive et present perfect : dans cours_2nde.txt, avec des phrases variées
+        return []
     if niveau in ("4e", "3e"):
         for b, s3, ing, p, fr in VERBES:
             s = r.choice(SUJETS_PL)
@@ -220,8 +222,47 @@ ES_PRETERIT = {
 }
 
 
+# Subjonctif présent et imparfait, pour la 2nde.
+ES_SUBJONCTIF = {
+    "hablar": ("hable", "hables", "hable", "hablemos", "habléis", "hablen"),
+    "comer": ("coma", "comas", "coma", "comamos", "comáis", "coman"),
+    "vivir": ("viva", "vivas", "viva", "vivamos", "viváis", "vivan"),
+    "ser": ("sea", "seas", "sea", "seamos", "seáis", "sean"),
+    "tener": ("tenga", "tengas", "tenga", "tengamos", "tengáis", "tengan"),
+    "hacer": ("haga", "hagas", "haga", "hagamos", "hagáis", "hagan"),
+    "ir": ("vaya", "vayas", "vaya", "vayamos", "vayáis", "vayan"),
+    "poder": ("pueda", "puedas", "pueda", "podamos", "podáis", "puedan"),
+    "decir": ("diga", "digas", "diga", "digamos", "digáis", "digan"),
+    "venir": ("venga", "vengas", "venga", "vengamos", "vengáis", "vengan"),
+}
+ES_IMPARFAIT = {
+    "hablar": ("hablaba", "hablabas", "hablaba", "hablábamos", "hablabais", "hablaban"),
+    "comer": ("comía", "comías", "comía", "comíamos", "comíais", "comían"),
+    "vivir": ("vivía", "vivías", "vivía", "vivíamos", "vivíais", "vivían"),
+    "ser": ("era", "eras", "era", "éramos", "erais", "eran"),
+    "ir": ("iba", "ibas", "iba", "íbamos", "ibais", "iban"),
+    "ver": ("veía", "veías", "veía", "veíamos", "veíais", "veían"),
+}
+
+
+def _espagnol_2nde(r) -> list[Q]:
+    sortie = []
+    for table, au, temps, regle in ((ES_SUBJONCTIF, "au ", "subjonctif présent", "après querer que, ojalá, para que…"),
+                                    (ES_IMPARFAIT, "à l'", "imparfait", "habitude ou description au passé")):
+        for v, formes in table.items():
+            pres, _part, rad, fr = ES_VERBES[v]
+            for i, pers in enumerate(PERSONNES):
+                autres = sorted({x for x in formes if x != formes[i]})
+                faux = [pres[i], rad + FIN_FUTUR[i], r.choice(autres)]
+                sortie.append(Q(f"Conjugue « {v} » ({fr}) {au}{temps} avec « {pers} ».",
+                                formes[i], faux, x=f"« {v} » : {', '.join(formes)} ({temps} : {regle})."))
+    return sortie
+
+
 def temps_espagnol(niveau: str) -> list[Q]:
     r = random.Random(f"temps-espagnol-{niveau}")
+    if niveau == "2nde":
+        return _espagnol_2nde(r)
     sortie: list[Q] = []
     for v, (pres, part, rad, fr) in ES_VERBES.items():
         futur = tuple(rad + f for f in FIN_FUTUR)

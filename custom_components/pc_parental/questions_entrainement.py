@@ -1,4 +1,4 @@
-"""2.5.12.113 : s'entraîner aux questions depuis l'onglet « École » de la fenêtre Vision, PC ouvert, sans rien gagner.
+"""2.5.12.115 : s'entraîner aux questions depuis l'onglet « École » de la fenêtre Vision, PC ouvert, sans rien gagner.
 
 La question vient de la même réserve que les séries bonus (niveau, points faibles) et la correction est la même. En plus :
 - aucune minute gagnée ni perdue, aucune série bonus touchée ;

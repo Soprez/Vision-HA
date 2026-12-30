@@ -1,6 +1,6 @@
 # La fenêtre Vision d'un PC
 
-Vision 2.5.12.113, agent 1.128.0. Les onglets de la fenêtre, leur ordre, leur nom et ce qu'ils contiennent se choisissent dans
+Vision 2.5.12.115, agent 1.128.0. Les onglets de la fenêtre, leur ordre, leur nom et ce qu'ils contiennent se choisissent dans
 Home Assistant : Vision, Réglages, « Fenêtre Vision des PC ». Un réglage par rôle, et une exception possible par personne.
 
 | Onglet | Contenu | Pour qui |

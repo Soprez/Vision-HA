@@ -2073,6 +2073,22 @@
           "name": "Estrazione adattiva",
           "description": "Più domande nelle materie sbagliate più spesso negli ultimi 14 giorni (attivo per impostazione predefinita)."
         },
+        "defi": {
+          "name": "Sfide nelle materie che vanno bene",
+          "description": "Domande del livello superiore nelle materie chiaramente riuscite. Se manca: invariato."
+        },
+        "defi_part": {
+          "name": "Quota di sfide",
+          "description": "Una domanda su 2, 3 o 4 della materia. Se manca: invariato."
+        },
+        "defi_valeur": {
+          "name": "Valore di una sfida riuscita",
+          "description": "1: come una risposta giusta; 2: come due. Se manca: invariato."
+        },
+        "defi_exclus": {
+          "name": "Materie senza sfide",
+          "description": "Le materie che restano al livello della persona. Se manca: invariato."
+        },
         "avance": {
           "name": "Tempo già guadagnato",
           "description": "Minuti già guadagnati con risposte giuste, tenuti per il prossimo blocco (0 li cancella)."

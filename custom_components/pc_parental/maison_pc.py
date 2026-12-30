@@ -1,4 +1,4 @@
-"""2.5.12.113 : la maison dans la fenêtre Vision du PC d'un Décideur (docs/fenetre-pc.md).
+"""2.5.12.115 : la maison dans la fenêtre Vision du PC d'un Décideur (docs/fenetre-pc.md).
 
 Les niveaux, les pièces et les appareils viennent des étages et des pièces de Home Assistant. L'image de chaque niveau est
 celle du plan du lieu (plan_lieu.py) ; si l'administrateur a posé un tour, le plan tourne. Sans image, une carte par pièce.

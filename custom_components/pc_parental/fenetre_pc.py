@@ -1,4 +1,4 @@
-"""2.5.12.113 : les onglets de la fenêtre Vision d'un PC, choisis dans Home Assistant (docs/fenetre-pc.md).
+"""2.5.12.115 : les onglets de la fenêtre Vision d'un PC, choisis dans Home Assistant (docs/fenetre-pc.md).
 
 Un administrateur choisit, par rôle, les onglets de la fenêtre, leur ordre, leur nom et ce qu'ils montrent. Une personne
 peut avoir ses propres onglets ; sinon elle suit son rôle. Sans réglage, chaque rôle a des onglets d'office.

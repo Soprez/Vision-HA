@@ -550,7 +550,7 @@ class PcParentalPollView(HomeAssistantView):
                 reponse["questions"] = _qz
         except Exception:  # noqa: BLE001  jamais au prix du relevé
             _LOGGER.debug("Vision : questions bonus non calculées.", exc_info=True)
-        # 2.5.12.113 : les onglets de la fenêtre Vision, choisis dans Home Assistant (fenetre_pc.py).
+        # 2.5.12.115 : les onglets de la fenêtre Vision, choisis dans Home Assistant (fenetre_pc.py).
         if pc.get("platform") != "android":
             try:
                 from . import fenetre_pc
@@ -1267,8 +1267,8 @@ def async_register(hass: HomeAssistant) -> None:
     hass.http.register_view(ecran_personne.EcranPersonneView(hass))  # 2.5.12.94 : la page de la personne
     from . import maison_pc, questions_entrainement
 
-    maison_pc.enregistrer_vues(hass)  # 2.5.12.113 : la maison dans la fenêtre d'un PC de Décideur
-    hass.http.register_view(questions_entrainement.EntrainementView(hass))  # 2.5.12.113 : s'entraîner, sans minutes
+    maison_pc.enregistrer_vues(hass)  # 2.5.12.115 : la maison dans la fenêtre d'un PC de Décideur
+    hass.http.register_view(questions_entrainement.EntrainementView(hass))  # 2.5.12.115 : s'entraîner, sans minutes
     hass.http.register_view(PcParentalAndroidView(hass))
     messages.enregistrer_vues(hass)
     hass.http.register_view(installation.PcParentalInstallationQrView(hass))

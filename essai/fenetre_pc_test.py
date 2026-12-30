@@ -1,4 +1,4 @@
-"""2.5.12.113 : la fenêtre Vision des PC, réglée dans Home Assistant (fenetre_pc.py), la maison d'un PC de Décideur
+"""2.5.12.115 : la fenêtre Vision des PC, réglée dans Home Assistant (fenetre_pc.py), la maison d'un PC de Décideur
 (maison_pc.py) et l'entraînement aux questions (questions_entrainement.py).
 
 Ce qu'on vérifie :

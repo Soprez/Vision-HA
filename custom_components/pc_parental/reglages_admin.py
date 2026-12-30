@@ -12,7 +12,7 @@ Trois réglages qui n'étaient que dans Configurer, à un seul endroit, sans flu
     POST /api/pc_parental/reglages/admin  {"op": "lieu", "lieu", "mots": {decideur…}}
                                           {"op": "module", "module", "actif", "confirmer"?}
                                           {"op": "droit", "role", "fonction", "actif"}
-                                          {"op": "fenetre", …}   (2.5.12.113, fenetre_pc.regler)
+                                          {"op": "fenetre", …}   (2.5.12.115, fenetre_pc.regler)
 """
 from __future__ import annotations
 
@@ -174,7 +174,7 @@ async def regler(hass: HomeAssistant, coord, corps: dict[str, Any], par: str) ->
                         {k: v for k, v in donnees.items()}, par)
         return textes.t("reglages.son_fait", lg, appareil=str(pc.get("name") or ""))
     if op == "fenetre":
-        # 2.5.12.113 : les onglets de la fenêtre Vision des PC ; chaque PC les reprend à son prochain relevé.
+        # 2.5.12.115 : les onglets de la fenêtre Vision des PC ; chaque PC les reprend à son prochain relevé.
         try:
             fenetre_pc.regler(store, corps)
         except fenetre_pc.Refus as err:

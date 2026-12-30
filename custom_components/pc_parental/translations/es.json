@@ -2073,6 +2073,22 @@
           "name": "Selección adaptativa",
           "description": "Más preguntas en las materias más falladas en los últimos 14 días (activado por defecto)."
         },
+        "defi": {
+          "name": "Retos en las materias que van bien",
+          "description": "Preguntas del nivel superior en las materias claramente dominadas. Si falta: sin cambios."
+        },
+        "defi_part": {
+          "name": "Proporción de retos",
+          "description": "Una pregunta de cada 2, 3 o 4 de la materia. Si falta: sin cambios."
+        },
+        "defi_valeur": {
+          "name": "Valor de un reto acertado",
+          "description": "1: como una respuesta correcta; 2: como dos. Si falta: sin cambios."
+        },
+        "defi_exclus": {
+          "name": "Materias sin retos",
+          "description": "Las materias que se quedan en el nivel de la persona. Si falta: sin cambios."
+        },
         "avance": {
           "name": "Tiempo ya ganado",
           "description": "Minutos ya ganados con respuestas correctas, guardados para el próximo bloqueo (0 los borra)."

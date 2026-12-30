@@ -2073,6 +2073,22 @@
           "name": "Tirage adaptatif",
           "description": "Plus de questions dans les matières les plus ratées ces 14 derniers jours (activé par défaut)."
         },
+        "defi": {
+          "name": "Défis dans les matières réussies",
+          "description": "Des questions du niveau au-dessus dans les matières nettement réussies. Absent : inchangé."
+        },
+        "defi_part": {
+          "name": "Part de défis",
+          "description": "Une question sur 2, 3 ou 4 de la matière. Absent : inchangé."
+        },
+        "defi_valeur": {
+          "name": "Valeur d'un défi réussi",
+          "description": "1 : comme une bonne réponse ; 2 : comme deux. Absent : inchangé."
+        },
+        "defi_exclus": {
+          "name": "Matières sans défi",
+          "description": "Les matières qui restent au niveau de la personne. Absent : inchangé."
+        },
         "avance": {
           "name": "Avance déjà gagnée",
           "description": "Minutes déjà gagnées par les bonnes réponses, gardées pour la prochaine coupure (0 les efface)."

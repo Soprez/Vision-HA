@@ -64,7 +64,7 @@ const CARTES = [
     config: { personne: "person.lou", chemin: "/vision-maison", onglet: o }, avec: ["vision-maison-card", "vision-planning-card", "vision-widgets-card"] })),
   // Refonte lot 5 : Réglages › Réservé (les trois parties dépliées).
   { id: "reglages", fichier: "vision-reglages-card", el: "vision-reglages-card", donnees: "reglages", config: { ouvertes: ["lieu", "fonctions", "droits"] } },
-  // 2.5.12.113 : la fenêtre des PC, seule (les autres parties remplissent déjà la capture).
+  // 2.5.12.115 : la fenêtre des PC, seule (les autres parties remplissent déjà la capture).
   { id: "reglages_fenetre", fichier: "vision-reglages-card", el: "vision-reglages-card", donnees: "reglages", config: { ouvertes: ["fenetre"] } },
   // 2.5.6 : Réglages › Mes notifications (un administrateur : la liste déroulante des Décideurs, trois sujets × trois cases).
   { id: "canaux", fichier: "vision-canaux-card", el: "vision-canaux-card", donnees: "canaux", config: {} },

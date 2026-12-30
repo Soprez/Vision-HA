@@ -677,7 +677,7 @@ class VisionReglagesCard extends HTMLElement {
       </fieldset>`).join("")}`;
   }
 
-  // 2.5.12.113 : les onglets de la fenêtre Vision des PC, par rôle, avec une exception possible par personne.
+  // 2.5.12.115 : les onglets de la fenêtre Vision des PC, par rôle, avec une exception possible par personne.
   _cibleFenetre() {
     const c = this._d.fenetre.cibles;
     return c.find((x) => `${x.genre}|${x.id}` === this._cible) || c[0];
