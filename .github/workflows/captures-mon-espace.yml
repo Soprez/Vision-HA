@@ -28,3 +28,24 @@ jobs:
           path: |
             android/src/app/build/captures-recette
             android/src/app/build/test-results
+      - if: always()
+        run: |
+          pip install -q pillow
+          python3 - <<'PY'
+          import glob,os,base64,io
+          from PIL import Image
+          d='android/src/app/build/captures-recette/'
+          print(open(glob.glob(d+'*rapport*')[0]).read())
+          def planche(nom,h,motifs):
+              fs=[f for m in motifs for f in sorted(glob.glob(d+'recette-calc-mon-espace-'+m+'.png'))]
+              ims=[Image.open(f).convert('RGB') for f in fs]; ims=[i.resize((int(i.width*h/i.height),h),Image.LANCZOS) for i in ims]
+              if not ims: print('VIDE',nom); return
+              s=Image.new('RGB',(sum(i.width+8 for i in ims),h),'red'); x=0
+              for i in ims: s.paste(i,(x,0)); x+=i.width+8
+              b=io.BytesIO(); s.save(b,'JPEG',quality=80); t=base64.b64encode(b.getvalue()).decode()
+              for k in range(0,len(t),4000): print('@@%s@@%s'%(nom,t[k:k+4000]))
+          planche('a',950,['piece-360dp-100','piece-[2-8]-360dp-100','telecommande-360dp-100','telecommande-[2-8]-360dp-100'])
+          planche('b',950,['piece-360dp-130','tournee-360dp-130','telecommande-360dp-130','ecole-360dp-130','a-faire-360dp-130'])
+          planche('c',600,['piece-360dp-paysage-100','telecommande-360dp-paysage-100'])
+          planche('d',950,['piece-tablette-portrait-100','ecole-tablette-portrait-100'])
+          PY
