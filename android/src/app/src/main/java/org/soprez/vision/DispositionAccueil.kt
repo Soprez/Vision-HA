@@ -106,9 +106,10 @@ object DispositionAccueil {
     /**
      * Le catalogue d'une zone sur CET appareil : les widgets de la zone du haut, ceux que Home Assistant partage, et
      * (16-10, l'auteur : parité avec le téléphone) les widgets de Vision du téléphone (chauffage, fioul, école, caméra…)
-     * permis ici — mêmes filtres que le panneau du téléphone (public, modules, données du lieu).
+     * permis ici — mêmes filtres que le panneau du téléphone (public, modules, données du lieu). Ceux de Vision viennent avant ceux de Home
+     * Assistant : ils se comptent sur les doigts, les entités partagées peuvent dépasser la centaine.
      */
-    fun catalogueZone(ctx: Context): List<String> = catalogueZone(ZoneHaut.partagesHa(ctx)) + widgetsVision(ctx).map { Accueil.PREFIXE_WIDGET + it }
+    fun catalogueZone(ctx: Context): List<String> = catalogueZone(widgetsVision(ctx).map { Accueil.PREFIXE_WIDGET + it } + ZoneHaut.partagesHa(ctx))
 
     /** Un widget de Vision du téléphone dans une zone : « widget:<code> » (comme sur la grille du téléphone). */
     fun estWidgetVision(code: String): Boolean = code.startsWith(Accueil.PREFIXE_WIDGET) && Accueil.widget(codeWidgetVision(code)) != null

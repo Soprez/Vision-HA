@@ -169,7 +169,11 @@ class PlanLieuCaptureTest(private val taille: Recette.Taille) {
             attendre("le flux du plan") { FluxPlan.enDirect }
             val b = Bitmap.createBitmap(racine.width, racine.height, Bitmap.Config.ARGB_8888)
             laisser { w.draw(Canvas(b)) }
-            if (couper) { ha.close(); attendre("la coupure") { !FluxPlan.enDirect }; laisser { w.draw(Canvas(b)) } }
+            if (couper) { ha.close(); attendre("la coupure") { !FluxPlan.enDirect }
+                assertTrue("une coupure brève ne grise rien", FluxPlan.aJour)
+                ShadowLooper.idleMainLooper(16, TimeUnit.SECONDS)
+                assertTrue("une coupure qui dure se voit", !FluxPlan.aJour)
+                laisser { w.draw(Canvas(b)) } }
             Recette.dessiner(racine, java.io.File(Recette.dossier, "recette-calc-$nom-${taille.nom}-100.png"))
             val e = VeilleEssai.Enregistreur(b); w.draw(e); textes = e.textes
             val px = IntArray(b.width * b.height); b.getPixels(px, 0, b.width, 0, 0, b.width, b.height)
@@ -215,6 +219,7 @@ class PlanLieuCaptureTest(private val taille: Recette.Taille) {
             assertTrue("$vus", debut in 0..2)
             assertEquals(listOf("Sous-sol  1 / 3", "Rez-de-chaussée  2 / 3", "Dehors  3 / 3"), vus.drop(debut).take(3))
             assertEquals("le widget change de taille : $hauteurs", 1, hauteurs.count { it > 0 })
+            assertTrue("la sélection reste à la tuile, qui a OK et Menu", !w.isFocusable && w.isClickable)
             val avant = vus.last(); w.performClick()
             assertTrue("OK passe à la suivante", lire().none { it == avant })
             racine.removeAllViews()
