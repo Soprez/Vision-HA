@@ -81,7 +81,7 @@ Le PC ne connaît aucun nom d'entité et ne commande que la pièce de sa personn
 message d'annonce. Il a jusqu'à trois pages : la pièce, l'école, à faire. Le doigt fait tourner la pièce ; les images
 restent dans le cache de l'appareil et ne sont relues que si la vue change. Le même réglage sert au PC et au téléphone.
 Il n'apparaît ni sur une télé, ni sur un appareil partagé. `pc` s'allume sur le plan quand le PC de la personne a donné
-signe de vie dans les trois dernières minutes.
+signe de vie dans les deux dernières minutes.
 
 ## Annoncer une nouveauté
 
