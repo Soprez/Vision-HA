@@ -11,7 +11,7 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * 1.124.0 (Home Assistant 2.5.12.113) : « Mon espace », comme sur le PC (docs/ecran-par-personne.md) : la pièce de la
+ * 1.124.0 (Home Assistant 2.5.12.116) : « Mon espace », comme sur le PC (docs/ecran-par-personne.md) : la pièce de la
  * personne, son chauffage dans une marge, ses appareils, ses tâches, ses devoirs et ses notes.
  *
  * La personne vient de l'appareil, jamais de la requête : l'appli n'envoie qu'une clé d'appareil et un geste, et ne

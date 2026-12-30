@@ -6,7 +6,7 @@ note de version (docs/nouveautes.md) :
 
     "annonce": {"lien": "espace", "agent": "1.121.0", "appli": "1.124.0", "texte": {"fr": "…", "en": "…", …}}
 
-`agent` : la version de l'agent PC qui sait ouvrir la nouveauté ; `appli` (2.5.12.113) : celle de l'application sur
+`agent` : la version de l'agent PC qui sait ouvrir la nouveauté ; `appli` (2.5.12.116) : celle de l'application sur
 téléphone ou tablette. Sans l'une des deux, l'annonce ne concerne pas ces appareils-là.
 
 Le message part par le même chemin que `pc_parental.envoyer`, au relevé d'un appareil de la personne, quand il sait

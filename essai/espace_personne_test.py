@@ -232,14 +232,14 @@ async def test_annonce_une_seule_fois(hass, hass_storage, hass_client_no_auth, m
 
 @banc
 async def test_annonce_sur_telephone(hass, hass_storage, hass_client_no_auth, monkeypatch):
-    """2.5.12.113 : `appli` parle aux téléphones, `agent` aux PC ; les deux ensemble ne font qu'un message."""
+    """2.5.12.116 : `appli` parle aux téléphones, `agent` aux PC ; les deux ensemble ne font qu'un message."""
     from custom_components.pc_parental import annonces_personne as annonces, nouveautes
 
     _client, store, _appels = await _pieces(hass, hass_storage, hass_client_no_auth)
     neuf = lambda v, **cles: {"version": v, "points": [], "annonce": {"lien": "espace", "texte": {"fr": f"Neuf {v}"}, **cles}}
-    notes = {"2.5.12.108": neuf("2.5.12.108", agent="1.127.0"), "2.5.12.113": neuf("2.5.12.113", appli="1.124.0")}
+    notes = {"2.5.12.108": neuf("2.5.12.108", agent="1.127.0"), "2.5.12.116": neuf("2.5.12.116", appli="1.124.0")}
     hass.data[nouveautes._CACHE] = notes
-    monkeypatch.setattr(nouveautes, "COURANTE", "2.5.12.113")
+    monkeypatch.setattr(nouveautes, "COURANTE", "2.5.12.116")
     coord, pc, tel = _coord(hass), store.pcs[PC[0]], store.pcs[AUTRE[0]]
     tel.update(person="person.lou", platform="android", type="telephone")
     store.annonces_vues.clear()
@@ -249,7 +249,7 @@ async def test_annonce_sur_telephone(hass, hass_storage, hass_client_no_auth, mo
     ouvert = {"locked": False}
     assert not await annonces.pour_releve(hass, coord, tel, ouvert)  # appli trop ancienne
     tel["agent"]["version"] = "1.124.0"
-    assert await annonces.pour_releve(hass, coord, tel, ouvert) and recus(tel) == ["Neuf 2.5.12.113"]
+    assert await annonces.pour_releve(hass, coord, tel, ouvert) and recus(tel) == ["Neuf 2.5.12.116"]
     assert not await annonces.pour_releve(hass, coord, tel, ouvert)
     # Le PC, éteint jusque-là, garde sa propre annonce, plus ancienne.
     assert await annonces.pour_releve(hass, coord, pc, ouvert) and recus(pc) == ["Neuf 2.5.12.108"]
@@ -265,7 +265,7 @@ async def test_annonce_sur_telephone(hass, hass_storage, hass_client_no_auth, mo
 
 @banc
 async def test_espace_sur_telephone(hass, hass_storage, hass_client_no_auth):
-    """2.5.12.113 : le relevé du téléphone dit s'il a un espace ; le PC allumé de la personne se voit sur le plan."""
+    """2.5.12.116 : le relevé du téléphone dit s'il a un espace ; le PC allumé de la personne se voit sur le plan."""
     client, store, _appels = await _pieces(hass, hass_storage, hass_client_no_auth)
     pc, tel = store.pcs[PC[0]], store.pcs[AUTRE[0]]
     tel.update(person="person.lou", platform="android", type="telephone")
