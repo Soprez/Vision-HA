@@ -75,7 +75,7 @@ appareils:
 
 Le PC ne connaît aucun nom d'entité et ne commande que la pièce de sa personne. Un PC partagé ne commande rien.
 
-### Sur téléphone et tablette (2.5.12.116, appli 1.124.0)
+### Sur téléphone et tablette (2.5.12.118, appli 1.124.0)
 
 « Mon espace » s'ouvre depuis l'accueil de Vision, depuis l'écran de blocage quand tout l'appareil est fermé, et depuis le
 message d'annonce. Il a jusqu'à trois pages : la pièce, l'école, à faire. Le doigt fait tourner la pièce ; les images

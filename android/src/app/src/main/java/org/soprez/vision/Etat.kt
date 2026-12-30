@@ -31,7 +31,7 @@ object Etat {
     @Volatile var verrouTache: Boolean = false
     /** 1.99.0 (Home Assistant 2.5.12.43) : le bloc `questions` du relevé (questions bonus), null s'il n'y en a pas. */
     @Volatile var questions: QuestionsBonus.Bloc? = null
-    /** 1.124.0 (Home Assistant 2.5.12.116) : la personne de cet appareil a un espace ([MonEspace]). */
+    /** 1.124.0 (Home Assistant 2.5.12.118) : la personne de cet appareil a un espace ([MonEspace]). */
     @Volatile var espace: Boolean = false
     /** 1.95.0 : la prochaine fermeture annoncée dans l'heure (`fermeture_prevue`, sinon `preavis`), en ms ; 0 : aucune. */
     @Volatile var fermeturePrevue: Long = 0
