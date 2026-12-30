@@ -34,6 +34,8 @@ class PlanVue(ctx: Context, private val theme: Theme, private val texte: Float, 
 
     init {
         setWillNotDraw(false)
+        // À la télé, la sélection, OK et Menu sont ceux de la tuile qui l'entoure : un clic posé ici prendrait la sélection sans la montrer.
+        if (ReglagesTvActivity.estTele(ctx)) isFocusable = false
         addView(direct, LayoutParams(0, 0))
         relireVues()
     }
@@ -144,7 +146,7 @@ class PlanVue(ctx: Context, private val theme: Theme, private val texte: Float, 
         val apparition = if (cam != null || vues.size < 2 || !Anim.actif(context)) 1f else (0.25f + defile.depuisMs(maintenant) / 400f).coerceAtMost(1f)
         if (apparition < 1f) postInvalidateOnAnimation()
         val vision = cam?.let { PlanDessin.Vision(it.first, it.second, direct.enDirect(), photo.bitmap, direct.format()) }
-        val horsLigne = if (FluxPlan.enDirect || !FluxPlan.connu) null else heure.format(Date(FluxPlan.recuA))
+        val horsLigne = if (FluxPlan.aJour || !FluxPlan.connu) null else heure.format(Date(FluxPlan.recuA))
         val video = dessin.dessiner(c, zone, v, vision, texte, couleurs, apparition, maintenant, horsLigne)
         dessin.preparer(v, defile.apres(vues), zone)
         val cible = video ?: VIDE

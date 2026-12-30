@@ -1148,9 +1148,11 @@ class PcParentalWidgetsFluxView(_Porte):
         try:
             await reponse.prepare(request)
             await reponse.write(b"retry: 5000\n\n")
+            ecrit = hass.loop.time()
             while True:
+                # Compté depuis le dernier envoi : un message écarté (droit retiré) ne repousse pas le battement.
                 try:
-                    message = await asyncio.wait_for(file.get(), timeout=self.battement)
+                    message = await asyncio.wait_for(file.get(), timeout=max(0.0, ecrit + self.battement - hass.loop.time()))
                 except asyncio.TimeoutError:
                     message = ""
                 if message is None:
@@ -1163,10 +1165,12 @@ class PcParentalWidgetsFluxView(_Porte):
                     break
                 if message == "":
                     await reponse.write(b": battement\n\n")
+                    ecrit = hass.loop.time()
                     continue
                 if message["entity_id"] not in _ensemble():
                     continue
                 await reponse.write(("data: " + json.dumps(message, ensure_ascii=False) + "\n\n").encode())
+                ecrit = hass.loop.time()
         except (ConnectionResetError, RuntimeError):
             pass  # l'appareil a raccroché
         finally:

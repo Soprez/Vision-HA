@@ -524,6 +524,7 @@ class PlanFluxView(_Porte):
         try:
             await reponse.prepare(request)
             await reponse.write(b"retry: 5000\n\n")
+            ecrit = hass.loop.time()
             while not fini:
                 reveil.clear()
                 courant = store.pcs.get(pc_id)
@@ -537,10 +538,15 @@ class PlanFluxView(_Porte):
                 if signe != envoye:
                     envoye = signe
                     await reponse.write(("data: " + json.dumps({"vues": vues}, ensure_ascii=False) + "\n\n").encode())
-                try:
-                    await asyncio.wait_for(reveil.wait(), timeout=self.battement)
-                except asyncio.TimeoutError:
+                    ecrit = hass.loop.time()
+                elif hass.loop.time() - ecrit >= self.battement:
                     await reponse.write(b": battement\n\n")
+                    ecrit = hass.loop.time()
+                # Compté depuis le dernier envoi : un réveil sans rien de nouveau (le relevé passe toutes les 15 s) ne
+                # repousse pas le battement, sinon l'appareil croit la connexion coupée.
+                try:
+                    await asyncio.wait_for(reveil.wait(), timeout=max(0.0, ecrit + self.battement - hass.loop.time()))
+                except asyncio.TimeoutError:
                     continue
                 await asyncio.sleep(REGROUPER_S)  # une scène allume dix lampes : un seul envoi
         except (ConnectionResetError, RuntimeError):
