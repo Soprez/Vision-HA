@@ -108,11 +108,13 @@ class PlanLieuCaptureTest(private val taille: Recette.Taille) {
 
     // ------------------------------------------------------------------ écran de veille
 
-    private fun veille(nom: String, theme: String, v: JSONObject): List<String> {
+    private fun veille(nom: String, theme: String, v: JSONObject, seul: Boolean = false): List<String> {
         Recette.poser(taille, 1.0f); vider()
         Local.poserTheme(RuntimeEnvironment.getApplication(), theme)
         ha(v).use { ha ->
-            val tableaux = JSONObject().put("tableaux", JSONObject().put("liste", JSONArray(listOf(JSONObject().put("code", "plan").put("id", "vue-1").put("titre", "").put("duree", 30)))))
+            val tableaux = JSONObject().put("tableaux", JSONObject().put("liste", JSONArray(
+                (if (seul) listOf(JSONObject().put("code", "horloge").put("duree", 15)) else emptyList()) +
+                    JSONObject().put("code", "plan").put("id", "vue-1").put("titre", "").put("duree", 30).put("seul", seul))))
             val vue = VeilleEssai.vue(ha) { tableaux }
             try {
                 attendre("le flux du plan") { FluxPlan.enDirect }
@@ -127,6 +129,12 @@ class PlanLieuCaptureTest(private val taille: Recette.Taille) {
         val t = veille("plan-veille-image", "Sombre", vue(image = true, detection = false, ou = "veille"))
         for (x in listOf("REZ-DE-CHAUSSÉE", "Séjour", "20,5°", "Salle de bains", "22,4°", "Entrée")) assertTrue("« $x » manque : $t", x in t)
         assertTrue("pas de caméra sans détection : $t", t.none { it.contains("Porte") })
+    }
+
+    @Test fun veille_a_la_place_des_tableaux() {
+        val t = veille("plan-veille-seul", "Sombre", vue(image = true, detection = false, ou = "veille"), seul = true)
+        assertTrue("le plan passe avant l'horloge et les tableaux de bord : $t", "20,5°" in t)
+        assertTrue("la page de Home Assistant n'est pas chargée", Local.planSeul(RuntimeEnvironment.getApplication()))
     }
 
     @Test fun veille_cartes() {

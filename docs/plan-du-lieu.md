@@ -55,6 +55,7 @@ Le dernier plan reste affiché, valeurs grisées avec leur heure, et « Caméras
 ## Limites
 
 - Quand l'écran de veille montre les vraies cartes de Home Assistant, le plan ne prend pas son tour ; les détections, si.
+  Pour voir le plan, cocher **À la place des tableaux de bord** : l'écran de veille ne montre plus que lui.
 - Le plan ne commande rien et ne tourne pas. L'agent Windows ne le montre pas.
 
 ## Pour l'appli

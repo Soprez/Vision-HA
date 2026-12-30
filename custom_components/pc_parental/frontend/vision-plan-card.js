@@ -30,6 +30,7 @@ const TEXTES = /*i18n-json*/{
     "ou_accueil": "Accueil",
     "ou_veille": "Écran de veille",
     "duree": "Durée à l'écran de veille (s)",
+    "seul": "À la place des tableaux de bord",
     "appareils": "Appareils",
     "appareils_vide": "Aucun appareil Android inscrit.",
     "cameras": "Caméras",
@@ -85,6 +86,7 @@ const TEXTES = /*i18n-json*/{
     "ou_accueil": "Main screen",
     "ou_veille": "Screensaver",
     "duree": "Time on the screensaver (s)",
+    "seul": "Instead of the dashboards",
     "appareils": "Devices",
     "appareils_vide": "No Android device enrolled.",
     "cameras": "Cameras",
@@ -140,6 +142,7 @@ const TEXTES = /*i18n-json*/{
     "ou_accueil": "Startseite",
     "ou_veille": "Bildschirmschoner",
     "duree": "Dauer im Bildschirmschoner (s)",
+    "seul": "Anstelle der Dashboards",
     "appareils": "Geräte",
     "appareils_vide": "Kein Android-Gerät angemeldet.",
     "cameras": "Kameras",
@@ -195,6 +198,7 @@ const TEXTES = /*i18n-json*/{
     "ou_accueil": "Inicio",
     "ou_veille": "Salvapantallas",
     "duree": "Duración en el salvapantallas (s)",
+    "seul": "En lugar de los paneles",
     "appareils": "Dispositivos",
     "appareils_vide": "Ningún dispositivo Android inscrito.",
     "cameras": "Cámaras",
@@ -250,6 +254,7 @@ const TEXTES = /*i18n-json*/{
     "ou_accueil": "Home",
     "ou_veille": "Salvaschermo",
     "duree": "Durata nel salvaschermo (s)",
+    "seul": "Al posto delle plance",
     "appareils": "Dispositivi",
     "appareils_vide": "Nessun dispositivo Android registrato.",
     "cameras": "Telecamere",
@@ -305,6 +310,7 @@ const TEXTES = /*i18n-json*/{
     "ou_accueil": "Startscherm",
     "ou_veille": "Screensaver",
     "duree": "Duur op de screensaver (s)",
+    "seul": "In plaats van de dashboards",
     "appareils": "Apparaten",
     "appareils_vide": "Geen Android-apparaat aangemeld.",
     "cameras": "Camera's",
@@ -552,7 +558,8 @@ class VisionPlanCard extends HTMLElement {
       <fieldset><legend>${esc(tr("appareils"))}</legend>${d.appareils.length
         ? this._coches("appareils", d.appareils.map((a) => [a.id, a.nom]), v.appareils) : `<div class="aide">${esc(tr("appareils_vide"))}</div>`}</fieldset>
       <fieldset><legend>${esc(tr("ou"))}</legend>${this._coches("ou", LIEUX.map((o) => [o, tr("ou_" + o)]), v.ou)}
-        ${v.ou.includes("veille") ? `<label class="champ">${esc(tr("duree"))} <input type="number" id="duree" data-nombre="duree" min="5" max="120" value="${v.duree}"></label>` : ""}</fieldset>
+        ${v.ou.includes("veille") ? `<label class="champ">${esc(tr("duree"))} <input type="number" id="duree" data-nombre="duree" min="5" max="120" value="${v.duree}"></label>
+          <label class="coche"><input type="checkbox" id="seul" ${v.seul ? "checked" : ""}> <span>${esc(tr("seul"))}</span></label>` : ""}</fieldset>
       <fieldset><legend>${esc(tr("infos"))}</legend>${this._coches("infos", INFOS.map((i) => [i, tr("info_" + i)]), v.infos)}</fieldset>
       <fieldset><legend>${esc(tr("cameras"))}</legend>
         <div class="ligne"><select id="mode" aria-label="${esc(tr("cameras"))}">${this._options(MODES.map((m) => [m, tr("mode_" + m)]), v.cameras_mode)}</select>
@@ -613,6 +620,7 @@ class VisionPlanCard extends HTMLElement {
     sur("ajouter", "click", () => this._envoyer({ action: "vue", vue: {} }));
     sur("nom", "change", (e) => this._changer({ nom: e.value }));
     sur("niveau", "change", (e) => this._changer({ niveau: e.value }));
+    sur("seul", "change", (e) => this._changer({ seul: e.checked }));
     sur("mode", "change", (e) => this._changer({ cameras_mode: e.value }));
     sur("piece", "change", (e) => { this._piece = e.value; this._rendre(); });
     sur("deplacer", "click", () => this._placer(null));

@@ -20,7 +20,7 @@ Chaque case garde ses champs actuels (`entite`, `nom`, `rendu`, `texte`, `valeur
 | `clips` | `liste`: ≤ 8 × `{camera, quand, objet, vignette}` | Frigate, « Derniers passages » |
 | `radar` | `url` (image servie par l'intégration) | radar de pluie configuré dans HA |
 
-Un tableau de code `plan` (appli Android) ne porte pas de cases : `{code: "plan", id, titre, duree}`. Son contenu arrive par
+Un tableau de code `plan` (appli Android) ne porte pas de cases : `{code: "plan", id, titre, duree, seul}` (`seul` : à la place des autres tableaux). Son contenu arrive par
 `/api/pc_parental/plan/flux`, voir [plan-du-lieu.md](plan-du-lieu.md).
 
 Les dates sont en ISO 8601 avec fuseau. Les adresses d'images passent par l'intégration (même règle que les

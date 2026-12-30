@@ -107,6 +107,10 @@ async def test_vue_reservee_aux_appareils_coches(hass, hass_storage, hass_client
         assert ("plan" in [t["code"] for t in veille["tableaux"]["liste"]]) is attendu
         assert ("plan" in [t["code"] for t in veille["reglages"]["tableaux"]]) is attendu  # la liste des réglages de l'appareil
         assert ("plan" in veille["widgets_disponibles"]) is attendu
+    # « À la place des tableaux de bord » : l'appareil ne montre plus que ce plan en veille.
+    await _admin(client, "vue", id=v["id"], vue={"seul": True})
+    veille = await (await _post(client, "/api/pc_parental/veille")).json()
+    assert [t["seul"] for t in veille["tableaux"]["liste"] if t["code"] == "plan"] == [True]
 
 
 @banc

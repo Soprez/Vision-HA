@@ -128,6 +128,7 @@ def nettoyer(v: dict[str, Any]) -> dict[str, Any]:
         "apres": _entier(v.get("apres"), APRES_DEFAUT, APRES_MIN, APRES_MAX),
         "duree": _entier(v.get("duree"), DUREE_DEFAUT, DUREE_MIN, DUREE_MAX),
         "ou": [o for o in LIEUX if o in v["ou"]] if isinstance(v.get("ou"), (list, tuple)) else list(LIEUX),
+        "seul": bool(v.get("seul")),
         "appareils": _textes(v.get("appareils"), 60),
     }
 
@@ -334,7 +335,7 @@ def nom_de(hass: HomeAssistant, v: dict[str, Any]) -> str:
 
 def tableaux(hass: HomeAssistant, store, pc: dict[str, Any] | None) -> list[dict[str, Any]]:
     """Les tableaux de veille de cet appareil (veille_tableaux) ; le contenu arrive par /plan et son flux."""
-    return [{"code": "plan", "id": k, "titre": nom_de(hass, v), "duree": v["duree"]}
+    return [{"code": "plan", "id": k, "titre": nom_de(hass, v), "duree": v["duree"], "seul": v["seul"]}
             for k, v in vues_de(store, pc).items() if "veille" in v["ou"]]
 
 

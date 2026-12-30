@@ -47,7 +47,7 @@ object PageVeille {
     var surPret: (() -> Unit)? = null
     var surPanne: (() -> Unit)? = null
 
-    fun possible(ctx: Context): Boolean = Build.VERSION.SDK_INT >= 24 && Local.veilleWeb(ctx) && Config(ctx).inscrit && Modules.actif(ctx, Modules.VEILLE_TABLEAUX)
+    fun possible(ctx: Context): Boolean = Build.VERSION.SDK_INT >= 24 && Local.veilleWeb(ctx) && !Local.planSeul(ctx) && Config(ctx).inscrit && Modules.actif(ctx, Modules.VEILLE_TABLEAUX)
 
     /** Vrai si la page vient d'échouer : inutile de la faire attendre à l'écran. */
     val enPanne: Boolean get() = dernierEchec > 0 && SystemClock.uptimeMillis() - dernierEchec < 180_000
@@ -286,6 +286,7 @@ class VeilleWeb(private val cadre: FrameLayout, private val native: VeilleView) 
         web = null
         montree = false
         native.couverte = false
+        if (Local.planSeul(ctx)) PageVeille.jeter()  // la page ne servira plus : sa mémoire est rendue
     }
 
     /** Veille-lot : la dérive anti-marquage s'applique aussi à la page (pixels entiers, très lente). */

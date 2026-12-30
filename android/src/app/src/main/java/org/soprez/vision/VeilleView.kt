@@ -78,7 +78,7 @@ class VeilleView(ctx: Context) : View(ctx) {
                        val ouverture: Boolean = false, val typeOuverture: String = "")
     private class Section(val titre: String, val cases: List<Case>)
     private class Def(val code: String, val dureeMs: Long, val id: String, val titre: String, val cases: List<Case>,
-                      val sections: List<Section> = emptyList(), val colonnes: Int = 3)
+                      val sections: List<Section> = emptyList(), val colonnes: Int = 3, val seul: Boolean = false)
     /** Un écran d'un tableau de bord : des colonnes de blocs (un titre, des rangées de cases). */
     private class BlocDash(val titre: String, val rangees: List<List<Case>>, val unites: Float)
     private class PageDash(val def: Def, val colonnes: List<List<BlocDash>>, val unitesMax: Int, val numero: Int, val total: Int) {
@@ -214,7 +214,7 @@ class VeilleView(ctx: Context) : View(ctx) {
                 val ss = o.optJSONArray("sections")
                 Def(o.optString("code"), o.optInt("duree", 20) * 1000L, o.optString("id"), o.optString("titre"), casesDe(o.optJSONArray("cases")),
                     (0 until (ss?.length() ?: 0)).map { q -> val s = ss!!.getJSONObject(q); Section(s.optString("titre"), casesDe(s.optJSONArray("cases"))) }.filter { it.cases.isNotEmpty() },
-                    o.optInt("colonnes", 3))
+                    o.optInt("colonnes", 3), o.optBoolean("seul"))
             }
         }
         val batteries: List<Batterie> = j.optJSONArray("batteries").let { a ->
@@ -528,7 +528,10 @@ class VeilleView(ctx: Context) : View(ctx) {
         val defs = d?.defs
         if (d != null && defs != null) {
             // Home Assistant dicte l'ordre, la durée et le public ; on fabrique chaque tableau à sa place.
-            defs.forEach { def -> liste.addAll(tableauxPour(d, def)) }
+            // 1.120.0 : un plan réglé « à la place des tableaux de bord » : lui seul, sans la page de Home Assistant.
+            val seuls = defs.filter { it.code == "plan" && it.seul && it.id in vuesPlan }
+            if (Local.poserPlanSeul(context, seuls.isNotEmpty())) { if (seuls.isNotEmpty()) web?.arreter() else web?.demarrer() }
+            seuls.ifEmpty { defs }.forEach { def -> liste.addAll(tableauxPour(d, def)) }
             if (liste.isEmpty()) liste.add(Tableau(Genre.HORLOGE))
             tableaux = liste
             if (indice >= tableaux.size) indice = 0

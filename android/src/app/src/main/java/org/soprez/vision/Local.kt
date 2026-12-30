@@ -182,6 +182,15 @@ object Local {
     fun veilleWeb(ctx: Context): Boolean = p(ctx).getBoolean("veille_web", true)
     fun poserVeilleWeb(ctx: Context, on: Boolean) { p(ctx).edit().putBoolean("veille_web", on).apply(); toucher() }
 
+    /** 1.120.0 : le plan du lieu remplace les tableaux de bord sur cet appareil (réglé dans Home Assistant). */
+    fun planSeul(ctx: Context): Boolean = p(ctx).getBoolean("plan_seul", false)
+    /** Vrai si le réglage a changé. */
+    fun poserPlanSeul(ctx: Context, on: Boolean): Boolean {
+        if (planSeul(ctx) == on) return false
+        p(ctx).edit().putBoolean("plan_seul", on).apply()
+        return true
+    }
+
     /** Le style graphique des cartes, distinct des couleurs : formes, lettres, angles. */
     val STYLES: List<Pair<String, String>> get() = listOf("doux" to Tr.s(R.string.local_style_doux), "neoretro" to Tr.s(R.string.local_style_neoretro))
     fun styleCartes(ctx: Context): String = (p(ctx).getString("style_cartes", "doux") ?: "doux").let { s -> if (STYLES.any { it.first == s }) s else "doux" }
