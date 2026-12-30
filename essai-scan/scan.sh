@@ -11,7 +11,7 @@ attendre() { for i in $(seq 1 25); do t=$(textes); echo "$t" | grep -qiE "$1" &&
 ECHEC=0
 qr "https://example.org/bonjour"
 emulator -webcam-list
-emulator -avd essai -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -camera-back webcam0 -camera-front none >$S/emulateur.log 2>&1 &
+emulator -avd essai -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -camera-back webcam0 -camera-front emulated >$S/emulateur.log 2>&1 &
 timeout 420 adb wait-for-device; for i in $(seq 1 150); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 3; done
 sleep 40; adb root; sleep 5; adb wait-for-device; adb logcat -c
 adb install app-recette.apk || exit 1
@@ -37,5 +37,6 @@ adb shell am start -n $PKG/org.soprez.vision.ScanActivity
 attendre "no longer valid" "un QR d'appairage est lu et son jeton envoyé (faux serveur : refus attendu)"; adb exec-out screencap -p >$S/4-appairage.png
 cat $S/serveur.log; grep -q 'appairage/jeton True' $S/serveur.log || ECHEC=1
 adb logcat -d >$S/logcat.txt; echo "== plantages"; grep -A14 'FATAL EXCEPTION: ' $S/logcat.txt | grep -A14 'main' && ECHEC=1
-echo '== journal'; grep -E 'Fatal signal|>>> |signal [0-9]+ \(|has died|Watchdog|FATAL|CameraX|Camera2Camera|CameraStateMachine|EmulatedCamera|qemu.*amera|recette' $S/logcat.txt | grep -v 'dex2oat\|PackageParser' | cut -c1-230 | head -160
+echo '== journal'; cat $S/ffmpeg.log | tail -5; grep -iE 'Fatal signal|has died|CameraX|Camera2Camera|CameraStateMachine|EmulatedCamera|qemu.*camera|goldfish.*camera|Camera3-|ImageAnalysis' $S/logcat.txt | grep -viE 'watchdog|dex2oat|PackageParser|onPackage|r8-map|java.util|java.lang.Thread' | cut -c1-200 | head -110
+for f in 2-camera 4-appairage; do echo "== image $f"; ffmpeg -loglevel error -y -i $S/$f.png -vf scale=240:-1 -q:v 9 /tmp/$f.jpg && base64 -w 400 /tmp/$f.jpg; echo '== fin image'; done
 adb emu kill; exit $ECHEC
