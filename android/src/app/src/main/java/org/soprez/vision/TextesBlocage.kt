@@ -108,7 +108,7 @@ object TextesBlocage {
         val msg = message.trim()
         if (verrouille) return Textes(
             Tr.s(R.string.blocage_appareil_titre),
-            motifVerrou.trim().takeIf { it.isNotEmpty() }?.let { phrase(it) }
+            motifVerrou.trim().takeIf { it.isNotEmpty() }?.let { etiquetteMotif(it) }
                 ?: msg.takeIf { it.isNotEmpty() && !generique(it.lowercase()) }?.let { phrase(it) }
                 ?: passee?.let { phrase(it) }
                 ?: Tr.s(R.string.blocage_appareil_pourquoi),
@@ -128,6 +128,12 @@ object TextesBlocage {
         val pourquoi = raison ?: passee?.let { phrase(it) } ?: Tr.s(R.string.blocage_appli_pourquoi)
         return Textes(titre, pourquoi, "", "", false, appli = true)
     }
+
+    /**
+     * 1.123.0 : le motif de Home Assistant (« Plage horaire », « Moyenne sous 12 ») est une étiquette sous « Fermé par »,
+     * comme la source d'une appli (« Le planning ») : sa majuscule, sans point ajouté.
+     */
+    private fun etiquetteMotif(s: String): String = s.trim().replaceFirstChar { it.uppercaseChar() }
 
     /** Une raison reçue telle quelle, avec sa majuscule et son point. */
     private fun phrase(s: String): String {

@@ -15,7 +15,8 @@ class TextesBlocageTest {
     /** 1.95.0 : la raison de Home Assistant (bloc `ecran_verrou`) passe avant le message du relevé, qui ne dit que l'heure. */
     @Test fun raison_de_l_appareil_ferme() {
         val t = de(verrouille = true, message = "Accès fermé jusqu'à 21:30", reouverture = "21:30", motifVerrou = "Moyenne sous 12")
-        assertEquals("Moyenne sous 12.", t.fermePar)
+        assertEquals("Moyenne sous 12", t.fermePar)  // 1.123.0 : une étiquette, sans point ajouté
+        assertEquals("Plage horaire", de(verrouille = true, motifVerrou = "plage horaire").fermePar)
         assertEquals("Fermé par : Moyenne sous 12, jusqu'à 21:30", t.resume())
         // Sans bloc (Home Assistant d'avant) : comme avant.
         assertEquals("Pause du dîner.", de(verrouille = true, message = "pause du dîner", motifVerrou = " ").fermePar)
