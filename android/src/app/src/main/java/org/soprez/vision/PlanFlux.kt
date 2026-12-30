@@ -30,6 +30,10 @@ object FluxPlan {
     /** L'heure du dernier état reçu (0 : jamais). */
     @Volatile var recuA = 0L; private set
     @Volatile var enDirect = false; private set
+    /** Une coupure brève (reconnexion, passage de l'accueil à la veille) ne grise pas les valeurs. */
+    val aJour: Boolean get() = enDirect || (coupeA > 0L && SystemClock.uptimeMillis() - coupeA < GRACE_MS)
+    @Volatile private var coupeA = 0L
+    private const val GRACE_MS = 15_000L
     /** Un état est arrivé (ou a été relu) : une liste vide veut alors dire « aucune vue ». */
     val connu: Boolean get() = recuA > 0L
 
@@ -47,6 +51,7 @@ object FluxPlan {
         ecoutes.remove(ecoute)
         if (ecoutes.isNotEmpty()) return
         val t = fil; val c = connexion
+        if (enDirect) coupeA = SystemClock.uptimeMillis()
         fil = null; connexion = null; enDirect = false
         t?.interrupt()
         // Fermer une connexion peut attendre le réseau : jamais sur le fil de l'écran.
@@ -81,12 +86,12 @@ object FluxPlan {
     /** Pour les essais : un état, sans connexion. */
     internal fun poserEssai(j: JSONObject, direct: Boolean) {
         lu = true; vues = PlanLieu.lire(j).let { l -> if (direct) l else l.map { it.sansDetections() } }
-        recuA = System.currentTimeMillis(); enDirect = direct; prevenir()
+        recuA = System.currentTimeMillis(); enDirect = direct; coupeA = 0L; prevenir()
     }
 
     private fun couper(moi: Thread) {
         // Plus rien n'arrive : une détection en cours ne doit pas rester à l'écran.
-        if (fil === moi && enDirect) { enDirect = false; vues = vues.map { it.sansDetections() }; prevenir() }
+        if (fil === moi && enDirect) { coupeA = SystemClock.uptimeMillis(); enDirect = false; vues = vues.map { it.sansDetections() }; prevenir() }
     }
 
     // ------------------------------------------------------------------ connexion

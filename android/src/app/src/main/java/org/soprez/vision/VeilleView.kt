@@ -784,6 +784,10 @@ class VeilleView(ctx: Context) : View(ctx) {
         }
         val aide = if (ReglagesTvActivity.estTele(context)) (if (pause) context.getString(R.string.veilleview_aide_tele_pause) else context.getString(R.string.veilleview_aide_tele))
                    else (if (pause) context.getString(R.string.veilleview_aide_pause) else context.getString(R.string.veilleview_aide))
+        // Sur son fond : elle passe par-dessus ce que le tableau dessine en bas (l'arc de l'horloge).
+        val demi = largeur(aide, h * 0.02f, normal) / 2f + h * 0.014f
+        pForme.color = fond; pForme.alpha = (0.85f * alpha * 255).toInt()
+        c.drawRoundRect(RectF(w / 2f - demi, cy - h * 0.044f, w / 2f + demi, cy - h * 0.013f), h * 0.0155f, h * 0.0155f, pForme)
         ecrire(c, aide, w / 2f, cy - h * 0.022f, h * 0.02f, encre3, 0.85f * alpha, normal, Paint.Align.CENTER)
     }
 
