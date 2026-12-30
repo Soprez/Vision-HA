@@ -3624,7 +3624,10 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
         val lps = enfants.mapNotNull { g.lp(it) }
         if (lps.size != enfants.size) return false
         val h = lps.map { it.naturel }.toMutableList()
-        fun placement() = GrilleCalcul.placer(lps.mapIndexed { i, l -> GrilleCalcul.Voulu(l.pistesW.coerceIn(1, g.pistes), h[i]) }, g.pistes, -1)
+        fun placement() = GrilleCalcul.placer(lps.mapIndexed { i, l ->
+            // La colonne des applis garde son côté ; les autres se rangent autour.
+            val applis = (enfants[i].getTag(R.id.cadre_tele) as? CadreTele)?.cle == DispositionAccueil.APPLIS
+            GrilleCalcul.Voulu(l.pistesW.coerceIn(1, g.pistes), h[i], if (applis) l.case.x else -1, if (applis) 0 else -1) }, g.pistes, -1)
         var cases = placement()
         var garde = 400
         while (GrilleCalcul.rangeesTotales(cases) > rangeesZone && garde-- > 0) {
@@ -4145,6 +4148,16 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
         return col to demandes
     }
 
+    private fun planDeplace(z: String) = (DispositionAccueil.tailleWidget(this, z, DispositionAccueil.PLAN)?.x ?: -1) >= 0
+    private fun planDevant(z: String, w: List<String>) = DispositionAccueil.planDevant(w, planDeplace(z))
+
+    /** La taille et la place d'une tuile ; le plan pas encore déplacé est tout en haut, visible sans faire défiler. */
+    private fun taillePlan(z: String, code: String, pistes: Int, applis: DispositionAccueil.TailleWidget?): DispositionAccueil.TailleWidget? {
+        val t = DispositionAccueil.tailleWidget(this, z, code)
+        if (code != DispositionAccueil.PLAN || planDeplace(z)) return t
+        return DispositionAccueil.placePlan(t?.pistes ?: GrilleCalcul.largeurDefaut(widgetLarge(code), pistes), pistes, applis).copy(rangees = t?.rangees ?: 0)
+    }
+
     /** La tuile de la colonne des applis dans la grille libre (pour « Déplacer la colonne des applis »). */
     private var tuileApplis: View? = null
 
@@ -4174,8 +4187,10 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
         var rangEntree = 0
         tuileApplis = null
         var demandesCol: View? = null
-        for (code in w) {
-            val t = DispositionAccueil.tailleWidget(this, z, code)
+        val tApplis = if (masqueApplis) null else DispositionAccueil.tailleWidget(this, z, DispositionAccueil.APPLIS)
+            .let { DispositionAccueil.TailleWidget(it?.pistes ?: DispositionAccueil.PISTES_APPLIS, 0, it?.x ?: 0, 0) }
+        for (code in planDevant(z, w)) {
+            val t = taillePlan(z, code, pistes, tApplis)
             if (code == DispositionAccueil.APPLIS) {
                 val (col, demandes) = colonneTele(); demandesCol = demandes
                 // Sa hauteur naturelle est celle de l'écran (pas celle de toute la liste) : la liste défile dans la tuile.
@@ -4192,7 +4207,7 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
             if (code == ZoneHaut.HORLOGE) dateLiee = true
             val carte = carteZoneTele(z, code, v)
             grille.addView(carte, GrilleWidgets.Lp(t?.pistes ?: GrilleCalcul.largeurDefaut(widgetLarge(code), pistes), t?.rangees ?: 0, t?.x ?: -1, t?.y ?: -1).apply {
-                compressible = code == ZoneHaut.HORLOGE || (DispositionAccueil.estWidgetVision(code) && DispositionAccueil.codeWidgetVision(code) == "camera") })
+                compressible = code == ZoneHaut.HORLOGE || (DispositionAccueil.estWidgetVision(code) && DispositionAccueil.codeWidgetVision(code) in listOf("camera", "plan")) })
             if (entreeAccueil) Vivant.entree(carte, rangEntree++)
         }
         // Les demandes en attente : le bandeau d'or en haut de l'écran, sur toute la largeur (la pastille de la colonne est retirée).
@@ -4241,17 +4256,17 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
                 val pistes = DispositionAccueil.colonnesWidgets(this) * 2
                 val ecart = px(tv(16f))
                 val grille = GrilleWidgets(this, pistes, px(tv(12f)) + ecart, ecart).apply { tag = "zone_tele_$z"; setPadding(px(10f), px(10f), px(10f), px(10f)) }
-                w.forEach { code ->
+                planDevant(z, w).forEach { code ->
                     val v = widgetZoneTele(z, code, tailleTexte = tv(40f), coteOeil = px(tv(110f)), lierDate = code == ZoneHaut.HORLOGE && !dateLiee, grille = true) ?: return@forEach
                     if (code == ZoneHaut.HORLOGE) dateLiee = true
-                    var t = DispositionAccueil.tailleWidget(this, z, code)
+                    var t = taillePlan(z, code, pistes, null)
                     // 1.106.0 : une horloge déjà posée sur deux colonnes revient une fois à une colonne (elle s'élargit ensuite à volonté).
                     if (t != null && t.pistes > 2 && estHorloge(code) && DispositionAccueil.premiereFois(this, "horloge_etroite_${z}_$code")) {
                         t = t.copy(pistes = 2, x = minOf(t.x, pistes - 2)).also { DispositionAccueil.poserTailleWidget(this, z, code, it) }
                     }
                     val carte = carteZoneTele(z, code, v)
                     grille.addView(carte, GrilleWidgets.Lp(t?.pistes ?: GrilleCalcul.largeurDefaut(widgetLarge(code), pistes), t?.rangees ?: 0, t?.x ?: -1, t?.y ?: -1).apply {
-                        compressible = code == ZoneHaut.HORLOGE || (DispositionAccueil.estWidgetVision(code) && DispositionAccueil.codeWidgetVision(code) == "camera") })
+                        compressible = code == ZoneHaut.HORLOGE || (DispositionAccueil.estWidgetVision(code) && DispositionAccueil.codeWidgetVision(code) in listOf("camera", "plan")) })
                     if (entreeAccueil) Vivant.entree(carte, rangEntree++)
                 }
                 zones[z] = grille

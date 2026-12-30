@@ -99,4 +99,47 @@ class AccueilLibreCaptureTest(private val taille: Recette.Taille) {
             assertEquals("${taille.nom} :\n" + defauts.joinToString("\n"), emptyList<String>(), defauts)
         }
     }
+
+    @Test fun plan_pose_en_dernier_visible_sans_defiler() {
+        FauxHa().use { ha ->
+            Recette.poser(taille, 1.0f)
+            installer()
+            ZoneSure.poser(ctx, 5, 5)
+            org.soprez.vision.Config(ctx).apply { id = "essai_tele"; secret = "s".repeat(32); urlInterne = ha.adresse; urlExterne = ""; urlActive = "" }
+            val cat = javaClass.getResource("/captures/catalogue_widgets.json")!!.readText()
+            WidgetsHaStock.garderCatalogue(ctx, cat)
+            val eid = "input_number.consigne"
+            WidgetsHaStock.ecrire(ctx, WidgetsHa.Reglage("zone-$eid", listOf(eid), WidgetsHa.REGLAGE, 2, 2, libelle = "Consigne chauffage"))
+            org.soprez.vision.Local.poserTheme(ctx, "Lofi")
+            // Une télé en « Vertical » d'avant (préférence écrite telle quelle, sans choix fait) : la reprise doit se faire.
+            ctx.getSharedPreferences("lanceur", android.content.Context.MODE_PRIVATE).edit()
+                .putString("tele_disposition", DispositionAccueil.TELE_VERTICAL).putString("tele_colonne", DispositionAccueil.COLONNE_DROITE).commit()
+            DispositionAccueil.poserWidgetsZone(ctx, DispositionAccueil.ZONE_G,
+                listOf(ZoneHaut.HORLOGE, Accueil.PREFIXE_WIDGET + "chauffage", ZoneHaut.PREFIXE_HA + eid, Accueil.PREFIXE_WIDGET + "fioul", ZoneHaut.METEO, DispositionAccueil.PLAN))
+            DispositionAccueil.poserZoneActivee(ctx, DispositionAccueil.ZONE_G, true)
+            androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().setInTouchMode(false)
+            val a = Robolectric.buildActivity(LanceurActivity::class.java).setup().visible().get()
+            ShadowLooper.idleMainLooper(800, TimeUnit.MILLISECONDS)
+            val d = a.window.decorView
+            val defauts = ArrayList<String>()
+            if (DispositionAccueil.disposTele(ctx) != DispositionAccueil.TELE_LIBRE) defauts += "pas passée en grille libre"
+            val w = DispositionAccueil.widgetsZone(ctx, DispositionAccueil.ZONE_L)
+            if (w.firstOrNull() != DispositionAccueil.APPLIS || w.size != 7) defauts += "zone libre : $w"
+            val tuile = d.findViewWithTag<View>("carte_zone_${DispositionAccueil.ZONE_L}_${DispositionAccueil.APPLIS}")
+            if (tuile?.isShown != true) defauts += "pas de tuile de la colonne"
+            val grille = d.findViewWithTag<ViewGroup>("zone_tele_${DispositionAccueil.ZONE_L}")
+            if (grille == null) defauts += "pas de grille libre"
+            // La colonne tient dans l'écran (sa liste défile dedans).
+            tuile?.let { t -> if (t.height > d.height) defauts += "colonne plus haute que l'écran (${t.height} > ${d.height})" }
+            val plan = d.findViewWithTag<View>("carte_zone_${DispositionAccueil.ZONE_L}_${DispositionAccueil.PLAN}")
+            if (plan == null) defauts += "pas de plan" else {
+                val p = IntArray(2).also { plan.getLocationInWindow(it) }; val c = IntArray(2).also { tuile?.getLocationInWindow(it) }
+                if (p[1] < 0 || p[1] + plan.height > d.height) defauts += "plan hors de l'écran (${p[1]} + ${plan.height} > ${d.height})"
+                if (p[0] + plan.width > c[0]) defauts += "plan pas à gauche des applis"
+                if (!plan.requestFocus() && plan.findFocus() == null) defauts += "plan sans sélection"
+            }
+            Recette.capturer(d, "accueil-libre-plan", taille, 1.0f)
+            assertEquals("${taille.nom} :\n" + defauts.joinToString("\n"), emptyList<String>(), defauts)
+        }
+    }
 }

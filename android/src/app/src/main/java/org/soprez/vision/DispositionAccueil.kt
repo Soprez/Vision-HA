@@ -211,6 +211,22 @@ object DispositionAccueil {
         JSONArray(p(ctx).getString("tele_zone_$zone", "[]")).let { a -> nettoyerZone((0 until a.length()).map { a.getString(it) }) }
     } catch (_: Exception) { emptyList() }
 
+    /** Le widget « Plan du lieu » dans une zone. */
+    const val PLAN = Accueil.PREFIXE_WIDGET + "plan"
+
+    /**
+     * Pur (PlanEnTeteTest) : où va un plan qu'on n'a pas déplacé : tout en haut, du côté libre, pour se voir sans faire
+     * défiler. [applis] : la colonne des applis quand elle est une tuile de la même grille. Rend sa place et sa largeur.
+     */
+    fun placePlan(largeur: Int, pistes: Int, applis: TailleWidget?): TailleWidget {
+        val x = if (applis != null && applis.x <= 0) applis.pistes.coerceIn(0, pistes - 1) else 0
+        val bord = if (applis != null && applis.x > 0) applis.x else pistes
+        return TailleWidget(largeur.coerceIn(1, maxOf(1, bord - x)), 0, x, 0)
+    }
+
+    /** Pur : le plan pas encore déplacé passe devant les autres tuiles, qui lui laissent la place. */
+    fun planDevant(l: List<String>, deplace: Boolean): List<String> = if (deplace || PLAN !in l) l else listOf(PLAN) + (l - PLAN)
+
     fun poserWidgetsZone(ctx: Context, zone: String, l: List<String>) {
         p(ctx).edit().putString("tele_zone_$zone", JSONArray(nettoyerZone(l)).toString()).apply(); Local.toucher()
     }
