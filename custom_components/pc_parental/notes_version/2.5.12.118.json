@@ -34,20 +34,6 @@
         "telephone"
       ],
       "texte": {
-        "fr": "La pièce tourne du bout du doigt, avec les appareils allumés à leur place.",
-        "en": "The room spins under your finger, with the devices that are on in their place.",
-        "de": "Das Zimmer dreht sich mit dem Finger, eingeschaltete Geräte leuchten an ihrem Platz.",
-        "es": "La habitación gira con el dedo, con los aparatos encendidos en su sitio.",
-        "it": "La stanza gira con un dito, con i dispositivi accesi al loro posto.",
-        "nl": "De kamer draait met je vinger, met de apparaten die aan staan op hun plek."
-      }
-    },
-    {
-      "cibles": [
-        "ha",
-        "telephone"
-      ],
-      "texte": {
         "fr": "Chauffage dans la marge permise, télécommande de la télé, lampes et prises de la pièce.",
         "en": "Heating within the allowed range, TV remote, lamps and plugs in the room.",
         "de": "Heizung im erlaubten Bereich, Fernbedienung für den Fernseher, Lampen und Steckdosen im Zimmer.",

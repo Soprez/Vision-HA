@@ -24,6 +24,13 @@ object ScenesVerrou {
     fun echelle(w: Float, h: Float): Float =
         if (w >= h) maxOf(w / LARGEUR, h / HAUTEUR) else maxOf(w / LARGEUR, h / (HAUTEUR * 2f))
 
+    /**
+     * 1.123.0 : le décalage vertical du décor. Écran large : centré. Écran haut (téléphone) : calé en bas, sous les
+     * cartes de l'écran de blocage (centré, il passait presque entier derrière elles) ; le sol des scènes touche le bas.
+     */
+    fun decalageVertical(w: Float, h: Float, echelle: Float): Float =
+        if (w >= h) decalage(h, HAUTEUR, echelle) else h - HAUTEUR * echelle
+
     /** Le décalage qui centre le décor, en pixels. */
     fun decalage(ecran: Float, decor: Float, echelle: Float): Float = (ecran - decor * echelle) / 2f
 
