@@ -11118,9 +11118,11 @@ function Write-ApplisFermees {
                     $nom = ([string](Get-PropOrDefault $a 'nom' '')) -replace '[^\w .+-]', ''
                     if ($nom.Length -gt 60) { $nom = $nom.Substring(0, 60) }
                     if (-not $nom.Trim()) { continue }
-                    $comment = $(if ([string](Get-PropOrDefault $a 'fin' '') -eq 'arret') { 'arrêtée après 15 s' } else { "fermée d'elle-même à la demande" })
-                    $quand = $(if ([bool](Get-PropOrDefault $a 'apres' $false)) { ', ouverte pendant le blocage' } else { '' })
-                    Write-Journal ('Appli fermée pour le blocage : {0} ({1}{2}, {3}).' -f $nom, $comment, $quand, $f.LastWriteTime.ToString('dd/MM HH:mm:ss'))
+                    $arret = ([string](Get-PropOrDefault $a 'fin' '') -eq 'arret')
+                    $apres = [bool](Get-PropOrDefault $a 'apres' $false)
+                    Write-Journal ('Appli fermée pour le blocage : {0} ({1}{2}, {3}).' -f $nom,
+                        $(if ($arret) { 'arrêtée après 15 s' } else { "fermée d'elle-même à la demande" }),
+                        $(if ($apres) { ', ouverte pendant le blocage' } else { '' }), $f.LastWriteTime.ToString('dd/MM HH:mm:ss'))
                     $lignes++
                 }
             }
