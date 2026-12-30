@@ -7,7 +7,7 @@ Merci de votre intérêt ! Vision se compose de trois parties, toutes dans ce d�
 | Partie | Dossier | Essais |
 |---|---|---|
 | Intégration Home Assistant | `custom_components/pc_parental/` | `pytest` dans `essai/` |
-| Application Android | `android/src/` | `gradle testDebugUnitTest` (Gradle 8.9, JDK 17+) |
+| Application Android | `android/src/` | `gradle testDebugUnitTest` (Gradle 8.14.5, JDK 17+) |
 | Agent Windows | `custom_components/pc_parental/client/` | `pytest` dans `essai/`, `essai/desinstall_essai.ps1` |
 
 Site et documentation : https://soprez.org/vision

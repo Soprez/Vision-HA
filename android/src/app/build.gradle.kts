@@ -130,9 +130,10 @@ dependencies {
     // Le QR de l'appairage : affiché (encodage) et scanné (décodage des images de la caméra).
     implementation("com.google.zxing:core:3.5.4")
     // La caméra, seulement pour scanner le QR de Home Assistant (sans services Google).
-    implementation("androidx.camera:camera-camera2:1.3.4")
-    implementation("androidx.camera:camera-lifecycle:1.3.4")
-    implementation("androidx.camera:camera-view:1.3.4")
+    // CameraX 1.7 demande Android 7 (minSdk 24) ; l'appli couvre Android 5.
+    implementation("androidx.camera:camera-camera2:1.4.2")
+    implementation("androidx.camera:camera-lifecycle:1.4.2")
+    implementation("androidx.camera:camera-view:1.4.2")
     implementation("androidx.lifecycle:lifecycle-runtime:2.6.2")
 }
 
