@@ -39,6 +39,19 @@ Le contour d'une pièce n'a pas encore d'éditeur. Il se donne par l'API d'admin
 {"action": "vue", "id": "vue-1", "vue": {"pieces": {"<id de la pièce>": {"x": 24, "y": 31, "forme": [[3, 4], [46, 4], [46, 60], [3, 60]]}}}}
 ```
 
+## Un plan qui tourne (facultatif, PC seulement)
+
+Une suite d'images du même niveau, une par angle, dans `<config>/pc_parental/plans/<vue>/tour/` : `00.jpg`, `01.jpg`… (2 à
+72 images, 3 Mo au plus chacune, toutes à la même taille), et `tour.json`, la place de chaque pièce sur chaque image, en pour
+cent (`null` : cachée sous cet angle) :
+
+```json
+{"pieces": {"<id de la pièce>": [[24, 31], [25.5, 30], null]}}
+```
+
+Un tour incomplet ou illisible est ignoré, avec un avertissement dans le journal : l'image fixe reste. Il n'y a pas encore
+de bouton pour l'envoyer depuis Home Assistant.
+
 ## Les caméras
 
 | Réglage | Ce que montre l'appareil |
@@ -65,7 +78,7 @@ Le dernier plan reste affiché, valeurs grisées avec leur heure, et « Caméras
 
 - Quand l'écran de veille montre les vraies cartes de Home Assistant, le plan ne prend pas son tour ; les détections, si.
   Pour voir le plan, cocher **À la place des tableaux de bord** : l'écran de veille ne montre plus que lui.
-- Le plan ne commande rien et ne tourne pas. L'agent Windows ne le montre pas.
+- Sur Android, le plan ne commande rien et ne tourne pas. Dans la fenêtre Vision d'un PC de Décideur, si (`fenetre-pc.md`).
 
 ## Pour l'appli
 

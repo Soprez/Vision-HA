@@ -339,4 +339,4 @@ def test_animations_connues_de_l_agent():
     assert "anim-{0}-{1}.png" in src and "$copieAnim['fichier'] = $cibleAnim" in src
     tray = src.split("$script:TraySource = @'\n", 1)[1].split("\n'@", 1)[0]
     assert "MsgAnimation $m" in tray and "anim-message.ps1" in tray and "'animA'" in tray and "-Sta" in tray
-    assert "Set-Content -Path $script:AnimMsgPath -Value $script:AnimMsgSource" in src
+    assert "Write-ScriptProtege -Chemin $script:AnimMsgPath -Source $script:AnimMsgSource" in src

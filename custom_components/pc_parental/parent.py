@@ -19,6 +19,7 @@ from aiohttp import web
 from homeassistant.components import persistent_notification
 from homeassistant.components.http import HomeAssistantView
 from homeassistant.core import HomeAssistant
+from homeassistant.util import dt as dt_util
 
 from . import demandes, filtrage_vpn, labels, lieu, matrice, modules, pause_generale
 from . import personne_fiche, roles, textes
@@ -1495,6 +1496,14 @@ class PcParentalParentView(HomeAssistantView):
         # en message) : on ne la lui met pas dans la liste.
         if "android" in (moi.get("platform"), (moi.get("agent") or {}).get("platform")) and not version_au_moins(str((moi.get("agent") or {}).get("version") or ""), (1, 80, 0)):
             etat["demandes"] = [d for d in etat.get("demandes") or [] if d.get("genre") != "deverrouillage"]
+        # 2.5.12.113 : les réponses aux questions de chacun, dans la Supervision de la fenêtre du PC.
+        if moi.get("platform") != "android":
+            from . import fenetre_pc, questions_entrainement as qe
+
+            if fenetre_pc.montre(coord.store, moi, "supervision", "resultats"):
+                jour = dt_util.now().strftime("%Y-%m-%d")
+                etat["resultats"] = {p: r for p in coord.store.personnes_maison()
+                                     if (r := qe.resultats(coord.store, p, jour, langue)) is not None}
         etat.update({"moi": moi["id"], "retour": retour})
         return self.json(etat)
 

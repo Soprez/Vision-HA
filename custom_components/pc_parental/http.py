@@ -550,6 +550,14 @@ class PcParentalPollView(HomeAssistantView):
                 reponse["questions"] = _qz
         except Exception:  # noqa: BLE001  jamais au prix du relevé
             _LOGGER.debug("Vision : questions bonus non calculées.", exc_info=True)
+        # 2.5.12.113 : les onglets de la fenêtre Vision, choisis dans Home Assistant (fenetre_pc.py).
+        if pc.get("platform") != "android":
+            try:
+                from . import fenetre_pc
+
+                reponse["fenetre"] = fenetre_pc.pour_pc(self.hass, coord.store, pc)
+            except Exception:  # noqa: BLE001  jamais au prix du relevé
+                _LOGGER.debug("Vision : onglets de la fenêtre non calculés.", exc_info=True)
         # Profils (1.73.0) : la personne voit son temps du jour, cumulé sur ses appareils.
         if pc.get("person") and roles.a(coord.store, pc, "temps") and not modules.coupe(coord.store, "temps"):
             from .parent import temps_personne
@@ -1257,6 +1265,10 @@ def async_register(hass: HomeAssistant) -> None:
     questions_http.enregistrer(hass)  # 2.5.12.43 : questions bonus
     hass.http.register_view(espace_personne.EspaceActionView(hass))  # 2.5.12.102 : chauffage et appareils de la pièce
     hass.http.register_view(ecran_personne.EcranPersonneView(hass))  # 2.5.12.94 : la page de la personne
+    from . import maison_pc, questions_entrainement
+
+    maison_pc.enregistrer_vues(hass)  # 2.5.12.113 : la maison dans la fenêtre d'un PC de Décideur
+    hass.http.register_view(questions_entrainement.EntrainementView(hass))  # 2.5.12.113 : s'entraîner, sans minutes
     hass.http.register_view(PcParentalAndroidView(hass))
     messages.enregistrer_vues(hass)
     hass.http.register_view(installation.PcParentalInstallationQrView(hass))

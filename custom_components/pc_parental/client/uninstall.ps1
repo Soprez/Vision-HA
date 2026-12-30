@@ -16,6 +16,7 @@ $ErrorActionPreference = 'Stop'
 
 $Dossier    = "$env:ProgramData\HAParental"
 $DossierSonde = "$env:ProgramData\HAParental-session"
+$DossierGestion = "$env:ProgramData\HAParental-gestion"
 $NomTache   = 'HA Controle Parental'
 $HostsPath  = "$env:SystemRoot\System32\drivers\etc\hosts"
 $MarqueDebut = '# >>> Controle parental Home Assistant >>>'
@@ -187,7 +188,7 @@ Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" -ErrorAction Silen
     Where-Object { $_.CommandLine -like '*HAParental*sonde.ps1*' } |
     ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
 
-foreach ($d in @($Dossier, $DossierSonde)) {
+foreach ($d in @($Dossier, $DossierSonde, $DossierGestion)) {
     if (Test-Path $d) {
         Remove-Item -Path $d -Recurse -Force -ErrorAction SilentlyContinue
     }

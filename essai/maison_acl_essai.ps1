@@ -21,7 +21,7 @@ Set-Acl -Path $bac -AclObject $acl
 $erreurs = $null
 $arbre = [System.Management.Automation.Language.Parser]::ParseFile($Agent, [ref]$null, [ref]$erreurs)
 if ($erreurs.Count) { throw "L'agent ne se lit pas : $($erreurs[0].Message)" }
-$voulues = 'Get-PropOrDefault', 'Module-Actif', 'Sync-Maison', 'Write-FichierLecteur', 'Get-LecteurMaison'
+$voulues = 'Get-PropOrDefault', 'Module-Actif', 'Sync-Maison', 'Write-FichierLecteur', 'Get-LecteurMaison', 'Test-FichierProtege', 'Initialize-DossierGestion'
 foreach ($f in $arbre.FindAll({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] }, $false)) {
     if ($voulues -contains $f.Name) { . ([scriptblock]::Create($f.Extent.Text)) }
 }
@@ -30,6 +30,7 @@ function Write-Journal { param([string]$Message, [string]$Niveau = 'INFO') $scri
 
 # Home Assistant, la session et les administrateurs, simulés.
 $script:MaisonPath = Join-Path $bac 'maison.json'
+$script:GestionDir = Join-Path $bac 'gestion'
 $script:DerniereMaison = [datetime]::MinValue
 $script:LecteurMaison = ''
 $script:Modules = $null

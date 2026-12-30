@@ -24,7 +24,7 @@ AGENT = CLIENT / "ha-parental-agent.ps1"
 
 def test_la_fenetre_propose_les_cinq_reponses():
     agent = AGENT.read_text(encoding="utf-8-sig")
-    debut = agent.index("function PageMaison()")
+    debut = agent.index("function PageMaison($maison, $blocs)")
     page = agent[debut:agent.index("\nfunction ", debut + 10)]
     for attendu in ("(T 'maison.bouton_15'), 'temporaire', 15", "(T 'maison.bouton_1h'), 'temporaire', 60",
                     "(T 'maison.bouton_exception'), 'accorder', 0", "'exception')",

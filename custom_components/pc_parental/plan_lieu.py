@@ -36,7 +36,7 @@ from homeassistant.const import EVENT_HOMEASSISTANT_STOP, EVENT_STATE_CHANGED
 from homeassistant.core import Event, HomeAssistant, State, callback
 from homeassistant.helpers import area_registry as ar, device_registry as dr, entity_registry as er, floor_registry as fr
 
-from . import modules, textes
+from . import modules, roles, textes
 from .const import DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
@@ -566,8 +566,9 @@ def _etat_admin(hass: HomeAssistant, store, images: dict[str, Any]) -> dict[str,
         "niveaux": [{"id": f.floor_id, "nom": f.name} for f in fr.async_get(hass).async_list_floors()],
         "pieces": [{"id": a.id, "nom": a.name, "niveau": a.floor_id or ""} for a in _pieces_du_niveau(hass, "")],
         "cameras": sorted(cameras, key=lambda c: c["nom"].lower()),
-        # Pour l'instant, seule l'appli Android dessine le plan : les PC ne sont pas proposés.
-        "appareils": sorted(({"id": i, "nom": str(pc.get("name") or i)} for i, pc in store.pcs.items() if not son.est_pc(pc)),
+        # Un PC montre le plan dans sa fenêtre Vision, réservé au rôle qui a « Gérer » (maison_pc.py).
+        "appareils": sorted(({"id": i, "nom": str(pc.get("name") or i)} for i, pc in store.pcs.items()
+                             if not son.est_pc(pc) or roles.a(store, pc, "gerer")),
                             key=lambda a: a["nom"].lower()),
         "publics": list(PUBLICS),
         "cameras_publics": list(PUBLICS) if store.veille_cameras_publics is None else store.veille_cameras_publics,

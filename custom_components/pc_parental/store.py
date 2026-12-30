@@ -568,6 +568,9 @@ class PcStore:
         # du plan du lieu (plan_lieu.py).
         self.veille_cameras_publics: list[str] | None = None
         self.plan_vues: dict[str, dict[str, Any]] = {}
+        # 2.5.12.113 : les onglets de la fenêtre Vision des PC, par rôle et par personne (fenetre_pc.py).
+        self.fenetre_pc: dict[str, Any] = {"roles": {}, "personnes": {}, "hello": True, "minutes": 15,
+                                           "tableau": "/lovelace"}
         # Suffixe du flux secondaire des caméras pour la télé (« _sub » chez Frigate) ; vide = flux normal.
         self.veille_flux_suffixe: str = ""
         # Thème de couleurs de l'écran de veille, et plage horaire du mode nuit (« 23:00-07:00 », vide = jamais).
@@ -780,6 +783,9 @@ class PcStore:
         from .plan_lieu import nettoyer as _nettoyer_vue
 
         self.plan_vues = {str(k): _nettoyer_vue(v) for k, v in dict(data.get("plan_vues") or {}).items() if isinstance(v, dict)}
+        from .fenetre_pc import charger as _charger_fenetre
+
+        self.fenetre_pc = _charger_fenetre(data.get("fenetre_pc"))
         self.veille_cameras = [
             str(v).strip() for v in (data.get("veille_cameras") or []) if str(v).strip().startswith("camera.")
         ]
@@ -1050,6 +1056,7 @@ class PcStore:
                 "veille_cameras": self.veille_cameras,
                 "veille_cameras_publics": self.veille_cameras_publics,
                 "plan_vues": self.plan_vues,
+                "fenetre_pc": self.fenetre_pc,
                 "veille_flux_suffixe": self.veille_flux_suffixe,
                 "veille_theme": self.veille_theme,
                 "veille_nuit": self.veille_nuit,

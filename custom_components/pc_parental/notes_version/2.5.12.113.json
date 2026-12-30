@@ -1,0 +1,64 @@
+{
+  "version": "2.5.12.113",
+  "date": "2026-12-30",
+  "points": [
+    {
+      "cibles": [
+        "ha",
+        "pc"
+      ],
+      "texte": {
+        "fr": "Sur PC, la fenêtre Vision a des onglets : lieu, supervision, ce PC, école. Home Assistant les règle, par rôle.",
+        "en": "On PC, the Vision window has tabs: place, supervision, this PC, school. Home Assistant sets them, by role.",
+        "de": "Am PC hat das Vision-Fenster Tabs: Ort, Aufsicht, dieser PC, Schule. Home Assistant regelt sie je Rolle.",
+        "es": "En el PC, la ventana de Vision tiene pestañas: lugar, supervisión, este PC, escuela. Se eligen por rol.",
+        "it": "Sul PC, la finestra di Vision ha le schede: luogo, supervisione, questo PC, scuola. Si scelgono per ruolo.",
+        "nl": "Op de pc heeft het Vision-venster tabbladen: plek, toezicht, deze pc, school. Je kiest ze per rol."
+      }
+    },
+    {
+      "cibles": [
+        "ha",
+        "pc"
+      ],
+      "public": "decideurs",
+      "texte": {
+        "fr": "Windows Hello ouvre la gestion pour un temps, et confirme chaque accord de temps ou d'accès.",
+        "en": "Windows Hello opens management for a while and confirms each grant of time or access.",
+        "de": "Windows Hello öffnet die Verwaltung für eine Weile und bestätigt jede Freigabe von Zeit oder Zugang.",
+        "es": "Windows Hello abre la gestión durante un tiempo y confirma cada concesión de tiempo o acceso.",
+        "it": "Windows Hello apre la gestione per un po' e conferma ogni concessione di tempo o accesso.",
+        "nl": "Windows Hello opent het beheer voor even en bevestigt elke toekenning van tijd of toegang."
+      }
+    },
+    {
+      "cibles": [
+        "ha",
+        "pc"
+      ],
+      "public": "decideurs",
+      "texte": {
+        "fr": "Sur le PC d'un gestionnaire, le plan montre les pièces et commande lampes, chauffage, télés et volets.",
+        "en": "On a manager's PC, the plan shows the rooms and controls lights, heating, TVs and blinds.",
+        "de": "Am PC einer verwaltenden Person zeigt der Grundriss die Räume und steuert Licht, Heizung, Fernseher und Rollläden.",
+        "es": "En el PC de quien gestiona, el plano muestra las habitaciones y controla luces, calefacción, teles y persianas.",
+        "it": "Sul PC di chi gestisce, la pianta mostra le stanze e comanda luci, riscaldamento, TV e tapparelle.",
+        "nl": "Op de pc van een beheerder toont de plattegrond de kamers en bedient hij lampen, verwarming, tv's en rolluiken."
+      }
+    },
+    {
+      "cibles": [
+        "ha",
+        "pc"
+      ],
+      "texte": {
+        "fr": "Dans « École » : s'entraîner aux questions, PC ouvert, et voir ses résultats. Sans temps à gagner.",
+        "en": "In “School”: practise questions while the PC is open and see your results. No time to earn.",
+        "de": "Unter „Schule“: Fragen üben, während der PC offen ist, und Ergebnisse sehen. Ohne Zeit zu gewinnen.",
+        "es": "En «Escuela»: practicar preguntas con el PC abierto y ver los resultados. Sin ganar tiempo.",
+        "it": "In «Scuola»: allenarsi con le domande a PC aperto e vedere i risultati. Senza guadagnare tempo.",
+        "nl": "Bij ‘School’: vragen oefenen terwijl de pc open is en je resultaten zien. Zonder tijd te verdienen."
+      }
+    }
+  ]
+}
