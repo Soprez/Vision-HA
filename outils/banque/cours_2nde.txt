@@ -178,7 +178,7 @@ Comment des cellules qui ont le même ADN peuvent-elles être différentes ? | E
 Sur quel ensemble de protocoles repose Internet ? | TCP/IP | HTML et CSS | USB et HDMI | GPS et Galileo || IP achemine les paquets d'adresse en adresse ; TCP vérifie qu'ils arrivent tous, dans l'ordre.
 Quel est le rôle du protocole TCP ? | Vérifier que tous les paquets arrivent et les remettre dans l'ordre | Donner un nom au site | Dessiner la page | Chiffrer le mot de passe || S'il manque un paquet, TCP le fait renvoyer.
 Quel appareil choisit le chemin des paquets entre les réseaux ? | Le routeur | L'écran | Le clavier | Le processeur graphique || De routeur en routeur, chaque paquet se rapproche de son adresse IP de destination.
-Combien de nombres compte une adresse IPv4 comme 192.168.0.12 ? | 4 | 2 | 6 | 8 || Quatre nombres de 0 à 255, soit 32 bits. Les adresses IPv6 sont bien plus longues.
+Combien de nombres compte une adresse IPv4 comme 10.1.1.12 ? | 4 | 2 | 6 | 8 || Quatre nombres de 0 à 255, soit 32 bits. Les adresses IPv6 sont bien plus longues.
 Quelle est la valeur maximale d'un nombre dans une adresse IPv4 ? | 255 | 999 | 100 | 128 || Chaque nombre tient sur un octet (8 bits) : de 0 à 255.
 Qu'est-ce qu'un réseau pair à pair ? | Un réseau où chaque machine est à la fois client et serveur | Un réseau à deux ordinateurs | Un réseau sans fil | Un réseau d'imprimantes || Il n'y a pas de serveur central : les échanges se font directement entre utilisateurs.
 Quel langage décrit la structure d'une page web ? | HTML | CSS | Python | SQL || HTML donne le contenu (titres, liens, images) ; CSS règle son apparence.
