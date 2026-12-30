@@ -22,6 +22,7 @@ updates:
     labels: [dépendances]
     open-pull-requests-limit: 5
     # Montées lourdes, faites à la main plus tard (1.93.06) : AGP 9, androidx.core 1.19 et au-delà.
+    # CameraX 1.7 demande Android 7 (minSdk 24), l'appli couvre Android 5 (minSdk 21).
     ignore:
       - dependency-name: "com.android.application"
         update-types: ["version-update:semver-major"]
@@ -29,3 +30,5 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "androidx.core:*"
         versions: [">= 1.19.0"]
+      - dependency-name: "androidx.camera:*"
+        versions: [">= 1.7.0"]
