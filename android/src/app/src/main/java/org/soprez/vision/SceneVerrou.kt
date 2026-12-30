@@ -73,7 +73,7 @@ class SceneVerrou(ctx: Context, private val th: Theme, private val scene: String
         else {
             val e = ScenesVerrou.echelle(w, h)
             c.save()
-            c.translate(ScenesVerrou.decalage(w, ScenesVerrou.LARGEUR, e), ScenesVerrou.decalage(h, ScenesVerrou.HAUTEUR, e))
+            c.translate(ScenesVerrou.decalage(w, ScenesVerrou.LARGEUR, e), ScenesVerrou.decalageVertical(w, h, e))
             c.scale(e, e)
             when (scene) {
                 "jungle" -> jungle(c, t)

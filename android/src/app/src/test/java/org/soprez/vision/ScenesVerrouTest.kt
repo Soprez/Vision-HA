@@ -66,6 +66,9 @@ class ScenesVerrouTest {
         assertTrue(1080f / e >= 640f)
         assertTrue(e * 1280f >= 1080f)
         assertEquals(-60f, ScenesVerrou.decalage(1080f, 1280f, 0.9375f), 1e-3f)
+        // 1.123.0 : en hauteur, le décor est calé en bas de l'écran ; sur une télé, centré.
+        assertEquals(2400f, ScenesVerrou.decalageVertical(1080f, 2400f, e) + 720f * e, 1e-2f)
+        assertEquals(0f, ScenesVerrou.decalageVertical(1920f, 1080f, 1.5f), 1e-3f)
     }
 
     @Test fun lesCyclesEtVaEtVient() {
