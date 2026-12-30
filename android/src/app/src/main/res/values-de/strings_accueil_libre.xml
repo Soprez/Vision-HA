@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="zonehaut_chercher">Widget suchen (Name, Raum, ID)</string>
+    <string name="zonehaut_autres">%1$d weitere Widgets: tippe ein paar Buchstaben</string>
+    <string name="zonehaut_aucun">Kein Widget passt</string>
+</resources>

@@ -4353,6 +4353,12 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
      * Une carte de widget dans une zone de la télé : focalisable (anneau d'or) ; vers la colonne, la télécommande
      * revient sur l'appli quittée ; OK ouvre l'éditeur de la zone (code des Décideurs).
      */
+    /** Retire le fond arrondi du widget et de ses enveloppes à un seul enfant (Agrandi, cadre du widget), trois niveaux au plus. */
+    private fun sansFondPropre(v: View, niveau: Int = 0) {
+        if (v.background is android.graphics.drawable.GradientDrawable) v.background = null
+        if (niveau < 3 && v is ViewGroup && v.childCount == 1) sansFondPropre(v.getChildAt(0), niveau + 1)
+    }
+
     private fun carteZoneTele(z: String, code: String, contenu: View): View {
         // 16-10 : un widget qui a son propre focus (Home Assistant, widget de Vision du téléphone) le garde : la carte ne
         // le prend pas (sinon deux focus l'un dans l'autre) ; sa taille est celle qu'il demande.
@@ -4365,6 +4371,9 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
             setTag(R.id.cadre_tele, CadreTele(code, CadreTele.Sorte.ZONE, z))
         }
         val lpC = contenu.layoutParams
+        // 1.122.0 (rendus validés le 29-12 : chauffage et consigne avec un cadre dans le cadre) : la carte de la zone est le seul
+        // fond ; celui que le widget dessine pour lui-même (forme arrondie du téléphone) est retiré, ses marges restent.
+        sansFondPropre(contenu)
         carte.addView(contenu, FrameLayout.LayoutParams(lpC?.width ?: ViewGroup.LayoutParams.WRAP_CONTENT, lpC?.height ?: ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
         if (propre) {
             // Le cadre de sélection serre la carte du widget (le widget garde sa petite marge à lui).

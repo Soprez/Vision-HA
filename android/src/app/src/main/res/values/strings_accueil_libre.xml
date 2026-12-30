@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="zonehaut_chercher">Search a widget (name, room, ID)</string>
+    <string name="zonehaut_autres">%1$d more widgets: type a few letters</string>
+    <string name="zonehaut_aucun">No widget matches</string>
+</resources>

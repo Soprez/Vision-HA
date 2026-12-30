@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="zonehaut_chercher">Een widget zoeken (naam, ruimte, ID)</string>
+    <string name="zonehaut_autres">Nog %1$d widgets: typ een paar letters</string>
+    <string name="zonehaut_aucun">Geen widget komt overeen</string>
+</resources>

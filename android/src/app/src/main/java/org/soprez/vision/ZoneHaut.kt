@@ -266,15 +266,41 @@ object ZoneHaut {
      * [catalogue] ; [enregistrer] reçoit les widgets cochés, dans l'ordre ; [parDefaut], s'il est donné, ajoute
      * « Tableau par défaut ».
      */
+    /** Les lignes montrées par la liste d'une zone : sans recherche, les choisis puis le catalogue ; avec, ce qui correspond. */
+    data class Tri(val montres: List<String>, val caches: Int)
+    const val MAX_LIGNES = 80
+
+    /** Partie pure (ZoneRechercheTest) : recherche sans accents ni casse, sur le nom et le code ; les choisis toujours montrés. */
+    fun trier(ordre: List<String>, coches: Set<String>, recherche: String, max: Int, nom: (String) -> String): Tri {
+        val q = plier(recherche)
+        val corresp = if (q.isEmpty()) ordre else ordre.filter { plier(nom(it)).contains(q) || plier(it).contains(q) }
+        val choisis = corresp.filter { it in coches }
+        val autres = corresp.filter { it !in coches }
+        val place = maxOf(0, max - choisis.size)
+        return Tri(choisis + autres.take(place), maxOf(0, autres.size - place))
+    }
+
+    fun plier(t: String): String = java.text.Normalizer.normalize(t.trim(), java.text.Normalizer.Form.NFD)
+        .replace(Regex("\\p{Mn}+"), "").lowercase(java.util.Locale.ROOT)
+
     fun composerListe(a: Activity, titre: String, actuels: List<String>, catalogue: List<String>,
                       parDefaut: (() -> Unit)? = null, enregistrer: (List<String>) -> Unit) {
         val ordre = (actuels + catalogue.filter { it !in actuels }).toMutableList()
         val coches = actuels.toMutableSet()
         val liste = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL; val p = Ui.dp(a, 16f); setPadding(p, Ui.dp(a, 8f), p, 0) }
         fun bouton(t: String, action: () -> Unit) = Ui.boutonSecondaire(a, t) { action() }
+        // 1.122.0 (l'auteur : « je cherche un widget et je le retrouve pas ») : un champ de recherche filtre la liste par nom,
+        // pièce ou identifiant ; sans recherche, les widgets choisis puis les premiers du catalogue (« tout voir » en donne
+        // des centaines : la liste entière était longue à parcourir et lente sur les petites télés).
+        var recherche = ""
+        val noms = HashMap<String, String>()
+        fun nomDe(code: String) = noms.getOrPut(code) { nom(a, code) }
         fun remplir() {
             liste.removeAllViews()
-            ordre.forEachIndexed { i, code ->
+            val tri = trier(ordre, coches, recherche, MAX_LIGNES) { nomDe(it) }
+            if (tri.montres.isEmpty()) liste.addView(TextView(a).apply { text = a.getString(R.string.zonehaut_aucun); setPadding(0, Ui.dp(a, 12f), 0, Ui.dp(a, 12f)) })
+            tri.montres.forEach { code ->
+                val i = ordre.indexOf(code)
                 val ligne = LinearLayout(a).apply { gravity = Gravity.CENTER_VERTICAL; tag = "zone_ligne_$code" }
                 ligne.addView(Ui.caseACocher(a, nom(a, code), code in coches) { oui -> if (oui) coches.add(code) else coches.remove(code) }
                     .apply { minHeight = Ui.dp(a, Ui.CIBLE_MIN) }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
@@ -284,9 +310,23 @@ object ZoneHaut {
                 if (code == MESSAGE) ligne.addView(bouton(a.getString(R.string.zonehaut_reglages)) { ecrireMessage(a) {} })
                 liste.addView(ligne)
             }
+            if (tri.caches > 0) liste.addView(TextView(a).apply { text = a.getString(R.string.zonehaut_autres, tri.caches); setPadding(0, Ui.dp(a, 12f), 0, Ui.dp(a, 12f)) })
         }
         remplir()
-        Ui.dialogue(a).setTitle(titre).setView(ScrollView(a).apply { addView(liste) })
+        val champ = EditText(a).also { ClavierTele.brancher(it) }.apply {
+            hint = a.getString(R.string.zonehaut_chercher); setSingleLine(); tag = "zone_recherche"
+            addTextChangedListener(object : android.text.TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, d: Int, n: Int, c: Int) {}
+                override fun onTextChanged(s: CharSequence?, d: Int, n: Int, c: Int) {}
+                override fun afterTextChanged(s: android.text.Editable?) { recherche = s?.toString().orEmpty(); remplir() }
+            })
+        }
+        val corps = LinearLayout(a).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(champ, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { val m = Ui.dp(a, 16f); setMargins(m, Ui.dp(a, 8f), m, 0) })
+            addView(ScrollView(a).apply { addView(liste) }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        }
+        Ui.dialogue(a).setTitle(titre).setView(corps)
             .setPositiveButton(a.getString(R.string.zonehaut_enregistrer)) { _, _ -> enregistrer(ordre.filter { it in coches }) }
             .setNegativeButton(a.getString(R.string.commun_lot2_annuler), null)
             .apply { if (parDefaut != null) setNeutralButton(a.getString(R.string.zonehaut_tableau_defaut)) { _, _ -> parDefaut() } }
