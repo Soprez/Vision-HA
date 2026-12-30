@@ -1,0 +1,49 @@
+name: Essai scan (temporaire)
+on:
+  push:
+    branches: [essai-scan-temporaire]
+permissions:
+  contents: read
+jobs:
+  scan:
+    name: Scan du QR (API ${{ matrix.api }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [23, 34]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: "17" }
+      - uses: android-actions/setup-android@v4
+      - uses: gradle/actions/setup-gradle@v6
+        with: { gradle-version: "8.14.5" }
+      - name: Fausse caméra
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq qrencode ffmpeg v4l-utils v4l2loopback-dkms linux-headers-$(uname -r) linux-modules-extra-$(uname -r) | tail -3
+          sudo modprobe videodev; sudo modprobe v4l2loopback devices=1 video_nr=0 card_label=Essai && sudo chmod 666 /dev/video0
+          sudo chmod 666 /dev/kvm; ls -l /dev/video0 /dev/kvm
+      - name: Émulateur
+        run: |
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" emulator platform-tools "system-images;android-${{ matrix.api }};google_apis;x86_64" >/dev/null
+          echo no | avdmanager create avd -n essai -k "system-images;android-${{ matrix.api }};google_apis;x86_64" -d pixel
+      - name: Compilation (publication puis recette, avec R8)
+        run: |
+          cat >> android/src/app/build.gradle.kts <<'K'
+
+          android { buildTypes { getByName("recette") {
+              isDebuggable = false
+              isMinifyEnabled = true
+              proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+          } } }
+          K
+          gradle -p android/src :app:assembleRelease -x lintVitalRelease --no-daemon -q 2>&1 | grep -v 'R8: An error' | tail -15; test ${PIPESTATUS[0]} = 0
+          gradle -p android/src :app:assembleRecette --no-daemon -q 2>&1 | grep -v 'R8: An error' | tail -15; test ${PIPESTATUS[0]} = 0
+          cp android/src/app/build/outputs/apk/recette/*.apk app-recette.apk; ls -l android/src/app/build/outputs/apk/*/
+      - name: Scan
+        run: bash essai-scan/scan.sh ${{ matrix.api }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "scan-${{ matrix.api }}", path: sortie }
