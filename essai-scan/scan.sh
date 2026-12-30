@@ -4,10 +4,10 @@ set -u
 API=$1; PKG=org.soprez.vision.recette; S=$PWD/sortie; mkdir -p $S
 export PATH=$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH
 qr() { qrencode -o /tmp/q.png -s 9 -m 4 "$1"; [ -f /tmp/ff.pid ] && kill $(cat /tmp/ff.pid) 2>/dev/null; sleep 1
-  ffmpeg -loglevel error -re -loop 1 -i /tmp/q.png -vf "scale=-1:400,pad=640:480:(ow-iw)/2:(oh-ih)/2:white,format=yuyv422" -r 15 -f v4l2 /dev/video0 >$S/ffmpeg.log 2>&1 & echo $! >/tmp/ff.pid; sleep 2; }
+  ffmpeg -loglevel error -re -loop 1 -i /tmp/q.png -vf "scale=-1:260,pad=640:480:40:110:white,format=yuyv422" -r 15 -f v4l2 /dev/video0 >$S/ffmpeg.log 2>&1 & echo $! >/tmp/ff.pid; sleep 2; }
 textes() { for i in 1 2 3 4 5; do adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1 && adb shell cat /sdcard/u.xml | grep -o 'text="[^"]\+"' && return; sleep 2; done; }
 toucher() { adb shell uiautomator dump /sdcard/u.xml >/dev/null; b=$(adb shell cat /sdcard/u.xml | grep -oiE "<node[^>]*(text|resource-id)=\"[^\"]*$1[^\"]*\"[^>]*>" | grep -o 'bounds="[^"]*"' | head -1 | grep -oE '[0-9]+' | tr '\n' ' '); [ -z "$b" ] && return 1; set -- $b; adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); }
-attendre() { for i in $(seq 1 25); do t=$(textes); echo "$t" | grep -qiE "$1" && { echo "OK : $2"; echo "$t" | grep -iE "$1"; return 0; }; sleep 2; done; echo "ECHEC : $2"; echo "$t"; ECHEC=1; }
+attendre() { for i in $(seq 1 12); do t=$(textes); echo "$t" | grep -qiE "$1" && { echo "OK : $2"; echo "$t" | grep -iE "$1"; return 0; }; sleep 2; done; echo "ECHEC : $2"; echo "$t"; ECHEC=1; }
 ECHEC=0
 qr "https://example.org/bonjour"
 emulator -webcam-list
