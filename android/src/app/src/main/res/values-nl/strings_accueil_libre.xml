@@ -4,4 +4,7 @@
     <string name="zonehaut_autres">Nog %1$d widgets: typ een paar letters</string>
     <string name="zonehaut_aucun">Geen widget komt overeen</string>
     <string name="theme_lofi">Lofi</string>
+    <string name="lanceur_libre_nom">Vrij raster</string>
+    <string name="lanceur_libre_applis">App-kolom</string>
+    <string name="lanceur_libre_deplacer_applis">App-kolom verplaatsen</string>
 </resources>

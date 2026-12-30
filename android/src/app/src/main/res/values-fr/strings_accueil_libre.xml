@@ -4,4 +4,7 @@
     <string name="zonehaut_autres">%1$d autres widgets : tape quelques lettres</string>
     <string name="zonehaut_aucun">Aucun widget ne correspond</string>
     <string name="theme_lofi">Lofi</string>
+    <string name="lanceur_libre_nom">Grille libre</string>
+    <string name="lanceur_libre_applis">Colonne des applis</string>
+    <string name="lanceur_libre_deplacer_applis">Déplacer la colonne des applis</string>
 </resources>

@@ -24,6 +24,9 @@ object DispositionAccueil {
     const val INDEX_GAUCHE = "gauche"
     const val TELE_RANGEES = "rangees"
     const val TELE_VERTICAL = "vertical"
+    /** 1.122.0 (l'auteur, 29-12 : « on doit pouvoir déplacer un widget de gauche à droite comme on le souhaite ») : une seule
+     *  grille sur tout l'écran, la colonne des applis y est une tuile comme les autres. */
+    const val TELE_LIBRE = "libre"
     const val COLONNE_GAUCHE = "gauche"
     const val COLONNE_CENTRE = "centre"
     const val COLONNE_DROITE = "droite"
@@ -34,6 +37,12 @@ object DispositionAccueil {
     const val ZONE_H = "h"
     const val ZONE_B = "b"
     val RANGEES = listOf(ZONE_H, ZONE_B)
+    /** La grille libre (1.122.0) : une seule « zone », tout l'écran. */
+    const val ZONE_L = "l"
+    /** Le code de la tuile de la colonne des applis dans la grille libre. */
+    const val APPLIS = "applis"
+    /** La largeur par défaut de la colonne des applis dans la grille libre, en pistes. */
+    const val PISTES_APPLIS = 3
 
     internal fun p(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     private fun lire(ctx: Context, cle: String, defaut: String, permis: List<String>): String =
@@ -56,7 +65,7 @@ object DispositionAccueil {
     // 1.113.0 (l'auteur : « sur l'autre télé, je peux pas redimensionner ni positionner mes widgets ») : la grille
     // (déplacer, redimensionner, colonnes, formes, caméras) n'existe qu'en « Vertical » ; une télé qui n'avait jamais choisi
     // restait en « Rangées ». « Vertical » devient la disposition par défaut ; « Rangées » reste au choix dans les réglages.
-    fun disposTele(ctx: Context): String = lire(ctx, "tele_disposition", TELE_VERTICAL, listOf(TELE_RANGEES, TELE_VERTICAL))
+    fun disposTele(ctx: Context): String = lire(ctx, "tele_disposition", TELE_VERTICAL, listOf(TELE_RANGEES, TELE_VERTICAL, TELE_LIBRE))
     fun poserDisposTele(ctx: Context, v: String) = ecrire(ctx, "tele_disposition", v)
 
     /**
@@ -81,6 +90,67 @@ object DispositionAccueil {
     }
 
     /** Pur (essais) : les widgets de la rangée du haut puis ceux de l'accueil, en codes de zone, sans doublon ni inconnu. */
+    /**
+     * 1.122.0 : une télé en « Vertical » passe une fois en grille libre, sans rien perdre : chaque widget des zones de côté garde
+     * sa largeur et sa place, décalée de la place de la colonne ; la colonne des applis devient la tuile [APPLIS] (pleine
+     * hauteur, à sa place d'avant) ; les widgets des rangées du haut et du bas se rangent seuls. « Rangées » n'est pas touchée.
+     */
+    fun passerEnLibre(ctx: Context) {
+        if (p(ctx).getBoolean("tele_libre_fait", false)) return
+        val e = p(ctx).edit().putBoolean("tele_libre_fait", true)
+        if (disposTele(ctx) != TELE_VERTICAL) { e.apply(); return }
+        val col = colonne(ctx)
+        val pZone = colonnesWidgets(ctx) * 2
+        val zones = (zonesPossibles(col) + RANGEES).map { z ->
+            Triple(z, if (zoneVisible(widgetsZone(ctx, z), zoneActivee(ctx, z))) widgetsZone(ctx, z) else emptyList(),
+                widgetsZone(ctx, z).associateWith { tailleWidget(ctx, z, it) })
+        }
+        val r = versLibre(col, pZone, zones.map { Triple(it.first, it.second, it.third) }, AffichageApplis.masquee(AffichageApplis.liste(ctx), zones.sumOf { it.second.size }))
+        for ((code, t) in r.tailles) e.putString("tele_taille_${ZONE_L}_$code", ecrireTaille(t))
+        e.putString("tele_zone_$ZONE_L", JSONArray(r.codes).toString()).putBoolean("tele_zone_${ZONE_L}_active", true)
+            .putString("tele_disposition", TELE_LIBRE).apply()
+        Local.toucher()
+    }
+
+    /** Depuis les réglages : « Vertical » vers grille libre, zones reprises comme à la première fois. */
+    fun reprendreEnLibre(ctx: Context) {
+        p(ctx).edit().putBoolean("tele_libre_fait", false).putString("tele_disposition", TELE_VERTICAL).apply()
+        passerEnLibre(ctx)
+    }
+
+    data class Libre(val codes: List<String>, val tailles: Map<String, TailleWidget>)
+
+    /** Le nombre de pistes de la grille libre : les zones de côté de la colonne, à la même finesse, plus la colonne. */
+    fun pistesLibre(colonne: String, colonnes: Int): Int = colonnes * 2 * zonesPossibles(colonne).size + PISTES_APPLIS
+    fun pistesLibre(ctx: Context): Int = pistesLibre(colonne(ctx), colonnesWidgets(ctx))
+
+    /**
+     * Pur (GrilleLibreTest) : les zones d'avant (zone, widgets montrés, tailles) vers la grille libre. La colonne est à
+     * gauche (x 0), au milieu (après la zone de gauche) ou à droite ; [sansColonne] : la liste des applis était masquée.
+     */
+    fun versLibre(colonne: String, pZone: Int, zones: List<Triple<String, List<String>, Map<String, TailleWidget?>>>, sansColonne: Boolean): Libre {
+        val codes = ArrayList<String>(); val tailles = LinkedHashMap<String, TailleWidget>()
+        val pc = if (sansColonne) 0 else PISTES_APPLIS
+        val departD = when (colonne) { COLONNE_GAUCHE -> pc; COLONNE_DROITE -> 0; else -> pZone + pc }
+        val departG = 0
+        if (!sansColonne) {
+            codes += APPLIS
+            tailles[APPLIS] = TailleWidget(PISTES_APPLIS, 0, when (colonne) { COLONNE_GAUCHE -> 0; COLONNE_DROITE -> pZone; else -> pZone }, 0)
+        }
+        for ((z, w, t) in zones) for (code in w) {
+            if (code in codes) continue
+            codes += code
+            val tz = t[code]
+            val decal = when (z) { ZONE_G -> departG; ZONE_D -> departD; else -> -1 }
+            tailles[code] = when {
+                decal < 0 || tz == null -> TailleWidget(tz?.pistes ?: 2, tz?.rangees ?: 0)
+                tz.x < 0 -> TailleWidget(tz.pistes, tz.rangees)
+                else -> tz.copy(x = tz.x + decal)
+            }
+        }
+        return Libre(codes, tailles)
+    }
+
     fun versVertical(zoneHaut: List<String>, poses: List<String>): List<String> = nettoyerZone(zoneHaut + poses)
 
     fun colonne(ctx: Context): String = lire(ctx, "tele_colonne", COLONNE_GAUCHE, listOf(COLONNE_GAUCHE, COLONNE_CENTRE, COLONNE_DROITE))
@@ -132,7 +202,7 @@ object DispositionAccueil {
      * Ce qu'une zone garde : les widgets de la zone du haut, ceux de Home Assistant (même si le catalogue n'est pas encore
      * là : simplement pas montrés) et ceux de Vision du téléphone connus de cette version.
      */
-    fun nettoyerZone(l: List<String>): List<String> = l.filter { it in catalogueZone() || ZoneHaut.estHa(it) || estWidgetVision(it) }.distinct()
+    fun nettoyerZone(l: List<String>): List<String> = l.filter { it == APPLIS || it in catalogueZone() || ZoneHaut.estHa(it) || estWidgetVision(it) }.distinct()
 
     fun widgetsZone(ctx: Context, zone: String): List<String> = try {
         JSONArray(p(ctx).getString("tele_zone_$zone", "[]")).let { a -> nettoyerZone((0 until a.length()).map { a.getString(it) }) }
@@ -176,8 +246,13 @@ object DispositionAccueil {
         if (avant != apres) for ((k, v) in p(ctx).all) {
             if (!k.startsWith("tele_taille_") || v !is String) continue
             val t = lireTaille(v) ?: continue
-            val pistes = ((t.pistes * apres + avant / 2) / avant).coerceIn(1, apres * 2)
-            val x = if (t.x < 0) -1 else (t.x * apres / avant).coerceAtMost(apres * 2 - pistes)
+            // 1.122.0 : la grille libre a ses propres pistes ; la colonne des applis garde sa largeur.
+            if (k == "tele_taille_${ZONE_L}_$APPLIS") continue
+            val libre = k.startsWith("tele_taille_${ZONE_L}_")
+            val av = if (libre) avant * 2 else avant; val ap = if (libre) apres * 2 else apres
+            val max = if (libre) pistesLibre(colonne(ctx), apres) else apres * 2
+            val pistes = ((t.pistes * ap + av / 2) / av).coerceIn(1, max)
+            val x = if (t.x < 0) -1 else (t.x * ap / av).coerceAtMost(max - pistes)
             e.putString(k, ecrireTaille(t.copy(pistes = pistes, x = x)))
         }
         e.apply(); Local.toucher()
@@ -242,6 +317,7 @@ object DispositionAccueil {
     fun empreinte(ctx: Context): String = listOf(positionZone(ctx), coteIndex(ctx), favorisEnHaut(ctx), disposTele(ctx), colonne(ctx),
         widgetsZone(ctx, ZONE_G), zoneActivee(ctx, ZONE_G), widgetsZone(ctx, ZONE_D), zoneActivee(ctx, ZONE_D),
         widgetsZone(ctx, ZONE_H), zoneActivee(ctx, ZONE_H), widgetsZone(ctx, ZONE_B), zoneActivee(ctx, ZONE_B),
+        widgetsZone(ctx, ZONE_L),
         fondApplis(ctx), cadreWidgets(ctx), ZoneHaut.widgets(ctx), colonnesWidgets(ctx),
         // 17-10 (point 12) : la zone sûre réglée (« Ajuster l'écran ») rebâtit l'accueil.
         ZoneSure.pourcentX(ctx), ZoneSure.pourcentY(ctx)).joinToString("|")
@@ -269,6 +345,7 @@ fun DispositionAccueil.nomZone(ctx: Context, z: String): String = ctx.getString(
     DispositionAccueil.ZONE_G -> R.string.lanceur_zone_gauche
     DispositionAccueil.ZONE_H -> R.string.lanceur_zone_haut
     DispositionAccueil.ZONE_B -> R.string.lanceur_zone_bas
+    DispositionAccueil.ZONE_L -> R.string.lanceur_libre_nom
     else -> R.string.lanceur_zone_droite
 })
 
@@ -290,7 +367,8 @@ fun DispositionAccueil.resumeZone(ctx: Context, z: String): String {
  */
 fun DispositionAccueil.personnaliserZone(a: android.app.Activity, z: String, apres: () -> Unit) {
     val composer = {
-        ZoneHaut.composerListe(a, nomZone(a, z), widgetsZone(a, z), catalogueZone(a)) { l ->
+        // 1.122.0 : dans la grille libre, la colonne des applis se coche comme un widget (décochée, elle disparaît).
+        ZoneHaut.composerListe(a, nomZone(a, z), widgetsZone(a, z), (if (z == ZONE_L) listOf(APPLIS) else emptyList()) + catalogueZone(a)) { l ->
             poserWidgetsZone(a, z, l)
             if (l.isNotEmpty() && !zoneActivee(a, z)) poserZoneActivee(a, z, true)
             apres()

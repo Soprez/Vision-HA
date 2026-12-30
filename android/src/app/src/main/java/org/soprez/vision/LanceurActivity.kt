@@ -1204,7 +1204,10 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
         heure = null; date = null  // reposées par la disposition (zone du haut, horloge) ; sinon d'anciennes vues
         masqueApplis = false
         when {
-            tele -> { DispositionAccueil.passerEnVertical(this); if (teleVerticale()) construireTeleVertical() else construireTele() }
+            tele -> {
+                DispositionAccueil.passerEnVertical(this); DispositionAccueil.passerEnLibre(this)
+                if (teleLibre()) construireTeleLibre() else if (teleVerticale()) construireTeleVertical() else construireTele()
+            }
             Accueil.mode(this) == Accueil.MODE_ALPHA -> { indexAlpha = null; construireAlpha() }
             else -> { construireTelephone(); poserTiroir() }
         }
@@ -2618,6 +2621,7 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
 
     /** Disposition « Vertical » : dans quelle zone poser un widget (les côtés libres, les rangées du haut et du bas). */
     private fun choisirZoneTele() {
+        if (teleLibre()) { personnaliserZoneTele(DispositionAccueil.ZONE_L); return }
         val zones = DispositionAccueil.zonesTele(DispositionAccueil.colonne(this))
         Ui.dialogue(this).setTitle(getString(R.string.lanceur_un_widget)).setItems(zones.map { DispositionAccueil.nomZone(this, it) }.toTypedArray()) { _, k ->
             DispositionAccueil.personnaliserZone(this, zones[k]) { construire() }
@@ -4084,7 +4088,9 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
     private var derniereLigneTele: View? = null
     private val dernieresCartes = HashMap<String, View>()
     private var zonesTele: Map<String, ViewGroup> = emptyMap()
-    private fun teleVerticale() = tele && DispositionAccueil.disposTele(this) == DispositionAccueil.TELE_VERTICAL
+    /** La colonne d'applis verticale : disposition « Vertical » ou grille libre (1.122.0), où elle est une tuile. */
+    private fun teleVerticale() = tele && DispositionAccueil.disposTele(this) != DispositionAccueil.TELE_RANGEES
+    private fun teleLibre() = tele && DispositionAccueil.disposTele(this) == DispositionAccueil.TELE_LIBRE
 
     /**
      * Télé, disposition « Vertical » : les applis en colonne (à gauche, au centre ou à droite) ; les espaces de part et
@@ -4092,16 +4098,8 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
      * que si le Décideur y a mis des widgets ET les a activées. À la télécommande : haut et bas dans la colonne ;
      * gauche ou droite passe dans la zone voisine (sur la carte quittée en dernier), et revient sur l'appli quittée.
      */
-    private fun construireTeleVertical() {
-        Accueil.initialiserTele(this)
-        // 17-10 (l'auteur, points 10, 21) : 5 % sur les côtés (4,5 % : les rangées de widgets et la colonne sortaient de la zone sûre).
-        val margeX = ZoneSure.x(this@LanceurActivity, 0.05f); val margeY = ZoneSure.y(this@LanceurActivity, 0.05f)
-        val pos = DispositionAccueil.colonne(this)
-        // 16-10 (retour d'essai) : une rangée de widgets en haut et / ou en bas, sur toute la largeur, en plus des côtés.
-        val cadreTele = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(margeX, margeY, margeX, margeY); clipChildren = false; clipToPadding = false; tag = "tele_vertical" }
-        racine.addView(cadreTele, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        val ligne = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; clipChildren = false; clipToPadding = false; tag = "tele_ligne" }
-
+    /** La colonne de la télé (disposition verticale et grille libre) et sa pastille des demandes. */
+    private fun colonneTele(): Pair<LinearLayout, View> {
         // La colonne : le bandeau « non reliée », les demandes et les messages, puis les applis, la roue.
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; clipChildren = false; clipToPadding = false; tag = "colonne_tele" }
         bandeauNonRelie(col, tv(26f))
@@ -4134,6 +4132,82 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
         pied.addView(texte(if (deplacement != null) getString(R.string.lanceur_aide_deplacement_vertical) else "", tv(18f), theme.encre2).apply { tag = "aide" }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         pied.visibility = if (deplacement != null) View.VISIBLE else View.GONE
         col.addView(pied)
+        return col to demandes
+    }
+
+    /** La tuile de la colonne des applis dans la grille libre (pour « Déplacer la colonne des applis »). */
+    private var tuileApplis: View? = null
+
+    /**
+     * 1.122.0 (l'auteur, 29-12 : « on doit pouvoir déplacer un widget de gauche à droite comme on le souhaite ») : une seule
+     * grille sur tout l'écran ; la colonne des applis y est la tuile [DispositionAccueil.APPLIS], pleine hauteur, qu'on déplace
+     * et qu'on élargit comme un widget. Les widgets gardent leurs gestes (menu, Déplacer, Redimensionner, Forme).
+     */
+    private fun construireTeleLibre() {
+        Accueil.initialiserTele(this)
+        val margeX = ZoneSure.x(this@LanceurActivity, 0.05f); val margeY = ZoneSure.y(this@LanceurActivity, 0.05f)
+        val z = DispositionAccueil.ZONE_L
+        val cadreTele = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(margeX, margeY, margeX, margeY); clipChildren = false; clipToPadding = false; tag = "tele_libre" }
+        racine.addView(cadreTele, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        val w = DispositionAccueil.widgetsZone(this, z)
+        masqueApplis = DispositionAccueil.APPLIS !in w
+        if (masqueApplis) { rangeeApps = null; rangeeMessages = null }
+        val pistes = DispositionAccueil.pistesLibre(this)
+        val ecart = px(tv(16f)); val pas = px(tv(12f)) + ecart
+        val grille = GrilleWidgets(this, pistes, pas, ecart).apply { tag = "zone_tele_$z"; setPadding(px(10f), px(10f), px(10f), px(10f)) }
+        // La hauteur de l'écran en rangées : la colonne des applis la prend toute (sauf hauteur choisie).
+        val bandeau = bandeauDemandesTele()
+        val hauteur = dm.heightPixels - 2 * margeY - px(20f)
+        val rangeesEcran = maxOf(4, (hauteur + ecart) / pas)
+        var dateLiee = false
+        var rangEntree = 0
+        tuileApplis = null
+        var demandesCol: View? = null
+        for (code in w) {
+            val t = DispositionAccueil.tailleWidget(this, z, code)
+            if (code == DispositionAccueil.APPLIS) {
+                val (col, demandes) = colonneTele(); demandesCol = demandes
+                val tuile = FrameLayout(this).apply {
+                    tag = "carte_zone_${z}_$code"; clipChildren = false; clipToPadding = false
+                    setTag(R.id.cadre_tele, CadreTele(code, CadreTele.Sorte.ZONE, z))
+                    addView(col, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+                }
+                tuileApplis = tuile
+                grille.addView(tuile, GrilleWidgets.Lp(t?.pistes ?: DispositionAccueil.PISTES_APPLIS, (t?.rangees ?: 0).takeIf { it > 0 } ?: rangeesEcran, t?.x ?: 0, t?.y ?: 0))
+                continue
+            }
+            val v = widgetZoneTele(z, code, tailleTexte = tv(40f), coteOeil = px(tv(110f)), lierDate = code == ZoneHaut.HORLOGE && !dateLiee, grille = true) ?: continue
+            if (code == ZoneHaut.HORLOGE) dateLiee = true
+            val carte = carteZoneTele(z, code, v)
+            grille.addView(carte, GrilleWidgets.Lp(t?.pistes ?: GrilleCalcul.largeurDefaut(widgetLarge(code), pistes), t?.rangees ?: 0, t?.x ?: -1, t?.y ?: -1).apply {
+                compressible = code == ZoneHaut.HORLOGE || (DispositionAccueil.estWidgetVision(code) && DispositionAccueil.codeWidgetVision(code) == "camera") })
+            if (entreeAccueil) Vivant.entree(carte, rangEntree++)
+        }
+        // Les demandes en attente : le bandeau d'or en haut de l'écran, sur toute la largeur (la pastille de la colonne est retirée).
+        cadreTele.addView(bandeau, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { setMargins(px(10f), 0, px(10f), px(tv(6f))) })
+        (demandesCol?.parent as? ViewGroup)?.removeView(demandesCol)
+        val za = ZoneAjustee(this, defiler = true).apply { tag = "zone_ajustee_$z"; addView(grille, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)) }
+        // Un seul bloc : haut / bas trouvent la tuile la plus proche même par-dessus un espace vide ([toucheBlocs]).
+        za.setTag(R.id.bloc_tele, true)
+        cadreTele.addView(za, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        zonesTele = mapOf(z to grille)
+        entreeAccueil = false
+        dernieresCartes.clear()
+        if (!masqueApplis) remplirColonneTele()
+        else racine.post { if (currentFocus == null || currentFocus?.isShown != true) premierFocusable(grille)?.requestFocus() }
+    }
+
+    private fun construireTeleVertical() {
+        Accueil.initialiserTele(this)
+        // 17-10 (l'auteur, points 10, 21) : 5 % sur les côtés (4,5 % : les rangées de widgets et la colonne sortaient de la zone sûre).
+        val margeX = ZoneSure.x(this@LanceurActivity, 0.05f); val margeY = ZoneSure.y(this@LanceurActivity, 0.05f)
+        val pos = DispositionAccueil.colonne(this)
+        // 16-10 (retour d'essai) : une rangée de widgets en haut et / ou en bas, sur toute la largeur, en plus des côtés.
+        val cadreTele = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(margeX, margeY, margeX, margeY); clipChildren = false; clipToPadding = false; tag = "tele_vertical" }
+        racine.addView(cadreTele, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        val ligne = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; clipChildren = false; clipToPadding = false; tag = "tele_ligne" }
+
+        val (col, demandes) = colonneTele()
 
         // Les zones de widgets possibles, selon la place de la colonne ; une zone vide ou non activée ne montre rien.
         val zones = HashMap<String, ViewGroup>()
@@ -4510,6 +4584,8 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
         if (grilleDe(v) == null) return
         choix.add(getString(R.string.accueil_deplacer) to { modifierTuile(v, true) })
         choix.add(getString(R.string.accueil_redimensionner) to { modifierTuile(v, false) })
+        // 1.122.0 : la colonne des applis se déplace comme une tuile (elle n'a pas de menu à elle : OK ouvre l'appli).
+        if (teleLibre()) tuileApplis?.let { t -> if (grilleDe(v)?.second !== t) choix.add(getString(R.string.lanceur_libre_deplacer_applis) to { modifierTuile(t, true) }) }
         choix.add(getString(R.string.accueil_tout_faire_tenir) to {
             if (!toutFaireTenir(v)) Toast.makeText(this, getString(R.string.accueil_tout_faire_tenir_non), Toast.LENGTH_LONG).show()
         })

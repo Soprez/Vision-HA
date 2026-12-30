@@ -4,4 +4,7 @@
     <string name="zonehaut_autres">%1$d more widgets: type a few letters</string>
     <string name="zonehaut_aucun">No widget matches</string>
     <string name="theme_lofi">Lofi</string>
+    <string name="lanceur_libre_nom">Free grid</string>
+    <string name="lanceur_libre_applis">Apps column</string>
+    <string name="lanceur_libre_deplacer_applis">Move the apps column</string>
 </resources>

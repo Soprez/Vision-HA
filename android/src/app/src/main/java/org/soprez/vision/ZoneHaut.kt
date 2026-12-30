@@ -152,6 +152,7 @@ object ZoneHaut {
         // Le nom donné dans Home Assistant (onglet Widgets HA), sinon l'entité.
         WidgetsHaStock.entite(ctx, entiteHa(code))?.nom?.takeIf { it.isNotBlank() } ?: entiteHa(code)
     } else ctx.getString(when (code) {
+        DispositionAccueil.APPLIS -> R.string.lanceur_libre_applis
         HORLOGE -> R.string.zonehaut_widget_horloge
         METEO -> R.string.zonehaut_widget_meteo
         REMERCIEMENT -> R.string.zonehaut_mode_remerciement
