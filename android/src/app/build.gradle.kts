@@ -40,8 +40,8 @@ android {
         // 36 (Android 16) depuis la 1.34.2. Le service au premier plan déclare
         // foregroundServiceType="specialUse", exigé à partir de la cible 34.
         targetSdk = 36
-        versionCode = 224
-        versionName = "1.120.0"
+        versionCode = 225
+        versionName = "1.121.0"
         buildConfigField("boolean", "RECETTE", "false")
         buildConfigField("String", "SITE_SIGNALEMENT", "\"https://soprez.org/api/signalement/\"")
         // Essais sur émulateur (androidTest) : le lanceur d'essais du système, sans bibliothèque à télécharger.
@@ -123,6 +123,8 @@ dependencies {
     // Les flux HLS des caméras (segments fMP4 de Home Assistant) : le MediaPlayer du système ne les lit pas.
     implementation("androidx.media3:media3-exoplayer:1.4.1")
     implementation("androidx.media3:media3-exoplayer-hls:1.4.1")
+    // « Son de la veille » : couper le son de la page entière. pas au-delà de la 1.14 : la 1.15 exige Android 6.
+    implementation("androidx.webkit:webkit:1.12.1")
     // Le QR de l'appairage : affiché (encodage) et scanné (décodage des images de la caméra).
     implementation("com.google.zxing:core:3.5.4")
     // La caméra, seulement pour scanner le QR de Home Assistant (sans services Google).

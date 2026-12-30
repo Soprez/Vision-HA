@@ -3,4 +3,7 @@
 <resources>
     <string name="reglages_section_veille">Screensaver</string>
     <string name="reglages_veille_cartes">Cards and openings</string>
+    <string name="reglages_veille_son">Screensaver sound</string>
+    <string name="reglages_veille_son_silence">Silent</string>
+    <string name="reglages_veille_son_autorise">Sounds allowed</string>
 </resources>

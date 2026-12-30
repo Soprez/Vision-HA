@@ -3,4 +3,7 @@
 <resources>
     <string name="reglages_section_veille">Bildschirmschoner</string>
     <string name="reglages_veille_cartes">Karten und Öffnungen</string>
+    <string name="reglages_veille_son">Ton des Bildschirmschoners</string>
+    <string name="reglages_veille_son_silence">Stumm</string>
+    <string name="reglages_veille_son_autorise">Töne erlaubt</string>
 </resources>
