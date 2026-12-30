@@ -52,9 +52,15 @@ VOLET_OUVRIR, VOLET_FERMER = 1, 2
 # ------------------------------------------------------------------ Niveaux, pièces, appareils
 
 
+def vues_du_pc(store, pc: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """Les vues du plan cochées pour ce PC. Aucune : toutes, car qui gère le lieu voit le plan sans rien avoir à cocher
+    (chaque porte d'ici exige « Gérer »)."""
+    return plan_lieu.vues_de(store, pc) or dict(store.plan_vues)
+
+
 def _vues(hass: HomeAssistant, store, pc: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
-    """Les vues du plan cochées pour ce PC ; sinon un niveau par étage, sans image."""
-    vues = list(plan_lieu.vues_de(store, pc).items())
+    """Les vues du plan de ce PC ; aucune vue créée : un niveau par étage, sans image."""
+    vues = list(vues_du_pc(store, pc).items())
     if vues:
         return vues[:VUES_MAX]
     etages = sorted(fr.async_get(hass).async_list_floors(), key=lambda f: (f.level if f.level is not None else 0, f.name))
@@ -279,7 +285,7 @@ class _Porte(HomeAssistantView):
 
     async def _niveaux(self, store, pc: dict[str, Any]) -> list[dict[str, Any]]:
         fichiers = {i: await self.hass.async_add_executor_job(_fichiers, plan_lieu.dossier(self.hass, i))
-                    for i in plan_lieu.vues_de(store, pc)}
+                    for i in vues_du_pc(store, pc)}
         return niveaux(self.hass, store, pc, fichiers)
 
 
@@ -294,7 +300,7 @@ class MaisonPlanView(_Porte):
         if "vue" not in corps:
             return self.json({"ok": True, "niveaux": await self._niveaux(store, pc)})
         ident = str(corps["vue"])
-        if ident not in plan_lieu.vues_de(store, pc):
+        if ident not in vues_du_pc(store, pc):
             return self.json({"ok": False, "error": "vue"}, status_code=404)
         d = plan_lieu.dossier(self.hass, ident)
         if corps.get("tour"):

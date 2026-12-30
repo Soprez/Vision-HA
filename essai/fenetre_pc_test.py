@@ -238,7 +238,15 @@ async def test_plan_qui_tourne(hass, hass_storage, hass_client):
     for faux in ({"image": 3}, {"image": -1}, {"image": "x"}):
         assert (await _post(client, PLAN, PC, vue=vue, **faux))[0] == 404
     assert (await _post(client, PLAN, PC, vue="../..", image=0))[0] == 404
+    # Aucune vue cochée pour ce PC : qui gère le lieu voit quand même le plan.
     store.plan_vues[vue]["appareils"] = []
+    n = (await _post(client, PLAN, PC))[1]["niveaux"]
+    assert [(x["id"], x["images"]) for x in n] == [(vue, 3)]
+    assert (await _post(client, PLAN, PC, vue=vue, image=0))[0] == 200
+    assert (await _post(client, PLAN, AUTRE, vue=vue, image=0))[0] == 403
+    # Une autre vue cochée pour lui : il ne voit plus que celle-là.
+    seule = plan_lieu.enregistrer(store, "", {"nom": "Bas", "niveau": niveau, "appareils": [PC[0]]})
+    assert [x["id"] for x in (await _post(client, PLAN, PC))[1]["niveaux"]] == [seule]
     assert (await _post(client, PLAN, PC, vue=vue, image=0))[0] == 404
     shutil.rmtree(d, ignore_errors=True)
 

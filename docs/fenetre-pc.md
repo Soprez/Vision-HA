@@ -27,8 +27,9 @@ sans Windows Hello garde la gestion ouverte, comme avant.
 
 ## Le plan
 
-- Les niveaux et les images sont ceux du plan du lieu, pour les vues données à ce PC (`plan-du-lieu.md`). Sans vue : un niveau par
-  étage de Home Assistant, un bouton par pièce.
+- Les niveaux et les images sont ceux du plan du lieu (`plan-du-lieu.md`). Rien à cocher : le PC d'un rôle avec « Gérer »
+  montre toutes les vues du plan ; dès qu'une vue est donnée à ce PC, il ne montre que les siennes. Aucune vue créée : un
+  niveau par étage de Home Assistant, avec un bouton par pièce.
 - Avec un tour d'images, le plan tourne en le faisant glisser.
 - Commandes : lampes (et prises présentées comme telles), ventilateurs, chauffage, télés et enceintes, volets. Le rôle doit aussi avoir
   « Piloter ». **Jamais** de serrure, d'alarme, de porte, de portail ni de garage.

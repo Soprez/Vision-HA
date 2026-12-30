@@ -1,0 +1,51 @@
+{
+  "version": "2.5.12.119",
+  "date": "2026-12-30",
+  "points": [
+    {
+      "cibles": [
+        "ha",
+        "pc"
+      ],
+      "public": "decideurs",
+      "texte": {
+        "fr": "Fenêtre Vision du PC : le plan du lieu s'affiche et tourne sans avoir à cocher le PC dans ses réglages.",
+        "en": "Vision window on PC: the floor plan shows and turns without having to tick the PC in its settings.",
+        "de": "Vision-Fenster am PC: Der Grundriss erscheint und dreht sich, ohne den PC in den Einstellungen anzuhaken.",
+        "es": "Ventana de Vision en el PC: el plano se muestra y gira sin tener que marcar el PC en sus ajustes.",
+        "it": "Finestra Vision sul PC: la pianta appare e ruota senza dover spuntare il PC nelle impostazioni.",
+        "nl": "Vision-venster op de pc: de plattegrond verschijnt en draait zonder de pc aan te vinken in de instellingen."
+      }
+    },
+    {
+      "cibles": [
+        "ha",
+        "pc"
+      ],
+      "public": "decideurs",
+      "texte": {
+        "fr": "Donner une vue du plan à un PC reste possible : il ne montre alors que celles qui lui sont données.",
+        "en": "You can still give a plan view to a PC: it then shows only the views it was given.",
+        "de": "Einem PC lässt sich weiterhin eine Ansicht zuweisen: Er zeigt dann nur die ihm zugewiesenen.",
+        "es": "Aún se puede asignar una vista del plano a un PC: entonces solo muestra las asignadas.",
+        "it": "Si può ancora assegnare una vista della pianta a un PC: mostrerà solo quelle assegnate.",
+        "nl": "Een pc kan nog steeds een weergave krijgen: dan toont hij alleen de toegewezen weergaven."
+      }
+    },
+    {
+      "cibles": [
+        "ha",
+        "pc"
+      ],
+      "public": "decideurs",
+      "texte": {
+        "fr": "Sans plan créé, la fenêtre garde un niveau par étage, avec un bouton par pièce.",
+        "en": "With no plan created, the window keeps one level per floor, with a button for each room.",
+        "de": "Ohne angelegten Grundriss zeigt das Fenster weiterhin eine Ebene je Stockwerk, mit einer Taste je Raum.",
+        "es": "Sin plano creado, la ventana conserva un nivel por planta, con un botón por habitación.",
+        "it": "Senza pianta creata, la finestra mantiene un livello per piano, con un pulsante per stanza.",
+        "nl": "Zonder plattegrond houdt het venster één niveau per verdieping, met een knop per kamer."
+      }
+    }
+  ]
+}
