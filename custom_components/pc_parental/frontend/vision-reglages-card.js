@@ -76,6 +76,8 @@ const TEXTES = /*i18n-json*/{
     "fenetre_mode": "Mode du lieu",
     "fenetre_mode_aide": "La liste déroulante de Home Assistant à changer depuis l'onglet « Tableau de bord ».",
     "fenetre_mode_aucun": "Aucun",
+    "fenetre_pages": "Pages de Home Assistant dans la fenêtre",
+    "fenetre_pages_aide": "Six tableaux de bord au plus, dessinés dans l'onglet « Tableau de bord ». Chacun y voit ce que son compte a le droit de voir.",
     "fenetre_roles": "Rôles",
     "fenetre_personnes": "Personnes"
   },
@@ -147,6 +149,8 @@ const TEXTES = /*i18n-json*/{
     "fenetre_mode": "Mode of the place",
     "fenetre_mode_aide": "The Home Assistant dropdown to change from the “Dashboard” tab.",
     "fenetre_mode_aucun": "None",
+    "fenetre_pages": "Home Assistant pages in the window",
+    "fenetre_pages_aide": "Up to six dashboards, drawn in the “Dashboard” tab. Everyone sees what their own account is allowed to see.",
     "fenetre_roles": "Roles",
     "fenetre_personnes": "People"
   },
@@ -218,6 +222,8 @@ const TEXTES = /*i18n-json*/{
     "fenetre_mode": "Modus des Ortes",
     "fenetre_mode_aide": "Die Auswahlliste von Home Assistant, die der Tab „Dashboard“ ändert.",
     "fenetre_mode_aucun": "Keiner",
+    "fenetre_pages": "Seiten von Home Assistant im Fenster",
+    "fenetre_pages_aide": "Höchstens sechs Dashboards, im Tab „Dashboard“ gezeichnet. Jeder sieht dort, was sein Konto sehen darf.",
     "fenetre_roles": "Rollen",
     "fenetre_personnes": "Personen"
   },
@@ -289,6 +295,8 @@ const TEXTES = /*i18n-json*/{
     "fenetre_mode": "Modo del lugar",
     "fenetre_mode_aide": "La lista desplegable de Home Assistant que se cambia desde la pestaña «Panel de control».",
     "fenetre_mode_aucun": "Ninguno",
+    "fenetre_pages": "Páginas de Home Assistant en la ventana",
+    "fenetre_pages_aide": "Hasta seis paneles, dibujados en la pestaña «Panel de control». Cada uno ve lo que su cuenta puede ver.",
     "fenetre_roles": "Roles",
     "fenetre_personnes": "Personas"
   },
@@ -360,6 +368,8 @@ const TEXTES = /*i18n-json*/{
     "fenetre_mode": "Modalità del luogo",
     "fenetre_mode_aide": "Il menu a tendina di Home Assistant da cambiare dalla scheda «Plancia».",
     "fenetre_mode_aucun": "Nessuno",
+    "fenetre_pages": "Pagine di Home Assistant nella finestra",
+    "fenetre_pages_aide": "Fino a sei plance, disegnate nella scheda «Plancia». Ognuno vede ciò che il suo account può vedere.",
     "fenetre_roles": "Ruoli",
     "fenetre_personnes": "Persone"
   },
@@ -431,6 +441,8 @@ const TEXTES = /*i18n-json*/{
     "fenetre_mode": "Modus van de plek",
     "fenetre_mode_aide": "De keuzelijst van Home Assistant die je wijzigt op het tabblad ‘Dashboard’.",
     "fenetre_mode_aucun": "Geen",
+    "fenetre_pages": "Pagina's van Home Assistant in het venster",
+    "fenetre_pages_aide": "Hoogstens zes dashboards, getekend op het tabblad ‘Dashboard’. Iedereen ziet wat het eigen account mag zien.",
     "fenetre_roles": "Rollen",
     "fenetre_personnes": "Personen"
   }
@@ -722,6 +734,9 @@ class VisionReglagesCard extends HTMLElement {
         <select data-fen-mode ${dis}><option value="">${esc(tr("fenetre_mode_aucun"))}</option>${(f.modes || []).map((m) =>
       `<option value="${esc(m.id)}" ${m.id === f.mode ? "selected" : ""}>${esc(m.nom)}</option>`).join("")}</select></label>
       <p class="aide">${esc(tr("fenetre_mode_aide"))}</p>
+      ${(f.tableaux || []).length ? `<fieldset class="role"><legend>${esc(tr("fenetre_pages"))}</legend>
+        <p class="aide">${esc(tr("fenetre_pages_aide"))}</p>${f.tableaux.map((x) =>
+      `<label class="choix"><input type="checkbox" data-fen-page value="${esc(x.id)}" ${f.pages.includes(x.id) ? "checked" : ""} ${dis}><span>${esc(x.nom)}</span></label>`).join("")}</fieldset>` : ""}
       <label class="champ"><span>${esc(tr("fenetre_tableau"))}</span>
         <input data-fen-tableau maxlength="120" value="${esc(f.tableau)}" ${dis}></label>
       <p class="aide">${esc(tr("fenetre_tableau_aide"))}</p>
@@ -768,7 +783,10 @@ class VisionReglagesCard extends HTMLElement {
     if (retour) retour.addEventListener("click", () => envoyer(null));
     r.querySelector("[data-fen-commun]").addEventListener("click", () => this._envoyer({ op: "fenetre",
       hello: r.querySelector("[data-fen-hello]").checked, minutes: Number(r.querySelector("[data-fen-minutes]").value),
-      tableau: r.querySelector("[data-fen-tableau]").value, mode: r.querySelector("[data-fen-mode]").value }));
+      tableau: r.querySelector("[data-fen-tableau]").value, mode: r.querySelector("[data-fen-mode]").value,
+      // Les pages déjà choisies gardent leur ordre ; les nouvelles suivent.
+      ...((this._d.fenetre.tableaux || []).length ? { pages: ((v) => [...this._d.fenetre.pages.filter((p) => v.includes(p)), ...v.filter((p) => !this._d.fenetre.pages.includes(p))])(
+        [...r.querySelectorAll("[data-fen-page]")].filter((i) => i.checked).map((i) => i.value)) } : {}) }));
   }
 
   _brancher() {

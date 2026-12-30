@@ -2609,6 +2609,10 @@
           "name": "Panel",
           "description": "Ruta que abre el botón de Home Assistant, como /lovelace."
         },
+        "pages": {
+          "name": "Páginas mostradas",
+          "description": "Rutas de los paneles dibujados en la ventana, seis como máximo."
+        },
         "minutes": {
           "name": "Cerrar tras",
           "description": "Minutos sin actividad."

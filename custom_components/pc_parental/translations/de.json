@@ -2609,6 +2609,10 @@
           "name": "Dashboard",
           "description": "Pfad, den die Home-Assistant-Taste öffnet, z. B. /lovelace."
         },
+        "pages": {
+          "name": "Gezeigte Seiten",
+          "description": "URL-Pfade der im Fenster gezeichneten Dashboards, höchstens sechs."
+        },
         "minutes": {
           "name": "Schließen nach",
           "description": "Minuten ohne Aktivität."

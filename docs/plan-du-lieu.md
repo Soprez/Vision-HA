@@ -67,6 +67,8 @@ de bouton pour l'envoyer depuis Home Assistant.
 - Une même caméra ne revient pas dans la minute, et une détection qui ne finit pas rend l'écran au bout de trois minutes.
 - Une photo s'affiche d'abord, la vidéo la remplace dès qu'elle est prête.
 - « À la détection », Home Assistant refuse la caméra à l'appareil le reste du temps.
+- Ce réglage est celui des télés et des téléphones. Dans la fenêtre d'un PC de Décideur, les mêmes caméras se regardent en direct
+  à la demande (`fenetre-pc.md`).
 - La détection passe devant l'écran de veille ouvert. Elle n'allume pas la télé et ne couvre aucune appli. Une flèche de la
   télécommande la referme.
 

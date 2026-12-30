@@ -24,7 +24,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-$script:Version           = '1.129.0'
+$script:Version           = '1.131.0'
 $script:Racine            = Split-Path -Parent $ConfigPath
 $script:JournalPath       = Join-Path $script:Racine 'agent.log'
 $script:EtatPath          = Join-Path $script:Racine 'etat.json'
@@ -5766,7 +5766,7 @@ function CreerFenetre() {
 [xml]$xaml = @"
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Vision" Width="$([int][math]::Min(940, [System.Windows.SystemParameters]::WorkArea.Width))" Height="$([int][math]::Min(780, [System.Windows.SystemParameters]::WorkArea.Height))" WindowStartupLocation="CenterScreen"
+        Title="Vision" MinWidth="760" MinHeight="560" Width="$([int][math]::Min(940, [System.Windows.SystemParameters]::WorkArea.Width))" Height="$([int][math]::Min(780, [System.Windows.SystemParameters]::WorkArea.Height))" WindowStartupLocation="CenterScreen"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent" ResizeMode="NoResize"
         Topmost="False" ShowInTaskbar="True" FontFamily="Segoe UI">
   <Window.Resources>
@@ -5868,6 +5868,27 @@ function CreerFenetre() {
         </Setter.Value>
       </Setter>
     </Style>
+    <Style x:Key="Marche" TargetType="ToggleButton">
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ToggleButton">
+            <Grid Width="46" Height="26">
+              <Border x:Name="piste" CornerRadius="13" Background="{StaticResource Ligne}"/>
+              <Border x:Name="pouce" Width="20" Height="20" CornerRadius="10" Background="{StaticResource Texte2}" HorizontalAlignment="Left" Margin="3,0,3,0"/>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="piste" Property="Background" Value="{StaticResource Vert}"/>
+                <Setter TargetName="pouce" Property="Background" Value="{StaticResource Fond}"/>
+                <Setter TargetName="pouce" Property="HorizontalAlignment" Value="Right"/>
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.4"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
     <Style x:Key="Coche" TargetType="CheckBox">
       <Setter Property="Foreground" Value="{StaticResource Texte}"/>
       <Setter Property="FontSize" Value="13"/>
@@ -5930,8 +5951,9 @@ function CreerFenetre() {
     </Style>
   </Window.Resources>
 
-  <Border CornerRadius="22" Background="{StaticResource Fond}" BorderBrush="{StaticResource Ligne}" BorderThickness="1" Margin="12">
+  <Border x:Name="Cadre" CornerRadius="22" Background="{StaticResource Fond}" BorderBrush="{StaticResource Ligne}" BorderThickness="1" Margin="12">
     <Border.Effect><DropShadowEffect BlurRadius="24" ShadowDepth="0" Opacity="0.55"/></Border.Effect>
+    <Grid>
     <DockPanel>
       <!-- En-tête : la poignée pour déplacer la fenêtre -->
       <Grid x:Name="Entete" DockPanel.Dock="Top" Margin="24,20,20,8" Background="Transparent">
@@ -5958,13 +5980,18 @@ function CreerFenetre() {
         <StackPanel x:Name="Contenu" MaxWidth="1100"/>
       </ScrollViewer>
     </DockPanel>
+      <!-- Le coin : la fenêtre prend la taille qu'on veut -->
+      <Thumb x:Name="Coin" Width="22" Height="22" HorizontalAlignment="Right" VerticalAlignment="Bottom" Cursor="SizeNWSE">
+        <Thumb.Template><ControlTemplate TargetType="Thumb"><Grid Background="Transparent"><Path Data="M6,15 L15,6 M11,15 L15,11" Stroke="{StaticResource Texte3}" StrokeThickness="1.5"/></Grid></ControlTemplate></Thumb.Template>
+      </Thumb>
+    </Grid>
   </Border>
 </Window>
 "@
 
 $lecteur = New-Object System.Xml.XmlNodeReader $xaml
 $script:W = [Windows.Markup.XamlReader]::Load($lecteur)
-$W.Add_MouseLeftButtonDown({ param($s, $e) if ($e.ButtonState -eq 'Pressed') { try { $script:W.DragMove() } catch { } } })
+$W.Add_MouseLeftButtonDown({ param($s, $e) if ($e.ButtonState -eq 'Pressed' -and $script:W.WindowState -eq 'Normal') { try { $script:W.DragMove() } catch { } } })
 $W.FindName('Fermer').Add_Click({ $script:Deverrouille = $false; GestionFermer; $script:W.Hide() })
 # La gestion ouverte par Windows Hello se prolonge tant qu'on se sert de la fenêtre.
 $W.Add_PreviewMouseDown({ GestionActivite }); $W.Add_PreviewKeyDown({ GestionActivite }); $W.Add_PreviewMouseWheel({ GestionActivite })
@@ -5982,9 +6009,32 @@ if (Test-Path $script:logoPath) {
 $W.Add_Closing({ param($s, $e) if ($s -ne $script:W) { return }; $e.Cancel = $true; $script:Deverrouille = $false; GestionFermer; $script:W.Hide() })
 # Sans cela, une fenêtre WPF ouverte depuis une boucle Windows Forms ne reçoit pas les frappes : impossible d'écrire un mot.
 try { Add-Type -AssemblyName WindowsFormsIntegration; [System.Windows.Forms.Integration.ElementHost]::EnableModelessKeyboardInterop($W) } catch { }
-$W.FindName('Plein').Add_Click({ $script:W.WindowState = $(if ($script:W.WindowState -eq 'Maximized') { 'Normal' } else { 'Maximized' }) })
+$W.FindName('Plein').Add_Click({ PleinEcran })
+$W.FindName('Entete').Add_MouseLeftButtonDown({ param($s, $e) if ($e.ClickCount -eq 2) { $e.Handled = $true; PleinEcran } })
+$W.Add_KeyDown({ param($s, $e) if ($e.Key -eq 'F11' -or ($e.Key -eq 'Escape' -and $script:W.WindowState -eq 'Maximized')) { $e.Handled = $true; PleinEcran } })
+# Plein écran : tout l'écran, sans marge, ni ombre, ni coins ronds. Le contenu se refait à la place qu'il a.
+$W.Add_StateChanged({ $plein = ($script:W.WindowState -eq 'Maximized'); $c = $script:W.FindName('Cadre')
+    if ($null -eq $script:CadreOmbre) { $script:CadreOmbre = $c.Effect }
+    $c.Margin = [System.Windows.Thickness]::new($(if ($plein) { 0 } else { 12 })); $c.CornerRadius = [System.Windows.CornerRadius]::new($(if ($plein) { 0 } else { 22 }))
+    $c.BorderThickness = [System.Windows.Thickness]::new($(if ($plein) { 0 } else { 1 })); $c.Effect = $(if ($plein) { $null } else { $script:CadreOmbre })
+    $script:W.FindName('Coin').Visibility = $(if ($plein) { 'Collapsed' } else { 'Visible' }) })
+$W.FindName('Coin').Add_DragDelta({ param($s, $e)
+    $script:W.Width = [math]::Max($script:W.MinWidth, $script:W.ActualWidth + $e.HorizontalChange); $script:W.Height = [math]::Max($script:W.MinHeight, $script:W.ActualHeight + $e.VerticalChange) })
+$W.Add_SizeChanged({ $script:TailleTic.Stop(); $script:TailleTic.Start() })
 try { OeilInstaller $W.FindName('Oeil') } catch { }
 $W.Add_IsVisibleChanged({ param($s, $e) if ($s -eq $script:W -and $s.IsVisible) { $script:OeilTic.Start() } })
+}
+$script:CadreOmbre = $null
+function PleinEcran() { $script:W.WindowState = $(if ($script:W.WindowState -eq 'Maximized') { 'Normal' } else { 'Maximized' }) }
+# Taille changée : les pages qui se calent sur la place libre se refont, une fois le mouvement fini.
+$script:TailleTic = New-Object System.Windows.Threading.DispatcherTimer
+$script:TailleTic.Interval = [TimeSpan]::FromMilliseconds(120)
+$script:TailleTic.Add_Tick({ $script:TailleTic.Stop(); try { if ($script:W.IsVisible -and -not $script:VerrouAffiche -and 'maison', 'tableau' -contains $script:Page -and $null -eq $script:PlanSaisie) { Rafraichir } } catch { } })
+function Place() {
+    # La place libre pour une page : largeur, hauteur. Avant le premier affichage, celle de la fenêtre moins son cadre.
+    $sv = $script:Contenu.Parent; $l = $sv.ActualWidth - 32; $h = $sv.ActualHeight - 6
+    if ($l -lt 200 -or $h -lt 200) { $l = $script:W.Width - 24 - 50; $h = $script:W.Height - 24 - 148 }
+    return @([double][math]::Max(600, $l), [double][math]::Max(360, $h))
 }
 CreerFenetre
 
@@ -6127,19 +6177,23 @@ function GestionCarte() {
 }
 function SousOnglets($defs, [string]$actif, [string]$variable) {
     # Une rangée de boutons ; à droite, de quoi refermer la gestion quand Windows Hello l'a ouverte.
-    $r = Rangee
+    $r = New-Object System.Windows.Controls.WrapPanel
     foreach ($d in $defs) {
-        $r.Children.Add((Bouton $d[1] $(if ($actif -eq $d[0]) { 'Primaire' } else { 'Secondaire' }) {
+        $b = Bouton $d[1] $(if ($actif -eq $d[0]) { 'Primaire' } else { 'Secondaire' }) {
             param($s, $e)
             Set-Variable -Name ([string]$s.Tag[0]) -Value ([string]$s.Tag[1]) -Scope Script
             $script:EspaceDit = [string](Prop (Prop $script:Espace 'retour' $null) 't' ''); Rafraichir
-        } @($variable, [string]$d[0]))) | Out-Null
+        } @($variable, [string]$d[0])
+        $b.Margin = [System.Windows.Thickness]::new(0, 0, 8, 6); $r.Children.Add($b) | Out-Null
     }
     $droite = New-Object System.Windows.Controls.StackPanel
     if ($script:GestionVue -and (Get-Date) -lt $script:GestionJusqua) { $droite.Children.Add((Bouton (T 'gestion.fermer') 'Secondaire' { GestionFermer; $script:Vue = $null; Rafraichir })) | Out-Null }
-    $l = Deux $r $droite; $l.Margin = [System.Windows.Thickness]::new(0, 0, 0, 12)
+    $l = Deux $r $droite; $l.Margin = [System.Windows.Thickness]::new(0, 0, 0, 6)
     $Contenu.Children.Add($l) | Out-Null
+    # La hauteur prise, pour les pages qui se calent sur ce qui reste.
+    $l.Measure([System.Windows.Size]::new((Place)[0], [double]::PositiveInfinity)); $script:SousOngletsH = $l.DesiredSize.Height
 }
+$script:SousOngletsH = 0.0
 function PageVerrou() {
     $script:VerrouAffiche = $true
     $carte = Carte; $carte.MaxWidth = 460; $carte.Margin = [System.Windows.Thickness]::new(0, 30, 0, 0); $carte.HorizontalAlignment = 'Center'
@@ -6179,7 +6233,7 @@ function Rafraichir() {
         $Onglets.Children.Add($t) | Out-Null
     }
     $blocs = @(($defsOnglets | Where-Object { $_.id -eq $script:Page } | Select-Object -First 1).blocs)
-    $Contenu.Children.Clear(); $script:GestionVue = $false
+    $Contenu.Children.Clear(); $script:GestionVue = $false; $Contenu.MaxWidth = 1100; $script:SousOngletsH = 0.0
     if ('supervision', 'tableau' -contains $script:Page) {
         if (-not (GestionOuverte)) { $script:Vue = $null; GestionCarte; return }
         $script:GestionVue = $true
@@ -8118,6 +8172,7 @@ function PageLieu($blocs) {
     if ($script:EspaceOnglet -like 'plan:*') {
         $voulu = $script:EspaceOnglet.Substring(5); $script:EspaceOnglet = 'plan'
         if ($voulu -ne $script:PlanNiveau) { $script:PlanNiveau = $voulu; $script:PlanPiece = ''; $script:PlanAngle = 0 }
+        $script:PlanCamera = ''
     }
     $niveaux = @($(if ($ouverte) { Prop (PlanLu) 'niveaux' @() }) | Where-Object { $_ })
     if ($niveaux.Count -and @($niveaux | ForEach-Object { [string]$_.id }) -notcontains $script:PlanNiveau) {
@@ -8152,8 +8207,9 @@ function PlanLu() {
     }
     return $script:Plan
 }
-function PlanDeposer([string]$geste, [string]$appareil = '', $valeur = $null, [string]$option = '') {
+function PlanDeposer([string]$geste, [string]$appareil = '', $valeur = $null, [string]$option = '', [string]$page = '', [string]$vue = '') {
     $o = @{ t = [string][DateTime]::UtcNow.Ticks; geste = $geste; appareil = $appareil; option = $option }
+    if ($page) { $o.page = $page; $o.vue = $vue }
     if ($null -ne $valeur) { $o.valeur = [double]$valeur }
     $script:PlanDernier = $o.t; $nom = Join-Path $script:PlanDossier ('geste-{0}.json' -f $o.t)
     try {
@@ -8215,6 +8271,7 @@ function PlanNette($n, [int]$i) {
 # La scène : un cadre fixe. Le plan y est posé entier, puis agrandi autour de la pièce choisie ; les noms, eux, gardent
 # leur taille. PlanVue dit ce qu'on voit : l'agrandissement (z) et le point du plan au milieu du cadre (x, y).
 $script:PlanCadre = @(600.0, 500.0); $script:PlanVue = @{ z = 1.0; x = 300.0; y = 250.0 }; $script:PlanLoupe = 1.0
+$script:PlanHalos = @(); $script:PlanFeuilleCadre = ''; $script:PlanCamera = ''
 $script:PlanTrajet = $null; $script:PlanNettes = @{}; $script:PlanT = $null; $script:PlanN = $null
 function PlanPoint($piece, [int]$i) {
     $place = PlanPlace $piece $i
@@ -8236,6 +8293,13 @@ function PlanBut([int]$i) {
 function PlanPoser($vue) {
     $script:PlanVue = $vue; $z = $vue.z; $f = $script:PlanFeuille; $l = $script:PlanCadre[0]; $h = $script:PlanCadre[1]
     $script:PlanSol.RenderTransform = [System.Windows.Media.MatrixTransform]::new($z, 0, 0, $z, $z * $f[0] + $l / 2 - $vue.x * $z - $f[0], $z * $f[1] + $h / 2 - $vue.y * $z - $f[1])
+    foreach ($a in $script:PlanHalos) {
+        # La lumière d'une pièce : au sol, sous son nom, plus grande de près.
+        $point = PlanPoint $a.Tag $script:PlanAngle
+        if ($null -eq $point) { $a.Visibility = 'Collapsed'; continue }
+        $a.Visibility = 'Visible'; $a.Width = $a.Height = [math]::Min($f[2], $f[3]) * 0.34 * $z
+        [System.Windows.Controls.Canvas]::SetLeft($a, ($point[0] - $vue.x) * $z + $l / 2 - $a.Width / 2); [System.Windows.Controls.Canvas]::SetTop($a, ($point[1] - $vue.y) * $z + $h / 2 - $a.Height / 2)
+    }
     foreach ($b in $script:PlanPoses) {
         $point = PlanPoint $b.Tag $script:PlanAngle
         if ($null -eq $point) { $b.Visibility = 'Collapsed'; continue }
@@ -8291,9 +8355,24 @@ $script:PlanAnime.Add_Tick({
 function PlanNomPiece($piece) {
     $t = [string]$piece.nom
     if ($null -ne (Prop $piece 'temperature' $null)) { $t += '  ' + ([double]$piece.temperature).ToString('0.#', [Globalization.CultureInfo]::CurrentCulture) + '°' }
-    # Un point : quelque chose est allumé dans cette pièce.
-    if ([int](Prop $piece 'allumees' 0) + [int](Prop $piece 'ecrans' 0) -gt 0) { $t += '  ' + [char]0x25CF }
+    # Un point et un nombre : ce qui est allumé dans cette pièce.
+    $n = @(PlanAllumes $piece).Count
+    if ($n) { $t += '  ' + [char]0x25CF + ' ' + $n } elseif ([int](Prop $piece 'allumees' 0) + [int](Prop $piece 'ecrans' 0) -gt 0) { $t += '  ' + [char]0x25CF }
     return $t
+}
+function PlanAllumes($piece) {
+    # Ce qui est en marche : ni un volet ou une fenêtre (ouverts, pas allumés), ni un radiateur.
+    return @(@(Prop $piece 'appareils' @()) | Where-Object { $_ -and [bool]$_.la -and [bool]$_.allume -and 'volet', 'contact', 'chauffage' -notcontains [string]$_.genre })
+}
+function PlanLueur($piece) {
+    # Chaude pour une lampe, bleue pour un écran.
+    $lampes = [int](Prop $piece 'allumees' 0); $ecrans = [int](Prop $piece 'ecrans' 0)
+    if ($lampes + $ecrans -le 0) { return $null }
+    $c = $(if ($lampes) { @(255, 190, 92) } else { @(96, 160, 255) })
+    $p = New-Object System.Windows.Media.RadialGradientBrush
+    foreach ($x in @(@(185, 0.0), @(90, 0.45), @(0, 1.0))) { $p.GradientStops.Add([System.Windows.Media.GradientStop]::new([System.Windows.Media.Color]::FromArgb($x[0], $c[0], $c[1], $c[2]), $x[1])) }
+    $e = New-Object System.Windows.Shapes.Ellipse; $e.Fill = $p; $e.IsHitTestVisible = $false; $e.Tag = $piece
+    return $e
 }
 function PlanBoutonPiece($piece) {
     $b = Bouton (PlanNomPiece $piece) $(if ($script:PlanPiece -eq [string]$piece.id) { 'Primaire' } else { 'Secondaire' }) { param($s, $e) $script:PlanPiece = [string]$s.Tag.id; $script:PlanDit = [string](Prop (Prop $script:Plan 'retour' $null) 't' ''); Rafraichir } $piece
@@ -8311,6 +8390,7 @@ function PlanDessin($n) {
     # L'image du niveau, ses pièces posées dessus ; $null si elle n'est pas (encore) là.
     if (-not [bool](Prop $n 'prete' $false)) { return $null }
     $autre = ($null -eq $script:PlanN -or [string]$script:PlanN.id -ne [string]$n.id)
+    $retaille = ($script:PlanFeuilleCadre -ne "$($script:PlanCadre)"); $script:PlanFeuilleCadre = "$($script:PlanCadre)"
     $script:PlanN = $n; $script:PlanT = PlanTour $n
     if ([bool](Prop $n 'tour' $false) -and $null -eq $script:PlanT) { return $null }
     if ($script:PlanAngle -ge [int]$n.images) { $script:PlanAngle = 0 }
@@ -8325,7 +8405,11 @@ function PlanDessin($n) {
     $sol = New-Object System.Windows.Controls.Border; $sol.Width = $il; $sol.Height = $ih; $sol.Background = $fond; $script:PlanSol = $sol
     [System.Windows.Media.RenderOptions]::SetBitmapScalingMode($sol, 'HighQuality')
     [System.Windows.Controls.Canvas]::SetLeft($sol, $script:PlanFeuille[0]); [System.Windows.Controls.Canvas]::SetTop($sol, $script:PlanFeuille[1]); $toile.Children.Add($sol) | Out-Null
-    $script:PlanPoses = @()
+    $script:PlanPoses = @(); $script:PlanHalos = @()
+    foreach ($piece in @(@($n.pieces) | Where-Object { $_ })) {
+        $lueur = PlanLueur $piece
+        if ($null -ne $lueur) { $toile.Children.Add($lueur) | Out-Null; $script:PlanHalos += $lueur }
+    }
     foreach ($piece in @(@($n.pieces) | Where-Object { $_ })) {
         $b = PlanBoutonPiece $piece; $b.Margin = [System.Windows.Thickness]::new(0); $b.FontSize = 12; $b.Padding = [System.Windows.Thickness]::new(8, 4, 8, 4)
         $b.Measure([System.Windows.Size]::new([double]::PositiveInfinity, [double]::PositiveInfinity))
@@ -8336,7 +8420,9 @@ function PlanDessin($n) {
         $b.Margin = [System.Windows.Thickness]::new(0); [System.Windows.Controls.Canvas]::SetLeft($b, 10); [System.Windows.Controls.Canvas]::SetTop($b, 10); [System.Windows.Controls.Panel]::SetZIndex($b, 5); $toile.Children.Add($b) | Out-Null
     }
     # Un autre niveau arrive entier ; le même continue d'où il était, vers la pièce choisie.
-    if ($autre) { $script:PlanTrajet = $null; $script:PlanLoupe = 1.0; PlanArriver } else { PlanTourner $script:PlanAngle $script:PlanVue; if ($null -eq $script:PlanTrajet) { PlanLancer } }
+    if ($autre) { $script:PlanTrajet = $null; $script:PlanLoupe = 1.0; PlanArriver }
+    elseif ($retaille) { $script:PlanTrajet = $null; PlanArriver }
+    else { PlanTourner $script:PlanAngle $script:PlanVue; if ($null -eq $script:PlanTrajet) { PlanLancer } }
     # La molette rapproche ou éloigne ; un clic à côté des pièces revient au plan entier.
     $toile.Add_MouseWheel({ param($s, $e) $e.Handled = $true
         $script:PlanLoupe = [math]::Max(0.48, [math]::Min(4.5, $script:PlanLoupe * $(if ($e.Delta -gt 0) { 1.2 } else { 1 / 1.2 })))
@@ -8371,28 +8457,85 @@ function PlanPage() {
     if (-not $niveaux.Count) { $Contenu.Children.Add((Txt (T 'plan.attente') 13 'Texte2')) | Out-Null; return }
     $n = @($niveaux | Where-Object { [string]$_.id -eq $script:PlanNiveau })[0]
     if ($null -eq $n) { $n = $niveaux[0]; $script:PlanNiveau = [string]$n.id }
-    $retour = Prop $plan 'retour' $null
-    if ($null -ne $retour -and [string]$retour.texte -and [string]$retour.t -ne $script:PlanDit) { $Contenu.Children.Add((Txt ([string]$retour.texte) 13 $(if ([bool]$retour.ok) { 'Vert' } else { 'Rouge' }) $false '4,0,0,10')) | Out-Null }
-    $pieces = @(@($n.pieces) | Where-Object { $_ })
-    if (-not $pieces.Count) { $Contenu.Children.Add((Txt (T 'plan.vide') 13 'Texte2')) | Out-Null }
-    $g = New-Object System.Windows.Controls.Grid
-    foreach ($w in @([System.Windows.GridLength]::new(1, 'Star'), [System.Windows.GridLength]::new(290))) { $cd = New-Object System.Windows.Controls.ColumnDefinition; $cd.Width = $w; $g.ColumnDefinitions.Add($cd) }
-    $gauche = New-Object System.Windows.Controls.StackPanel; $gauche.Margin = [System.Windows.Thickness]::new(0, 0, 14, 0)
-    $dessin = PlanDessin $n
-    if ($null -ne $dessin) { $gauche.Children.Add($dessin) | Out-Null }
-    # Sans image, ou pour une pièce qui n'y est pas placée : un bouton par pièce.
-    $reste = @($pieces | Where-Object { $null -eq $dessin -or ($null -eq $script:PlanT -and $null -eq (Prop $_ 'x' $null)) -or ($null -ne $script:PlanT -and $null -eq (Prop $script:PlanT ([string]$_.id) $null)) })
-    if ($reste.Count) {
-        $l = New-Object System.Windows.Controls.WrapPanel; $l.Margin = [System.Windows.Thickness]::new(0, 10, 0, 0)
-        foreach ($piece in $reste) { $b = PlanBoutonPiece $piece; $b.Margin = [System.Windows.Thickness]::new(0, 0, 8, 8); $l.Children.Add($b) | Out-Null }
-        $gauche.Children.Add($l) | Out-Null
-    }
-    $g.Children.Add($gauche) | Out-Null
-    $c = Carte 'Haute'; $c.VerticalAlignment = 'Top'; [System.Windows.Controls.Grid]::SetColumn($c, 1)
+    $retour = Prop $plan 'retour' $null; $pris = $script:SousOngletsH + 6
+    if ($null -ne $retour -and [string]$retour.texte -and [string]$retour.t -ne $script:PlanDit) { $pris += 30; $Contenu.Children.Add((Txt ([string]$retour.texte) 13 $(if ([bool]$retour.ok) { 'Vert' } else { 'Rouge' }) $false '4,0,0,10')) | Out-Null }
+    $pieces = @(@($n.pieces) | Where-Object { $_ }); $cameras = @(@(Prop $n 'cameras' @()) | Where-Object { $_ })
+    # Toute la place : le plan grandit avec la fenêtre, le panneau de droite garde une largeur qui se lit.
+    $Contenu.MaxWidth = [double]::PositiveInfinity
+    $place = Place; $l = $place[0]; $h = $place[1] - $pris
+    if (@($cameras | Where-Object { [string]$_.cle -eq $script:PlanCamera }).Count) { PlanCameraGrande $cameras $l $h; return }
+    $script:PlanCamera = ''
     $choisie = @($pieces | Where-Object { [string]$_.id -eq $script:PlanPiece })[0]
-    if ($null -eq $choisie) { $c.Child.Children.Add((Txt (T 'plan.choisir') 13 'Texte2')) | Out-Null } else { PlanAppareils $c.Child $choisie }
+    if (-not $pieces.Count -and -not $cameras.Count) { $Contenu.Children.Add((Txt (T 'plan.vide') 13 'Texte2')) | Out-Null; $h -= 26 }
+    $yeux = ($cameras.Count -gt 0 -and $null -eq $choisie)
+    # Des caméras : elles prennent plus de la moitié de la place, et toute la place sans plan ni pièce à côté.
+    $seules = ($yeux -and -not $pieces.Count -and -not [bool](Prop $n 'prete' $false))
+    $cote = $(if ($seules) { $l } elseif ($yeux) { [math]::Max(300, $l * 0.54) } else { [math]::Max(300, [math]::Min(430, $l * 0.28)) })
+    $g = New-Object System.Windows.Controls.Grid
+    foreach ($w in @([System.Windows.GridLength]::new(1, 'Star'), [System.Windows.GridLength]::new($cote))) { $cd = New-Object System.Windows.Controls.ColumnDefinition; $cd.Width = $w; $g.ColumnDefinitions.Add($cd) }
+    $gauche = New-Object System.Windows.Controls.StackPanel; $gauche.Margin = [System.Windows.Thickness]::new(0, 0, 14, 0); $gl = [math]::Max(0, $l - $cote - 14)
+    # Sans image, ou pour une pièce qui n'y est pas placée : un bouton par pièce, sous le plan.
+    $prete = ([bool](Prop $n 'prete' $false)); $tour = $(if ($prete) { PlanTour $n })
+    $reste = @($pieces | Where-Object { -not $prete -or ($null -eq $tour -and $null -eq (Prop $_ 'x' $null)) -or ($null -ne $tour -and $null -eq (Prop $tour ([string]$_.id) $null)) })
+    $sous = New-Object System.Windows.Controls.WrapPanel; $sous.Margin = [System.Windows.Thickness]::new(0, 10, 0, 0); $sousH = 0
+    if ($reste.Count) {
+        foreach ($piece in $reste) { $b = PlanBoutonPiece $piece; $b.Margin = [System.Windows.Thickness]::new(0, 0, 8, 8); $sous.Children.Add($b) | Out-Null }
+        $sous.Measure([System.Windows.Size]::new($gl, [double]::PositiveInfinity)); $sousH = $sous.DesiredSize.Height
+    }
+    $script:PlanCadre = @([double][math]::Round($gl), [double][math]::Round([math]::Max(240, $h - $sousH)))
+    $dessin = $(if (-not $seules) { PlanDessin $n })
+    if ($null -ne $dessin) { $gauche.Children.Add($dessin) | Out-Null }
+    if ($sousH) { $gauche.Children.Add($sous) | Out-Null }
+    $g.Children.Add($gauche) | Out-Null
+    $c = Carte 'Haute'; $c.VerticalAlignment = 'Top'; $c.Margin = [System.Windows.Thickness]::new(0); [System.Windows.Controls.Grid]::SetColumn($c, 1)
+    if ($null -ne $choisie) { PlanAppareils $c.Child $choisie ($h - 34) } else { PlanResume $c.Child $n $pieces $cameras ($cote - 36) ($h - 34) }
     $g.Children.Add($c) | Out-Null
     $Contenu.Children.Add($g) | Out-Null
+    if (-not $yeux) { DirectTaire }
+}
+function PlanResume($sp, $n, $pieces, $cameras, [double]$l, [double]$h) {
+    # Aucune pièce choisie : les caméras du niveau en direct, ce qui est allumé, et les pages de Home Assistant.
+    $sp.Children.Add((Txt $(if ([string]$n.nom) { [string]$n.nom } else { NomLieu }) 17 'Texte' $true '0,0,0,6')) | Out-Null
+    $reste = $h - 32
+    $pages = @(@(Prop $script:Plan 'pages' @()) | Where-Object { $_ })
+    if ($pages.Count) { $reste -= 52 }
+    if ($cameras.Count) {
+        # Le nombre de colonnes qui donne les plus grandes images, toutes entières ; un peu de place reste pour les pièces.
+        $iw = 0; $rangs = 1
+        for ($col = 1; $col -le $cameras.Count; $col++) {
+            $r = [math]::Ceiling($cameras.Count / $col); $w = [math]::Min($l / $col - 8, (($reste - $(if ($pieces.Count) { 90 } else { 10 })) / $r - 34) * 16 / 9)
+            if ($w -gt $iw) { $iw = $w; $rangs = $r }
+        }
+        $iw = [math]::Floor([math]::Max(110, $iw))
+        $grille = New-Object System.Windows.Controls.WrapPanel; $grille.Margin = [System.Windows.Thickness]::new(-4, 0, -4, 4)
+        DirectVouloir @($cameras | Where-Object { [bool]$_.la } | ForEach-Object { [string]$_.cle })
+        foreach ($x in $cameras) { $grille.Children.Add((DirectVignette $x $iw)) | Out-Null }
+        $sp.Children.Add($grille) | Out-Null; $reste -= $rangs * ($iw * 9 / 16 + 34)
+        DirectEtat $sp
+    }
+    $pile = New-Object System.Windows.Controls.StackPanel; $k = 0
+    foreach ($piece in $pieces) {
+        foreach ($a in @(PlanAllumes $piece)) {
+            if ($k++) { $s = Separateur; $s.Margin = [System.Windows.Thickness]::new(0, 5, 0, 5); $pile.Children.Add($s) | Out-Null }
+            $pile.Children.Add((PlanLigne $a ([string]$piece.nom))) | Out-Null
+        }
+    }
+    if ($pieces.Count) {
+        $sp.Children.Add((Txt $(if ($k) { T 'plan.allumes' @{ n = $k } } else { T 'plan.tout_eteint' }) 13 $(if ($k) { 'Or' } else { 'Texte2' }) $true '0,4,0,8')) | Out-Null
+        if ($k) {
+            $sv = New-Object System.Windows.Controls.ScrollViewer; $sv.VerticalScrollBarVisibility = 'Auto'; $sv.MaxHeight = [math]::Max(90, $reste - 60); $sv.Content = $pile
+            $sp.Children.Add($sv) | Out-Null
+        }
+        $sp.Children.Add((Txt (T 'plan.choisir') 12 'Texte2' $false '0,8,0,0')) | Out-Null
+    }
+    if ($pages.Count) {
+        $r = New-Object System.Windows.Controls.WrapPanel; $r.Margin = [System.Windows.Thickness]::new(0, 12, 0, 0)
+        foreach ($x in $pages) {
+            $b = Bouton ([string]$x.nom + '  ' + [char]0x2192) 'Secondaire' { param($s, $e) PageOuvrir ([string]$s.Tag); $script:Page = 'tableau'; Rafraichir } ([string]$x.id)
+            $b.Margin = [System.Windows.Thickness]::new(0, 0, 8, 6); $r.Children.Add($b) | Out-Null
+        }
+        $sp.Children.Add($r) | Out-Null
+    }
 }
 function PlanConsigne($a, [bool]$serre = $false) {
     # Le réglage d'un chauffage : − 20° +. Sans droit de commander, la température voulue seulement.
@@ -8422,39 +8565,200 @@ function PlanConsigne($a, [bool]$serre = $false) {
     }
     return $r
 }
-function PlanAppareils($sp, $piece) {
+function PlanEtat($a) {
+    if (-not [bool]$a.la) { return (T 'plan.injoignable') }
+    if ('volet', 'contact' -contains [string]$a.genre) { return $(if ([bool]$a.allume) { T 'plan.ouvert' } else { T 'plan.ferme' }) }
+    return $(if ([bool]$a.allume) { T 'espace.allume' } else { T 'espace.eteint' })
+}
+function PlanGeste($a, [string]$g) {
+    $b = Bouton $(if ('ouvrir', 'fermer' -contains $g) { T ('plan.g_' + $g) } else { T ('espace.g_' + $g) }) 'Secondaire' { param($s, $e) $s.IsEnabled = $false; $script:PlanAttend[[string]$s.Tag[1] + [string]$s.Tag[0]] = Get-Date; PlanDeposer ([string]$s.Tag[0]) ([string]$s.Tag[1]) } @($g, [string]$a.cle)
+    $b.Padding = [System.Windows.Thickness]::new(12, 5, 12, 5); $b.Margin = [System.Windows.Thickness]::new(0, 0, 6, 6)
+    $b.IsEnabled = -not $script:PlanAttend.ContainsKey([string]$a.cle + $g)
+    return $b
+}
+function PlanLigne($a, [string]$piece = '') {
+    # Une pastille pleine ou vide, le nom, l'état en toutes lettres ; à droite, le geste qui change cet état.
+    $marche = ([bool]$a.la -and [bool]$a.allume); $gestes = @(@($a.gestes) | Where-Object { $_ })
+    $g = New-Object System.Windows.Controls.Grid
+    foreach ($w in @([System.Windows.GridLength]::new(22), [System.Windows.GridLength]::new(1, 'Star'))) { $cd = New-Object System.Windows.Controls.ColumnDefinition; $cd.Width = $w; $g.ColumnDefinitions.Add($cd) }
+    $o = New-Object System.Windows.Shapes.Ellipse; $o.Width = 11; $o.Height = 11; $o.HorizontalAlignment = 'Left'; $o.VerticalAlignment = 'Center'; $o.StrokeThickness = 1.5
+    $o.Stroke = (Pinceau $(if (-not [bool]$a.la) { 'Rouge' } elseif ($marche) { 'Or' } else { 'Texte3' })); $o.Fill = $(if ($marche) { Pinceau 'Or' } else { [System.Windows.Media.Brushes]::Transparent })
+    $t = New-Object System.Windows.Controls.StackPanel; $t.VerticalAlignment = 'Center'; [System.Windows.Controls.Grid]::SetColumn($t, 1)
+    $t.Children.Add((Txt ([string]$a.nom) 14 $(if ($marche) { 'Texte' } else { 'Texte2' }) $true)) | Out-Null
+    $t.Children.Add((Txt ((@($piece, (PlanEtat $a)) | Where-Object { $_ }) -join ' · ') 12 $(if ($marche) { 'Or' } else { 'Texte2' }))) | Out-Null
+    $g.Children.Add($o) | Out-Null; $g.Children.Add($t) | Out-Null
+    # Allumé : seul « Éteindre » sert, et l'inverse.
+    $utile = $(if ($gestes -contains 'eteindre' -and $marche) { 'eteindre' } elseif ($gestes -contains 'allumer' -and -not $marche) { 'allumer' } elseif ($gestes -contains 'fermer' -and $marche) { 'fermer' } elseif ($gestes -contains 'ouvrir' -and -not $marche) { 'ouvrir' } else { '' })
+    if (-not $utile) { return $g }
+    $b = PlanGeste $a $utile; return (Deux $g $b)
+}
+function PlanAppareils($sp, $piece, [double]$h = 500) {
     $sp.Children.Add((Txt ([string]$piece.nom) 17 'Texte' $true)) | Out-Null
-    if ($null -ne (Prop $piece 'temperature' $null)) { $sp.Children.Add((Txt (T 'espace.mesure' @{ n = (EspaceDegres $piece.temperature) }) 12 'Texte2' $false '0,2,0,0')) | Out-Null }
     $liste = @(@(Prop $piece 'appareils' @()) | Where-Object { $_ })
+    $sur = @($liste | Where-Object { 'volet', 'contact', 'chauffage' -notcontains [string]$_.genre })
+    $dit = @($(if ($null -ne (Prop $piece 'temperature' $null)) { T 'espace.mesure' @{ n = (EspaceDegres $piece.temperature) } }),
+        $(if ($sur.Count) { $n = @(PlanAllumes $piece).Count; if ($n) { T 'plan.allumes' @{ n = $n } } else { T 'plan.tout_eteint' } })) | Where-Object { $_ }
+    if (@($dit).Count) { $sp.Children.Add((Txt ($dit -join ' · ') 12 'Texte2' $false '0,2,0,0')) | Out-Null }
     if (-not $liste.Count) { $sp.Children.Add((Txt (T 'plan.sans_appareil') 12 'Texte2' $false '0,10,0,0')) | Out-Null; return }
     $pile = New-Object System.Windows.Controls.StackPanel
-    foreach ($a in $liste) {
+    # Ce qui est en marche d'abord.
+    foreach ($a in @($liste | Sort-Object @{ e = { -not ([bool]$_.la -and [bool]$_.allume) } }, @{ e = { [string]$_.genre } }, @{ e = { [string]$_.nom } })) {
         $pile.Children.Add((Separateur)) | Out-Null
-        $gestes = @(@($a.gestes) | Where-Object { $_ }); $genre = [string]$a.genre
-        $pile.Children.Add((Txt ([string]$a.nom) 14 'Texte' $true)) | Out-Null
-        if ($genre -eq 'chauffage') {
+        if ([string]$a.genre -eq 'chauffage') {
+            $pile.Children.Add((Txt ([string]$a.nom) 14 'Texte' $true)) | Out-Null
+            if ([bool]$a.la -and [bool]$a.allume) { $pile.Children.Add((Txt (T 'plan.chauffe') 12 'Or')) | Out-Null }
             $pile.Children.Add((PlanConsigne $a)) | Out-Null
             continue
         }
-        $etat = $(if (-not [bool]$a.la) { T 'plan.injoignable' } elseif ($genre -eq 'volet') { if ([bool]$a.allume) { T 'plan.ouvert' } else { T 'plan.ferme' } } elseif ([bool]$a.allume) { T 'espace.allume' } else { T 'espace.eteint' })
-        $pile.Children.Add((Txt $etat 12 $(if ([bool]$a.la -and [bool]$a.allume) { 'Vert' } else { 'Texte2' }))) | Out-Null
-        if (-not $gestes.Count) { continue }
-        $r = New-Object System.Windows.Controls.WrapPanel; $r.Margin = [System.Windows.Thickness]::new(0, 6, 0, 0)
-        foreach ($g in $gestes) {
-            # Allumé : seul « Éteindre » sert, et l'inverse.
-            if (($g -eq 'allumer' -and [bool]$a.allume -and $gestes -contains 'eteindre') -or ($g -eq 'eteindre' -and -not [bool]$a.allume -and $gestes -contains 'allumer')) { continue }
-            $b = Bouton $(if ('ouvrir', 'fermer' -contains $g) { T ('plan.g_' + $g) } else { T ('espace.g_' + $g) }) 'Secondaire' { param($s, $e) $s.IsEnabled = $false; $script:PlanAttend[[string]$s.Tag[1] + [string]$s.Tag[0]] = Get-Date; PlanDeposer ([string]$s.Tag[0]) ([string]$s.Tag[1]) } @($g, [string]$a.cle)
-            $b.Padding = [System.Windows.Thickness]::new(12, 5, 12, 5); $b.Margin = [System.Windows.Thickness]::new(0, 0, 6, 6)
-            $b.IsEnabled = -not $script:PlanAttend.ContainsKey([string]$a.cle + $g)
-            $r.Children.Add($b) | Out-Null
-        }
+        $pile.Children.Add((PlanLigne $a)) | Out-Null
+        $autres = @(@($a.gestes) | Where-Object { $_ -and 'allumer', 'eteindre' -notcontains $_ })
+        # Un volet arrêté à mi-course se dit ouvert : il doit pouvoir s'ouvrir encore.
+        if ([string]$a.genre -eq 'volet') { $autres = @($autres | Where-Object { $_ -eq 'ouvrir' -and [bool]$a.allume }) }
+        if (-not $autres.Count) { continue }
+        $r = New-Object System.Windows.Controls.WrapPanel; $r.Margin = [System.Windows.Thickness]::new(22, 6, 0, 0)
+        foreach ($g in $autres) { $r.Children.Add((PlanGeste $a $g)) | Out-Null }
         $pile.Children.Add($r) | Out-Null
     }
-    $sv = New-Object System.Windows.Controls.ScrollViewer; $sv.VerticalScrollBarVisibility = 'Auto'; $sv.MaxHeight = 440; $sv.Content = $pile
+    $sv = New-Object System.Windows.Controls.ScrollViewer; $sv.VerticalScrollBarVisibility = 'Auto'; $sv.MaxHeight = [math]::Max(160, $h - 50); $sv.Content = $pile
     $sp.Children.Add($sv) | Out-Null
 }
 
-# ---- Le tableau de bord (1.129.0) : Home Assistant dans la fenêtre --------------------------------------------
+# ---- Les caméras en direct (1.131.0) ------------------------------------------------------------------------
+# L'agent obtient de Home Assistant un jeton pour ces caméras (direct.json) ; la fenêtre reçoit les images elle-même et
+# n'en garde que la dernière. Quitter le niveau, fermer la fenêtre ou la gestion coupe tout.
+$script:Direct = $null; $script:DirectVues = @{}; $script:DirectSuspendu = ''
+function DirectType() {
+    if ('VisionDirect' -as [type]) { return }
+    Add-Type -Language CSharp -TypeDefinition @"
+using System; using System.Collections.Generic; using System.IO; using System.Net; using System.Text; using System.Threading;
+public class VisionDirect {
+    readonly Dictionary<string, byte[]> neuves = new Dictionary<string, byte[]>();
+    HttpWebRequest demande; volatile bool fini;
+    public volatile int Etat; // 0 : attend, 1 : reçoit, 2 : terminé, 3 : refusé ou coupé
+    public VisionDirect(string adresse, string jeton, bool sansControle) {
+        ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
+        demande = (HttpWebRequest)WebRequest.Create(adresse);
+        demande.Headers["X-Vision-Direct"] = jeton; demande.AllowAutoRedirect = false; demande.KeepAlive = false; demande.Timeout = 15000; demande.ReadWriteTimeout = 30000;
+        if (sansControle) demande.ServerCertificateValidationCallback = delegate { return true; };
+        var f = new Thread(Lire); f.IsBackground = true; f.Start();
+    }
+    void Lire() {
+        try {
+            using (var r = (HttpWebResponse)demande.GetResponse()) using (var s = new BufferedStream(r.GetResponseStream(), 65536)) {
+                if (r.StatusCode != HttpStatusCode.OK) { Etat = 3; return; }
+                while (!fini) {
+                    var ligne = new StringBuilder(); int c;
+                    while ((c = s.ReadByte()) >= 0 && c != 10) { ligne.Append((char)c); if (ligne.Length > 60) throw new InvalidDataException(); }
+                    if (c < 0) { Etat = 2; return; }
+                    var p = ligne.ToString().Split(' '); int n = int.Parse(p[1]);
+                    if (n < 0 || n > 4000000) throw new InvalidDataException();
+                    var o = new byte[n]; int lu = 0;
+                    while (lu < n) { int k = s.Read(o, lu, n - lu); if (k <= 0) throw new EndOfStreamException(); lu += k; }
+                    lock (neuves) { neuves[p[0]] = o; }
+                    Etat = 1;
+                }
+            }
+        } catch { if (!fini) Etat = 3; }
+    }
+    // La dernière image pas encore montrée ; null : rien de neuf ; vide : la caméra ne répond pas.
+    public byte[] Prendre(string cle) { lock (neuves) { byte[] o; if (!neuves.TryGetValue(cle, out o)) return null; neuves.Remove(cle); return o; } }
+    public void Arreter() { fini = true; try { demande.Abort(); } catch { } }
+}
+"@
+}
+function DirectTaire() {
+    if ($null -eq $script:Direct) { return }
+    if ($null -ne $script:Direct.flux) { $script:Direct.flux.Arreter() }
+    $script:Direct = $null; $script:DirectVues = @{}; $script:DirectTic.Stop()
+}
+function DirectVouloir([string[]]$cles) {
+    # Les mêmes caméras : le direct en cours continue, seules ses images se reposent sur la page refaite.
+    $script:DirectVues = @{}; $voulu = (@($cles) -join ',')
+    if (-not $voulu) { DirectTaire; return }
+    if ($null -ne $script:Direct -and $script:Direct.cles -eq $voulu) { return }
+    DirectTaire
+    PlanDeposer 'direct' $voulu
+    $script:Direct = @{ cles = $voulu; t = $script:PlanDernier; a = (Get-Date); flux = $null; etat = 'attente'; images = @{}; muettes = @{} }
+    $script:DirectTic.Start()
+}
+function DirectPoser([string]$cle) {
+    $v = $script:DirectVues[$cle]
+    if ($null -eq $v -or $null -eq $script:Direct) { return }
+    $image = $script:Direct.images[$cle]; if ($null -ne $image) { $v.image.Source = $image }
+    $v.texte.Visibility = $(if ($null -ne $image -and -not $script:Direct.muettes[$cle]) { 'Collapsed' } else { 'Visible' })
+    if ($script:Direct.muettes[$cle]) { $v.texte.Text = (T 'plan.injoignable') }
+}
+function DirectCadre($x, [double]$l) {
+    # Le cadre 16/9 d'une caméra : son image, ou ce qu'on attend.
+    $g = New-Object System.Windows.Controls.Grid; $g.Width = $l; $g.Height = $l * 9 / 16; $g.Background = [System.Windows.Media.Brushes]::Black
+    $g.Clip = [System.Windows.Media.RectangleGeometry]::new([System.Windows.Rect]::new(0, 0, $l, $l * 9 / 16), 10, 10)
+    $i = New-Object System.Windows.Controls.Image; $i.Stretch = 'Uniform'; $g.Children.Add($i) | Out-Null
+    $t = Txt $(if ([bool]$x.la) { T 'direct.attente' } else { T 'plan.injoignable' }) 12 'Texte2'; $t.HorizontalAlignment = 'Center'; $t.VerticalAlignment = 'Center'; $t.Foreground = [System.Windows.Media.Brushes]::LightGray; $g.Children.Add($t) | Out-Null
+    if ([bool]$x.la) { $script:DirectVues[[string]$x.cle] = @{ image = $i; texte = $t }; DirectPoser ([string]$x.cle) }
+    return $g
+}
+function DirectNom($x) { return ([string]$x.nom + $(if ([bool](Prop $x 'vu' $false)) { '  ' + [char]0x25CF + ' ' + (T 'direct.personne') } else { '' })) }
+function DirectVignette($x, [double]$l) {
+    $pile = New-Object System.Windows.Controls.StackPanel; $pile.Width = $l; $pile.Margin = [System.Windows.Thickness]::new(4, 0, 4, 6); $pile.Background = [System.Windows.Media.Brushes]::Transparent
+    $pile.Children.Add((DirectCadre $x $l)) | Out-Null
+    $pile.Children.Add((Txt (DirectNom $x) 12 $(if ([bool](Prop $x 'vu' $false)) { 'Or' } else { 'Texte' }) $true '2,4,0,0')) | Out-Null
+    $pile.Tag = [string]$x.cle; $pile.Cursor = [System.Windows.Input.Cursors]::Hand; $pile.ToolTip = (T 'direct.agrandir')
+    $pile.Add_MouseLeftButtonDown({ param($s, $e) $e.Handled = $true })
+    $pile.Add_MouseLeftButtonUp({ param($s, $e) $e.Handled = $true; $script:PlanCamera = [string]$s.Tag; Rafraichir })
+    return $pile
+}
+function DirectEtat($sp) {
+    # Terminé au bout de dix minutes, ou coupé : on le dit, et un bouton le relance.
+    if ($null -eq $script:Direct -or 'fin', 'echec' -notcontains $script:Direct.etat) { return }
+    $b = Bouton (T 'direct.reprendre') 'Secondaire' { DirectTaire; Rafraichir }
+    $sp.Children.Add((Deux (Txt $(if ($script:Direct.etat -eq 'fin') { T 'direct.pause' } else { T 'direct.echec' }) 12 'Texte2') $b)) | Out-Null
+}
+function PlanCameraGrande($cameras, [double]$l, [double]$h) {
+    $x = @($cameras | Where-Object { [string]$_.cle -eq $script:PlanCamera })[0]
+    DirectVouloir @($(if ([bool]$x.la) { [string]$x.cle }))
+    $r = New-Object System.Windows.Controls.WrapPanel
+    $b = Bouton (([string][char]0x2190) + ' ' + (T 'plan.entier')) 'Secondaire' { $script:PlanCamera = ''; Rafraichir }; $b.Margin = [System.Windows.Thickness]::new(0, 0, 16, 8); $r.Children.Add($b) | Out-Null
+    foreach ($c in $cameras) {
+        $b = Bouton (DirectNom $c) $(if ([string]$c.cle -eq $script:PlanCamera) { 'Primaire' } else { 'Secondaire' }) { param($s, $e) $script:PlanCamera = [string]$s.Tag; Rafraichir } ([string]$c.cle)
+        $b.Margin = [System.Windows.Thickness]::new(0, 0, 8, 8); $r.Children.Add($b) | Out-Null
+    }
+    $Contenu.Children.Add($r) | Out-Null
+    $r.Measure([System.Windows.Size]::new($l, [double]::PositiveInfinity))
+    DirectEtat $Contenu
+    $cadre = DirectCadre $x ([math]::Min($l, ($h - $r.DesiredSize.Height - $(if ($null -ne $script:Direct -and 'fin', 'echec' -contains $script:Direct.etat) { 44 } else { 0 })) * 16 / 9))
+    $cadre.HorizontalAlignment = 'Center'; $Contenu.Children.Add($cadre) | Out-Null
+}
+$script:DirectTic = New-Object System.Windows.Threading.DispatcherTimer
+$script:DirectTic.Interval = [TimeSpan]::FromMilliseconds(100)
+$script:DirectTic.Add_Tick({
+    try {
+        $d = $script:Direct
+        if ($null -eq $d) { $script:DirectTic.Stop(); return }
+        if (-not $script:W.IsVisible -or $script:VerrouAffiche -or $script:Page -ne 'maison' -or $script:EspaceOnglet -ne 'plan' -or -not $script:GestionVue -or -not (GestionOuverte)) { DirectTaire; return }
+        if ($d.etat -eq 'attente') {
+            $f = Join-Path $script:PlanDossier 'direct.json'; $j = $null
+            if ([IO.File]::Exists($f)) { try { $j = [IO.File]::ReadAllText($f) | ConvertFrom-Json } catch { } }
+            if ($null -ne $j -and [string](Prop $j 't' '') -eq $d.t) {
+                if ([bool](Prop $j 'ok' $false)) { DirectType; $d.flux = New-Object VisionDirect ([string]$j.adresse), ([string]$j.jeton), ([bool](Prop $j 'sans_controle' $false)); $d.etat = 'direct' } else { $d.etat = 'echec'; Rafraichir }
+            } elseif (((Get-Date) - $d.a).TotalSeconds -gt 25) { $d.etat = 'echec'; Rafraichir }
+            return
+        }
+        if ($d.etat -ne 'direct') { return }
+        foreach ($cle in @($d.cles -split ',')) {
+            $o = $d.flux.Prendre($cle)
+            if ($null -eq $o) { continue }
+            $d.muettes[$cle] = ($o.Length -eq 0)
+            if ($o.Length) {
+                $bi = New-Object System.Windows.Media.Imaging.BitmapImage
+                try { $bi.BeginInit(); $bi.CacheOption = 'OnLoad'; $bi.StreamSource = New-Object System.IO.MemoryStream(, $o); $bi.EndInit(); $bi.Freeze(); $d.images[$cle] = $bi } catch { $d.muettes[$cle] = $true }
+            }
+            DirectPoser $cle
+        }
+        if ($d.flux.Etat -ge 2) { $d.etat = $(if ($d.flux.Etat -eq 2) { 'fin' } else { 'echec' }); Rafraichir }
+    } catch { }
+})
+
+# ---- Le tableau de bord (1.129.0, pages 1.131.0) : Home Assistant dans la fenêtre --------------------------------------------
 # Le mode du lieu, le chauffage de chaque pièce, les enregistrements des caméras : lus et commandés par l'agent
 # (tableau.json, vign-*.txt, film-*.mp4 dans le dossier de gestion). Ni navigateur, ni compte ; la vidéo s'efface après.
 $script:Tableau = $null; $script:TableauEcrit = [datetime]::MinValue; $script:ModeVoulu = $null; $script:TableauImages = @{}; $script:TableauVign = @{}
@@ -8468,38 +8772,290 @@ function TableauLu() {
 }
 function TableauTic() {
     if (-not $script:GestionVue) { return }
-    if (((Get-Date) - $script:PlanLireA).TotalSeconds -ge 20) { $script:PlanLireA = Get-Date; PlanDeposer 'lire' '' $null 'tableau' }
-    $avant = $script:TableauEcrit; [void](TableauLu)
-    if ($script:TableauEcrit -ne $avant) { FilmSuivre; Rafraichir }
+    $page = ($script:TableauOnglet -like 'page:*')
+    if ($null -ne $script:PageVoulu -and -not $script:PageVoulu.envoye -and ((Get-Date) - $script:PageVoulu.a).TotalMilliseconds -ge 900) { PageEnvoyer }
+    if ($null -ne $script:PageConfirme -and ((Get-Date) - $script:PageConfirme.a).TotalSeconds -ge 8) { $script:PageConfirme = $null; Rafraichir }
+    if (((Get-Date) - $script:PlanLireA).TotalSeconds -ge 20) { if ($page) { PageDemander } else { $script:PlanLireA = Get-Date; PlanDeposer 'lire' '' $null 'tableau' } }
+    $avant = $script:TableauEcrit; $avantPage = $script:PageEcrit; [void](TableauLu); if ($page) { [void](PageLue) }
+    if ($script:TableauEcrit -ne $avant -or $script:PageEcrit -ne $avantPage) { FilmSuivre; Rafraichir }
     TableauVignettes; FilmTic
 }
 function PageTableau($blocs) {
     $adresse = [string](Prop (PlanLu) 'tableau' '')
     if (-not @($blocs | Where-Object { $_ -ne 'lien' }).Count) { TableauLien $adresse; return }
-    $t = TableauLu
+    $t = TableauLu; $Contenu.MaxWidth = [double]::PositiveInfinity
+    # Les pages de Home Assistant choisies par un administrateur, à côté de l'essentiel.
+    $pages = @(@($(if ($blocs -contains 'pages') { $x = Prop $t 'pages' $null; if ($null -eq $x) { $x = Prop $script:Plan 'pages' @() }; $x })) | Where-Object { $_ })
+    $defs = @()
+    if (@($blocs | Where-Object { 'mode', 'chauffage', 'enregistrements' -contains $_ }).Count) { $defs += , @('essentiel', (T 'page.essentiel')) }
+    foreach ($x in $pages) { $defs += , @(('page:' + [string]$x.id), [string]$x.nom) }
+    if ($defs.Count -and @($defs | ForEach-Object { $_[0] }) -notcontains $script:TableauOnglet) { $script:TableauOnglet = [string]$defs[0][0] }
+    if ($pages.Count) { SousOnglets $defs $script:TableauOnglet 'TableauOnglet' }
+    # Autre page qu'à l'instant : l'agent le sait tout de suite.
+    $vue = $(if ($script:TableauOnglet -like 'page:*') { $script:TableauOnglet + '|' + [string]$script:Pages[$script:TableauOnglet.Substring(5)] } else { '' })
+    if ($vue -ne $script:TableauDemande) { $script:TableauDemande = $vue; PageEnvoyer; if ($vue) { PageDemander } else { $script:PlanLireA = Get-Date; PlanDeposer 'lire' '' $null 'tableau' } }
+    if ($script:TableauOnglet -like 'page:*' -and $pages.Count) { if ($null -ne $script:Film) { FilmFermer; return }; PagePage ($script:TableauOnglet.Substring(5)) $adresse; return }
     if ($null -eq $t) { $Contenu.Children.Add((Txt (T 'tableau.attente') 13 'Texte2')) | Out-Null; return }
+    $place = Place; $l = $place[0]; $h = $place[1] - $script:SousOngletsH - 6
     $retour = Prop $t 'retour' $null
-    if ($null -ne $retour -and [string]$retour.texte -and -not [bool]$retour.ok -and [string]$retour.t -ne $script:PlanDit) { $Contenu.Children.Add((Txt ([string]$retour.texte) 13 'Rouge' $false '4,0,0,10')) | Out-Null }
+    if ($null -ne $retour -and [string]$retour.texte -and -not [bool]$retour.ok -and [string]$retour.t -ne $script:PlanDit) { $h -= 30; $Contenu.Children.Add((Txt ([string]$retour.texte) 13 'Rouge' $false '4,0,0,10')) | Out-Null }
     $g = New-Object System.Windows.Controls.Grid
     $films = ($blocs -contains 'enregistrements'); $droite = ($blocs -contains 'mode' -or $blocs -contains 'chauffage' -or $blocs -contains 'lien')
-    $largeurs = @($(if ($droite) { if ($films) { [System.Windows.GridLength]::new(320) } else { [System.Windows.GridLength]::new(460) } }), $(if ($films) { [System.Windows.GridLength]::new(1, 'Star') }))
+    $cote = $(if ($films) { [math]::Max(320, [math]::Min(420, $l * 0.26)) } else { [math]::Min(520, $l) })
+    $largeurs = @($(if ($droite) { [System.Windows.GridLength]::new($cote) }), $(if ($films) { [System.Windows.GridLength]::new(1, 'Star') }))
     foreach ($w in @($largeurs | Where-Object { $null -ne $_ })) { $cd = New-Object System.Windows.Controls.ColumnDefinition; $cd.Width = $w; $g.ColumnDefinitions.Add($cd) }
     if ($droite) {
         $sp = New-Object System.Windows.Controls.StackPanel; $sp.Margin = [System.Windows.Thickness]::new(0, 0, 14, 0)
         if ($blocs -contains 'mode') { TableauMode $sp (Prop $t 'mode' $null) }
-        if ($blocs -contains 'chauffage') { TableauChauffage $sp @(@(Prop $t 'chauffage' @()) | Where-Object { $_ }) }
+        $lien = $null
         if ($blocs -contains 'lien') {
-            $b = Bouton (T 'tableau.ouvrir') 'Secondaire' { param($s, $e) TableauOuvrir ([string]$s.Tag) } $adresse
-            $b.HorizontalAlignment = 'Left'; $b.ToolTip = (T 'tableau.aide'); $sp.Children.Add($b) | Out-Null
+            $lien = Bouton (T 'tableau.ouvrir') 'Secondaire' { param($s, $e) TableauOuvrir ([string]$s.Tag) } $adresse
+            $lien.HorizontalAlignment = 'Left'; $lien.ToolTip = (T 'tableau.aide')
         }
+        if ($blocs -contains 'chauffage') {
+            $sp.Measure([System.Windows.Size]::new($cote - 14, [double]::PositiveInfinity))
+            TableauChauffage $sp @(@(Prop $t 'chauffage' @()) | Where-Object { $_ }) ($h - $sp.DesiredSize.Height - 70 - $(if ($null -ne $lien) { 44 } else { 0 }))
+        }
+        if ($null -ne $lien) { $sp.Children.Add($lien) | Out-Null }
         $g.Children.Add($sp) | Out-Null
     }
     if ($films) {
         $c = Carte 'Haute'; $c.VerticalAlignment = 'Top'; $c.Margin = [System.Windows.Thickness]::new(0); [System.Windows.Controls.Grid]::SetColumn($c, $g.ColumnDefinitions.Count - 1)
-        if ($null -ne $script:Film) { FilmPageDans $c.Child } else { TableauFilms $c.Child (Prop $t 'enregistrements' $null) }
+        $fl = $l - 36 - $(if ($droite) { $cote } else { 0 })
+        if ($null -ne $script:Film) { FilmPageDans $c.Child ([math]::Min($h - 130, $fl * 9 / 16)) } else { TableauFilms $c.Child (Prop $t 'enregistrements' $null) $fl ($h - 34) }
         $g.Children.Add($c) | Out-Null
     }
     $Contenu.Children.Add($g) | Out-Null
+}
+
+# ---- Une page de Home Assistant (1.131.0) : ses titres, ses valeurs, ses réglages, ses courbes ------------------
+# Home Assistant a déjà tout résolu (pages_pc.py) : page.json ne dit que quoi écrire et ce qui se règle, par clé.
+$script:TableauOnglet = 'essentiel'; $script:Pages = @{}; $script:PageDonnee = $null; $script:PageEcrit = [datetime]::MinValue
+$script:TableauDemande = ''; $script:PageVoulu = $null; $script:PageOuverte = ''; $script:PageConfirme = $null
+function PageLue() {
+    $f = Join-Path $script:PlanDossier 'page.json'
+    if (-not [IO.File]::Exists($f)) { return $null }
+    $quand = [IO.File]::GetLastWriteTimeUtc($f)
+    if ($quand -ne $script:PageEcrit) { try { $script:PageDonnee = [IO.File]::ReadAllText($f) | ConvertFrom-Json; $script:PageEcrit = $quand } catch { } }
+    return $script:PageDonnee
+}
+function PageOuvrir([string]$id, [string]$vue = '') {
+    $script:TableauOnglet = 'page:' + $id; if ($vue) { $script:Pages[$id] = $vue }
+    $script:PageOuverte = ''; $script:PageConfirme = $null; $Contenu.Parent.ScrollToTop()
+}
+function PageDemander() {
+    if ($script:TableauOnglet -notlike 'page:*') { return }
+    $id = $script:TableauOnglet.Substring(5); $script:PlanLireA = Get-Date
+    PlanDeposer 'lire' '' $null 'tableau' $id ([string]$script:Pages[$id])
+}
+function PageEnvoyer() {
+    # Le réglage en attente part : on a fini d'appuyer, ou on s'en va.
+    $v = $script:PageVoulu
+    if ($null -eq $v -or $v.envoye) { return }
+    $v.envoye = $true; $v.a = Get-Date; PlanDeposer $v.geste $v.cle $v.n $v.option $v.page $v.vue
+}
+function PageVouloir($x, [string]$geste, $n, [string]$option = '', [bool]$vite = $true) {
+    if ($null -ne $script:PageVoulu -and $script:PageVoulu.cle -ne [string]$x.cle) { PageEnvoyer }
+    $script:PageVoulu = @{ cle = [string]$x.cle; geste = $geste; n = $n; option = $option; page = [string]$script:PageDonnee.id; vue = [string]$script:PageDonnee.vue; a = (Get-Date); envoye = $false }
+    if ($vite) { PageEnvoyer }
+    Rafraichir
+}
+function PageAttendu($x, $lu, [string]$champ) {
+    # Ce qu'on vient de choisir reste affiché jusqu'à ce que Home Assistant le confirme, ou vingt secondes.
+    $v = $script:PageVoulu
+    if ($null -eq $v -or $v.cle -ne [string]$x.cle) { return $lu }
+    $voulu = $(if ($champ -eq 'option') { $v.option } else { $v.n })
+    if ($v.envoye -and ("$voulu" -eq "$lu" -or ((Get-Date) - $v.a).TotalSeconds -gt 20)) { $script:PageVoulu = $null; return $lu }
+    return $voulu
+}
+function PagePage([string]$id, [string]$adresse) {
+    $d = PageLue; $vue = [string]$script:Pages[$id]
+    if ($null -eq $d -or [string](Prop $d 'id' '') -ne $id -or ($vue -and [string](Prop $d 'vue' '') -ne $vue -and -not [bool](Prop $d 'absente' $false))) {
+        $Contenu.Children.Add((Txt (T 'tableau.attente') 13 'Texte2' $false '4,8,0,0')) | Out-Null; return
+    }
+    if ([bool](Prop $d 'absente' $false)) { $Contenu.Children.Add((Txt (T 'page.absente') 13 'Texte2' $false '4,8,0,0')) | Out-Null; return }
+    $vues = @(@($d.vues) | Where-Object { $_ })
+    if ($vues.Count -gt 1) {
+        $r = New-Object System.Windows.Controls.WrapPanel; $r.Margin = [System.Windows.Thickness]::new(0, 0, 0, 6)
+        foreach ($v in $vues) {
+            $b = Bouton ([string]$v.nom) 'Secondaire' { param($s, $e) PageOuvrir $s.Tag[0] $s.Tag[1]; Rafraichir } @($id, [string]$v.id)
+            if ([string]$v.id -eq [string]$d.vue) { $b.Foreground = (Pinceau 'Or') }
+            $b.FontSize = 12; $b.Padding = [System.Windows.Thickness]::new(11, 5, 11, 5); $b.Margin = [System.Windows.Thickness]::new(0, 0, 6, 6); $r.Children.Add($b) | Out-Null
+        }
+        $Contenu.Children.Add($r) | Out-Null
+    }
+    $retour = Prop $script:Tableau 'retour' $null
+    if ($null -ne $retour -and [string]$retour.texte -and -not [bool]$retour.ok -and [string]$retour.t -ne $script:PlanDit) { $Contenu.Children.Add((Txt ([string]$retour.texte) 13 'Rouge' $false '4,0,0,8')) | Out-Null }
+    # Autant de colonnes que la fenêtre en tient ; chaque section va dans la plus courte.
+    $place = Place; $sections = @(@($d.sections) | Where-Object { $_ })
+    $n = [int][math]::Max(1, [math]::Min([math]::Max(1, $sections.Count), [math]::Min(5, [math]::Floor($place[0] / 330)))); $lc = [math]::Min(620, $place[0] / $n)
+    $g = New-Object System.Windows.Controls.Grid; $colonnes = @(); $hauteurs = @()
+    for ($i = 0; $i -lt $n; $i++) {
+        $cd = New-Object System.Windows.Controls.ColumnDefinition; $cd.Width = [System.Windows.GridLength]::new($lc); $g.ColumnDefinitions.Add($cd)
+        $sp = New-Object System.Windows.Controls.StackPanel; $sp.Margin = [System.Windows.Thickness]::new(0, 0, 12, 0); [System.Windows.Controls.Grid]::SetColumn($sp, $i); $g.Children.Add($sp) | Out-Null; $colonnes += $sp; $hauteurs += 0.0
+    }
+    foreach ($s in $sections) {
+        $c = Carte 'Haute'; if ([string]$s.titre) { $c.Child.Children.Add((Txt ([string]$s.titre) 15 'Texte' $true '0,0,0,6')) | Out-Null }
+        foreach ($x in @(@($s.lignes) | Where-Object { $_ })) { $e = PageLigne $x ($lc - 48); if ($null -ne $e) { $c.Child.Children.Add($e) | Out-Null } }
+        $k = 0; for ($i = 1; $i -lt $n; $i++) { if ($hauteurs[$i] -lt $hauteurs[$k] - 1) { $k = $i } }
+        $c.Measure([System.Windows.Size]::new($lc - 12, [double]::PositiveInfinity)); $hauteurs[$k] += $c.DesiredSize.Height
+        $colonnes[$k].Children.Add($c) | Out-Null
+    }
+    $Contenu.Children.Add($g) | Out-Null
+    if (-not $sections.Count) { $Contenu.Children.Add((Txt (T 'page.vide') 13 'Texte2')) | Out-Null }
+    if ([int](Prop $d 'autres' 0)) {
+        # Ce que la fenêtre ne sait pas dessiner se dit, et s'ouvre dans Home Assistant.
+        $r = New-Object System.Windows.Controls.StackPanel; $r.Children.Add((Txt (T 'page.autres' @{ n = [int]$d.autres }) 12 'Texte2')) | Out-Null
+        $sv = [regex]::Match($adresse, '^https?://[^/]+').Value
+        if ($sv) { $Contenu.Children.Add((Deux $r (Bouton (T 'tableau.ouvrir') 'Secondaire' { param($s, $e) TableauOuvrir ([string]$s.Tag) } "$sv/$id/$([string]$d.vue)"))) | Out-Null } else { $Contenu.Children.Add($r) | Out-Null }
+    }
+}
+function PageNombre([double]$n, $x) {
+    $pas = [double](Prop $x 'pas' 1); $dec = 0; while ($dec -lt 3 -and [math]::Abs($pas * [math]::Pow(10, $dec) - [math]::Round($pas * [math]::Pow(10, $dec))) -gt 1e-6) { $dec++ }
+    $u = [string](Prop $x 'unite' ''); return ([math]::Round($n, 3).ToString('0.' + ('0' * $dec) + ('#' * (3 - $dec)), [Globalization.CultureInfo]::CurrentCulture) + $(if ($u) { [string][char]0xA0 + $u } else { '' }))
+}
+function PageNom([string]$t, [string]$couleur = 'Texte') { $n = Txt $t 13 $couleur; $n.VerticalAlignment = 'Center'; return $n }
+function PageLigne($x, [double]$l) {
+    $genre = [string]$x.genre
+    switch ($genre) {
+        'note' { return (Txt ([string]$x.texte) 12 'Texte2' $false '0,3,0,5') }
+        'titre' { return (Txt ([string]$x.texte) 12 'Or' $true '0,8,0,2') }
+        'courbe' { return (PageCourbe $x $l) }
+    }
+    if (-not [bool](Prop $x 'la' $true) -and $genre -ne 'bouton') { $e = Deux (PageNom ([string]$x.nom)) (Txt (T 'plan.injoignable') 12 'Texte2'); $e.Margin = [System.Windows.Thickness]::new(0, 4, 0, 4); return $e }
+    $e = $null
+    switch ($genre) {
+        { $_ -in 'nombre', 'consigne' } {
+            $n = [double](PageAttendu $x ([double]$x.n) 'n'); $r = Rangee
+            foreach ($sens in -1, 1) {
+                $b = Bouton $(if ($sens -lt 0) { [string][char]0x2212 } else { '+' }) 'Secondaire' { param($s, $e) $a = $s.Tag.x; $pas = [double]$a.pas
+                    # Sur la grille des pas, sans jamais sortir de ce que Home Assistant accepte.
+                    $v = [math]::Round(($s.Tag.n + $s.Tag.sens * $pas) / $pas) * $pas
+                    if ($null -ne (Prop $a 'min' $null)) { $v = [math]::Max([double]$a.min, $v) }; if ($null -ne (Prop $a 'max' $null)) { $v = [math]::Min([double]$a.max, $v) }
+                    PageVouloir $a ([string]$a.genre) ([math]::Round($v, 4)) '' $false } @{ x = $x; n = $n; sens = $sens }
+                $b.Width = 34; $b.FontSize = 16; $b.Padding = [System.Windows.Thickness]::new(0, 2, 0, 3); $b.Margin = [System.Windows.Thickness]::new(0)
+                if ($sens -gt 0) { $t = Txt (PageNombre $n $x) 14 'Or' $true; $t.MinWidth = 64; $t.TextWrapping = 'NoWrap'; $t.TextAlignment = 'Center'; $t.VerticalAlignment = 'Center'; $t.Margin = [System.Windows.Thickness]::new(6, 0, 6, 0); $r.Children.Add($t) | Out-Null }
+                $r.Children.Add($b) | Out-Null
+            }
+            $nom = PageNom ([string]$x.nom)
+            if ($null -ne (Prop $x 'mesure' $null)) { $p = New-Object System.Windows.Controls.StackPanel; $p.Children.Add($nom) | Out-Null; $p.Children.Add((Txt (T 'espace.mesure' @{ n = (EspaceDegres $x.mesure) }) 11 'Texte2')) | Out-Null; $nom = $p }
+            $e = Deux $nom $r
+        }
+        'bascule' {
+            $b = New-Object System.Windows.Controls.Primitives.ToggleButton; $b.Style = $script:W.Resources['Marche']; $b.Tag = $x
+            $b.IsChecked = [bool](PageAttendu $x ([double][int][bool]$x.allume) 'n')
+            $b.Add_Click({ param($s, $e) $n = [double][int][bool]$s.IsChecked; if (PageSur $s.Tag) { PageVouloir $s.Tag 'basculer' $n } })
+            $e = Deux (PageNom ([string]$x.nom)) $(if (PageConfirmer $x) { PageOui $x 'basculer' ([double][int](-not [bool]$x.allume)) } else { $b })
+        }
+        'bouton' {
+            if (PageConfirmer $x) { $b = PageOui $x 'appuyer' $null } else { $b = Bouton (T 'page.lancer') 'Secondaire' { param($s, $e) if (PageSur $s.Tag) { PageVouloir $s.Tag 'appuyer' $null } } $x }
+            $b.Padding = [System.Windows.Thickness]::new(12, 5, 12, 5); $b.IsEnabled = ($null -eq $script:PageVoulu -or $script:PageVoulu.cle -ne [string]$x.cle -or ((Get-Date) - $script:PageVoulu.a).TotalSeconds -gt 5)
+            $e = Deux (PageNom ([string]$x.nom)) $b
+        }
+        'choix' {
+            $choisi = [string](PageAttendu $x ([string]$x.choisi) 'option'); $ouvert = ($script:PageOuverte -eq [string]$x.cle)
+            $b = Bouton ($choisi + '  ' + [char]$(if ($ouvert) { 0x25B4 } else { 0x25BE })) 'Secondaire' { param($s, $e) $script:PageOuverte = $(if ($script:PageOuverte -eq [string]$s.Tag) { '' } else { [string]$s.Tag }); Rafraichir } ([string]$x.cle)
+            $b.Padding = [System.Windows.Thickness]::new(12, 5, 12, 5); $b.Foreground = (Pinceau 'Or'); $ligne = Deux (PageNom ([string]$x.nom)) $b
+            if ($ouvert) {
+                $e = New-Object System.Windows.Controls.StackPanel; $e.Children.Add($ligne) | Out-Null
+                $w = New-Object System.Windows.Controls.WrapPanel; $w.Margin = [System.Windows.Thickness]::new(0, 6, 0, 0)
+                foreach ($o in @(@($x.options) | ForEach-Object { [string]$_ })) {
+                    $b = Bouton $o $(if ($o -eq $choisi) { 'Primaire' } else { 'Secondaire' }) { param($s, $e) $script:PageOuverte = ''; PageVouloir $s.Tag[0] 'choisir' $null ([string]$s.Tag[1]) } @($x, $o)
+                    $b.FontSize = 12; $b.Padding = [System.Windows.Thickness]::new(10, 5, 10, 5); $b.Margin = [System.Windows.Thickness]::new(0, 0, 6, 6); $w.Children.Add($b) | Out-Null
+                }
+                $e.Children.Add($w) | Out-Null
+            } else { $e = $ligne }
+        }
+        default {
+            $v = Txt ([string]$x.valeur) 14 $(if ([bool](Prop $x 'allume' $false)) { 'Or' } else { 'Texte' }) $true
+            if (([string]$x.valeur).Length + ([string]$x.nom).Length * 0.9 -gt $l / 8.2) {
+                $e = New-Object System.Windows.Controls.StackPanel; if ([string]$x.nom) { $e.Children.Add((Txt ([string]$x.nom) 12 'Texte2')) | Out-Null }; $v.FontSize = 13; $e.Children.Add($v) | Out-Null
+            } else { $v.TextWrapping = 'NoWrap'; $e = Deux (PageNom ([string]$x.nom) 'Texte2') $v }
+            if ($null -ne (Prop $x 'part' $null)) {
+                $p = New-Object System.Windows.Controls.StackPanel; $p.Children.Add($e) | Out-Null
+                $f = New-Object System.Windows.Controls.Grid; $f.Height = 6; $f.Margin = [System.Windows.Thickness]::new(0, 5, 0, 0); $lb = $l
+                foreach ($m in @(@($lb, 'Ligne'), @([math]::Max(6, $lb * [double]$x.part), 'Or'))) { $b = New-Object System.Windows.Controls.Border; $b.Width = $m[0]; $b.HorizontalAlignment = 'Left'; $b.CornerRadius = [System.Windows.CornerRadius]::new(3); $b.Background = (Pinceau $m[1]); $f.Children.Add($b) | Out-Null }
+                $p.Children.Add($f) | Out-Null; $e = $p
+            }
+        }
+    }
+    $e.Margin = [System.Windows.Thickness]::new(0, 4, 0, 4)
+    return $e
+}
+function PageConfirmer($x) { return ($null -ne $script:PageConfirme -and $script:PageConfirme.cle -eq [string]$x.cle -and ((Get-Date) - $script:PageConfirme.a).TotalSeconds -lt 8) }
+function PageSur($x) {
+    # Une carte qui demande confirmation dans Home Assistant la demande aussi ici.
+    if (-not [bool](Prop $x 'confirmer' $false)) { return $true }
+    $script:PageConfirme = @{ cle = [string]$x.cle; a = (Get-Date) }; Rafraichir; return $false
+}
+function PageOui($x, [string]$geste, $n) {
+    $b = Bouton (T 'page.confirmer') 'Primaire' { param($s, $e) $script:PageConfirme = $null; PageVouloir $s.Tag.x $s.Tag.geste $s.Tag.n } @{ x = $x; geste = $geste; n = $n }
+    $b.Padding = [System.Windows.Thickness]::new(12, 5, 12, 5); return $b
+}
+$script:PageCouleurs = @('#FF3987E5', '#FFD95926', '#FF199E70', '#FFC98500')
+function PageCourbe($x, [double]$l) {
+    $pile = New-Object System.Windows.Controls.StackPanel; $pile.Margin = [System.Windows.Thickness]::new(0, 6, 0, 8)
+    if ([string]$x.titre) { $pile.Children.Add((Txt ([string]$x.titre) 13 'Texte' $true '0,0,0,2')) | Out-Null }
+    $series = @(@(Prop $x 'series' @()) | Where-Object { $_ -and @($_.points).Count })
+    if (-not $series.Count) { $pile.Children.Add((Txt (T 'page.sans_courbe') 12 'Texte2')) | Out-Null; return $pile }
+    # Une seule échelle par graphique : des unités différentes font des graphiques différents.
+    foreach ($u in @($series | ForEach-Object { [string]$_.unite } | Select-Object -Unique)) {
+        $siennes = @($series | Where-Object { [string]$_.unite -eq $u }); $barres = ([bool](Prop $x 'barres' $false) -and $siennes.Count -eq 1)
+        $t0 = [double]::MaxValue; $t1 = [double]::MinValue; $bas = [double]::MaxValue; $haut = [double]::MinValue
+        foreach ($s in $siennes) { foreach ($p in $s.points) { $t0 = [math]::Min($t0, [double]$p[0]); $t1 = [math]::Max($t1, [double]$p[0]); $bas = [math]::Min($bas, [double]$p[1]); $haut = [math]::Max($haut, [double]$p[1]) } }
+        if ($barres) { $bas = [math]::Min(0, $bas) }
+        if ($haut - $bas -lt 1e-9) { $haut += 1; if (-not $barres) { $bas -= 1 } }
+        $t1 = [math]::Max($t0 + 1, $t1); $h = 110.0; $marge = 6.0
+        # L'échelle a sa colonne : elle ne couvre ni courbe ni barre.
+        $echelle = @((Txt (PageMesure $haut $u) 10 'Texte2'), (Txt (PageMesure $bas $u) 10 'Texte2')); $g = 0.0
+        foreach ($m in $echelle) { $m.Measure([System.Windows.Size]::new([double]::PositiveInfinity, [double]::PositiveInfinity)); $g = [math]::Max($g, $m.DesiredSize.Width + 8) }
+        $utile = $l - $g
+        $toile = New-Object System.Windows.Controls.Canvas; $toile.Width = $l; $toile.Height = $h; $toile.Background = [System.Windows.Media.Brushes]::Transparent; $toile.Margin = [System.Windows.Thickness]::new(0, 4, 0, 0)
+        foreach ($k in 0, 0.5, 1) {
+            $r = New-Object System.Windows.Shapes.Line; $r.X1 = $g; $r.X2 = $l; $r.Y1 = $r.Y2 = $marge + ($h - 2 * $marge) * $k; $r.Stroke = (Pinceau 'Ligne'); $r.StrokeThickness = 1; $toile.Children.Add($r) | Out-Null
+        }
+        $i = 0; $legende = New-Object System.Windows.Controls.WrapPanel
+        foreach ($s in $siennes) {
+            $c = [System.Windows.Media.SolidColorBrush][System.Windows.Media.ColorConverter]::ConvertFromString($script:PageCouleurs[$i % 4]); $i++
+            if ($barres) {
+                $pas = $utile / [math]::Max(1, @($s.points).Count); $j = 0
+                foreach ($p in $s.points) {
+                    $b = New-Object System.Windows.Shapes.Rectangle; $b.Width = [math]::Max(1, $pas - 2); $b.Height = [math]::Max(1, ($h - 2 * $marge) * ([double]$p[1] - $bas) / ($haut - $bas)); $b.Fill = $c; $b.RadiusX = $b.RadiusY = 2
+                    [System.Windows.Controls.Canvas]::SetLeft($b, $g + $j * $pas + 1); [System.Windows.Controls.Canvas]::SetTop($b, $h - $marge - $b.Height); $toile.Children.Add($b) | Out-Null; $j++
+                }
+            } else {
+                $ligne = New-Object System.Windows.Shapes.Polyline; $ligne.Stroke = $c; $ligne.StrokeThickness = 2; $ligne.StrokeLineJoin = 'Round'
+                foreach ($p in $s.points) { $ligne.Points.Add([System.Windows.Point]::new($g + $utile * ([double]$p[0] - $t0) / ($t1 - $t0), $marge + ($h - 2 * $marge) * ($haut - [double]$p[1]) / ($haut - $bas))) }
+                $toile.Children.Add($ligne) | Out-Null
+            }
+            $r = Rangee; $r.Margin = [System.Windows.Thickness]::new(0, 4, 14, 0)
+            $o = New-Object System.Windows.Shapes.Ellipse; $o.Width = 9; $o.Height = 9; $o.Fill = $c; $o.VerticalAlignment = 'Center'; $o.Margin = [System.Windows.Thickness]::new(0, 0, 6, 0); $r.Children.Add($o) | Out-Null
+            $r.Children.Add((Txt (([string]$s.nom) + ' : ' + (PageMesure ([double]@($s.points)[-1][1]) $u)) 11 'Texte2')) | Out-Null; $legende.Children.Add($r) | Out-Null
+        }
+        [System.Windows.Controls.Canvas]::SetTop($echelle[0], 0); [System.Windows.Controls.Canvas]::SetTop($echelle[1], $h - 15)
+        foreach ($m in $echelle) { $m.IsHitTestVisible = $false; [System.Windows.Controls.Canvas]::SetLeft($m, 0); $toile.Children.Add($m) | Out-Null }
+        $dates = Deux (Txt (PageQuand $t0 ($t1 - $t0)) 10 'Texte2') (Txt (PageQuand $t1 ($t1 - $t0)) 10 'Texte2'); $dates.Margin = [System.Windows.Thickness]::new($g, 0, 0, 0)
+        # La souris dit l'heure et la valeur du point le plus proche.
+        $lu = Txt '' 11 'Texte' $true; $lu.Height = 16
+        $toile.Tag = @{ series = $siennes; t0 = $t0; t1 = $t1; unite = $u; lu = $lu; barres = $barres; g = $g }
+        $toile.Add_MouseMove({ param($s, $e) $k = $s.Tag; $f = [math]::Max(0, ($e.GetPosition($s).X - $k.g) / ($s.Width - $k.g)); $dit = @(); $quand = 0
+            foreach ($z in $k.series) {
+                $pts = @($z.points)
+                if ($k.barres) { $p = $pts[[int][math]::Max(0, [math]::Min($pts.Count - 1, [math]::Floor($f * $pts.Count)))] }
+                else { $but = $k.t0 + ($k.t1 - $k.t0) * $f; $p = $pts[0]; foreach ($q in $pts) { if ([math]::Abs([double]$q[0] - $but) -lt [math]::Abs([double]$p[0] - $but)) { $p = $q } } }
+                $quand = [double]$p[0]; $dit += (PageMesure ([double]$p[1]) $k.unite)
+            }
+            $k.lu.Text = (PageQuand $quand ($k.t1 - $k.t0) $true) + ' · ' + ($dit -join ' · ') })
+        $toile.Add_MouseLeave({ param($s, $e) $s.Tag.lu.Text = '' })
+        foreach ($e in $toile, $dates, $legende, $lu) { $pile.Children.Add($e) | Out-Null }
+    }
+    return $pile
+}
+function PageMesure([double]$n, [string]$u) { return ($n.ToString($(if ([math]::Abs($n) -ge 100) { '0' } elseif ([math]::Abs($n) -ge 10) { '0.#' } else { '0.##' }), [Globalization.CultureInfo]::CurrentCulture) + $(if ($u) { [string][char]0xA0 + $u } else { '' })) }
+function PageQuand([double]$t, [double]$duree, [bool]$precis = $false) {
+    $d = [DateTimeOffset]::FromUnixTimeSeconds([long]$t).LocalDateTime
+    if ($duree -le 90000) { return (Format-Heure $d) }
+    return $d.ToString('ddd d MMM') + $(if ($precis -and $duree -lt 1000000) { ' · ' + (Format-Heure $d) } else { '' })
 }
 function TableauLien([string]$adresse) {
     # Home Assistant dans sa propre fenêtre : la connexion est celle de la personne, gardée par son navigateur.
@@ -8526,7 +9082,7 @@ function TableauMode($sp, $mode) {
     }
     $c.Child.Children.Add($l) | Out-Null; $sp.Children.Add($c) | Out-Null
 }
-function TableauChauffage($sp, $liste) {
+function TableauChauffage($sp, $liste, [double]$h = 350) {
     $c = Carte 'Haute'; $c.Child.Children.Add((Txt (T 'espace.chauffage') 15 'Texte' $true '0,0,0,4')) | Out-Null
     if (-not $liste.Count) { $c.Child.Children.Add((Txt (T 'tableau.sans_chauffage') 12 'Texte2')) | Out-Null }
     $pile = New-Object System.Windows.Controls.StackPanel; $k = 0
@@ -8540,7 +9096,7 @@ function TableauChauffage($sp, $liste) {
         $nom.VerticalAlignment = 'Center'
         $pile.Children.Add((Deux $nom (PlanConsigne $a $true))) | Out-Null
     }
-    $sv = New-Object System.Windows.Controls.ScrollViewer; $sv.VerticalScrollBarVisibility = 'Auto'; $sv.MaxHeight = 350; $sv.Content = $pile
+    $sv = New-Object System.Windows.Controls.ScrollViewer; $sv.VerticalScrollBarVisibility = 'Auto'; $sv.MaxHeight = [math]::Max(110, $h); $sv.Content = $pile
     $c.Child.Children.Add($sv) | Out-Null; $sp.Children.Add($c) | Out-Null
 }
 function FilmQuand($debut) {
@@ -8548,12 +9104,14 @@ function FilmQuand($debut) {
     if ($d.Date -eq (Get-Date).Date) { return (Format-Heure $d) }
     return ($d.ToString('ddd d') + ' · ' + (Format-Heure $d))
 }
-function TableauFilms($sp, $e) {
+function TableauFilms($sp, $e, [double]$l = 520, [double]$h = 560) {
+    # Autant de vignettes que la place en tient, sans défiler.
+    $col = [int][math]::Max(2, [math]::Floor($l / 176)); $iw = [math]::Floor($l / $col) - 20; $ih = [math]::Round($iw * 9 / 16); $par = [int]($col * [math]::Max(1, [math]::Floor(($h - 84) / ($ih + 58))))
     $tous = @(@(Prop $e 'liste' @()) | Where-Object { $_ })
     $cameras = @($tous | ForEach-Object { [string]$_.camera } | Sort-Object -Unique)
     if ($cameras -notcontains $script:FilmCamera) { $script:FilmCamera = '' }
     $liste = @($tous | Where-Object { -not $script:FilmCamera -or [string]$_.camera -eq $script:FilmCamera })
-    $pages = [int][math]::Max(1, [math]::Ceiling($liste.Count / 9.0)); $script:FilmPage = [math]::Max(0, [math]::Min($pages - 1, $script:FilmPage))
+    $pages = [int][math]::Max(1, [math]::Ceiling($liste.Count / [double]$par)); $script:FilmPage = [math]::Max(0, [math]::Min($pages - 1, $script:FilmPage))
     $tourne = Rangee
     if ($pages -gt 1) {
         foreach ($d in -1, 1) {
@@ -8567,17 +9125,17 @@ function TableauFilms($sp, $e) {
     if ($null -eq $e) { $sp.Children.Add((Txt (T 'tableau.sans_camera') 12 'Texte2' $false '0,8,0,0')) | Out-Null; return }
     if (-not $tous.Count) { $sp.Children.Add((Txt (T 'tableau.sans_film' @{ n = [int]$e.jours }) 12 'Texte2' $false '0,8,0,0')) | Out-Null; return }
     if ($cameras.Count -gt 1) {
-        $l = New-Object System.Windows.Controls.WrapPanel; $l.Margin = [System.Windows.Thickness]::new(0, 8, 0, 0)
+        $rang = New-Object System.Windows.Controls.WrapPanel; $rang.Margin = [System.Windows.Thickness]::new(0, 8, 0, 0)
         foreach ($x in @('') + $cameras) {
             $b = Bouton $(if ($x) { $x } else { T 'tableau.toutes' }) $(if ($x -eq $script:FilmCamera) { 'Primaire' } else { 'Secondaire' }) { param($s, $e) $script:FilmCamera = [string]$s.Tag; $script:FilmPage = 0; Rafraichir } $x
-            $b.FontSize = 12; $b.Padding = [System.Windows.Thickness]::new(10, 4, 10, 4); $b.Margin = [System.Windows.Thickness]::new(0, 0, 6, 6); $l.Children.Add($b) | Out-Null
+            $b.FontSize = 12; $b.Padding = [System.Windows.Thickness]::new(10, 4, 10, 4); $b.Margin = [System.Windows.Thickness]::new(0, 0, 6, 6); $rang.Children.Add($b) | Out-Null
         }
-        $sp.Children.Add($l) | Out-Null
+        $sp.Children.Add($rang) | Out-Null
     }
-    $grille = New-Object System.Windows.Controls.Primitives.UniformGrid; $grille.Columns = 3; $grille.Margin = [System.Windows.Thickness]::new(-4, 4, -4, 0); $script:TableauImages = @{}
-    foreach ($x in @($liste | Select-Object -Skip ($script:FilmPage * 9) -First 9)) {
-        $pile = New-Object System.Windows.Controls.StackPanel; $pile.Width = 150
-        $cadre = New-Object System.Windows.Controls.Border; $cadre.Height = 84; $cadre.CornerRadius = [System.Windows.CornerRadius]::new(8); $cadre.Background = (Pinceau 'Ligne'); $pile.Children.Add($cadre) | Out-Null
+    $grille = New-Object System.Windows.Controls.Primitives.UniformGrid; $grille.Columns = $col; $grille.Margin = [System.Windows.Thickness]::new(-4, 4, -4, 0); $script:TableauImages = @{}
+    foreach ($x in @($liste | Select-Object -Skip ($script:FilmPage * $par) -First $par)) {
+        $pile = New-Object System.Windows.Controls.StackPanel; $pile.Width = $iw
+        $cadre = New-Object System.Windows.Controls.Border; $cadre.Height = $ih; $cadre.CornerRadius = [System.Windows.CornerRadius]::new(8); $cadre.Background = (Pinceau 'Ligne'); $pile.Children.Add($cadre) | Out-Null
         $duree = [int]$x.duree
         if ($duree) {
             $d = Txt ('{0}:{1:00}' -f [math]::Floor($duree / 60), ($duree % 60)) 11 'Texte' $true '6,1,6,1'
@@ -8643,7 +9201,7 @@ function FilmLancer([string]$fichier) {
     $m.Add_MediaEnded({ param($s, $e) $s.Pause(); $s.Position = [TimeSpan]::Zero; if ($null -ne $script:Film) { $script:Film.joue = $false; FilmTic } })
     $script:Film.media = $m; $script:Film.etat = 'pret'; $script:Film.joue = $true; $m.Source = [Uri]$fichier; $m.Play()
 }
-function FilmPageDans($sp) {
+function FilmPageDans($sp, [double]$h = 410) {
     $f = $script:Film; $x = $f.x
     $r = Rangee; $b = Bouton ([string][char]0x2190) 'Secondaire' { FilmFermer }; $r.Children.Add($b) | Out-Null
     $t = Txt ([string]$x.camera + ' · ' + (FilmQuand $x.debut)) 15 'Texte' $true; $t.VerticalAlignment = 'Center'; $r.Children.Add($t) | Out-Null
@@ -8651,7 +9209,7 @@ function FilmPageDans($sp) {
     if ($f.etat -ne 'pret') { $sp.Children.Add((Txt $(if ($f.etat -eq 'echec') { T 'tableau.film_echec' } else { T 'tableau.film_attente' }) 13 'Texte2' $false '0,14,0,14')) | Out-Null; return }
     if ($null -eq $f.carte) {
         $pile = New-Object System.Windows.Controls.StackPanel; $pile.Margin = [System.Windows.Thickness]::new(0, 10, 0, 0)
-        $cadre = New-Object System.Windows.Controls.Border; $cadre.Height = 410; $cadre.CornerRadius = [System.Windows.CornerRadius]::new(10); $cadre.Background = [System.Windows.Media.Brushes]::Black; $cadre.Child = $f.media; $cadre.Cursor = [System.Windows.Input.Cursors]::Hand
+        $cadre = New-Object System.Windows.Controls.Border; $cadre.Height = $h; $cadre.CornerRadius = [System.Windows.CornerRadius]::new(10); $cadre.Background = [System.Windows.Media.Brushes]::Black; $cadre.Child = $f.media; $cadre.Cursor = [System.Windows.Input.Cursors]::Hand
         $cadre.Add_MouseLeftButtonUp({ FilmBasculer }); $pile.Children.Add($cadre) | Out-Null
         $zone = New-Object System.Windows.Controls.Grid; $zone.Background = [System.Windows.Media.Brushes]::Transparent; $zone.Height = 26; $zone.Cursor = [System.Windows.Input.Cursors]::Hand
         foreach ($c in 'Ligne', 'Or') {
@@ -8671,6 +9229,7 @@ function FilmPageDans($sp) {
         if ($f.leger) { $pile.Children.Add((Txt (T 'tableau.film_leger') 11 'Texte2' $false '0,4,0,0')) | Out-Null }
         $f.carte = $pile
     } elseif ($null -ne $f.carte.Parent) { $f.carte.Parent.Children.Remove($f.carte) }
+    $f.carte.Children[0].Height = $h
     # La même vidéo passe d'une page refaite à l'autre : elle ne repart pas du début.
     $sp.Children.Add($f.carte) | Out-Null
     FilmTic
@@ -10624,6 +11183,7 @@ function Sync-Maison {
 # dans le dossier de gestion, lisible par le seul compte qui gère ce PC ; ses gestes (geste-*.json) en partent aussi.
 $script:PlanPath    = Join-Path $script:GestionDir 'plan.json'
 $script:PlanNiveaux = $null
+$script:PlanPages   = @()
 $script:PlanRetour  = $null
 $script:PlanLuA     = [datetime]::MinValue
 $script:PlanVif     = [datetime]::MinValue    # la fenêtre est ouverte sur le plan
@@ -10694,7 +11254,7 @@ function Sync-Plan {
         if ([System.IO.File]::Exists($script:PlanPath)) { [System.IO.File]::Delete($script:PlanPath) }
         # Ce PC n'est plus celui d'un gestionnaire : ses images partent aussi. Session fermée : elles restent, protégées.
         if (-not $script:EstParent -and [System.IO.Directory]::Exists($script:GestionDir)) {
-            foreach ($f in [System.IO.Directory]::GetFiles($script:GestionDir, 'plan-*')) { [System.IO.File]::Delete($f) }
+            foreach ($f in @([System.IO.Directory]::GetFiles($script:GestionDir, 'plan-*')) + @([System.IO.Directory]::GetFiles($script:GestionDir, 'direct.json'))) { [System.IO.File]::Delete($f) }
             $script:PlanFini = @{}; $script:PlanSuite = @{}
         }
         $script:PlanSigne = ''; $script:PlanNiveaux = $null; $script:PlanLuA = [datetime]::MinValue
@@ -10710,7 +11270,10 @@ function Sync-Plan {
         $age = ($maintenant - $script:PlanLuA).TotalSeconds
         if ($age -ge $(if ($maintenant -lt $script:PlanVif) { 10 } else { 600 }) -or $maintenant -ge $script:PlanRelire) {
             $script:PlanLuA = $maintenant; $script:PlanRelire = [datetime]::MaxValue
-            try { $script:PlanNiveaux = @((Invoke-Ha -Chemin '/api/pc_parental/maison/plan' -Corps @{ id = $Config.id; secret = $Config.secret } -Config $Config).niveaux | ForEach-Object { $_ }) }
+            try {
+                $r = Invoke-Ha -Chemin '/api/pc_parental/maison/plan' -Corps @{ id = $Config.id; secret = $Config.secret } -Config $Config
+                $script:PlanNiveaux = @($r.niveaux | ForEach-Object { $_ }); $script:PlanPages = @(@(Get-PropOrDefault $r 'pages' @()) | Where-Object { $_ })
+            }
             catch { if ((Get-CodeHttp $_) -eq 403) { $script:PlanNiveaux = $null } else { throw } }
         }
         $fin = (Get-Date).AddSeconds(1.5)
@@ -10725,7 +11288,7 @@ function Sync-Plan {
 function Write-Plan {
     param([string]$Lecteur, [string]$Tableau)
     $texte = [pscustomobject]@{ tableau = $Tableau; hello = [bool](Get-PropOrDefault $script:Fenetre 'hello' $true)
-        minutes = [int](Get-PropOrDefault $script:Fenetre 'minutes' 15); niveaux = @($script:PlanNiveaux | Where-Object { $_ }); retour = $script:PlanRetour } | ConvertTo-Json -Compress -Depth 8
+        minutes = [int](Get-PropOrDefault $script:Fenetre 'minutes' 15); niveaux = @($script:PlanNiveaux | Where-Object { $_ }); pages = @($script:PlanPages); retour = $script:PlanRetour } | ConvertTo-Json -Compress -Depth 8
     if ($script:PlanSigne -eq ($Lecteur + $texte) -and [System.IO.File]::Exists($script:PlanPath)) { return }
     Write-FichierLecteur -Chemin $script:PlanPath -Texte $texte -Lecteur $Lecteur
     $script:PlanSigne = $Lecteur + $texte
@@ -10747,15 +11310,17 @@ function Sync-Tableau {
     param($Config)
     $lecteur = $script:LecteurMaison
     $montre = $script:EstParent -and $lecteur -and @(@(Get-PropOrDefault $script:Fenetre 'onglets' @()) | Where-Object { $_ -and [string]$_.id -eq 'tableau' -and
-        @(@(Get-PropOrDefault $_ 'blocs' @()) | Where-Object { 'mode', 'chauffage', 'enregistrements' -contains $_ }).Count }).Count -gt 0
+        @(@(Get-PropOrDefault $_ 'blocs' @()) | Where-Object { 'mode', 'chauffage', 'enregistrements', 'pages' -contains $_ }).Count }).Count -gt 0
     if (-not $montre) {
-        if ($script:TableauSigne -or [System.IO.File]::Exists($script:TableauPath)) { foreach ($f in 'tableau.json', 'vign-*', 'film-*') { Remove-FichiersTableau -Filtre $f } }
-        $script:TableauSigne = ''; $script:TableauHa = $null; $script:TableauFilm = $null; $script:TableauVign = @{}; $script:TableauLuA = [datetime]::MinValue
+        if ($script:TableauSigne -or [System.IO.File]::Exists($script:TableauPath)) { foreach ($f in 'tableau.json', 'page.json', 'vign-*', 'film-*') { Remove-FichiersTableau -Filtre $f } }
+        $script:TableauSigne = ''; $script:TableauHa = $null; $script:TableauFilm = $null; $script:TableauVign = @{}; $script:TableauLuA = [datetime]::MinValue; $script:PageDemande = '|'; $script:PageTexte = ''
         return
     }
     $maintenant = Get-Date
     if ($maintenant -ge $script:TableauVif) { $script:TableauFilm = $null; Remove-FichiersTableau -Filtre 'film-*'; return }
-    if (($maintenant - $script:TableauLuA).TotalSeconds -ge 10 -or $maintenant -ge $script:TableauRelire) {
+    Sync-Page -Config $Config -Lecteur $lecteur
+    # Une page ouverte : le reste, qui ne se voit pas, attend.
+    if (($maintenant - $script:TableauLuA).TotalSeconds -ge $(if ($script:PageDemande -ne '|') { 60 } else { 10 }) -or $maintenant -ge $script:TableauRelire) {
         $script:TableauLuA = $maintenant; $script:TableauRelire = [datetime]::MaxValue
         try { $script:TableauHa = Invoke-Ha -Chemin '/api/pc_parental/maison/tableau' -Corps @{ id = $Config.id; secret = $Config.secret } -Config $Config }
         catch { if (403, 404 -contains (Get-CodeHttp $_)) { $script:TableauHa = $null } else { throw } }
@@ -10781,11 +11346,42 @@ function Sync-Tableau {
         } catch { }
     }
 }
+$script:PagePath = Join-Path $script:GestionDir 'page.json'; $script:DirectPath = Join-Path $script:GestionDir 'direct.json'
+$script:PageDemande = '|'; $script:PageLuA = [datetime]::MinValue; $script:PageTexte = ''
+function Write-Page {
+    param([string]$Texte, [string]$Lecteur)
+    if ($script:PageTexte -eq ($Lecteur + $Texte) -and [System.IO.File]::Exists($script:PagePath)) { return }
+    Write-FichierLecteur -Chemin $script:PagePath -Texte $Texte -Lecteur $Lecteur
+    $script:PageTexte = $Lecteur + $Texte
+}
+function Sync-Page {
+    <# 1.131.0 : la page de Home Assistant que la fenêtre montre, relue toutes les dix secondes, écrite telle quelle. #>
+    param($Config, [string]$Lecteur)
+    $page, $vue = $script:PageDemande -split '\|', 2
+    if (-not $page -or ((Get-Date) - $script:PageLuA).TotalSeconds -lt 10) { return }
+    $script:PageLuA = Get-Date
+    try { $texte = [string](Invoke-Ha -Chemin '/api/pc_parental/maison/tableau' -Corps @{ id = $Config.id; secret = $Config.secret; page = $page; vue = $vue } -Config $Config).page }
+    catch { if (403, 404 -notcontains (Get-CodeHttp $_)) { throw }; $texte = @{ id = $page; vue = $vue; absente = $true } | ConvertTo-Json -Compress }
+    if ($texte) { Write-Page -Texte $texte -Lecteur $Lecteur }
+}
+function Write-Direct {
+    <# 1.131.0 : de quoi ouvrir le direct de ces caméras, une fois, dans la minute. La fenêtre n'a jamais le secret du PC. #>
+    param($Config, [string[]]$Cles, [string]$T, [string]$Lecteur)
+    $o = @{ t = $T; ok = $false }
+    try {
+        $r = Invoke-Ha -Chemin '/api/pc_parental/maison/plan' -Corps @{ id = $Config.id; secret = $Config.secret; direct = @($Cles) } -Config $Config
+        $jeton = [string](Get-PropOrDefault $r 'jeton' ''); $chemin = [string](Get-PropOrDefault $r 'chemin' '')
+        if ($jeton -match '^[A-Za-z0-9_\-]{20,100}$' -and $chemin -match '^/api/pc_parental/[a-z/_]{1,60}$') {
+            $o = @{ t = $T; ok = $true; jeton = $jeton; adresse = ($Config.url.TrimEnd('/') + $chemin); sans_controle = [bool](Get-PropOrDefault $Config 'insecure' $false) }
+        }
+    } catch { Write-Journal "Direct des caméras : $_" 'WARN' }
+    Write-FichierLecteur -Chemin $script:DirectPath -Texte ($o | ConvertTo-Json -Compress) -Lecteur $Lecteur
+}
 function Write-Tableau {
     param([string]$Lecteur)
     $h = $script:TableauHa
     $texte = [pscustomobject]@{ mode = (Get-PropOrDefault $h 'mode' $null); chauffage = @(@(Get-PropOrDefault $h 'chauffage' @()) | Where-Object { $_ })
-        enregistrements = (Get-PropOrDefault $h 'enregistrements' $null); film = $script:TableauFilm; retour = $script:PlanRetour } | ConvertTo-Json -Compress -Depth 8
+        pages = @(@(Get-PropOrDefault $h 'pages' @()) | Where-Object { $_ }); enregistrements = (Get-PropOrDefault $h 'enregistrements' $null); film = $script:TableauFilm; retour = $script:PlanRetour } | ConvertTo-Json -Compress -Depth 8
     if ($script:TableauSigne -eq ($Lecteur + $texte) -and [System.IO.File]::Exists($script:TableauPath)) { return }
     Write-FichierLecteur -Chemin $script:TableauPath -Texte $texte -Lecteur $Lecteur
     $script:TableauSigne = $Lecteur + $texte
@@ -10824,10 +11420,17 @@ function Send-Gestes {
         if ($vieux -and [string](Get-PropOrDefault $a 'geste' '') -ne 'lire') { continue }
         $geste = [string](Get-PropOrDefault $a 'geste' ''); $option = [string](Get-PropOrDefault $a 'option' '')
         # La fenêtre dit ce qu'elle montre : le tableau de bord ou le plan. Un geste vaut pour les deux.
-        if ($geste -eq 'lire' -and $option -eq 'tableau') { $script:TableauVif = (Get-Date).AddSeconds(45); continue }
+        $page = [string](Get-PropOrDefault $a 'page' ''); $vue = [string](Get-PropOrDefault $a 'vue' '')
+        if ($page -and ($page -notmatch '^[a-z0-9][a-z0-9_-]{0,63}$' -or $vue.Length -gt 100)) { continue }
+        if ($geste -eq 'lire' -and $option -eq 'tableau') {
+            $script:TableauVif = (Get-Date).AddSeconds(45)
+            if ("$page|$vue" -ne $script:PageDemande) { $script:PageDemande = "$page|$vue"; $script:PageLuA = [datetime]::MinValue }
+            continue
+        }
         if ($geste -eq 'lire') { $script:PlanVif = (Get-Date).AddSeconds(45); continue }
         $cle = [string](Get-PropOrDefault $a 'appareil' ''); $t = [string](Get-PropOrDefault $a 't' '')
         if ($geste -eq 'videofin') { $script:TableauFilm = $null; Remove-FichiersTableau -Filtre 'film-*'; continue }
+        if ($geste -eq 'direct') { if ($cle -match '^[0-9a-f]{10}(,[0-9a-f]{10}){0,7}$' -and $t -match '^[0-9]{10,20}$') { Write-Direct -Config $Config -Cles @($cle -split ',') -T $t -Lecteur $lecteur }; continue }
         if ($geste -notmatch '^[a-z]{2,12}$' -or ($geste -ne 'mode' -and $cle -notmatch '^[0-9a-f]{10}$')) { continue }
         if ('video', 'videoleger' -contains $geste) {
             if ($t -notmatch '^[0-9]{10,20}$') { continue }
@@ -10839,7 +11442,8 @@ function Send-Gestes {
         $corps = @{ id = $Config.id; secret = $Config.secret; appareil = $cle; geste = $geste
                     langue = $(if ($script:LangueSession) { $script:LangueSession } else { [string](Get-UICulture).Name }) }
         if ($geste -eq 'mode') { if (-not $option -or $option.Length -gt 100) { continue }; $corps.option = $option }
-        if ($geste -eq 'consigne') { try { $corps.valeur = [double](Get-PropOrDefault $a 'valeur' 0) } catch { continue } }
+        if ($page) { $corps.page = $page; $corps.vue = $vue; if ($option) { if ($option.Length -gt 100) { continue }; $corps.option = $option } }
+        if ('consigne', 'nombre', 'basculer' -contains $geste) { try { $corps.valeur = [double](Get-PropOrDefault $a 'valeur' 0) } catch { continue } }
         $script:EspaceVite = (Get-Date).AddSeconds(15)
         $r = $null; $ok = $false
         try { $r = Invoke-Ha -Chemin '/api/pc_parental/maison/geste' -Corps $corps -Config $Config; $ok = [bool](Get-PropOrDefault $r 'ok' $false) }
@@ -10848,6 +11452,11 @@ function Send-Gestes {
         if (-not $ok -and -not $texte) { $texte = T 'verrou_ecran.questions_injoignable' }
         if ($null -ne (Get-PropOrDefault $r 'niveaux' $null)) { $script:PlanNiveaux = @($r.niveaux | ForEach-Object { $_ }) }
         $script:PlanRetour = @{ t = $t; ok = $ok; texte = $texte }
+        if ($page) {
+            $p = [string](Get-PropOrDefault $r 'page' ''); if ($p) { Write-Page -Texte $p -Lecteur $lecteur }
+            # Une seconde lecture : un appareil met parfois un instant à dire son nouvel état.
+            $script:PageLuA = (Get-Date).AddSeconds(-8); if ($null -ne $script:TableauHa) { Write-Tableau -Lecteur $lecteur }; continue
+        }
         $script:PlanRelire = (Get-Date).AddSeconds(2); $script:TableauRelire = (Get-Date).AddSeconds(1)
     }
 }

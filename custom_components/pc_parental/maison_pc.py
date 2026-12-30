@@ -7,8 +7,10 @@ celle du plan du lieu (plan_lieu.py) ; si l'administrateur a posé un tour, le p
                                          {"id", "secret", "vue", "tour": true}           → où sont les pièces, par image
                                          {"id", "secret", "vue", "image": n}             → une image (base64, JPEG)
                                          {"id", "secret", "vue", "nette": n}             → la même, plus fine
+                                         {"id", "secret", "direct": [clé, …]}            → de quoi ouvrir le direct (direct_pc.py)
     POST /api/pc_parental/maison/geste   {"id", "secret", "appareil", "geste", "valeur"?}
                                          {"id", "secret", "geste": "mode", "option"}     → le mode du lieu (tableau_pc.py)
+                                         {"id", "secret", "geste", "page", "vue", …}     → un réglage d'une page (pages_pc.py)
 
 Règles :
 - le rôle de l'appareil doit avoir « Gérer » ; pour commander, il lui faut aussi « Piloter » (entites_piloter) ;
@@ -53,6 +55,8 @@ IMAGE_OCTETS = 3_000_000
 VUES_MAX = 12
 APPAREILS_MAX = 30
 VOLET_OUVRIR, VOLET_FERMER = 1, 2
+# Ce qui se lit seulement : une porte ou une fenêtre ouverte, une prise, un écran suivi par Vision.
+CONTACTS = ("door", "window", "opening", "garage_door")
 
 
 # ------------------------------------------------------------------ Niveaux, pièces, appareils
@@ -135,20 +139,89 @@ def _appareil(hass: HomeAssistant, store, entite: str, piloter: bool) -> dict[st
     return ligne
 
 
+def _lisibles(hass: HomeAssistant, pieces: set[str]) -> dict[str, list[dict[str, Any]]]:
+    """Ce qu'une pièce montre sans le commander : portes et fenêtres, prises, écrans suivis par Vision."""
+    appareils, registre = dr.async_get(hass), er.async_get(hass)
+    sortie: dict[str, list[dict[str, Any]]] = {}
+    for e in registre.entities.values():
+        if e.disabled_by or e.hidden_by or e.domain not in ("binary_sensor", "switch"):
+            continue
+        d = appareils.async_get(e.device_id) if e.device_id else None
+        area = e.area_id or (d.area_id if d is not None else None)
+        etat = hass.states.get(e.entity_id) if area in pieces else None
+        if etat is None:
+            continue
+        classe, nom = str(etat.attributes.get("device_class") or ""), str(etat.name)
+        if e.domain == "binary_sensor" and plan_lieu._est_ecran(registre, e):
+            genre, nom = "ecran", str((d.name_by_user or d.name) if d is not None else nom)
+        elif e.entity_category:
+            continue
+        elif e.domain == "binary_sensor" and classe in CONTACTS:
+            genre = "contact"
+        # Une prise : dite telle quelle, ou l'interrupteur qui porte le nom de son appareil.
+        elif e.domain == "switch" and e.platform != DOMAIN and (classe == "outlet" or (d is not None and e.has_entity_name and not e.original_name)):
+            genre = "prise"
+        else:
+            continue
+        sortie.setdefault(area, []).append({"cle": ep.cle(e.entity_id), "nom": nom[:40], "la": etat.state not in ep.ABSENTS,
+                                            "genre": genre, "allume": etat.state == "on", "gestes": []})
+    return sortie
+
+
+def _sans_doublon(appareils: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Une télé connue de Vision et de Home Assistant sous le même nom : une ligne, allumée si l'une des deux le dit."""
+    vus: dict[tuple[str, bool], dict[str, Any]] = {}
+    for x in appareils:
+        cle = (x["nom"].casefold(), x["genre"] in ("lecteur", "ecran"))
+        if cle[1] and (deja := vus.get(cle)) is not None:
+            deja["allume"], deja["la"] = deja["allume"] or x["allume"], deja["la"] or x["la"]
+            continue
+        vus[cle if cle[1] else (x["cle"], False)] = x
+    return list(vus.values())
+
+
+def cameras(hass: HomeAssistant, store, pc: dict[str, Any]) -> dict[str, dict[str, str]]:
+    """{vue: {caméra: son détecteur ou ""}}. Celles que l'administrateur a mises dans la vue ; s'il n'en a mis nulle part,
+    celles des pièces du niveau, et celles sans pièce partout. Le mode d'affichage des vues (« à la détection »…) est
+    pour les télés : ici, une caméra ne s'ouvre qu'à la demande de qui gère le lieu."""
+    vues = _vues(hass, store, pc)
+    if any(v["cameras"] for v in store.plan_vues.values()):
+        return {i: {c: d for c, d in v["cameras"].items() if hass.states.get(c) is not None} for i, v in vues}
+    appareils, ou = dr.async_get(hass), {}
+    for e in er.async_get(hass).entities.values():
+        if e.domain == "camera" and not (e.disabled_by or e.hidden_by or e.entity_category) and hass.states.get(e.entity_id) is not None:
+            d = appareils.async_get(e.device_id) if e.device_id else None
+            ou[e.entity_id] = e.area_id or (d.area_id if d is not None else None)
+    sortie = {}
+    for i, v in vues:
+        pieces = {a.id for a in plan_lieu._pieces_du_niveau(hass, v["niveau"])}
+        sortie[i] = {c: next((x["id"] for x in plan_lieu.detecteurs(hass, c)), "")
+                     for c in sorted(ou) if not ou[c] or ou[c] in pieces}
+        sortie[i] = dict(list(sortie[i].items())[:plan_lieu.CAMERAS_MAX])
+    return sortie
+
+
+def _camera(hass: HomeAssistant, camera: str, detecteur: str) -> dict[str, Any]:
+    etat, vu = hass.states.get(camera), hass.states.get(detecteur) if detecteur else None
+    return {"cle": ep.cle(camera), "nom": str(etat.name)[:40], "la": etat.state not in ep.ABSENTS,
+            "vu": vu is not None and vu.state == "on"}
+
+
 def niveaux(hass: HomeAssistant, store, pc: dict[str, Any], fichiers: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
     """Ce que la fenêtre dessine. `fichiers` : la version des images de chaque vue (`_fichiers`)."""
     piloter = roles.a(store, pc, "entites_piloter")
-    sortie = []
+    sortie, yeux = [], cameras(hass, store, pc)
     for ident, v in _vues(hass, store, pc):
         areas = plan_lieu._pieces_du_niveau(hass, v["niveau"])
-        # Sans les caméras : la fenêtre ne les montre pas.
+        # Les caméras viennent à part (`cameras`) : elles ne dépendent pas du mode d'affichage des télés.
         images = fichiers.get(ident) or {}
         vue, _suivies = plan_lieu.resoudre(hass, ident, {**v, "cameras_mode": "jamais"}, {})
         infos = {p["id"]: p for p in vue["pieces"]}
-        siens = _commandables(hass, {a.id for a in areas})
+        siens, lus = _commandables(hass, {a.id for a in areas}), _lisibles(hass, {a.id for a in areas})
         pieces = []
         for a in areas:
             appareils = [x for e in siens.get(a.id, []) if (x := _appareil(hass, store, e, piloter)) is not None]
+            appareils = _sans_doublon([*appareils, *lus.get(a.id, [])])
             appareils.sort(key=lambda x: (x["genre"], x["nom"].lower()))
             info = infos.get(a.id) or {}
             place = v["pieces"].get(a.id)
@@ -160,7 +233,8 @@ def niveaux(hass: HomeAssistant, store, pc: dict[str, Any], fichiers: dict[str, 
             if place:
                 piece["x"], piece["y"] = place["x"], place["y"]
             pieces.append(piece)
-        sortie.append({"id": ident, "nom": vue["nom"], "pieces": pieces, **images})
+        sortie.append({"id": ident, "nom": vue["nom"], "pieces": pieces,
+                       "cameras": [_camera(hass, c, d) for c, d in yeux.get(ident, {}).items()], **images})
     return sortie
 
 
@@ -329,8 +403,17 @@ class MaisonPlanView(_Porte):
         store, pc, corps, err = await self._ouvrir(request)
         if err is not None:
             return err
+        if "direct" in corps:
+            from . import direct_pc
+
+            jeton = direct_pc.ouvrir(self.hass, store, pc, corps["direct"])
+            return self.json({"ok": bool(jeton), "jeton": jeton, "chemin": direct_pc.URL}, status_code=200 if jeton else 404)
         if "vue" not in corps:
-            return self.json({"ok": True, "niveaux": await self._niveaux(store, pc)})
+            from . import pages_pc
+
+            # Les pages de Home Assistant s'ouvrent aussi depuis le plan.
+            pages = await pages_pc.liste(self.hass, store, pc) if fenetre_pc.montre(store, pc, "tableau", "pages") else []
+            return self.json({"ok": True, "niveaux": await self._niveaux(store, pc), "pages": pages})
         ident = str(corps["vue"])
         if ident not in vues_du_pc(store, pc):
             return self.json({"ok": False, "error": "vue"}, status_code=404)
@@ -355,7 +438,8 @@ class MaisonGesteView(_Porte):
     name = "api:pc_parental:maison_geste"
 
     def _montre(self, store, pc: dict[str, Any]) -> bool:
-        return any(fenetre_pc.montre(store, pc, *x) for x in (("maison", "plan"), ("tableau", "chauffage"), ("tableau", "mode")))
+        return any(fenetre_pc.montre(store, pc, *x) for x in (("maison", "plan"), ("tableau", "chauffage"), ("tableau", "mode"),
+                                                                  ("tableau", "pages")))
 
     async def post(self, request: web.Request) -> web.Response:
         from . import journal_gestes
@@ -363,14 +447,21 @@ class MaisonGesteView(_Porte):
         store, pc, corps, err = await self._ouvrir(request)
         if err is not None:
             return err
-        langue = textes.pour(self.hass, pc)
+        langue, page = textes.pour(self.hass, pc), None
         geste = str(corps.get("geste") or "")
         try:
             if not roles.a(store, pc, "entites_piloter"):
                 raise ep.Refus("fenetre.sans_piloter", 403)
             if ep._trop(self.hass, str(pc["id"])):
                 raise ep.Refus("espace.trop", 429)
-            if geste == "mode":
+            if "page" in corps:
+                from . import pages_pc
+
+                if not fenetre_pc.montre(store, pc, "tableau", "pages"):
+                    raise ep.Refus("espace.inconnu", 404)
+                nom = await pages_pc.regler(self.hass, store, pc, corps)
+                page = await pages_pc.pour_fenetre(self.hass, store, pc, str(corps["page"]), str(corps.get("vue") or ""), True)
+            elif geste == "mode":
                 from . import tableau_pc
 
                 if not fenetre_pc.montre(store, pc, "tableau", "mode"):
@@ -385,9 +476,14 @@ class MaisonGesteView(_Porte):
             fiche = self.hass.states.get(str(pc.get("person") or ""))
             journal_gestes.noter(self.hass, str(fiche.name) if fiche is not None else str(pc.get("name") or ""), geste, nom,
                                  str(pc.get("name") or ""), par="appareil")
+        if page is not None:
+            return self.json({"ok": True, "retour": "", "page": json.dumps(page, ensure_ascii=False)})
         return self.json({"ok": True, "retour": "", "niveaux": await self._niveaux(store, pc)})
 
 
 def enregistrer_vues(hass: HomeAssistant) -> None:
+    from . import direct_pc
+
+    hass.http.register_view(direct_pc.DirectView(hass))
     for vue in (MaisonPlanView, MaisonGesteView):
         hass.http.register_view(vue(hass))

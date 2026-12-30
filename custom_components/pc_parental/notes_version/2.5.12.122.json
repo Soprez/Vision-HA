@@ -1,0 +1,80 @@
+{
+  "version": "2.5.12.122",
+  "date": "2026-12-30",
+  "points": [
+    {
+      "cibles": [
+        "ha",
+        "pc"
+      ],
+      "public": "decideurs",
+      "texte": {
+        "fr": "La fenêtre PC s'agrandit en plein écran (F11) : plan, images et colonnes prennent toute la place.",
+        "en": "The PC window goes full screen (F11): plan, pictures and columns use all the space.",
+        "de": "Das PC-Fenster geht in den Vollbildmodus (F11): Plan, Bilder und Spalten nutzen den ganzen Platz.",
+        "es": "La ventana del PC pasa a pantalla completa (F11): plano, imágenes y columnas ocupan todo el espacio.",
+        "it": "La finestra PC va a schermo intero (F11): pianta, immagini e colonne usano tutto lo spazio.",
+        "nl": "Het pc-venster gaat naar volledig scherm (F11): plan, beelden en kolommen gebruiken alle ruimte."
+      }
+    },
+    {
+      "cibles": [
+        "ha",
+        "pc"
+      ],
+      "public": "decideurs",
+      "texte": {
+        "fr": "Le plan montre ce qui est allumé : pièces éclairées, nombre par pièce, et liste pour éteindre d'un clic.",
+        "en": "The plan shows what is on: lit rooms, a count per room, and a list to switch off in one click.",
+        "de": "Der Plan zeigt, was an ist: beleuchtete Räume, Anzahl je Raum und eine Liste zum Ausschalten per Klick.",
+        "es": "El plano muestra lo encendido: habitaciones iluminadas, número por habitación y lista para apagar con un clic.",
+        "it": "La pianta mostra cosa è acceso: stanze illuminate, numero per stanza e lista per spegnere con un clic.",
+        "nl": "De plattegrond toont wat aan is: verlichte kamers, aantal per kamer en een lijst om met één klik uit te zetten."
+      }
+    },
+    {
+      "cibles": [
+        "ha",
+        "pc"
+      ],
+      "public": "decideurs",
+      "texte": {
+        "fr": "Les caméras d'un niveau se regardent en direct à côté du plan ; un clic en montre une en grand.",
+        "en": "The cameras of a level play live next to the plan; one click shows a camera larger.",
+        "de": "Die Kameras einer Ebene laufen live neben dem Plan; ein Klick zeigt eine Kamera groß.",
+        "es": "Las cámaras de un nivel se ven en directo junto al plano; un clic muestra una en grande.",
+        "it": "Le telecamere di un livello si vedono in diretta accanto alla pianta; un clic ne mostra una in grande.",
+        "nl": "De camera's van een niveau zijn live te zien naast de plattegrond; één klik toont er een groot."
+      }
+    },
+    {
+      "cibles": [
+        "ha",
+        "pc"
+      ],
+      "public": "decideurs",
+      "texte": {
+        "fr": "Des pages de Home Assistant dans la fenêtre : valeurs, réglages et courbes d'une chaudière, par exemple.",
+        "en": "Home Assistant pages inside the window: values, settings and charts of a boiler, for example.",
+        "de": "Seiten von Home Assistant im Fenster: zum Beispiel Werte, Einstellungen und Kurven eines Heizkessels.",
+        "es": "Páginas de Home Assistant en la ventana: valores, ajustes y curvas de una caldera, por ejemplo.",
+        "it": "Pagine di Home Assistant nella finestra: valori, impostazioni e curve di una caldaia, per esempio.",
+        "nl": "Pagina's van Home Assistant in het venster: bijvoorbeeld waarden, instellingen en grafieken van een ketel."
+      }
+    },
+    {
+      "cibles": [
+        "ha"
+      ],
+      "public": "decideurs",
+      "texte": {
+        "fr": "Réglages de la fenêtre : les pages à montrer se choisissent parmi les tableaux de Home Assistant.",
+        "en": "Window settings: pick which Home Assistant dashboards become pages.",
+        "de": "Fenstereinstellungen: Wähle, welche Dashboards von Home Assistant als Seiten erscheinen.",
+        "es": "Ajustes de la ventana: elige qué paneles de Home Assistant se muestran como páginas.",
+        "it": "Impostazioni della finestra: scegli quali plance di Home Assistant diventano pagine.",
+        "nl": "Vensterinstellingen: kies welke dashboards van Home Assistant pagina's worden."
+      }
+    }
+  ]
+}
