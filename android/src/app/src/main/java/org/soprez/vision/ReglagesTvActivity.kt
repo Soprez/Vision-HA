@@ -577,9 +577,19 @@ class ReglagesTvActivity : Activity(), ZoneSure.Geree {
         }
         // l'auteur (13 octobre) : la disposition de l'accueil — rangées (d'avant) ou « Vertical » : une colonne d'applis à
         // gauche, au centre ou à droite, et de part et d'autre des zones de widgets, choisies et activées par un Décideur.
-        val vertical = DispositionAccueil.disposTele(this) == DispositionAccueil.TELE_VERTICAL
-        contenu.addView(ligne(getString(R.string.reglagestv_disposition), getString(if (vertical) R.string.lanceur_tele_vertical else R.string.lanceur_tele_rangees), "tele_disposition") {
-            DispositionAccueil.poserDisposTele(this, if (vertical) DispositionAccueil.TELE_RANGEES else DispositionAccueil.TELE_VERTICAL); repeindre()
+        // 1.124.0 : « Grille libre » (une seule grille, la colonne y est une tuile) remplace « Vertical » ; les trois restent au choix.
+        val dispo = DispositionAccueil.disposTele(this)
+        val vertical = dispo != DispositionAccueil.TELE_RANGEES
+        val dispos = listOf(DispositionAccueil.TELE_LIBRE, DispositionAccueil.TELE_VERTICAL, DispositionAccueil.TELE_RANGEES)
+        val nomDispo = { d: String -> getString(when (d) { DispositionAccueil.TELE_LIBRE -> R.string.lanceur_libre_nom; DispositionAccueil.TELE_VERTICAL -> R.string.lanceur_tele_vertical; else -> R.string.lanceur_tele_rangees }) }
+        contenu.addView(ligne(getString(R.string.reglagestv_disposition), nomDispo(dispo), "tele_disposition") {
+            Ui.dialogue(this).setTitle(getString(R.string.reglagestv_disposition)).setSingleChoiceItems(dispos.map(nomDispo).toTypedArray(), dispos.indexOf(dispo)) { d, k ->
+                d.dismiss()
+                // Passer en grille libre depuis « Vertical » reprend les zones (une fois par passage).
+                if (dispos[k] == DispositionAccueil.TELE_LIBRE && dispo == DispositionAccueil.TELE_VERTICAL) DispositionAccueil.reprendreEnLibre(this)
+                else DispositionAccueil.poserDisposTele(this, dispos[k])
+                repeindre()
+            }.show()
         })
         if (vertical) {
             val pos = DispositionAccueil.colonne(this)

@@ -107,7 +107,9 @@ class PlanVue(ctx: Context, private val theme: Theme, private val texte: Float, 
         val large = MeasureSpec.getSize(l)
         val haut = if (MeasureSpec.getMode(h) == MeasureSpec.EXACTLY) MeasureSpec.getSize(h) else {
             // La hauteur naturelle : celle de l'image, ou un 16/10 pour les cartes ; jamais plus haute que large.
-            val voulue = (large / proportion().coerceIn(1f, 2.2f) + texte * 1.6f).toInt()
+            // À la télé, jamais plus des deux tiers de l'écran : la tuile se voit d'un coup d'œil, sans faire défiler.
+            val plafond = if (!ReglagesTvActivity.estTele(context)) Int.MAX_VALUE else resources.displayMetrics.heightPixels * 2 / 3
+            val voulue = minOf((large / proportion().coerceIn(1f, 2.2f) + texte * 1.6f).toInt(), plafond)
             if (MeasureSpec.getMode(h) == MeasureSpec.AT_MOST) minOf(voulue, MeasureSpec.getSize(h)) else voulue
         }
         setMeasuredDimension(large, haut)

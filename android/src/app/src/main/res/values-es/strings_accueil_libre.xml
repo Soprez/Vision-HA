@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="zonehaut_chercher">Buscar un widget (nombre, sala, ID)</string>
+    <string name="zonehaut_autres">%1$d widgets más: escribe unas letras</string>
+    <string name="zonehaut_aucun">Ningún widget coincide</string>
+    <string name="theme_lofi">Lofi</string>
+    <string name="lanceur_libre_nom">Cuadrícula libre</string>
+    <string name="lanceur_libre_applis">Columna de apps</string>
+    <string name="lanceur_libre_deplacer_applis">Mover la columna de apps</string>
+    <string name="lanceur_attente_donnees">Esperando datos…</string>
+    <string name="lanceur_sans_donnees">Nada recibido de Home Assistant</string>
+</resources>

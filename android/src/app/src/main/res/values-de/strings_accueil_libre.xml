@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="zonehaut_chercher">Widget suchen (Name, Raum, ID)</string>
+    <string name="zonehaut_autres">%1$d weitere Widgets: tippe ein paar Buchstaben</string>
+    <string name="zonehaut_aucun">Kein Widget passt</string>
+    <string name="theme_lofi">Lofi</string>
+    <string name="lanceur_libre_nom">Freies Raster</string>
+    <string name="lanceur_libre_applis">App-Spalte</string>
+    <string name="lanceur_libre_deplacer_applis">App-Spalte verschieben</string>
+    <string name="lanceur_attente_donnees">Warte auf Daten…</string>
+    <string name="lanceur_sans_donnees">Nichts von Home Assistant erhalten</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="zonehaut_chercher">Een widget zoeken (naam, ruimte, ID)</string>
+    <string name="zonehaut_autres">Nog %1$d widgets: typ een paar letters</string>
+    <string name="zonehaut_aucun">Geen widget komt overeen</string>
+    <string name="theme_lofi">Lofi</string>
+    <string name="lanceur_libre_nom">Vrij raster</string>
+    <string name="lanceur_libre_applis">App-kolom</string>
+    <string name="lanceur_libre_deplacer_applis">App-kolom verplaatsen</string>
+    <string name="lanceur_attente_donnees">Wachten op gegevens…</string>
+    <string name="lanceur_sans_donnees">Niets ontvangen van Home Assistant</string>
+</resources>

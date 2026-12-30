@@ -142,6 +142,10 @@ object Themes {
             0xFF1A2C31.toInt(), 0x5572EE95, 0xFF72EE95.toInt(), 0xFF72EE95.toInt(), intArrayOf(0x4DA46D, 0x768788, 0x357452), true),
         Theme("Silicium", 0xFF0A2A1F.toInt(), 0xFFECF3EE.toInt(), 0xFFA8B7B0.toInt(), 0xFF80938B.toInt(),
             0xFF1A382D.toInt(), 0x55E39B4C, 0xFFE39B4C.toInt(), 0xFFE39B4C.toInt(), intArrayOf(0x97733C, 0x788C84, 0x655931), true),
+        // 1.124.0 (l'auteur, 29-12 : « un thème qui reprend l'apparence du nouveau tableau ») : la palette du tableau du plan 3D de
+        // Home Assistant : bleu nuit, cartes bleu ardoise, accent bleu ciel, or ambré, lueurs violettes et bleues.
+        Theme("Lofi", 0xFF101A30.toInt(), 0xFFEAF2FF.toInt(), 0xFFB9C8E2.toInt(), 0xFF7F8DA6.toInt(),
+            0xFF18264A.toInt(), 0x557CC4FF, 0xFF7CC4FF.toInt(), 0xFFFFC76B.toInt(), intArrayOf(0x3A2E7A, 0x1E3F7A, 0x5A3A8A), true),
     )
 
     /** Le nom d'un thème en clé simple (« Rose poudré » → « rose-poudre ») : c'est elle qui choisit l'horloge de la veille. */
@@ -212,6 +216,7 @@ object Themes {
         "Quadrille" to R.string.theme_quadrille,
         "Eprouvette" to R.string.theme_eprouvette,
         "Silicium" to R.string.theme_silicium,
+        "Lofi" to R.string.theme_lofi,
     )
 
     /** Le nom affiché d'un thème, dans la langue de l'appareil ; inconnu : tel quel. */
