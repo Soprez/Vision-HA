@@ -2609,6 +2609,10 @@
           "name": "Plancia",
           "description": "Percorso aperto dal pulsante Home Assistant, come /lovelace."
         },
+        "pages": {
+          "name": "Pagine mostrate",
+          "description": "Percorsi delle plance disegnate nella finestra, sei al massimo."
+        },
         "minutes": {
           "name": "Chiudi dopo",
           "description": "Minuti senza attività."

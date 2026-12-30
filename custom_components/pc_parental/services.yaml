@@ -1372,6 +1372,11 @@ fenetre_regler:
       example: /lovelace
       selector:
         text: null
+    pages:
+      example: dashboard-heating
+      selector:
+        text:
+          multiple: true
     minutes:
       selector:
         number:

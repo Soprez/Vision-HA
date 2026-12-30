@@ -2609,6 +2609,10 @@
           "name": "Dashboard",
           "description": "Path opened by the Home Assistant button, like /lovelace."
         },
+        "pages": {
+          "name": "Pages shown",
+          "description": "URL paths of the dashboards drawn in the window, six at most."
+        },
         "minutes": {
           "name": "Close after",
           "description": "Minutes without activity."

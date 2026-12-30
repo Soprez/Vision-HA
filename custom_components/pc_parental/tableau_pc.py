@@ -4,6 +4,7 @@ Le mode du lieu, le chauffage de toutes les pièces et les enregistrements des c
 ni navigateur, ni compte à connecter. Le PC s'annonce avec son identifiant et son secret, comme pour le relevé.
 
     POST /api/pc_parental/maison/tableau   {"id", "secret"}                       → {"mode", "chauffage", "enregistrements"}
+                                           {"id", "secret", "page", "vue"}  → une page choisie (pages_pc.py)
                                            {"id", "secret", "vignette": clé}      → l'image d'un enregistrement (base64)
                                            {"id", "secret", "video": clé, "leger": bool}  → la vidéo (MP4)
 
@@ -18,6 +19,7 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import json
 import logging
 import re
 import time
@@ -29,7 +31,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar, entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
-from . import espace_personne as ep, fenetre_pc, maison_pc, roles, textes
+from . import espace_personne as ep, fenetre_pc, maison_pc, pages_pc, roles, textes
 from .const import DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
@@ -189,9 +191,20 @@ class TableauView(maison_pc._Porte):
             if x is None:
                 return self.json({"ok": False, "error": "enregistrement"}, status_code=404)
             return await (self._vignette(x) if "vignette" in corps else self._video(request, x, bool(corps.get("leger"))))
+        if "page" in corps:
+            if not voulu["pages"]:
+                return self.json({"ok": False, "error": "inconnu"}, status_code=404)
+            try:
+                page = await pages_pc.pour_fenetre(self.hass, store, pc, str(corps["page"]), str(corps.get("vue") or ""),
+                                                   roles.a(store, pc, "entites_piloter"))
+                # En texte : le PC l'écrit tel quel.
+                return self.json({"ok": True, "page": json.dumps(page, ensure_ascii=False)})
+            except ep.Refus as e:
+                return self.json({"ok": False, "error": e.code.split(".", 1)[1]}, status_code=e.statut)
         langue = textes.pour(self.hass, pc)
         return self.json({
             "ok": True,
+            "pages": await pages_pc.liste(self.hass, store, pc) if voulu["pages"] else [],
             "mode": mode(self.hass, store, pc) if voulu["mode"] else None,
             "chauffage": chauffage(self.hass, store, pc) if voulu["chauffage"] else None,
             "enregistrements": await pour_fenetre(self.hass, langue) if voulu["enregistrements"] else None,

@@ -2609,6 +2609,10 @@
           "name": "Dashboard",
           "description": "Pad dat de knop Home Assistant opent, zoals /lovelace."
         },
+        "pages": {
+          "name": "Getoonde pagina's",
+          "description": "URL-paden van de dashboards die het venster tekent, hoogstens zes."
+        },
         "minutes": {
           "name": "Sluiten na",
           "description": "Minuten zonder activiteit."
