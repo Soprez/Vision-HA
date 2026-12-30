@@ -24,7 +24,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-$script:Version           = '1.129.0'
+$script:Version           = '1.132.0'
 $script:Racine            = Split-Path -Parent $ConfigPath
 $script:JournalPath       = Join-Path $script:Racine 'agent.log'
 $script:EtatPath          = Join-Path $script:Racine 'etat.json'
@@ -4704,6 +4704,7 @@ function TourChrome {
 # 1.119.0 : pendant un blocage, les applis ouvertes se ferment (réglé par personne, « fermer_applis »). D'abord
 # poliment, comme avec la croix ; celles qui restent 15 s plus tard sont arrêtées. Les navigateurs restent, le bouton
 # les ouvre. Une appli lancée en administrateur ne peut être arrêtée d'ici : l'agent s'en charge (fermer-*.json).
+# 1.132.0 : chaque fermeture constatée est dite à l'agent (fermees-*.json), qui l'écrit à son journal.
 $script:ApplisVues = @{}
 $script:ApplisDemande = [datetime]::MinValue
 $script:ApplisGardees = @('taskmgr', 'logonui', 'consent', 'lockapp', 'credentialuibroker', 'textinputhost', 'shellexperiencehost',
@@ -4728,7 +4729,8 @@ function FermerApplis {
             if ($nom -eq 'powershell') {
                 $sienne = [string](Get-CimInstance Win32_Process -Filter "ProcessId=$($w.Pid)" -ErrorAction SilentlyContinue).CommandLine -like '*HAParental*'
             }
-            $script:ApplisVues[$cle] = @{ quand = $maintenant; sienne = $sienne }
+            # Après les premiers tours, l'appli n'était pas là au blocage : elle a été ouverte depuis (menu Démarrer).
+            $script:ApplisVues[$cle] = @{ quand = $maintenant; sienne = $sienne; nom = $p.ProcessName; fin = 'demande'; apres = ($script:Tours -gt 10) }
             if (-not $sienne) { [VisionVerrouApplis.Fenetres]::Fermer($w.H) }
             continue
         }
@@ -4738,9 +4740,19 @@ function FermerApplis {
             [VisionVerrouApplis.Fenetres]::Fermer($w.H); $vue.quand = $maintenant
             continue
         }
-        try { Stop-Process -Id $w.Pid -Force -ErrorAction Stop } catch { $restent += $w.Pid }
+        try { Stop-Process -Id $w.Pid -Force -ErrorAction Stop; $vue.fin = 'arret' } catch { $restent += $w.Pid; $vue.fin = 'agent' }
     }
-    foreach ($c in @($script:ApplisVues.Keys)) { if (-not $presents.ContainsKey($c)) { $script:ApplisVues.Remove($c) } }
+    $fermees = @()
+    foreach ($c in @($script:ApplisVues.Keys)) {
+        if ($presents.ContainsKey($c)) { continue }
+        $vue = $script:ApplisVues[$c]
+        # « agent » : c'est lui qui l'a arrêtée, il l'a déjà écrit.
+        if (-not $vue.sienne -and $vue.fin -ne 'agent') { $fermees += @{ nom = [string]$vue.nom; fin = [string]$vue.fin; apres = [bool]$vue.apres } }
+        $script:ApplisVues.Remove($c)
+    }
+    if ($fermees.Count -gt 0) {
+        try { Set-Content -Path (Join-Path $Dossier ('fermees-{0}.json' -f [DateTime]::UtcNow.Ticks)) -Value (@{ applis = @($fermees | Select-Object -First 20) } | ConvertTo-Json -Compress -Depth 4) -Encoding UTF8 } catch { }
+    }
     if ($restent.Count -gt 0 -and ($maintenant - $script:ApplisDemande).TotalSeconds -ge 10) {
         $script:ApplisDemande = $maintenant
         Set-Content -Path (Join-Path $Dossier ('fermer-{0}.json' -f [DateTime]::UtcNow.Ticks)) -Value (@{ pids = @($restent | Select-Object -Unique) } | ConvertTo-Json -Compress) -Encoding UTF8
@@ -11091,6 +11103,32 @@ function Send-Questions {
     }
 }
 
+function Write-ApplisFermees {
+    <#
+        1.132.0 : les applis que l'écran de blocage a fermées (fermees-*.json), une ligne de journal chacune. Le fichier
+        vient de la session de l'utilisateur : les noms sont nettoyés, leur nombre et la taille du fichier bornés.
+    #>
+    $fichiers = @(Get-ChildItem -Path $script:SondeDir -Filter 'fermees-*.json' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime)
+    $lignes = 0
+    foreach ($f in $fichiers) {
+        try {
+            if ($f.Length -le 8KB -and $lignes -lt 20) {
+                foreach ($a in @((Get-Content -LiteralPath $f.FullName -Raw -Encoding UTF8 | ConvertFrom-Json).applis)) {
+                    if ($lignes -ge 20) { break }
+                    $nom = ([string](Get-PropOrDefault $a 'nom' '')) -replace '[^\w .+-]', ''
+                    if ($nom.Length -gt 60) { $nom = $nom.Substring(0, 60) }
+                    if (-not $nom.Trim()) { continue }
+                    $comment = $(if ([string](Get-PropOrDefault $a 'fin' '') -eq 'arret') { 'arrêtée après 15 s' } else { "fermée d'elle-même à la demande" })
+                    $quand = $(if ([bool](Get-PropOrDefault $a 'apres' $false)) { ', ouverte pendant le blocage' } else { '' })
+                    Write-Journal ('Appli fermée pour le blocage : {0} ({1}{2}, {3}).' -f $nom, $comment, $quand, $f.LastWriteTime.ToString('dd/MM HH:mm:ss'))
+                    $lignes++
+                }
+            }
+        } catch { }
+        Remove-Item -LiteralPath $f.FullName -Force -ErrorAction SilentlyContinue
+    }
+}
+
 function Stop-ApplisRestantes {
     <#
         1.119.0 : les applis que l'écran de blocage n'a pas pu arrêter (lancées en administrateur). Le fichier vient de
@@ -13575,6 +13613,7 @@ function Start-Agent {
                     try { Update-PagePersonne -Config $config } catch { }
                     try { Set-EcranVerrou -Decision $decision } catch { Write-Journal "Écran de blocage : $_" 'WARN'; Lock-Poste | Out-Null }
                     try { Stop-ApplisRestantes -Decision $decision } catch { }
+                    try { Write-ApplisFermees } catch { }
                     try { Invoke-EchangeDepannage -Config $config } catch { }
                     try { Send-Codes -Config $config } catch { }
                     try { Send-Demandes -Config $config } catch { }

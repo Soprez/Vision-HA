@@ -109,6 +109,10 @@ Avec `fermer_applis`, chaque appli qui a une fenêtre reçoit la même demande q
 restent. Un travail non enregistré est perdu : le préavis de fermeture invite à enregistrer. Une appli réduite à une icône
 près de l'heure, sans fenêtre, n'est pas fermée.
 
+Depuis l'agent 1.132.0, chaque fermeture laisse une ligne au journal du PC (`agent.log`) : « Appli fermée pour le blocage :
+<nom> », fermée d'elle-même ou arrêtée après 15 s, avec la mention « ouverte pendant le blocage » quand elle n'était pas là
+au départ. Une appli déjà fermée avant le blocage n'a pas de ligne.
+
 ## Poids
 
 Le décor animé avance à 15 images par seconde et se dessine en petit, puis s'étire. Les écrans secondaires gardent un
