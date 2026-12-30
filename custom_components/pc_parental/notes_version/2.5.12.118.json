@@ -77,12 +77,12 @@
         "tele"
       ],
       "texte": {
-        "fr": "Les widgets de Vision passent en tête de la liste des widgets.",
-        "en": "Vision's own widgets now come first in the widget list.",
-        "de": "Die Widgets von Vision stehen jetzt oben in der Widget-Liste.",
-        "es": "Los widgets de Vision aparecen los primeros en la lista de widgets.",
-        "it": "I widget di Vision sono ora in cima all'elenco dei widget.",
-        "nl": "De widgets van Vision staan nu bovenaan in de widgetlijst."
+        "fr": "Accueil de la télé : disposition libre, thème Lofi, plan en haut, widgets de Vision en tête de liste.",
+        "en": "TV start screen: free layout, Lofi theme, floor plan at the top, Vision's widgets first in the list.",
+        "de": "TV-Startbildschirm: freie Anordnung, Lofi-Design, Grundriss oben, Vision-Widgets zuerst in der Liste.",
+        "es": "Inicio de la tele: disposición libre, tema Lofi, plano arriba y widgets de Vision primeros en la lista.",
+        "it": "Schermata iniziale della TV: disposizione libera, tema Lofi, pianta in alto, widget di Vision in cima.",
+        "nl": "Startscherm van de tv: vrije indeling, Lofi-thema, plattegrond bovenaan, widgets van Vision eerst."
       }
     }
   ]
