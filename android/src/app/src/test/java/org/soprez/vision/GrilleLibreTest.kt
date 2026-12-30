@@ -5,7 +5,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.soprez.vision.DispositionAccueil.TailleWidget
 
-/** 1.122.0 : la grille libre reprend les zones de la disposition « Vertical » sans rien déplacer à l'écran. */
+/** 1.124.0 : la grille libre reprend les zones de la disposition « Vertical » sans rien déplacer à l'écran. */
 class GrilleLibreTest {
     @Test fun colonneAGauche_zoneDroiteDecalee() {
         val r = DispositionAccueil.versLibre(DispositionAccueil.COLONNE_GAUCHE, 6, listOf(

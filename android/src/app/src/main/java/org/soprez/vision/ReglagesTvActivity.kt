@@ -577,7 +577,7 @@ class ReglagesTvActivity : Activity(), ZoneSure.Geree {
         }
         // l'auteur (13 octobre) : la disposition de l'accueil — rangées (d'avant) ou « Vertical » : une colonne d'applis à
         // gauche, au centre ou à droite, et de part et d'autre des zones de widgets, choisies et activées par un Décideur.
-        // 1.122.0 : « Grille libre » (une seule grille, la colonne y est une tuile) remplace « Vertical » ; les trois restent au choix.
+        // 1.124.0 : « Grille libre » (une seule grille, la colonne y est une tuile) remplace « Vertical » ; les trois restent au choix.
         val dispo = DispositionAccueil.disposTele(this)
         val vertical = dispo != DispositionAccueil.TELE_RANGEES
         val dispos = listOf(DispositionAccueil.TELE_LIBRE, DispositionAccueil.TELE_VERTICAL, DispositionAccueil.TELE_RANGEES)

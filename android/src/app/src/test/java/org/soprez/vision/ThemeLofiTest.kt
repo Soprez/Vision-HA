@@ -4,7 +4,7 @@ package org.soprez.vision
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 1.122.0 : le thème « Lofi » (palette du tableau du plan 3D) se lit sur la télé, avec les seuils des autres thèmes sombres. */
+/** 1.124.0 : le thème « Lofi » (palette du tableau du plan 3D) se lit sur la télé, avec les seuils des autres thèmes sombres. */
 class ThemeLofiTest {
     @Test fun lisible() {
         val t = Themes.parNom("Lofi")

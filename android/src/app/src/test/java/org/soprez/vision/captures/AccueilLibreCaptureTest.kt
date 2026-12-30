@@ -33,7 +33,7 @@ import org.soprez.vision.ZoneSure
 import java.util.concurrent.TimeUnit
 
 /**
- * 1.122.0 (l'auteur, 29-12 : grille libre et thème « Lofi ») : une télé en « Vertical » (colonne à gauche, zone de droite)
+ * 1.124.0 (l'auteur, 29-12 : grille libre et thème « Lofi ») : une télé en « Vertical » (colonne à gauche, zone de droite)
  * passe en grille libre : la colonne devient une tuile pleine hauteur, les widgets gardent leur place. Captures à valider.
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)

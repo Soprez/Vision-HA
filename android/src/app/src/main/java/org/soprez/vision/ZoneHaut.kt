@@ -290,7 +290,7 @@ object ZoneHaut {
         val coches = actuels.toMutableSet()
         val liste = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL; val p = Ui.dp(a, 16f); setPadding(p, Ui.dp(a, 8f), p, 0) }
         fun bouton(t: String, action: () -> Unit) = Ui.boutonSecondaire(a, t) { action() }
-        // 1.122.0 (l'auteur : « je cherche un widget et je le retrouve pas ») : un champ de recherche filtre la liste par nom,
+        // 1.124.0 (l'auteur : « je cherche un widget et je le retrouve pas ») : un champ de recherche filtre la liste par nom,
         // pièce ou identifiant ; sans recherche, les widgets choisis puis les premiers du catalogue (« tout voir » en donne
         // des centaines : la liste entière était longue à parcourir et lente sur les petites télés).
         var recherche = ""

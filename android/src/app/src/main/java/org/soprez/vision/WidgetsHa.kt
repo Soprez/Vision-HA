@@ -566,7 +566,7 @@ object WidgetsHa {
 
     /** La valeur à montrer : nombre à la française avec son unité (un débit en Mbit/s, [Debit]), ou l'état traduit. */
     fun valeurAffichee(etat: String, unite: String, domaine: String, deviceClass: String): String {
-        // 1.122.0 : « Indisponible » plutôt qu'un tiret seul, qui ne dit rien sur une tuile de la télé.
+        // 1.124.0 : « Indisponible » plutôt qu'un tiret seul, qui ne dit rien sur une tuile de la télé.
         if (etat.isEmpty() || etat == "unavailable" || etat == "unknown") return Tr.s(R.string.wha_etat_indisponible).ifEmpty { "–" }
         val brut = etat.trim().replace(',', '.').toDoubleOrNull()
         if (brut != null && domaine !in setOf("binary_sensor", "light", "switch")) {

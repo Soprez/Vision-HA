@@ -4,7 +4,7 @@ package org.soprez.vision
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** La recherche dans la liste des widgets d'une zone (1.122.0) : sans accents ni casse, choisis toujours montrés, liste bornée. */
+/** La recherche dans la liste des widgets d'une zone (1.124.0) : sans accents ni casse, choisis toujours montrés, liste bornée. */
 class ZoneRechercheTest {
     private val noms = mapOf("ha:sensor.cuve" to "Fioul restant", "ha:climate.salon" to "Température du salon", "horloge" to "Horloge")
     private fun nom(c: String) = noms[c] ?: c

@@ -24,7 +24,7 @@ object DispositionAccueil {
     const val INDEX_GAUCHE = "gauche"
     const val TELE_RANGEES = "rangees"
     const val TELE_VERTICAL = "vertical"
-    /** 1.122.0 (l'auteur, 29-12 : « on doit pouvoir déplacer un widget de gauche à droite comme on le souhaite ») : une seule
+    /** 1.124.0 (l'auteur, 29-12 : « on doit pouvoir déplacer un widget de gauche à droite comme on le souhaite ») : une seule
      *  grille sur tout l'écran, la colonne des applis y est une tuile comme les autres. */
     const val TELE_LIBRE = "libre"
     const val COLONNE_GAUCHE = "gauche"
@@ -37,7 +37,7 @@ object DispositionAccueil {
     const val ZONE_H = "h"
     const val ZONE_B = "b"
     val RANGEES = listOf(ZONE_H, ZONE_B)
-    /** La grille libre (1.122.0) : une seule « zone », tout l'écran. */
+    /** La grille libre (1.124.0) : une seule « zone », tout l'écran. */
     const val ZONE_L = "l"
     /** Le code de la tuile de la colonne des applis dans la grille libre. */
     const val APPLIS = "applis"
@@ -93,7 +93,7 @@ object DispositionAccueil {
 
     /** Pur (essais) : les widgets de la rangée du haut puis ceux de l'accueil, en codes de zone, sans doublon ni inconnu. */
     /**
-     * 1.122.0 : une télé en « Vertical » passe une fois en grille libre, sans rien perdre : chaque widget des zones de côté garde
+     * 1.124.0 : une télé en « Vertical » passe une fois en grille libre, sans rien perdre : chaque widget des zones de côté garde
      * sa largeur et sa place, décalée de la place de la colonne ; la colonne des applis devient la tuile [APPLIS] (pleine
      * hauteur, à sa place d'avant) ; les widgets des rangées du haut et du bas se rangent seuls. « Rangées » n'est pas touchée.
      */
@@ -248,7 +248,7 @@ object DispositionAccueil {
         if (avant != apres) for ((k, v) in p(ctx).all) {
             if (!k.startsWith("tele_taille_") || v !is String) continue
             val t = lireTaille(v) ?: continue
-            // 1.122.0 : la grille libre a ses propres pistes ; la colonne des applis garde sa largeur.
+            // 1.124.0 : la grille libre a ses propres pistes ; la colonne des applis garde sa largeur.
             if (k == "tele_taille_${ZONE_L}_$APPLIS") continue
             val libre = k.startsWith("tele_taille_${ZONE_L}_")
             val av = if (libre) avant * 2 else avant; val ap = if (libre) apres * 2 else apres
@@ -369,7 +369,7 @@ fun DispositionAccueil.resumeZone(ctx: Context, z: String): String {
  */
 fun DispositionAccueil.personnaliserZone(a: android.app.Activity, z: String, apres: () -> Unit) {
     val composer = {
-        // 1.122.0 : dans la grille libre, la colonne des applis se coche comme un widget (décochée, elle disparaît).
+        // 1.124.0 : dans la grille libre, la colonne des applis se coche comme un widget (décochée, elle disparaît).
         ZoneHaut.composerListe(a, nomZone(a, z), widgetsZone(a, z), (if (z == ZONE_L) listOf(APPLIS) else emptyList()) + catalogueZone(a)) { l ->
             poserWidgetsZone(a, z, l)
             if (l.isNotEmpty() && !zoneActivee(a, z)) poserZoneActivee(a, z, true)

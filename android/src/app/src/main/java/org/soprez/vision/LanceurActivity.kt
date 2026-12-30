@@ -1036,7 +1036,7 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
             ligne.addView(IconeMeteo(this, theme.encre2).apply { tag = "icone_meteo"; vivante = tele && Anim.actif(this@LanceurActivity) }, LinearLayout.LayoutParams(cote, cote))
             ligne.addView(texte("", if (tele) tv(60f) else 20f, theme.encre, Polices.outfitLeger(this)).apply { tag = "temp"; setPadding(px(6f), 0, 0, 0); includeFontPadding = false })
             col.addView(ligne)
-            // 1.122.0 : avant l'arrivée de la météo, un état clair (avant : une tuile vide).
+            // 1.124.0 : avant l'arrivée de la météo, un état clair (avant : une tuile vide).
             col.addView(texte(getString(R.string.lanceur_attente_donnees), if (tele) tv(22f) else 12f, theme.encre2).apply { tag = "cond"; gravity = Gravity.CENTER })
             col
         }
@@ -3224,7 +3224,7 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
     }
 
     /**
-     * 1.122.0 (l'auteur : « place-toi en expert », rendus du 29-12) : une tuile sans données dit pourquoi, au lieu d'un « – » :
+     * 1.124.0 (l'auteur : « place-toi en expert », rendus du 29-12) : une tuile sans données dit pourquoi, au lieu d'un « – » :
      * pas encore de relevé (« En attente des données… ») ou rien reçu de Home Assistant pour ce widget.
      */
     private fun etatSansDonnees(c: LinearLayout) {
@@ -4098,7 +4098,7 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
     private var derniereLigneTele: View? = null
     private val dernieresCartes = HashMap<String, View>()
     private var zonesTele: Map<String, ViewGroup> = emptyMap()
-    /** La colonne d'applis verticale : disposition « Vertical » ou grille libre (1.122.0), où elle est une tuile. */
+    /** La colonne d'applis verticale : disposition « Vertical » ou grille libre (1.124.0), où elle est une tuile. */
     private fun teleVerticale() = tele && DispositionAccueil.disposTele(this) != DispositionAccueil.TELE_RANGEES
     private fun teleLibre() = tele && DispositionAccueil.disposTele(this) == DispositionAccueil.TELE_LIBRE
 
@@ -4149,7 +4149,7 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
     private var tuileApplis: View? = null
 
     /**
-     * 1.122.0 (l'auteur, 29-12 : « on doit pouvoir déplacer un widget de gauche à droite comme on le souhaite ») : une seule
+     * 1.124.0 (l'auteur, 29-12 : « on doit pouvoir déplacer un widget de gauche à droite comme on le souhaite ») : une seule
      * grille sur tout l'écran ; la colonne des applis y est la tuile [DispositionAccueil.APPLIS], pleine hauteur, qu'on déplace
      * et qu'on élargit comme un widget. Les widgets gardent leurs gestes (menu, Déplacer, Redimensionner, Forme).
      */
@@ -4457,7 +4457,7 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
             setTag(R.id.cadre_tele, CadreTele(code, CadreTele.Sorte.ZONE, z))
         }
         val lpC = contenu.layoutParams
-        // 1.122.0 (rendus validés le 29-12 : chauffage et consigne avec un cadre dans le cadre) : la carte de la zone est le seul
+        // 1.124.0 (rendus validés le 29-12 : chauffage et consigne avec un cadre dans le cadre) : la carte de la zone est le seul
         // fond ; celui que le widget dessine pour lui-même (forme arrondie du téléphone) est retiré, ses marges restent.
         sansFondPropre(contenu)
         carte.addView(contenu, FrameLayout.LayoutParams(lpC?.width ?: ViewGroup.LayoutParams.WRAP_CONTENT, lpC?.height ?: ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
@@ -4596,7 +4596,7 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
         if (grilleDe(v) == null) return
         choix.add(getString(R.string.accueil_deplacer) to { modifierTuile(v, true) })
         choix.add(getString(R.string.accueil_redimensionner) to { modifierTuile(v, false) })
-        // 1.122.0 : la colonne des applis se déplace comme une tuile (elle n'a pas de menu à elle : OK ouvre l'appli).
+        // 1.124.0 : la colonne des applis se déplace comme une tuile (elle n'a pas de menu à elle : OK ouvre l'appli).
         if (teleLibre()) tuileApplis?.let { t -> if (grilleDe(v)?.second !== t) choix.add(getString(R.string.lanceur_libre_deplacer_applis) to { modifierTuile(t, true) }) }
         choix.add(getString(R.string.accueil_tout_faire_tenir) to {
             if (!toutFaireTenir(v)) Toast.makeText(this, getString(R.string.accueil_tout_faire_tenir_non), Toast.LENGTH_LONG).show()
@@ -4700,7 +4700,7 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
     private fun personnaliserZoneTele(z: String) = DispositionAccueil.personnaliserZone(this, z) { construire() }
 }
 
-/** 1.122.0 : la tuile de la colonne des applis de la grille libre : mesurée sans limite, elle dit la hauteur de l'écran. */
+/** 1.124.0 : la tuile de la colonne des applis de la grille libre : mesurée sans limite, elle dit la hauteur de l'écran. */
 private class TuileColonne(ctx: android.content.Context, private val hauteurPx: Int) : FrameLayout(ctx) {
     override fun onMeasure(largeurSpec: Int, hauteurSpec: Int) {
         if (MeasureSpec.getMode(hauteurSpec) == MeasureSpec.UNSPECIFIED) setMeasuredDimension(MeasureSpec.getSize(largeurSpec), hauteurPx)

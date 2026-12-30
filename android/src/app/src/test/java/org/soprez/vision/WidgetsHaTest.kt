@@ -158,7 +158,7 @@ class WidgetsHaTest {
         assertEquals("Ouvert", WidgetsHa.valeurAffichee("on", "", "binary_sensor", "door"))
         assertEquals("Fermé", WidgetsHa.valeurAffichee("off", "", "binary_sensor", "window"))
         assertEquals("Allumé", WidgetsHa.valeurAffichee("on", "", "light", ""))
-        // 1.122.0 : « Indisponible » plutôt qu'un tiret.
+        // 1.124.0 : « Indisponible » plutôt qu'un tiret.
         assertEquals("Indisponible", WidgetsHa.valeurAffichee("unavailable", "", "light", ""))
         assertEquals("Indisponible", WidgetsHa.valeurAffichee("unknown", "", "sensor", "temperature"))
         assertEquals("Éclaircies", WidgetsHa.valeurAffichee("partlycloudy", "", "weather", ""))
