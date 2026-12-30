@@ -191,6 +191,10 @@ object Local {
         return true
     }
 
+    /** 1.121.0 : la page de veille (une carte vidéo ou audio d'un tableau de bord) peut faire du son ; non par défaut. */
+    fun sonVeille(ctx: Context): Boolean = p(ctx).getBoolean("veille_son", false)
+    fun poserSonVeille(ctx: Context, on: Boolean) { p(ctx).edit().putBoolean("veille_son", on).apply(); toucher() }
+
     /** Le style graphique des cartes, distinct des couleurs : formes, lettres, angles. */
     val STYLES: List<Pair<String, String>> get() = listOf("doux" to Tr.s(R.string.local_style_doux), "neoretro" to Tr.s(R.string.local_style_neoretro))
     fun styleCartes(ctx: Context): String = (p(ctx).getString("style_cartes", "doux") ?: "doux").let { s -> if (STYLES.any { it.first == s }) s else "doux" }

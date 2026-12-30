@@ -3,4 +3,7 @@
 <resources>
     <string name="reglages_section_veille">Veille</string>
     <string name="reglages_veille_cartes">Cartes et ouvertures</string>
+    <string name="reglages_veille_son">Son de la veille</string>
+    <string name="reglages_veille_son_silence">Silence</string>
+    <string name="reglages_veille_son_autorise">Sons autorisés</string>
 </resources>

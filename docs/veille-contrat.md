@@ -39,6 +39,10 @@ caméras : ticket de l'appareil, jamais de jeton Home Assistant sur l'appareil).
 
 Retirée en 2.5.12.86 avec toute la musique de Vision : Music Assistant la remplace.
 
+Depuis l'appli 1.121.0, chaque appareil a un réglage « Son de la veille » (Réglages › Veille), sur « Silence » par défaut :
+il coupe le son de la page de veille (carte vidéo ou audio d'un tableau de bord). Les réveils, les messages et les applis
+laissées en fond ne sont pas concernés.
+
 ## 4. Format exact (côté Home Assistant, branche `veille-lot`)
 
 ### 4.1 Où arrivent les cases

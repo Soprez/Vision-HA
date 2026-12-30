@@ -159,6 +159,8 @@ class MonEspaceActivity : Activity() {
             val b = if (o == onglet) Ui.boutonPrimaire(this@MonEspaceActivity, nom, action) else Ui.boutonSecondaire(this@MonEspaceActivity, nom, action)
             b.contentDescription = nom
             b.isSelected = o == onglet
+            // Trois onglets côte à côte, même en grands caractères sur un petit téléphone.
+            b.setPadding(Ui.dp(this@MonEspaceActivity, 6f), b.paddingTop, Ui.dp(this@MonEspaceActivity, 6f), b.paddingBottom)
             addView(Ui.marge(this@MonEspaceActivity, Ui.poids(b), gauche = if (k == 0) 0f else 8f))
         }
         layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = Ui.dp(this@MonEspaceActivity, 14f) }
@@ -169,7 +171,7 @@ class MonEspaceActivity : Activity() {
         p.vue?.let { v ->
             val vuePiece = piece ?: PieceVue(this) { toucher(it) }.also { piece = it; it.auTour = { dessiner() } }
             (vuePiece.parent as? ViewGroup)?.removeView(vuePiece)
-            racine.addView(vuePiece, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            racine.addView(vuePiece, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { gravity = Gravity.CENTER_HORIZONTAL })
             vuePiece.poser(v, p.appareils, p.allumes, consigneAffichee(c)?.let { MonEspace.degres(it, c!!.unite) }.orEmpty())
             racine.addView(Ui.marge(this, pleine(Ui.texte(this, if (vuePiece.tourne) getString(R.string.monespace_tourner) else "", 13f, Ui.TEXTE_2, centre = true)), haut = 6f, bas = 10f))
         }

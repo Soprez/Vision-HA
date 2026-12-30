@@ -789,8 +789,9 @@ async def test_avance_par_appareil_et_verrou_repose_chaque_heure(hass, hass_stor
     assert pc["override"]["mode"] == "locked"
 
 
-def test_tirage_adaptatif_suit_les_points_faibles():
+def test_tirage_adaptatif_suit_les_points_faibles(monkeypatch):
     """2.5.12.74 : une matière souvent ratée ces 14 derniers jours sort plus souvent ; uniforme si coupé."""
+    import random
     from collections import Counter
     from datetime import datetime
 
@@ -811,6 +812,9 @@ def test_tirage_adaptatif_suit_les_points_faibles():
     assert faibles[0]["theme"] == "Maths" and faibles[0]["taux"] == 0
     assert all(x["theme"] != "Histoire" for x in faibles)  # aucune erreur : pas un point faible
     assert qz.statistiques(store, "person.demandeur_1", jour)["faibles"] == faibles
+
+    # Tirage à graine fixe : le vrai rapport est voisin de 2, un tirage libre passait parfois sous 1,8 sans défaut du code.
+    monkeypatch.setattr(qz, "_ALEA", random.Random(20261222))
 
     def maths(adaptatif: bool) -> int:
         qz.regler(store, "person.demandeur_1", "6e", tables=False, adaptatif=adaptatif)

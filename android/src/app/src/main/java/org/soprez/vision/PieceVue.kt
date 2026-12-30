@@ -162,9 +162,9 @@ class PieceVue(ctx: Context, private val toucher: (MonEspace.Appareil) -> Unit) 
     override fun onMeasure(largeurSpec: Int, hauteurSpec: Int) {
         val l = MeasureSpec.getSize(largeurSpec)
         val ratio = tour?.let { it.hauteur / it.largeur.toFloat() } ?: bitmap?.let { it.height / it.width.toFloat() } ?: 0.58f
-        // Téléphone couché : la pièce tient dans l'écran, les boutons restent à portée.
-        val maxi = (resources.displayMetrics.heightPixels * 0.62f).toInt()
-        setMeasuredDimension(l, (l * ratio).toInt().coerceAtMost(maxi))
+        // Téléphone couché : la pièce tient dans l'écran, sans bande vide de chaque côté.
+        val h = (l * ratio).coerceAtMost(resources.displayMetrics.heightPixels * 0.62f)
+        setMeasuredDimension((h / ratio).toInt().coerceAtMost(l), h.toInt())
     }
 
     private val cadre = Rect()
@@ -178,12 +178,14 @@ class PieceVue(ctx: Context, private val toucher: (MonEspace.Appareil) -> Unit) 
         cadre.set((width - l) / 2, (height - h) / 2, (width + l) / 2, (height + h) / 2)
         c.drawBitmap(b, null, cadre, pinceau)
         val px = Ui.dp(context, 10f).toFloat(); val haut = Ui.dp(context, 28f).toFloat(); val marge = Ui.dp(context, 6f).toFloat()
+        // Juste sous l'appareil : l'étiquette ne cache pas ce qui est allumé.
+        val dessous = Ui.dp(context, 24f).toFloat()
         for (a in appareils) {
             val p = MonEspace.place(a, tour, montre) ?: continue
             val texte = if (a.radiateur && consigne.isNotEmpty()) consigne else a.nom
             val demi = encre.measureText(texte) / 2 + px
             val x = (cadre.left + l * p.x / 100).coerceIn(demi + marge, maxOf(demi + marge, width - demi - marge))
-            val y = (cadre.top + h * p.y / 100).coerceIn(haut / 2 + marge, height - haut / 2 - marge)
+            val y = (cadre.top + h * p.y / 100 + dessous).coerceIn(haut / 2 + marge, height - haut / 2 - marge)
             val r = RectF(x - demi, y - haut / 2, x + demi, y + haut / 2)
             val on = if (a.radiateur) a.calque in allumes else a.allume
             fondEtiquette.color = if (on) Ui.OR else (Ui.CARTE and 0x00FFFFFF) or 0xE6000000.toInt()
