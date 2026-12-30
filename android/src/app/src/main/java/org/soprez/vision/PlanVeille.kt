@@ -106,7 +106,10 @@ internal class PlanVeille(private val v: VeilleView, private val alerteFinie: ()
         if (vue.nom.isNotEmpty()) v.titre(c, vue.nom, w, h, alpha, ecoule)
         val vision = ouvrir(cam)
         val horsLigne = if (FluxPlan.enDirect || !FluxPlan.connu) null else heure.format(Date(FluxPlan.recuA))
-        val video = dessin.dessiner(c, RectF(w * 0.07f, h * 0.22f, w * 0.93f, h * 0.89f), vue, vision, h * 0.03f, couleurs(), alpha, maintenant, horsLigne)
+        val zone = RectF(w * 0.07f, h * 0.22f, w * 0.93f, h * 0.89f)
+        val video = dessin.dessiner(c, zone, vue, vision, h * 0.03f, couleurs(), alpha, maintenant, horsLigne)
+        val toutes = vues()
+        dessin.preparer(vue, if (toutes.size < 2) null else toutes[(toutes.indexOf(vue) + 1) % toutes.size], zone)
         // La vidéo vit dans une couche posée au-dessus : elle suit la lente dérive du dessin.
         if (cam != null && video != null) v.cameras?.montrer(listOf(cam.id to RectF(video.left + dx, video.top + dy, video.right + dx, video.bottom + dy)), alpha, h * 0.015f)
     }

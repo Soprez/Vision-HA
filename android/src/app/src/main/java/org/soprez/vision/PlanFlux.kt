@@ -145,12 +145,12 @@ object FluxPlan {
 
 /**
  * Les deux images d'une vue (éteinte, allumée), relues du cache de l'appareil ou demandées à Home Assistant, décodées hors
- * du fil de l'écran et réduites à la largeur affichée. Une seule vue en mémoire à la fois.
+ * du fil de l'écran et réduites à la largeur affichée. En mémoire : la vue à l'écran, et la suivante quand elles défilent.
  */
 class ImagesPlan(private val ctx: Context, private val pret: () -> Unit) {
     private val main = Handler(Looper.getMainLooper())
     private class Prete(val cle: String, val bitmap: Bitmap?)
-    private var vue = ""
+    private var gardees: Set<String> = emptySet()
     private val pretes = HashMap<String, Prete>()
     private val enCours = HashSet<String>()
     private val reessai = HashMap<String, Long>()
@@ -159,11 +159,12 @@ class ImagesPlan(private val ctx: Context, private val pret: () -> Unit) {
     fun image(v: PlanLieu.Vue, genre: String, largeur: Int): Bitmap? {
         val version = if (genre == ALLUME) v.allume else v.eteint
         if (version.isEmpty() || largeur <= 0) return null
-        if (v.id != vue) { vue = v.id; pretes.clear() }
+        if (v.id !in gardees) garder(setOf(v.id))
+        val rang = v.id + "|" + genre
         // Par paliers : un glissement de quelques pixels ne relance pas le décodage.
         val palier = ((largeur + 159) / 160) * 160
         val cle = "${v.id}|$genre|$version|$palier"
-        val p = pretes[genre]
+        val p = pretes[rang]
         if (p?.cle != cle && cle !in enCours && SystemClock.uptimeMillis() >= (reessai[cle] ?: 0L)) charger(v.id, genre, version, palier, cle)
         return p?.bitmap
     }
@@ -184,7 +185,7 @@ class ImagesPlan(private val ctx: Context, private val pret: () -> Unit) {
             main.post {
                 enCours.remove(cle)
                 if (bm == null) reessai[cle] = SystemClock.uptimeMillis() + 60_000
-                else if (vue == id) { pretes[genre] = Prete(cle, bm); pret() }
+                else if (id in gardees) { pretes["$id|$genre"] = Prete(cle, bm); pret() }
             }
         }.also { it.isDaemon = true }.start()
     }
@@ -200,7 +201,14 @@ class ImagesPlan(private val ctx: Context, private val pret: () -> Unit) {
         return Bitmap.createScaledBitmap(b, largeur, (b.height * largeur.toLong() / b.width).toInt().coerceAtLeast(1), true)
     }
 
-    fun vider() { pretes.clear(); vue = "" }
+    /** Les vues à garder en mémoire ; les images des autres sont lâchées. */
+    fun garder(ids: Set<String>) {
+        if (ids == gardees) return
+        gardees = ids
+        pretes.keys.retainAll { it.substringBeforeLast('|') in ids }
+    }
+
+    fun vider() { pretes.clear(); gardees = emptySet() }
 
     companion object { const val ETEINT = "eteint"; const val ALLUME = "allume" }
 }

@@ -26,10 +26,14 @@ const TEXTES = /*i18n-json*/{
     "infos": "Montrer",
     "info_temperature": "Températures",
     "info_lumieres": "Lumières allumées",
+    "info_ecrans": "Écrans allumés (télés, PC)",
     "ou": "Où",
     "ou_accueil": "Accueil",
     "ou_veille": "Écran de veille",
-    "duree": "Durée à l'écran de veille (s)",
+    "duree": "Durée à l'écran (s)",
+    "plus_tot": "Montrer plus tôt",
+    "plus_tard": "Montrer plus tard",
+    "ordre_aide": "Les vues défilent dans cet ordre, chacune pendant sa durée. Une détection montre aussitôt la vue de sa caméra.",
     "seul": "À la place des tableaux de bord",
     "appareils": "Appareils",
     "appareils_vide": "Aucun appareil Android inscrit.",
@@ -82,10 +86,14 @@ const TEXTES = /*i18n-json*/{
     "infos": "Show",
     "info_temperature": "Temperatures",
     "info_lumieres": "Lights that are on",
+    "info_ecrans": "Screens that are on (TVs, PCs)",
     "ou": "Where",
     "ou_accueil": "Main screen",
     "ou_veille": "Screensaver",
-    "duree": "Time on the screensaver (s)",
+    "duree": "Time on screen (s)",
+    "plus_tot": "Show earlier",
+    "plus_tard": "Show later",
+    "ordre_aide": "Views scroll in this order, each for its own time. A detection shows the view of its camera at once.",
     "seul": "Instead of the dashboards",
     "appareils": "Devices",
     "appareils_vide": "No Android device enrolled.",
@@ -138,10 +146,14 @@ const TEXTES = /*i18n-json*/{
     "infos": "Anzeigen",
     "info_temperature": "Temperaturen",
     "info_lumieres": "Eingeschaltete Lichter",
+    "info_ecrans": "Eingeschaltete Bildschirme (TV, PC)",
     "ou": "Wo",
     "ou_accueil": "Startseite",
     "ou_veille": "Bildschirmschoner",
-    "duree": "Dauer im Bildschirmschoner (s)",
+    "duree": "Anzeigedauer (s)",
+    "plus_tot": "Früher zeigen",
+    "plus_tard": "Später zeigen",
+    "ordre_aide": "Die Ansichten wechseln in dieser Reihenfolge, jede für ihre Dauer. Eine Erkennung zeigt sofort die Ansicht ihrer Kamera.",
     "seul": "Anstelle der Dashboards",
     "appareils": "Geräte",
     "appareils_vide": "Kein Android-Gerät angemeldet.",
@@ -194,10 +206,14 @@ const TEXTES = /*i18n-json*/{
     "infos": "Mostrar",
     "info_temperature": "Temperaturas",
     "info_lumieres": "Luces encendidas",
+    "info_ecrans": "Pantallas encendidas (TV, PC)",
     "ou": "Dónde",
     "ou_accueil": "Inicio",
     "ou_veille": "Salvapantallas",
-    "duree": "Duración en el salvapantallas (s)",
+    "duree": "Duración en pantalla (s)",
+    "plus_tot": "Mostrar antes",
+    "plus_tard": "Mostrar después",
+    "ordre_aide": "Las vistas pasan en este orden, cada una durante su tiempo. Una detección muestra enseguida la vista de su cámara.",
     "seul": "En lugar de los paneles",
     "appareils": "Dispositivos",
     "appareils_vide": "Ningún dispositivo Android inscrito.",
@@ -250,10 +266,14 @@ const TEXTES = /*i18n-json*/{
     "infos": "Mostra",
     "info_temperature": "Temperature",
     "info_lumieres": "Luci accese",
+    "info_ecrans": "Schermi accesi (TV, PC)",
     "ou": "Dove",
     "ou_accueil": "Home",
     "ou_veille": "Salvaschermo",
-    "duree": "Durata nel salvaschermo (s)",
+    "duree": "Durata sullo schermo (s)",
+    "plus_tot": "Mostra prima",
+    "plus_tard": "Mostra dopo",
+    "ordre_aide": "Le viste scorrono in quest'ordine, ciascuna per la sua durata. Un rilevamento mostra subito la vista della sua telecamera.",
     "seul": "Al posto delle plance",
     "appareils": "Dispositivi",
     "appareils_vide": "Nessun dispositivo Android registrato.",
@@ -306,10 +326,14 @@ const TEXTES = /*i18n-json*/{
     "infos": "Tonen",
     "info_temperature": "Temperaturen",
     "info_lumieres": "Lampen die aan zijn",
+    "info_ecrans": "Schermen die aan zijn (tv, pc)",
     "ou": "Waar",
     "ou_accueil": "Startscherm",
     "ou_veille": "Screensaver",
-    "duree": "Duur op de screensaver (s)",
+    "duree": "Duur op het scherm (s)",
+    "plus_tot": "Eerder tonen",
+    "plus_tard": "Later tonen",
+    "ordre_aide": "Weergaven wisselen in deze volgorde, elk voor de eigen duur. Een detectie toont meteen de weergave van die camera.",
     "seul": "In plaats van de dashboards",
     "appareils": "Apparaten",
     "appareils_vide": "Geen Android-apparaat aangemeld.",
@@ -430,7 +454,7 @@ const trCat = (nom) => {
 // ---- i18n:fin ----
 const API = "pc_parental/plan/admin";
 const LIEUX = ["accueil", "veille"];
-const INFOS = ["temperature", "lumieres"];
+const INFOS = ["temperature", "lumieres", "ecrans"];
 const MODES = ["jamais", "detection", "toujours"];
 const GENRES = ["eteint", "allume"];
 const POIDS_MAX = 8000000;
@@ -524,9 +548,14 @@ class VisionPlanCard extends HTMLElement {
   _contenu(d) {
     const v = this._vue;
     const choix = d.vues.length > 1
-      ? `<label class="champ">${esc(tr("vue"))} <select id="vue">${this._options(d.vues.map((x) => [x.id, this._nomVue(x)]), this._choix)}</select></label>` : "";
+      ? `<label class="champ">${esc(tr("vue"))} <select id="vue">${this._options(d.vues.map((x, i) => [x.id, `${i + 1}. ${this._nomVue(x)}`]), this._choix)}</select></label>` : "";
+    const rang = d.vues.indexOf(v);
+    const ordre = d.vues.length > 1 && v ? `<div class="ligne">
+        <button class="lien" id="plus-tot" ${rang === 0 ? "disabled" : ""}>${esc(tr("plus_tot"))}</button>
+        <button class="lien" id="plus-tard" ${rang === d.vues.length - 1 ? "disabled" : ""}>${esc(tr("plus_tard"))}</button></div>
+      <div class="aide">${esc(tr("ordre_aide"))}</div>` : "";
     return `<div class="aide">${esc(tr("aide"))}</div>
-      <div class="ligne">${choix}<button class="action" id="ajouter" ${d.vues.length >= d.max ? "disabled" : ""}>${esc(tr("ajouter"))}</button></div>
+      <div class="ligne">${choix}<button class="action" id="ajouter" ${d.vues.length >= d.max ? "disabled" : ""}>${esc(tr("ajouter"))}</button></div>${ordre}
       ${v ? this._reglages(d, v) : `<div class="vide">${esc(tr("aucune_vue"))}</div>`}
       <fieldset><legend>${esc(tr("publics_titre"))}</legend>
         ${this._coches("publics", d.publics.map((p) => [p, tr("public_" + p)]), d.cameras_publics)}
@@ -558,8 +587,8 @@ class VisionPlanCard extends HTMLElement {
       <fieldset><legend>${esc(tr("appareils"))}</legend>${d.appareils.length
         ? this._coches("appareils", d.appareils.map((a) => [a.id, a.nom]), v.appareils) : `<div class="aide">${esc(tr("appareils_vide"))}</div>`}</fieldset>
       <fieldset><legend>${esc(tr("ou"))}</legend>${this._coches("ou", LIEUX.map((o) => [o, tr("ou_" + o)]), v.ou)}
-        ${v.ou.includes("veille") ? `<label class="champ">${esc(tr("duree"))} <input type="number" id="duree" data-nombre="duree" min="5" max="120" value="${v.duree}"></label>
-          <label class="coche"><input type="checkbox" id="seul" ${v.seul ? "checked" : ""}> <span>${esc(tr("seul"))}</span></label>` : ""}</fieldset>
+        ${v.ou.length ? `<label class="champ">${esc(tr("duree"))} <input type="number" id="duree" data-nombre="duree" min="5" max="120" value="${v.duree}"></label>` : ""}
+        ${v.ou.includes("veille") ? `<label class="coche"><input type="checkbox" id="seul" ${v.seul ? "checked" : ""}> <span>${esc(tr("seul"))}</span></label>` : ""}</fieldset>
       <fieldset><legend>${esc(tr("infos"))}</legend>${this._coches("infos", INFOS.map((i) => [i, tr("info_" + i)]), v.infos)}</fieldset>
       <fieldset><legend>${esc(tr("cameras"))}</legend>
         <div class="ligne"><select id="mode" aria-label="${esc(tr("cameras"))}">${this._options(MODES.map((m) => [m, tr("mode_" + m)]), v.cameras_mode)}</select>
@@ -618,6 +647,8 @@ class VisionPlanCard extends HTMLElement {
     const tous = (sel, evenement, f) => r.querySelectorAll(sel).forEach((e) => e.addEventListener(evenement, () => f(e)));
     sur("vue", "change", async (e) => { this._choix = e.value; this._statut = ""; this._sur = false; await this._poser(this._d); this._rendre(); });
     sur("ajouter", "click", () => this._envoyer({ action: "vue", vue: {} }));
+    sur("plus-tot", "click", () => this._envoyer({ action: "ordre", id: this._vue.id, sens: "avant" }));
+    sur("plus-tard", "click", () => this._envoyer({ action: "ordre", id: this._vue.id, sens: "apres" }));
     sur("nom", "change", (e) => this._changer({ nom: e.value }));
     sur("niveau", "change", (e) => this._changer({ niveau: e.value }));
     sur("seul", "change", (e) => this._changer({ seul: e.checked }));
@@ -682,6 +713,7 @@ class VisionPlanCard extends HTMLElement {
       button.action { padding: 8px 14px; border: none; background: var(--primary-color); color: var(--text-primary-color, #fff); }
       button.action[disabled] { opacity: .5; cursor: default; }
       button.lien { border: none; background: none; color: var(--primary-color); padding: 8px; }
+      button.lien[disabled] { opacity: .5; cursor: default; }
       button.danger { color: var(--error-color); margin-top: 8px; }
       .statut { min-height: 1.3em; margin-top: 8px; } .statut.ko { color: var(--error-color); }
       .vide { color: var(--secondary-text-color); padding: 8px 0; }`;

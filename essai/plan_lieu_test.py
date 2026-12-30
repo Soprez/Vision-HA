@@ -68,6 +68,7 @@ async def _preparer(hass, hass_storage, hass_client):
     poser("light.a2", "off", a.id)
     poser("climate.b", "heat", b.id, current_temperature=18)
     poser("light.c", "on", ailleurs.id)
+    poser("media_player.tele_b", "off", b.id, device_class="tv")
     poser(CAM, "recording", device=appareil.id, friendly_name="Entrée")
     poser("binary_sensor.entree_motion", "off", device=appareil.id, device_class="motion")
     poser(DETECTEUR, "off", device=appareil.id, device_class="occupancy")
@@ -99,6 +100,22 @@ async def test_vue_reservee_aux_appareils_coches(hass, hass_storage, hass_client
     assert vue["nom"] == "Niveau 1"
     assert [(p["nom"], p["temperature"], p.get("allumees")) for p in vue["pieces"]] == [("Pièce A", 20.5, 1), ("Pièce B", 18, None)]
     assert vue["cameras"] == [] and vue["detections"] == []
+    # Les écrans allumés : la télé de Home Assistant, puis l'appareil Vision rangé dans une pièce.
+    assert [p.get("ecrans") for p in vue["pieces"]] == [None, 0]
+    from homeassistant.helpers import entity_registry as er
+
+    registre = er.async_get(hass)
+    ecran = registre.async_get_entity_id("binary_sensor", "pc_parental", f"pc_parental_ecran_{TEL[0]}")
+    agent = registre.async_get_entity_id("binary_sensor", "pc_parental", f"pc_parental_agent_{TEL[0]}")
+    for eid in (ecran, agent):
+        registre.async_update_entity(eid, area_id=a)
+        hass.states.async_set(eid, "on")
+    hass.states.async_set("media_player.tele_b", "idle", {"device_class": "tv"})
+    vue = (await (await _post(client, URL)).json())["vues"][0]
+    assert [p.get("ecrans") for p in vue["pieces"]] == [1, 0]
+    hass.states.async_set("media_player.tele_b", "playing", {"device_class": "tv"})
+    vue = (await (await _post(client, URL)).json())["vues"][0]
+    assert [p.get("ecrans") for p in vue["pieces"]] == [1, 1]
     assert (await (await _post(client, URL, PC)).json())["vues"] == []
     assert (await client.post(URL, json={"id": TEL[0], "secret": "faux"})).status == 401
     # L'écran de veille l'annonce, et l'accueil propose le widget : à cet appareil seulement.
@@ -223,12 +240,19 @@ async def test_reglages(hass, hass_storage, hass_client, hass_client_no_auth, ha
     assert (await _admin(client, "vue", id=v["id"], vue={"nom": "Bas"}))["vues"][0]["niveau"] == niveau
     assert (await _admin(client, "vue", 400, id="absente", vue={}))["error"] == "vue"
     assert (await (await hass_client_no_auth()).get(URL + "/admin")).status == 401
+    # Une seconde vue, puis l'ordre du défilement : il est gardé, et l'appareil le reçoit avec la durée de chacune.
+    w = await _vue(client, niveau, nom="Dehors", appareils=[TEL[0]], duree=12)
+    ordre = [x["id"] for x in (await _admin(client, "ordre", id=w["id"], sens="avant"))["vues"]]
+    assert ordre == [w["id"], v["id"]]
+    assert [x["id"] for x in (await _admin(client, "ordre", id=w["id"], sens="avant"))["vues"]] == ordre
+    assert (await _admin(client, "ordre", 400, id="absente", sens="avant"))["error"] == "vue"
     from custom_components.pc_parental.store import PcStore
 
     await _coord(hass).store.async_save()
     neuf = PcStore(hass)
     await neuf.async_load()
     assert neuf.plan_vues == _coord(hass).store.plan_vues and neuf.plan_vues[v["id"]]["nom"] == "Bas"
+    assert list(neuf.plan_vues) == ordre
     hass_admin_user.groups = []
     assert (await client.get(URL + "/admin")).status == 403
 

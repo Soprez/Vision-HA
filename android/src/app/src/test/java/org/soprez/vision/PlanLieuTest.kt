@@ -73,4 +73,21 @@ class PlanLieuTest {
         assertTrue("sur plusieurs pages", serree.parPage < 20); assertTrue(serree.texte >= 14f)
         assertEquals(1, PlanLieu.grille(3, 20f, 10f, 9f, 14f, 40f).parPage)
     }
+
+    @Test fun les_vues_defilent_dans_l_ordre_et_s_arretent_pendant_une_detection() {
+        fun v(id: String, s: Long) = PlanLieu.Vue(id, id, setOf("accueil"), "", "", 0f, emptyList(), emptyList(), emptyList(), 60_000, true, s * 1000)
+        val vues = listOf(v("bas", 10), v("haut", 5), v("dehors", 5))
+        val d = PlanLieu.Defilement()
+        assertFalse(d.avancer(vues, 100_000, false))
+        assertEquals("bas", d.courante(vues)?.id)
+        assertEquals(4_000L, d.resteMs(vues, 106_000))
+        assertFalse(d.avancer(vues, 109_000, false))
+        assertTrue(d.avancer(vues, 110_000, false)); assertEquals("haut", d.courante(vues)?.id)
+        assertFalse("une détection garde la vue", d.avancer(vues, 130_000, true))
+        assertFalse("elle a toute sa durée ensuite", d.avancer(vues, 134_000, false))
+        assertTrue(d.avancer(vues, 135_000, false)); assertEquals("dehors", d.courante(vues)?.id)
+        d.passer(vues, 136_000); assertEquals("OK passe à la suivante, puis au début", "bas", d.courante(vues)?.id)
+        assertFalse(d.avancer(vues.take(1), 999_000, false))
+        assertEquals("une vue retirée : la première prend sa place", "haut", d.courante(vues.drop(1))?.id)
+    }
 }

@@ -12,6 +12,15 @@ température, leurs lumières allumées, et la caméra qui vient de détecter qu
 3. Sur l'accueil d'un appareil choisi, ajouter le widget **Plan du lieu**. L'écran de veille prend la vue tout seul ; dans
    l'appli, *Tableaux* permet de la masquer ou de changer sa durée sur cet appareil.
 
+Avec plusieurs vues (le sous-sol, le rez-de-chaussée, l'étage, l'extérieur…), elles défilent dans l'ordre de la carte, sur
+l'accueil comme en veille, chacune pendant sa durée. OK ou un toucher passe à la suivante. Quand une caméra détecte quelqu'un,
+la vue à laquelle elle est rattachée s'affiche avec son image, puis le défilement reprend. Pour montrer des informations
+différentes sur l'accueil et en veille, créer deux vues du même niveau.
+
+Une pièce s'éclaire quand une de ses lumières (`light.*`) est allumée. Une lampe branchée sur une prise connectée compte aussi
+si Home Assistant la présente comme une lumière (réglages de la prise, « Afficher en tant que »). Un petit écran signale une
+télé ou un PC allumé : les télés de Home Assistant et les appareils Vision, une fois leur pièce choisie dans leur fiche.
+
 Seul un administrateur de Home Assistant voit et change ces réglages.
 
 ## L'image du plan (facultative)

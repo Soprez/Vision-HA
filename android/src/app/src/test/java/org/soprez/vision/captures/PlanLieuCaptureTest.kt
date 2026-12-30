@@ -48,6 +48,8 @@ class PlanLieuCaptureTest(private val taille: Recette.Taille) {
             P("Séjour", 3f, 4f, 46f, 60f, 20.5, 2), P("Cuisine", 48f, 4f, 72f, 45f, 21.2, 0), P("Bureau", 74f, 4f, 97f, 45f, 19.0, 1),
             P("Entrée", 48f, 48f, 63f, 96f, null, 1), P("Salle de bains", 65f, 48f, 97f, 70f, 22.4, 0), P("Chambre", 3f, 63f, 46f, 96f, 17.8, 0))
 
+        private val ECRANS = setOf("Séjour", "Chambre", "Entrée")
+
         private fun png(b: Bitmap): ByteArray = ByteArrayOutputStream().also { b.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
 
         fun plan(allume: Boolean): ByteArray {
@@ -73,7 +75,7 @@ class PlanLieuCaptureTest(private val taille: Recette.Taille) {
 
         fun vue(image: Boolean, detection: Boolean, ou: String, longs: Boolean = false): JSONObject {
             val pieces = JSONArray()
-            for (x in PIECES) pieces.put(JSONObject().put("id", x.nom).put("nom", if (longs) x.nom + " du premier étage" else x.nom).put("allumees", x.n).apply {
+            for (x in PIECES) pieces.put(JSONObject().put("id", x.nom).put("nom", if (longs) x.nom + " du premier étage" else x.nom).put("allumees", x.n).put("ecrans", if (x.nom in ECRANS) 1 else 0).apply {
                 if (x.t != null) put("temperature", x.t)
                 if (image) {
                     put("x", (x.g + x.d) / 2); put("y", (x.h + x.b) / 2)
@@ -184,6 +186,39 @@ class PlanLieuCaptureTest(private val taille: Recette.Taille) {
         val w = widget("plan-widget-image", "Sombre", 400, 0, vue(image = true, detection = false, ou = "accueil"))
         assertTrue("les températures manquent : $textes", "20,5°" in textes)
         assertTrue(w.contentDescription.toString().contains("Séjour 20,5°"))
+    }
+
+    /** Trois niveaux qui défilent : chacun son tour, dans l'ordre, et le widget garde sa taille. */
+    @Test fun widget_les_niveaux_defilent() {
+        val base = vue(image = true, detection = false, ou = "accueil").getJSONArray("vues").getJSONObject(0)
+        fun niveau(id: String, nom: String) = JSONObject(base.toString()).put("id", id).put("nom", nom).put("duree", 5)
+        val v = JSONObject().put("vues", JSONArray(listOf(niveau("v1", "Sous-sol"), niveau("v2", "Rez-de-chaussée"), niveau("v3", "Dehors"))))
+        Recette.poser(taille, 1.0f); vider()
+        val ctx = RuntimeEnvironment.getApplication()
+        Local.poserTheme(ctx, "Sombre")
+        ha(v).use { ha ->
+            org.soprez.vision.Config(ctx).apply { id = "essai_tele"; secret = "s".repeat(32); urlInterne = ha.adresse; urlExterne = ""; urlActive = "" }
+            val a: Activity = Robolectric.buildActivity(Activity::class.java).setup().visible().get()
+            val d = ctx.resources.displayMetrics.density
+            val w = PlanVue(a, Local.themeEffectif(ctx, Palette.APPLI), 12f * d, 16f * d)
+            val racine = FrameLayout(a).apply { addView(w, FrameLayout.LayoutParams((400 * d).toInt(), ViewGroup.LayoutParams.WRAP_CONTENT)) }
+            a.setContentView(racine)
+            attendre("le flux du plan") { FluxPlan.enDirect }
+            val b = Bitmap.createBitmap(racine.width, racine.height, Bitmap.Config.ARGB_8888)
+            fun lire(): List<String> { val e = VeilleEssai.Enregistreur(b); w.draw(e); return e.textes }
+            val vus = ArrayList<String>(); val hauteurs = HashSet<Int>()
+            attendre("les trois niveaux, deux fois", 20_000) {
+                lire().firstOrNull { " / 3" in it }?.let { if (vus.lastOrNull() != it) vus.add(it) }
+                hauteurs.add(w.height); vus.size >= 5
+            }
+            val debut = vus.indexOf("Sous-sol  1 / 3")
+            assertTrue("$vus", debut in 0..2)
+            assertEquals(listOf("Sous-sol  1 / 3", "Rez-de-chaussée  2 / 3", "Dehors  3 / 3"), vus.drop(debut).take(3))
+            assertEquals("le widget change de taille : $hauteurs", 1, hauteurs.count { it > 0 })
+            val avant = vus.last(); w.performClick()
+            assertTrue("OK passe à la suivante", lire().none { it == avant })
+            racine.removeAllViews()
+        }
     }
 
     @Test fun widget_petit_et_noms_longs() {

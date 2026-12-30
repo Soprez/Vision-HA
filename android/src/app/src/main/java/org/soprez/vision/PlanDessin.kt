@@ -36,6 +36,15 @@ class PlanDessin(private val ctx: Context, private val normal: Typeface, private
 
     fun vider() = images.vider()
 
+    /** Charge la vue [apres] pendant que [vue] est à l'écran, à la même place : elle apparaît d'un coup, sans trou. */
+    fun preparer(vue: PlanLieu.Vue, apres: PlanLieu.Vue?, zone: RectF) {
+        images.garder(setOfNotNull(vue.id, apres?.id))
+        if (apres == null || !apres.aImage) return
+        val l = min(zone.width(), zone.height() * apres.ratio).toInt()
+        images.image(apres, ImagesPlan.ETEINT, l)
+        if (apres.pieces.any { it.allumees > 0 && it.forme.size >= 3 }) images.image(apres, ImagesPlan.ALLUME, l)
+    }
+
     // ------------------------------------------------------------------ ensemble
 
     /**
@@ -114,7 +123,7 @@ class PlanDessin(private val ctx: Context, private val normal: Typeface, private
         dessinerEtiquettes(c, zone, r, vue, texte, k, alpha, grise)
     }
 
-    private class Etiquette(val p: PlanLieu.Piece, val nom: String, val valeur: String, val boite: PlanLieu.Boite, val taille: Float, val lampe: Boolean)
+    private class Etiquette(val p: PlanLieu.Piece, val nom: String, val valeur: String, val boite: PlanLieu.Boite, val taille: Float, val lampe: Boolean, val ecran: Boolean)
     private var etiquettes: List<Etiquette> = emptyList()
     private var etiquettesPour: List<Any> = emptyList()
 
@@ -133,11 +142,13 @@ class PlanDessin(private val ctx: Context, private val normal: Typeface, private
                 val place = if (p.forme.size >= 3) (p.forme.maxOf { it.first } - p.forme.minOf { it.first }) / 100f * r.width() else Float.MAX_VALUE
                 // Le soleil s'en va d'abord s'il ne tient pas : la pièce est déjà dessinée allumée.
                 val lampe = p.allumees > 0 && !grise && unite(1.1f) * texte * 0.8f <= place
-                val unite = unite(if (lampe) 1.1f else 0f)
+                val dejaPris = if (lampe) 1.1f else 0f
+                val ecran = p.ecrans > 0 && !grise && unite(dejaPris + 1.1f) * texte * 0.8f <= place
+                val unite = unite(dejaPris + if (ecran) 1.1f else 0f)
                 val t = texte * min(echelle, place / (unite * texte)).coerceAtLeast(0.8f)
                 val large = unite * t
                 val haut = (if (nom.isEmpty()) 0f else t * 1.05f) + (if (valeur.isEmpty()) 0f else t * 1.15f) + t * 0.45f
-                Etiquette(p, nom, valeur, PlanLieu.Boite(large, haut, r.left + p.x!! / 100f * r.width(), r.top + p.y!! / 100f * r.height()), t, lampe)
+                Etiquette(p, nom, valeur, PlanLieu.Boite(large, haut, r.left + p.x!! / 100f * r.width(), r.top + p.y!! / 100f * r.height()), t, lampe, ecran)
             }
             if (PlanLieu.ecarter(l.map { it.boite }, zone.left, zone.top, zone.right, zone.bottom, texte * 0.15f) || !avecNom) return l
         }
@@ -155,7 +166,9 @@ class PlanDessin(private val ctx: Context, private val normal: Typeface, private
             val x = rect.left + t * 0.45f
             if (e.nom.isNotEmpty()) { y += t * 0.85f; ecrire(c, e.nom, x, y, t * 0.85f, k.encre2, alpha, normal); y += t * 0.2f }
             if (e.valeur.isNotEmpty()) { y += t * 0.92f; ecrire(c, e.valeur, x, y, t, if (grise) k.encre3 else k.encre, alpha, gras) }
-            if (e.lampe) ampoule(c, rect.right - t * 0.85f, if (e.valeur.isEmpty()) rect.centerY() else y - t * 0.35f, t * 0.26f, k, alpha)
+            val yIcone = if (e.valeur.isEmpty()) rect.centerY() else y - t * 0.35f
+            if (e.lampe) ampoule(c, rect.right - t * 0.85f, yIcone, t * 0.26f, k, alpha)
+            if (e.ecran) ecran(c, rect.right - t * if (e.lampe) 1.95f else 0.85f, yIcone, t * 0.36f, k, alpha)
         }
     }
 
@@ -186,9 +199,10 @@ class PlanDessin(private val ctx: Context, private val normal: Typeface, private
             val rect = RectF(x, y, x + lc, y + hc)
             val allumee = p.allumees > 0 && !grise
             fondArrondi(c, rect, t * 0.7f, if (allumee) Palette.melanger(k.carte or OPAQUE, AMBRE, 0.18f) else k.carte, if (allumee) k.lumiere else k.bord, alpha)
+            val ecran = p.ecrans > 0 && !grise
             val valeur = p.temperature?.let { PlanLieu.temperature(it) }
             val m = t * 0.8f
-            val taille = ajuster(p.nom, t, normal, lc - 2 * m - if (valeur == null && allumee) t * 1.2f else 0f)
+            val taille = ajuster(p.nom, t, normal, lc - 2 * m - if (valeur == null) t * 1.2f * ((if (allumee) 1 else 0) + (if (ecran) 1 else 0)) else 0f)
             if (valeur == null) ecrire(c, p.nom, rect.left + m, rect.centerY() + taille * 0.35f, taille, k.encre, alpha, normal)
             else {
                 val bloc = t * 0.95f + t * 1.7f
@@ -196,7 +210,9 @@ class PlanDessin(private val ctx: Context, private val normal: Typeface, private
                 ecrire(c, p.nom, rect.left + m, y0 + t * 0.8f, taille, k.encre2, alpha, normal)
                 ecrire(c, valeur, rect.left + m, y0 + t * 2.4f, t * 1.5f, if (grise) k.encre3 else k.encre, alpha, gras)
             }
-            if (allumee) ampoule(c, rect.right - m - t * 0.2f, if (valeur == null) rect.centerY() else rect.centerY() + t * 0.6f, t * 0.36f, k, alpha)
+            val yIcone = if (valeur == null) rect.centerY() else rect.centerY() + t * 0.6f
+            if (allumee) ampoule(c, rect.right - m - t * 0.2f, yIcone, t * 0.36f, k, alpha)
+            if (ecran) ecran(c, rect.right - m - t * if (allumee) 1.4f else 0.3f, yIcone, t * 0.45f, k, alpha)
         }
         if (pages > 1) ecrire(c, "${page + 1} / $pages", zone.centerX(), zone.bottom - texte * 0.15f, texte * 0.7f, k.encre2, alpha, normal, Paint.Align.CENTER)
     }
@@ -270,6 +286,13 @@ class PlanDessin(private val ctx: Context, private val normal: Typeface, private
             c.drawLine(x + (cos(a) * r * 0.95f).toFloat(), y + (sin(a) * r * 0.95f).toFloat(), x + (cos(a) * r * 1.4f).toFloat(), y + (sin(a) * r * 1.4f).toFloat(), pForme)
         }
         pForme.style = Paint.Style.FILL
+    }
+
+    /** Un écran allumé (télé, PC) : son cadre rempli et son pied. */
+    private fun ecran(c: Canvas, x: Float, y: Float, r: Float, k: Couleurs, alpha: Float) {
+        pForme.color = k.lumiere; pForme.alpha = (alpha * 255).toInt(); pForme.style = Paint.Style.FILL
+        c.drawRoundRect(RectF(x - r, y - r * 0.8f, x + r, y + r * 0.45f), r * 0.2f, r * 0.2f, pForme)
+        c.drawRect(x - r * 0.5f, y + r * 0.62f, x + r * 0.5f, y + r * 0.82f, pForme)
     }
 
     private companion object {

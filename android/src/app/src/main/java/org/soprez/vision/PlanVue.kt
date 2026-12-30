@@ -10,8 +10,8 @@ import java.util.Date
 
 /**
  * Le widget « Plan du lieu » de l'accueil. Il se tient à jour seul ([FluxPlan]) tant qu'il est à l'écran ; une détection
- * montre la caméra (une photo tout de suite, puis la vidéo), et le plan revient ensuite. Avec plusieurs vues, OK ou un
- * toucher passe à la suivante.
+ * montre la caméra (une photo tout de suite, puis la vidéo), et le plan revient ensuite. Plusieurs vues défilent dans
+ * leur ordre, chacune pendant sa durée ; OK ou un toucher passe à la suivante sans attendre.
  */
 class PlanVue(ctx: Context, private val theme: Theme, private val texte: Float, rayon: Float) : FrameLayout(ctx) {
     private val dessin = PlanDessin(ctx, Polices.moyen(ctx), Polices.gras(ctx)) { invalidate() }
@@ -26,7 +26,9 @@ class PlanVue(ctx: Context, private val theme: Theme, private val texte: Float, 
     private val battre = object : Runnable {
         override fun run() {
             mettreAJour()
-            if (isAttachedToWindow) postDelayed(this, if (photo.camera.isNotEmpty() || vues.any { it.detections.isNotEmpty() }) 500L else 2000L)
+            if (isAttachedToWindow) postDelayed(this, minOf(
+                if (photo.camera.isNotEmpty() || vues.any { it.detections.isNotEmpty() }) 500L else 2000L,
+                defile.resteMs(vues, SystemClock.uptimeMillis()).coerceAtLeast(100L)))
         }
     }
 
@@ -38,23 +40,33 @@ class PlanVue(ctx: Context, private val theme: Theme, private val texte: Float, 
 
     private fun relireVues() {
         vues = FluxPlan.vues.filter { PlanLieu.ACCUEIL in it.ou }
-        val n = vues.size
-        if (n > 1 && !hasOnClickListeners()) setOnClickListener { choisie++; relireVues(); invalidate() }
+        if (vues.size > 1 && !hasOnClickListeners()) setOnClickListener {
+            defile.passer(vues, SystemClock.uptimeMillis())
+            decrire(); invalidate()
+            removeCallbacks(battre); post(battre)
+        }
+        decrire()
+    }
+
+    private fun decrire() {
         val v = vue()
         contentDescription = (listOf(context.getString(R.string.accueil_widget_plan)) + listOfNotNull(v?.nom?.takeIf { it.isNotEmpty() }) +
             v?.pieces.orEmpty().map { p -> p.nom + (p.temperature?.let { " " + PlanLieu.temperature(it) } ?: "") }).joinToString(", ")
     }
 
-    private fun vue(id: String? = null): PlanLieu.Vue? = vues.firstOrNull { it.id == id } ?: vues.getOrNull(Math.floorMod(choisie, vues.size.coerceAtLeast(1)))
+    private fun vue(id: String? = null): PlanLieu.Vue? = vues.firstOrNull { it.id == id } ?: defile.courante(vues)
 
     private fun recevoir() {
-        val avant = vue()?.let { it.aImage to it.ratio }
+        val avant = proportion()
         relireVues()
         suivi.recevoir(vues, SystemClock.uptimeMillis())
-        if (avant != vue()?.let { it.aImage to it.ratio }) requestLayout()
+        if (avant != proportion()) requestLayout()
         removeCallbacks(battre); post(battre)
         invalidate()
     }
+
+    /** La largeur sur la hauteur du widget : la même pour toutes les vues, pour que l'accueil ne bouge pas quand elles défilent. */
+    private fun proportion(): Float = vues.minOfOrNull { if (it.aImage) it.ratio else 1.6f } ?: 1.6f
 
     /** La caméra à montrer maintenant : celle d'une détection, sinon une des caméras toujours visibles, à tour de rôle. */
     private fun camera(maintenant: Long): Triple<PlanLieu.Camera, Boolean, String>? {
@@ -67,6 +79,9 @@ class PlanVue(ctx: Context, private val theme: Theme, private val texte: Float, 
     private fun mettreAJour() {
         val visible = windowVisibility == VISIBLE && !Veille.ouverte()
         val cam = if (visible) camera(SystemClock.uptimeMillis()) else null
+        if (defile.avancer(vues, SystemClock.uptimeMillis(), pause = !visible || cam?.second == true)) {
+            decrire(); mettreAJour(); return
+        }
         photo.camera = cam?.first?.id.orEmpty()
         direct.camera = photo.camera
         photo.enPause = direct.enDirect()
@@ -90,8 +105,7 @@ class PlanVue(ctx: Context, private val theme: Theme, private val texte: Float, 
         val large = MeasureSpec.getSize(l)
         val haut = if (MeasureSpec.getMode(h) == MeasureSpec.EXACTLY) MeasureSpec.getSize(h) else {
             // La hauteur naturelle : celle de l'image, ou un 16/10 pour les cartes ; jamais plus haute que large.
-            val r = vue()?.takeIf { it.aImage }?.ratio ?: 1.6f
-            val voulue = (large / r.coerceIn(1f, 2.2f) + texte * 1.6f).toInt()
+            val voulue = (large / proportion().coerceIn(1f, 2.2f) + texte * 1.6f).toInt()
             if (MeasureSpec.getMode(h) == MeasureSpec.AT_MOST) minOf(voulue, MeasureSpec.getSize(h)) else voulue
         }
         setMeasuredDimension(large, haut)
@@ -126,9 +140,13 @@ class PlanVue(ctx: Context, private val theme: Theme, private val texte: Float, 
             c.drawText(s, zone.left, zone.top + texte * 0.7f, pinceau)
             zone.top += texte * 1.2f
         }
+        // Une vue qui arrive apparaît en douceur ; jamais une caméra, qui doit se voir tout de suite.
+        val apparition = if (cam != null || vues.size < 2 || !Anim.actif(context)) 1f else (0.25f + defile.depuisMs(maintenant) / 400f).coerceAtMost(1f)
+        if (apparition < 1f) postInvalidateOnAnimation()
         val vision = cam?.let { PlanDessin.Vision(it.first, it.second, direct.enDirect(), photo.bitmap, direct.format()) }
         val horsLigne = if (FluxPlan.enDirect || !FluxPlan.connu) null else heure.format(Date(FluxPlan.recuA))
-        val video = dessin.dessiner(c, zone, v, vision, texte, couleurs, 1f, maintenant, horsLigne)
+        val video = dessin.dessiner(c, zone, v, vision, texte, couleurs, apparition, maintenant, horsLigne)
+        dessin.preparer(v, defile.apres(vues), zone)
         val cible = video ?: VIDE
         if (cible != place) { place.set(cible); post { requestLayout() } }
         // Plusieurs pages de cartes : le tour continue.
@@ -140,7 +158,7 @@ class PlanVue(ctx: Context, private val theme: Theme, private val texte: Float, 
     companion object {
         private val VIDE = RectF()
         private const val TOUR_MS = 20_000L
-        /** La vue choisie, gardée tant que l'accueil vit. */
-        private var choisie = 0
+        /** La vue à l'écran, gardée quand l'accueil se redessine. */
+        private val defile = PlanLieu.Defilement()
     }
 }

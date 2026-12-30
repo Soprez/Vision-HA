@@ -22,6 +22,20 @@
         "telephone"
       ],
       "texte": {
+        "fr": "Plusieurs niveaux défilent seuls sur le plan, dans l'ordre et pendant la durée choisis ; les écrans allumés s'y voient.",
+        "en": "Several floors take turns on the plan, in the order and for the time you choose; screens that are on are shown.",
+        "de": "Mehrere Etagen wechseln sich auf dem Grundriss ab, Reihenfolge und Dauer wählbar; eingeschaltete Bildschirme sichtbar.",
+        "es": "Varias plantas pasan solas en el plano, en el orden y durante el tiempo elegidos; se ven las pantallas encendidas.",
+        "it": "Più piani scorrono da soli sulla pianta, nell'ordine e per la durata scelti; si vedono gli schermi accesi.",
+        "nl": "Meerdere verdiepingen wisselen vanzelf op de plattegrond, in gekozen volgorde en duur; schermen die aan zijn zie je ook."
+      }
+    },
+    {
+      "cibles": [
+        "tele",
+        "telephone"
+      ],
+      "texte": {
         "fr": "Quand une caméra choisie détecte quelqu'un, son image s'affiche aussitôt sur le plan ou l'écran de veille.",
         "en": "When a chosen camera detects someone, its picture appears at once on the plan or the screensaver.",
         "de": "Erkennt eine gewählte Kamera jemanden, erscheint ihr Bild sofort auf dem Grundriss oder Bildschirmschoner.",

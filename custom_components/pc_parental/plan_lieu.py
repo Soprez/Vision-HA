@@ -1,7 +1,7 @@
 """2.5.12.110 : le plan du lieu, sur l'accueil et l'écran de veille d'un appareil (docs/plan-du-lieu.md).
 
 Un administrateur crée des vues. Une vue montre un niveau (un étage de Home Assistant) : ses pièces, leur température,
-leurs lumières, et les caméras choisies (jamais, à la détection, ou toujours). Rien n'est écrit en dur : les niveaux, les
+leurs lumières et leurs écrans allumés, et les caméras choisies (jamais, à la détection, ou toujours). Rien n'est écrit en dur : les niveaux, les
 pièces et les capteurs viennent des étages et des pièces de Home Assistant ; l'image du plan est facultative et importée
 par l'administrateur. Sans image, l'appareil montre une carte par pièce.
 
@@ -42,7 +42,8 @@ from .const import DOMAIN
 _LOGGER = logging.getLogger(__name__)
 
 URL = "/api/pc_parental/plan"
-INFOS = ("temperature", "lumieres")
+INFOS = ("temperature", "lumieres", "ecrans")
+TELE_ALLUMEE = ("on", "playing", "paused", "buffering")  # « idle » ne dit rien : bien des télés éteintes y restent
 MODES = ("jamais", "detection", "toujours")
 LIEUX = ("accueil", "veille")
 GENRES = ("eteint", "allume")
@@ -235,12 +236,28 @@ def _pieces_du_niveau(hass: HomeAssistant, niveau: str) -> list[Any]:
                   key=lambda a: a.name.lower())
 
 
+def _est_ecran(registre: er.EntityRegistry, e: er.RegistryEntry) -> bool:
+    """Une télé de Home Assistant, l'écran d'un appareil Vision, ou un PC Vision (qui n'a pas de capteur d'écran)."""
+    if e.domain == "media_player":
+        return (e.device_class or e.original_device_class) == "tv"
+    if e.domain != "binary_sensor" or e.platform != DOMAIN:
+        return False
+    if e.unique_id.startswith(f"{DOMAIN}_ecran_"):
+        return True
+    prefixe = f"{DOMAIN}_agent_"
+    return e.unique_id.startswith(prefixe) and not registre.async_get_entity_id(
+        "binary_sensor", DOMAIN, f"{DOMAIN}_ecran_{e.unique_id[len(prefixe):]}")
+
+
 def _entites_par_piece(hass: HomeAssistant, pieces: set[str]) -> dict[str, list[str]]:
     """Les entités de chaque pièce : la leur, sinon celle de leur appareil. Ni cachées, ni de diagnostic."""
     appareils = dr.async_get(hass)
+    registre = er.async_get(hass)
     sortie: dict[str, list[str]] = {}
-    for e in er.async_get(hass).entities.values():
-        if e.disabled_by or e.hidden_by or e.entity_category or e.domain not in ("light", "sensor", "climate"):
+    for e in registre.entities.values():
+        if e.disabled_by or e.hidden_by:
+            continue
+        if not _est_ecran(registre, e) and (e.entity_category or e.domain not in ("light", "sensor", "climate")):
             continue
         area = e.area_id
         if not area and e.device_id and (d := appareils.async_get(e.device_id)) is not None:
@@ -294,7 +311,10 @@ def resoudre(hass: HomeAssistant, ident: str, v: dict[str, Any], images: dict[st
         if "lumieres" in v["infos"] and (lampes := [e for e in siennes if e.startswith("light.")]):
             suivies.update(lampes)
             p["allumees"] = sum(1 for e in lampes if (s := hass.states.get(e)) is not None and s.state == "on")
-        if images or "temperature" in p or "allumees" in p:
+        if "ecrans" in v["infos"] and (ecrans := [e for e in siennes if e.startswith(("media_player.", "binary_sensor."))]):
+            suivies.update(ecrans)
+            p["ecrans"] = sum(1 for e in ecrans if (s := hass.states.get(e)) is not None and s.state in TELE_ALLUMEE)
+        if images or "temperature" in p or "allumees" in p or "ecrans" in p:
             pieces.append(p)
     cameras, detections = [], []
     for cam, detecteur in (v["cameras"].items() if v["cameras_mode"] != "jamais" else ()):
@@ -311,7 +331,7 @@ def resoudre(hass: HomeAssistant, ident: str, v: dict[str, Any], images: dict[st
     return {
         "id": ident, "nom": nom_de(hass, v), "ou": v["ou"], "images": images,
         "unite": hass.config.units.temperature_unit, "pieces": pieces[:PIECES_MAX], "cameras_mode": v["cameras_mode"],
-        "cameras": cameras, "detections": detections, "apres": v["apres"], "pause": PAUSE_S,
+        "cameras": cameras, "detections": detections, "apres": v["apres"], "pause": PAUSE_S, "duree": v["duree"],
     }, suivies
 
 
@@ -555,6 +575,15 @@ def _etat_admin(hass: HomeAssistant, store, images: dict[str, Any]) -> dict[str,
     }
 
 
+def _avancer(store, ident: str, pas: int) -> None:
+    """Déplace une vue d'un rang : les vues défilent dans cet ordre, sur l'accueil comme en veille."""
+    ordre = list(store.plan_vues)
+    i = ordre.index(ident)
+    j = max(0, min(len(ordre) - 1, i + pas))
+    ordre.insert(j, ordre.pop(i))
+    store.plan_vues = {k: store.plan_vues[k] for k in ordre}
+
+
 class PlanAdminView(HomeAssistantView):
     url = URL + "/admin"
     name = "api:pc_parental:plan_admin"
@@ -624,6 +653,9 @@ class PlanAdminView(HomeAssistantView):
             return
         if ident not in store.plan_vues:
             raise Refus("vue")
+        if action == "ordre":
+            _avancer(store, ident, -1 if corps.get("sens") == "avant" else 1)
+            return
         d = dossier(self.hass, ident)
         if action == "supprimer":
             del store.plan_vues[ident]
