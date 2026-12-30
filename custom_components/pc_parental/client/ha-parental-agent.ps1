@@ -24,7 +24,8 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-$script:Version           = '1.129.0'
+$script:Version           = '1.130.0'
+$script:LectureFinie      = Get-Date   # 1.130.0 : où passe le temps du démarrage (Write-DureeChargement)
 $script:Racine            = Split-Path -Parent $ConfigPath
 $script:JournalPath       = Join-Path $script:Racine 'agent.log'
 $script:EtatPath          = Join-Path $script:Racine 'etat.json'
@@ -149,6 +150,8 @@ $script:CompteurEtatPath  = Join-Path $script:SondeDir 'compteur.json'
 $script:DepEcranPath      = Join-Path $script:SondeDir 'depannage-ecran.ps1'
 $script:DepEcranEtatPath  = Join-Path $script:SondeDir 'depannage-ecran.json'
 $script:VerrouPid         = 0
+# 1.130.0 : l'écran dont le temps d'affichage est déjà au journal.
+$script:VerrouPidNote     = 0
 $script:VerrouLance       = [datetime]::MinValue
 $script:VerrouLancements  = @()
 $script:VerrouRepli       = $false
@@ -289,6 +292,7 @@ function Format-Heure {
 }
 
 Initialize-Langues -Json $script:LanguesJson -Dossier (Join-Path $PSScriptRoot 'langues')
+$script:LanguesPretes = Get-Date
 $script:Lieu = T 'lieu_defaut'
 
 # Les fonctions de langue, recopiées dans la fenêtre de la session avec tous les dictionnaires (en base64 :
@@ -560,9 +564,76 @@ public static class Wts
 }
 '@
 
-if (-not ('Wts' -as [type])) {
-    Add-Type -TypeDefinition $signature -Language CSharp
+# 1.130.0 : le code natif gardé compilé. Add-Type lance le compilateur C# à chaque démarrage, au moment où le disque et
+# le processeur sont le plus pris : l'agent, puis l'écran de blocage, attendaient. Le résultat est gardé dans le dossier
+# de l'agent (SYSTEM et Administrateurs seuls, comme l'agent lui-même), sous l'empreinte de son code source, avec
+# l'empreinte du fichier à côté. Absent, abîmé ou refusé par Windows : Add-Type compile, comme avant.
+$script:NatifDir     = Join-Path $script:Racine 'natif'
+$script:NatifAFaire  = $true
+$script:NatifGarde   = $false
+$script:NatifVerrouNom = ''
+
+function Get-NomNatif {
+    <# Le fichier d'une bibliothèque : son nom, et l'empreinte de ses sources (un code changé change de fichier). #>
+    param([string]$Nom, [string[]]$Sources)
+    $texte = (@($Sources) -join "`n") -replace "`r`n", "`n"
+    $sha = [Security.Cryptography.SHA256]::Create()
+    try { $o = $sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($texte)) } finally { $sha.Dispose() }
+    return ('{0}-{1}.dll' -f $Nom, ([BitConverter]::ToString($o, 0, 8) -replace '-', '').ToLowerInvariant())
 }
+
+function Get-EmpreinteFichier {
+    param([string]$Chemin)
+    $sha = [Security.Cryptography.SHA256]::Create()
+    try { return ([BitConverter]::ToString($sha.ComputeHash([IO.File]::ReadAllBytes($Chemin))) -replace '-', '') } finally { $sha.Dispose() }
+}
+
+function Test-Natif {
+    <# La bibliothèque est-elle là, entière ? (un arrêt brutal peut laisser un fichier tronqué) #>
+    param([string]$Chemin)
+    try {
+        if (-not [IO.File]::Exists($Chemin) -or -not [IO.File]::Exists("$Chemin.sha256")) { return $false }
+        return ([IO.File]::ReadAllText("$Chemin.sha256").Trim() -eq (Get-EmpreinteFichier $Chemin))
+    } catch { return $false }
+}
+
+function Import-Natif {
+    <# Charge une bibliothèque gardée. Rend $false s'il faut compiler. #>
+    param([string]$Chemin, [string]$Type)
+    if (-not (Test-Natif $Chemin)) { return $false }
+    try { Add-Type -Path $Chemin -ErrorAction Stop } catch { return $false }
+    return ($null -ne ($Type -as [type]))
+}
+
+function New-Natif {
+    <# Compile des sources C# dans un fichier, écrit à côté puis renommé : jamais de bibliothèque à moitié écrite. #>
+    param([string]$Chemin, [string[]]$Sources)
+    if (-not (Test-Path -LiteralPath $script:NatifDir)) { New-Item -ItemType Directory -Path $script:NatifDir -Force | Out-Null }
+    $tmp = '{0}.{1}.tmp' -f $Chemin, ([guid]::NewGuid().ToString('N'))
+    $compilateur = New-Object Microsoft.CSharp.CSharpCodeProvider
+    try {
+        $options = New-Object System.CodeDom.Compiler.CompilerParameters
+        $options.GenerateInMemory = $false
+        $options.GenerateExecutable = $false
+        $options.OutputAssembly = $tmp
+        [void]$options.ReferencedAssemblies.Add('System.dll')
+        $r = $compilateur.CompileAssemblyFromSource($options, [string[]]$Sources)
+        if ($r.Errors.HasErrors) { throw [string]$r.Errors[0] }
+        $empreinte = Get-EmpreinteFichier $tmp
+        foreach ($f in @($Chemin, "$Chemin.sha256")) { if (Test-Path -LiteralPath $f) { Remove-Item -LiteralPath $f -Force } }
+        Move-Item -LiteralPath $tmp -Destination $Chemin -Force
+        [IO.File]::WriteAllText("$Chemin.sha256", $empreinte)
+    } finally {
+        $compilateur.Dispose()
+        Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue
+    }
+}
+
+if (-not ('Wts' -as [type])) {
+    $script:NatifGarde = Import-Natif -Chemin (Join-Path $script:NatifDir (Get-NomNatif 'agent' @($signature))) -Type 'Wts'
+    if (-not $script:NatifGarde) { Add-Type -TypeDefinition $signature -Language CSharp }
+}
+$script:NatifPret = Get-Date
 
 # WTSActive = 0 : quelqu'un utilise réellement la machine.
 $script:WTS_ACTIVE = 0
@@ -1015,7 +1086,7 @@ function Lock-Poste {
 
 function Write-FichierSysteme {
     <# Écrit un fichier que les utilisateurs peuvent lire mais ni modifier ni supprimer (SYSTEM et Administrateurs seuls). #>
-    param([string]$Chemin, [string]$Texte)
+    param([string]$Chemin, [string]$Texte, [byte[]]$Octets = $null)
     $tmp = '{0}.{1}.tmp' -f $Chemin, ([guid]::NewGuid().ToString('N'))
     $sec = New-Object System.Security.AccessControl.FileSecurity
     $sec.SetAccessRuleProtection($true, $false)
@@ -1026,7 +1097,7 @@ function Write-FichierSysteme {
     $fs = New-Object System.IO.FileStream($tmp, [System.IO.FileMode]::CreateNew, [System.Security.AccessControl.FileSystemRights]::Write, [System.IO.FileShare]::None, 4096, [System.IO.FileOptions]::None, $sec)
     try {
         $enc = New-Object System.Text.UTF8Encoding($true)
-        $o = $enc.GetPreamble() + $enc.GetBytes($Texte)
+        $o = $(if ($null -ne $Octets) { $Octets } else { $enc.GetPreamble() + $enc.GetBytes($Texte) })
         $fs.Write($o, 0, $o.Length)
     } finally { $fs.Dispose() }
     if (Test-Path -LiteralPath $Chemin) { Remove-Item -LiteralPath $Chemin -Force }
@@ -1083,11 +1154,66 @@ function Get-ThemesSource {
     return ''
 }
 
+function Get-SourcesNatifVerrou {
+    <# Les morceaux de C# de l'écran de blocage, lus dans son script : une seule source, qu'il soit compilé ici ou là-bas. #>
+    $sources = @()
+    foreach ($m in [regex]::Matches($script:VerrouSource, '(?s)Add-Type (?:-Namespace (\w+) -Name (\w+) -MemberDefinition|-TypeDefinition) @"\r?\n(.*?)\r?\n"@')) {
+        $c = $m.Groups[3].Value
+        if ($m.Groups[1].Success) {
+            $c = "using System;`nusing System.Runtime.InteropServices;`nnamespace $($m.Groups[1].Value) { public class $($m.Groups[2].Value) {`n$c`n} }"
+        }
+        $sources += $c
+    }
+    return $sources
+}
+
+function Get-NatifVerrou {
+    <#
+        1.130.0 : la bibliothèque de l'écran de blocage, déposée à côté de son script avec les mêmes droits (lisible,
+        modifiable par SYSTEM et les administrateurs seuls). Rend son chemin, ou rien : l'écran compile alors lui-même.
+    #>
+    try {
+        if (-not $script:NatifVerrouNom) { $script:NatifVerrouNom = Get-NomNatif 'verrou' @(Get-SourcesNatifVerrou) }
+        $garde = Join-Path $script:NatifDir $script:NatifVerrouNom
+        if (-not (Test-Natif $garde)) { return '' }
+        $pose = Join-Path $script:SondeDir $script:NatifVerrouNom
+        if ((Test-Path -LiteralPath $pose) -and (Test-FichierProtege -Chemin $pose) -and (Get-EmpreinteFichier $pose) -eq (Get-EmpreinteFichier $garde)) { return $pose }
+        Write-FichierSysteme -Chemin $pose -Octets ([IO.File]::ReadAllBytes($garde))
+        return $pose
+    } catch { return '' }
+}
+
+function Update-Natif {
+    <# Une fois par démarrage, quand Windows a fini de s'ouvrir : compiler ce qui manque, pour la prochaine fois. #>
+    $script:NatifAFaire = $false
+    try {
+        $script:NatifVerrouNom = Get-NomNatif 'verrou' @(Get-SourcesNatifVerrou)
+        $voulus = [ordered]@{}
+        $voulus[(Get-NomNatif 'agent' @($signature))] = @($signature)
+        $voulus[$script:NatifVerrouNom] = @(Get-SourcesNatifVerrou)
+        foreach ($nom in @($voulus.Keys)) {
+            $chemin = Join-Path $script:NatifDir $nom
+            if (Test-Natif $chemin) { continue }
+            New-Natif -Chemin $chemin -Sources $voulus[$nom]
+            Write-Journal "Code natif gardé pour le prochain démarrage : $nom."
+        }
+        # Les bibliothèques d'une version précédente (une encore chargée ne se supprime pas : au démarrage suivant).
+        foreach ($d in @($script:NatifDir, $script:SondeDir)) {
+            foreach ($f in @(Get-ChildItem -LiteralPath $d -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '^(agent|verrou)-[0-9a-f]{16}\.dll' })) {
+                if ($voulus.Contains(($f.Name -replace '\.sha256$', ''))) { continue }
+                Remove-Item -LiteralPath $f.FullName -Force -ErrorAction SilentlyContinue
+            }
+        }
+    } catch { Write-Journal "Code natif non gardé, il sera recompilé à chaque démarrage : $_" 'WARN' }
+}
+
 function Write-VerrouScripts {
     <# Écrit verrou.ps1 et compteur.ps1 s'ils ont changé (ou si quelqu'un y a touché). Rend $true s'ils sont en place. #>
     try {
         $themes = Get-ThemesSource
-        $sources = @(@($script:VerrouPath, $script:VerrouSource.Replace('# @@THEMES@@', $themes).Replace('# @@TOUR@@', $script:TourSource)),
+        $natif = Get-NatifVerrou
+        if ($natif) { $natif = "`$natif = '" + $natif.Replace("'", "''") + "'" }
+        $sources = @(@($script:VerrouPath, $script:VerrouSource.Replace('# @@THEMES@@', $themes).Replace('# @@TOUR@@', $script:TourSource).Replace('# @@NATIF@@', $natif)),
                      @($script:CompteurPath, $script:CompteurSource.Replace('# @@THEMES@@', $themes)))
         foreach ($s in $sources) { [void](Write-ScriptProtege -Chemin $s[0] -Source $s[1]) }
         return $true
@@ -1478,6 +1604,20 @@ function Get-VerrouProcessus {
     )
 }
 
+function Write-DureeVerrou {
+    <# 1.130.0 : une ligne de journal par écran lancé : le temps entre son lancement et son affichage. #>
+    if (-not $script:VerrouPid -or $script:VerrouPidNote -eq $script:VerrouPid) { return }
+    try {
+        $f = Join-Path $script:SondeDir 'verrou-affiche.txt'
+        if (-not (Test-Path -LiteralPath $f)) { return }
+        # Le dossier est ouvert aux utilisateurs : deux nombres, rien d'autre.
+        if ([string](Get-Content -LiteralPath $f -TotalCount 1) -match '^(\d{1,9}) (\d{1,7})$' -and [int]$Matches[1] -eq $script:VerrouPid) {
+            $script:VerrouPidNote = $script:VerrouPid
+            Write-Journal "Écran de blocage affiché $([math]::Round([int]$Matches[2] / 1000, 1)) s après son lancement."
+        }
+    } catch { }
+}
+
 function Set-EcranVerrou {
     <# Le PC est fermé : l'écran de Vision dans la session active (ou, en repli, la déconnexion d'avant). #>
     param($Decision)
@@ -1505,6 +1645,7 @@ function Set-EcranVerrou {
         }
         if ($deja.Count -gt 0) { $script:VerrouPid = [int]$deja[-1].ProcessId; $script:VerrouLance = Get-Date; return }
     } else {
+        Write-DureeVerrou
         # Figé : plus de signe de vie depuis 20 s, passé les 30 premières secondes.
         $age = 9999
         if (Test-Path $script:VerrouVivantPath) { $age = ((Get-Date) - (Get-Item $script:VerrouVivantPath).LastWriteTime).TotalSeconds }
@@ -2511,12 +2652,18 @@ try { $tenu = $verrou.WaitOne(0) } catch [Threading.AbandonedMutexException] { $
 if (-not $tenu) { exit 0 }
 
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms
+# 1.130.0 : le code natif déjà compilé par l'agent, s'il l'a déposé (sinon compilé ici, comme avant : plus d'une seconde).
+$natif = ''
+# @@NATIF@@
+if ($natif) { try { Add-Type -Path $natif -ErrorAction Stop } catch { } }
+if (-not ('VisionVerrou.Natif' -as [type])) {
 Add-Type -Namespace VisionVerrou -Name Natif -MemberDefinition @"
 [DllImport("user32.dll", SetLastError = true)] public static extern bool SetWindowPos(IntPtr h, IntPtr apres, int x, int y, int cx, int cy, uint f);
 [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
 [DllImport("user32.dll")] public static extern int GetWindowThreadProcessId(IntPtr h, out int pid);
 [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
 "@
+}
 # 1.100.0 : la conscience DPI est fixée avant toute mesure. Avant, les écrans étaient lus (Screen.AllScreens, gardés
 # en cache) avant que WPF ne rende le processus « DPI aware » : avec une mise à l'échelle de 125 % ou 150 %, les
 # fenêtres étaient posées avec des mesures fausses et un écran sur deux restait libre.
@@ -4974,6 +5121,10 @@ $sbA.Children.Add((Anim $anneau 'Opacity' 0.7 0 0 2.4))
 
 # Une fenêtre par écran branché : la principale sur l'écran principal, une autre sur chacun des autres. Synchroniser
 # en ajoute ou en retire quand un écran est branché, débranché ou éteint pendant le blocage (vérifié chaque seconde).
+# 1.130.0 : combien de temps l'écran a mis à s'afficher (l'agent le note dans son journal).
+$script:Principale.Add_ContentRendered({
+    try { Set-Content -Path (Join-Path $Dossier 'verrou-affiche.txt') -Value ('{0} {1}' -f $PID, [int]((Get-Date) - [Diagnostics.Process]::GetCurrentProcess().StartTime).TotalMilliseconds) -Encoding ASCII } catch { }
+})
 $script:Demarre = $true
 Synchroniser
 [System.Windows.Media.Animation.Timeline]::SetDesiredFrameRate($sbA, $script:ImagesParSeconde)
@@ -13310,10 +13461,18 @@ function Invoke-EchangeDepannage {
 }
 
 
+function Write-DureeChargement {
+    <# 1.130.0 : où passe le temps du démarrage, de l'ouverture de PowerShell jusqu'ici. #>
+    try {
+        $debut = [Diagnostics.Process]::GetCurrentProcess().StartTime
+        $s = { param($a, $b) ([math]::Round(($b - $a).TotalSeconds, 1)).ToString([Globalization.CultureInfo]::InvariantCulture) }
+        Write-Journal "Agent $($script:Version) démarré (chargé en $(& $s $debut (Get-Date)) s)."
+        Write-Journal "Chargement : PowerShell et lecture du script $(& $s $debut $script:LectureFinie) s, langues $(& $s $script:LectureFinie $script:LanguesPretes) s, code natif $(& $s $script:LanguesPretes $script:NatifPret) s (déjà compilé : $($script:NatifGarde))."
+    } catch { Write-Journal "Agent $($script:Version) démarré." }
+}
+
 function Start-Agent {
-    $charge = 0
-    try { $charge = [math]::Round(((Get-Date) - [Diagnostics.Process]::GetCurrentProcess().StartTime).TotalSeconds, 1) } catch { }
-    Write-Journal "Agent $($script:Version) démarré (chargé en $charge s)."
+    Write-DureeChargement
     $config = Read-Config
 
     if (-not (Get-PropOrDefault $config 'id' '')) {
@@ -13387,6 +13546,7 @@ function Start-Agent {
                 Write-Journal "Synchronisé avec Home Assistant $([int]((Get-Date) - $demarre).TotalSeconds) s après le démarrage de l'agent."
                 Set-PrioriteTache
             }
+            if ($script:NatifAFaire -and ((Get-Date) - $demarre).TotalSeconds -ge 60) { Update-Natif }
             if ($renie) {
                 Write-Journal "Ce PC est de nouveau reconnu par Home Assistant."
                 $renie = $false
