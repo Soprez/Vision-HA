@@ -3,4 +3,7 @@
 <resources>
     <string name="reglages_section_veille">Schermbeveiliging</string>
     <string name="reglages_veille_cartes">Kaarten en openingen</string>
+    <string name="reglages_veille_son">Geluid van de schermbeveiliging</string>
+    <string name="reglages_veille_son_silence">Stil</string>
+    <string name="reglages_veille_son_autorise">Geluiden toegestaan</string>
 </resources>

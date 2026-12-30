@@ -3,4 +3,7 @@
 <resources>
     <string name="reglages_section_veille">Salvapantallas</string>
     <string name="reglages_veille_cartes">Tarjetas y aperturas</string>
+    <string name="reglages_veille_son">Sonido del salvapantallas</string>
+    <string name="reglages_veille_son_silence">Silencio</string>
+    <string name="reglages_veille_son_autorise">Sonidos permitidos</string>
 </resources>

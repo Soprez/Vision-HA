@@ -270,6 +270,7 @@ class ReglagesTvActivity : Activity(), ZoneSure.Geree {
             val sansObjet = when { vision -> getString(R.string.reglagestv_si_economiseur_pas_vision); Local.delaiVeille(this) > 0 -> getString(R.string.reglagestv_sans_delai); else -> null }
             gauche.addView(ligne(getString(R.string.reglagestv_veille_sur_accueil), ReglesVeille.libelleRepli(repli), "repli", sansObjet) { choisirRepli() })
         }
+        gauche.addView(ligneSonVeille())
         gauche.addView(ligne(getString(R.string.reglagestv_applis_fond), resources.getQuantityString(R.plurals.reglagestv_choisies, Local.fond(this).size, Local.fond(this).size), "fond") { choisirFond() })
         gauche.addView(ligne(getString(R.string.reglagestv_voir_veille), getString(R.string.reglagestv_maintenant), "veille") { Veille.ouvrir(this, demande = true) })
         sousTitreSection(gauche, getString(R.string.reglages_veille_cartes))
@@ -490,9 +491,23 @@ class ReglagesTvActivity : Activity(), ZoneSure.Geree {
             // Refonte lot 3 (APP-18) : pas de cartes de Home Assistant sur un appareil non relié.
             if (cfg.inscrit) contenu.addView(ligne(getString(R.string.reglagestv_cartes_ha), (if (web) getString(R.string.reglagestv_affichees_style, style) else getString(R.string.reglagestv_dessin_simplifie)) + "  ›", "sp_cartes") { ouvrirSousPage("cartes") })
         }
+        contenu.addView(ligneSonVeille())
         contenu.addView(ligne(getString(R.string.reglagestv_applis_fond), resources.getQuantityString(R.plurals.reglagestv_choisies, Local.fond(this).size, Local.fond(this).size) + "  ›", "fond") { choisirFond() })
         sousTitre(getString(R.string.reglages_veille_cartes))
         lignesCartesVeille({ contenu.addView(it) }) { note(it) }
+    }
+
+    /**
+     * 1.121.0 : « Son de la veille », silence par défaut. Seule la page de Home Assistant peut faire du son ; sans elle la
+     * veille est toujours muette, et la ligne le dit. Les applis en fond ont leur propre ligne, juste dessous.
+     */
+    private fun ligneSonVeille(): View {
+        val page = PageVeille.possible(this)
+        val on = page && Local.sonVeille(this)
+        return ligne(getString(R.string.reglages_veille_son), getString(if (on) R.string.reglages_veille_son_autorise else R.string.reglages_veille_son_silence),
+            "veille_son", if (page) null else getString(R.string.reglagestv_avec_cartes_ha)) {
+            Local.poserSonVeille(this, !on); PageVeille.appliquerSon(this); repeindre()
+        }
     }
 
     private fun nomCoin(coin: String): String = getString(when (coin) {

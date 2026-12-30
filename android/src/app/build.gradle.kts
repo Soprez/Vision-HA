@@ -125,6 +125,8 @@ dependencies {
     // Les flux HLS des caméras (segments fMP4 de Home Assistant) : le MediaPlayer du système ne les lit pas.
     implementation("androidx.media3:media3-exoplayer:1.4.1")
     implementation("androidx.media3:media3-exoplayer-hls:1.4.1")
+    // « Son de la veille » : couper le son de la page entière. pas au-delà de la 1.14 : la 1.15 exige Android 6.
+    implementation("androidx.webkit:webkit:1.12.1")
     // Le QR de l'appairage : affiché (encodage) et scanné (décodage des images de la caméra).
     implementation("com.google.zxing:core:3.5.4")
     // La caméra, seulement pour scanner le QR de Home Assistant (sans services Google).

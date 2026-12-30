@@ -94,7 +94,7 @@ object PageVeille {
         try {
             w.settings.javaScriptEnabled = true
             w.settings.domStorageEnabled = true
-            w.settings.mediaPlaybackRequiresUserGesture = false
+            SonVeille.appliquer(w, Local.sonVeille(ctx))
             w.settings.loadWithOverviewMode = false
             w.settings.useWideViewPort = false
             w.settings.textZoom = 100
@@ -139,6 +139,9 @@ object PageVeille {
     }
 
     fun js(code: String) { try { web?.evaluateJavascript(code, null) } catch (_: Exception) {} }
+
+    /** 1.121.0 : le réglage « Son de la veille » vient de changer : la page déjà chargée suit, sans être rechargée. */
+    fun appliquerSon(ctx: Context) { web?.let { SonVeille.appliquer(it, Local.sonVeille(ctx)) } }
 
     private fun endormir() {
         js("window.__visionVeille&&window.__visionVeille.dormir()")

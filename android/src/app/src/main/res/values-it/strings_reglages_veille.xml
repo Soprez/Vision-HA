@@ -3,4 +3,7 @@
 <resources>
     <string name="reglages_section_veille">Salvaschermo</string>
     <string name="reglages_veille_cartes">Schede e aperture</string>
+    <string name="reglages_veille_son">Suono del salvaschermo</string>
+    <string name="reglages_veille_son_silence">Silenzio</string>
+    <string name="reglages_veille_son_autorise">Suoni consentiti</string>
 </resources>
