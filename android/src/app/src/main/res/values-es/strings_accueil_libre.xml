@@ -3,4 +3,5 @@
     <string name="zonehaut_chercher">Buscar un widget (nombre, sala, ID)</string>
     <string name="zonehaut_autres">%1$d widgets más: escribe unas letras</string>
     <string name="zonehaut_aucun">Ningún widget coincide</string>
+    <string name="theme_lofi">Lofi</string>
 </resources>

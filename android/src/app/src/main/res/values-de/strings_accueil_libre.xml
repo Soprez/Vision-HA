@@ -3,4 +3,5 @@
     <string name="zonehaut_chercher">Widget suchen (Name, Raum, ID)</string>
     <string name="zonehaut_autres">%1$d weitere Widgets: tippe ein paar Buchstaben</string>
     <string name="zonehaut_aucun">Kein Widget passt</string>
+    <string name="theme_lofi">Lofi</string>
 </resources>
