@@ -7,7 +7,7 @@ permissions:
 jobs:
   scan:
     name: Scan du QR (API ${{ matrix.api }})
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -22,7 +22,9 @@ jobs:
         with: { gradle-version: "8.14.5" }
       - name: Fausse caméra
         run: |
-          sudo apt-get update -q && sudo apt-get install -yq qrencode ffmpeg v4l-utils v4l2loopback-dkms linux-headers-$(uname -r) linux-modules-extra-$(uname -r) | tail -3
+          sudo apt-get update -q && sudo apt-get install -yq qrencode ffmpeg v4l-utils v4l2loopback-dkms linux-headers-$(uname -r) 2>&1 | tail -4
+          sudo apt-get install -yq linux-modules-extra-$(uname -r) 2>&1 | tail -2 || true
+          uname -r; find /lib/modules/$(uname -r) -name 'videodev*' -o -name 'v4l2loopback*'; dkms status
           sudo modprobe videodev; sudo modprobe v4l2loopback devices=1 video_nr=0 card_label=Essai && sudo chmod 666 /dev/video0
           sudo chmod 666 /dev/kvm; ls -l /dev/video0 /dev/kvm
       - name: Émulateur
