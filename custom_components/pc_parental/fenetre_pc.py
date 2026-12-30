@@ -4,7 +4,7 @@ Un administrateur choisit, par rôle, les onglets de la fenêtre, leur ordre, le
 peut avoir ses propres onglets ; sinon elle suit son rôle. Sans réglage, chaque rôle a des onglets d'office.
 
 - `store.fenetre_pc` : {"roles": {rôle: [onglet]}, "personnes": {person.x: [onglet]}, "hello": bool, "minutes": int,
-  "tableau": "/chemin", "mode": "input_select.x" ou ""} ; un onglet = {"id", "nom", "actif", "blocs"}.
+  "tableau": "/chemin", "mode": "input_select.x" ou "", "pages": [chemin d'un tableau de bord]} ; un onglet = {"id", "nom", "actif", "blocs"}.
 - Un onglet affiche, il ne donne aucun droit : la supervision et la maison entière exigent la fonction « Gérer » du rôle,
   vérifiée par chaque porte (parent.py, maison_pc.py). Elles ne sont pas proposées aux autres rôles.
 - « Réglages » n'est pas ici : il est toujours là, en dernier.
@@ -25,7 +25,8 @@ ONGLETS: dict[str, tuple[str, ...]] = {
     "pc": (),
     "ecole": ("questions", "resultats", "notes", "devoirs", "a_faire"),
     # 2.5.12.120 : Home Assistant dessiné par la fenêtre (tableau_pc.py), et de quoi ouvrir le vrai à côté.
-    "tableau": ("mode", "chauffage", "enregistrements", "lien"),
+    # 2.5.12.122 : « pages », des tableaux de bord choisis, dessinés par la fenêtre (pages_pc.py).
+    "tableau": ("mode", "chauffage", "enregistrements", "pages", "lien"),
 }
 # Ce qui n'a de sens que pour qui a la fonction « Gérer ».
 GERER_ONGLETS = ("supervision", "tableau")
@@ -36,6 +37,8 @@ MINUTES_MIN, MINUTES_MAX, MINUTES_DEFAUT = 2, 60, 15
 TABLEAU_DEFAUT = "/lovelace"
 NOM_MAX = 24
 _MODE = re.compile(r"^(input_select|select)\.[a-z0-9_]+$")
+_PAGE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,63}$")
+PAGES_MAX = 6
 _CHEMIN = re.compile(r"^/[A-Za-z0-9_\-./]{0,120}$")
 
 
@@ -87,7 +90,8 @@ def charger(brut: Any) -> dict[str, Any]:
     """Le réglage tel qu'il est enregistré. Les droits sont revus à la lecture (`pour_pc`), pas ici."""
     brut = brut if isinstance(brut, dict) else {}
     sortie: dict[str, Any] = {"hello": brut.get("hello") is not False, "minutes": _minutes(brut.get("minutes")),
-                              "tableau": chemin(brut.get("tableau")), "mode": _mode(brut.get("mode"))}
+                              "tableau": chemin(brut.get("tableau")), "mode": _mode(brut.get("mode")),
+                              "pages": pages(brut.get("pages"))}
     for genre in ("roles", "personnes"):
         d = brut.get(genre)
         sortie[genre] = {str(k): [dict(x) for x in v if isinstance(x, dict)] for k, v in d.items()
@@ -108,6 +112,11 @@ def _mode(v: Any) -> str:
     return v if _MODE.match(v) else ""
 
 
+def pages(v: Any) -> list[str]:
+    """Les tableaux de bord montrés dans la fenêtre, dans l'ordre choisi."""
+    return list(dict.fromkeys(str(p) for p in v if _PAGE.match(str(p))))[:PAGES_MAX] if isinstance(v, (list, tuple)) else []
+
+
 def chemin(v: Any) -> str:
     """Le chemin d'un tableau de bord de CE Home Assistant ; jamais une autre adresse."""
     v = str(v or "").strip()
@@ -124,7 +133,7 @@ def _role_personne(store, personne: str) -> str:
 
 def regler(store, corps: dict[str, Any]) -> None:
     """Un geste de la carte : {"role" ou "personne", "onglets": [...] ou null (revenir au réglage d'office)},
-    ou {"hello", "minutes", "tableau", "mode"}."""
+    ou {"hello", "minutes", "tableau", "mode", "pages"}."""
     f = store.fenetre_pc
     if "role" in corps or "personne" in corps:
         genre, cle = ("roles", str(corps.get("role") or "")) if "role" in corps else ("personnes", str(corps.get("personne") or ""))
@@ -149,6 +158,11 @@ def regler(store, corps: dict[str, Any]) -> None:
         if _mode(voulu) != voulu:
             raise Refus("mode")
         f["mode"] = voulu
+    if "pages" in corps:
+        voulues = corps.get("pages") or []
+        if pages(voulues) != voulues:
+            raise Refus("pages")
+        f["pages"] = list(voulues)
     if "hello" in corps:
         f["hello"] = bool(corps["hello"])
     if "minutes" in corps:
@@ -208,7 +222,7 @@ def _modes(hass: HomeAssistant, choisi: str) -> list[dict[str, str]]:
 
 
 def etat(hass: HomeAssistant, store, langue: str) -> dict[str, Any]:
-    from . import son
+    from . import pages_pc, son
 
     f = store.fenetre_pc
     cibles = []
@@ -227,7 +241,8 @@ def etat(hass: HomeAssistant, store, langue: str) -> dict[str, Any]:
                        "blocs": {o: blocs_permis(o, gerer) for o in onglets_permis(gerer)}})
     return {
         "cibles": cibles, "hello": f["hello"], "minutes": f["minutes"], "tableau": f["tableau"], "mode": f["mode"],
-        "modes": _modes(hass, f["mode"]),
+        "modes": _modes(hass, f["mode"]), "pages": f["pages"], "tableaux": pages_pc.proposes(hass, f["pages"]),
+        "pages_max": PAGES_MAX,
         "bornes": [MINUTES_MIN, MINUTES_MAX], "nom_max": NOM_MAX,
         "noms": {o: textes.t(f"fenetre.{o}", langue) for o in ONGLETS},
         "blocs": {b: textes.t(f"fenetre.b_{b}", langue) for blocs in ONGLETS.values() for b in blocs},

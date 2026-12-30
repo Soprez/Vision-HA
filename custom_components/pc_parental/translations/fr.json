@@ -2609,6 +2609,10 @@
           "name": "Tableau de bord",
           "description": "Le chemin qu'ouvre le bouton Home Assistant, comme /lovelace."
         },
+        "pages": {
+          "name": "Pages montrées",
+          "description": "Adresses des tableaux de bord dessinés dans la fenêtre, six au plus."
+        },
         "minutes": {
           "name": "Refermer après",
           "description": "Minutes sans activité."

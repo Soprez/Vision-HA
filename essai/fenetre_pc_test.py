@@ -16,6 +16,7 @@ from __future__ import annotations
 import base64
 import io
 import json
+import re
 import shutil
 
 from code_gestion_test import AUTRE, BANC, DOMAIN, PC, TEL, _coord, _monter, _rodage, banc
@@ -330,7 +331,7 @@ async def test_tableau_mode_et_chauffage(hass, hass_storage, hass_client):
     # Un onglet réglé avant la 2.5.12.120 n'avait rien à cocher : il montre tout.
     store.fenetre_pc["roles"]["parent"] = [{"id": "tableau", "nom": "", "actif": True, "blocs": []}]
     f = await _releve(client, PC)
-    assert f["onglets"][0]["blocs"] == ["mode", "chauffage", "enregistrements", "lien"]
+    assert f["onglets"][0]["blocs"] == ["mode", "chauffage", "enregistrements", "pages", "lien"]
 
 
 @banc
@@ -393,6 +394,192 @@ async def test_enregistrements(hass, hass_storage, hass_client, monkeypatch):
     assert (await _regler(client, role="parent", onglets=onglets))[0] == 200
     assert (await _post(client, TABLEAU, PC))[1]["enregistrements"] is None
     assert (await _post(client, TABLEAU, PC, vignette=cle))[0] == 404
+
+
+# ----------------------------------------------------------------------------- Les pages de Home Assistant
+
+
+class _Tableau:
+    def __init__(self, titre, vues, admin=False):
+        self.config, self.vues = {"title": titre, "require_admin": admin}, vues
+
+    async def async_load(self, _force):
+        return {"views": self.vues}
+
+
+async def _pages(hass, client):
+    from types import SimpleNamespace
+
+    from homeassistant.auth.const import GROUP_ID_USER
+
+    alex = await hass.auth.async_create_user("Alex", group_ids=[GROUP_ID_USER])
+    autre = await hass.auth.async_create_user("Autre", group_ids=[GROUP_ID_USER])
+    hass.states.async_set("person.alex", "home", {"friendly_name": "Alex", "user_id": alex.id})
+    for eid, etat, attributs in (
+            ("sensor.eau", "51.26", {"friendly_name": "Eau", "unit_of_measurement": "°C"}),
+            ("sensor.niveau", "30", {"unit_of_measurement": "%"}),
+            ("number.pente", "1.2", {"friendly_name": "Pente", "min": 0.2, "max": 3.5, "step": 0.1}),
+            ("select.regime", "Confort", {"friendly_name": "Régime", "options": ["Confort", "Réduit"]}),
+            ("switch.pompe2", "on", {"friendly_name": "Pompe"}), ("switch.portail", "off", {"friendly_name": "Portail"}),
+            ("button.purge", "unknown", {"friendly_name": "Purge"}), ("lock.entree", "locked", {}),
+            ("climate.b", "heat", {"temperature": 19, "current_temperature": 18.5, "min_temp": 7, "max_temp": 25})):
+        hass.states.async_set(eid, etat, attributs)
+    cartes = [
+        {"type": "markdown", "content": "## Bonjour **{{ states('sensor.niveau') }}**\n<details><summary>x</summary>caché</details>"},
+        {"type": "tile", "entity": "sensor.eau"}, {"type": "gauge", "entity": "sensor.niveau", "max": 60},
+        {"type": "tile", "entity": "number.pente", "features": [{"type": "numeric-input"}]},
+        {"type": "entities", "entities": ["select.regime", {"entity": "switch.portail"}, "lock.entree"]},
+        {"type": "tile", "entity": "switch.pompe2", "tap_action": {"action": "toggle", "confirmation": True}},
+        {"type": "tile", "entity": "button.purge"}, {"type": "thermostat", "entity": "climate.b"},
+        {"type": "custom:chose-inconnue"}, {"type": "markdown", "content": "{{ 1/0 }}"},
+        {"type": "conditional", "conditions": [{"entity": "select.regime", "state": "Réduit"}], "card": {"type": "markdown", "content": "non"}},
+        {"type": "tile", "entity": "sensor.niveau", "name": "Pas pour Alex", "visibility": [{"condition": "user", "users": [autre.id]}]},
+        {"type": "history-graph", "hours_to_show": 24, "entities": ["sensor.eau"]}]
+    vues = [{"title": "Aperçu", "path": "apercu", "type": "sections", "sections": [
+                {"cards": [{"type": "heading", "heading": "Chaudière"}, *cartes]}]},
+            {"title": "Privé", "path": "prive", "visible": [{"user": autre.id}], "cards": [{"type": "tile", "entity": "number.pente"}]},
+            {"title": "Lecture", "path": "lecture", "cards": [{"type": "tile", "entity": "number.pente"}]}]
+    hass.data["lovelace"] = SimpleNamespace(dashboards={
+        None: _Tableau("x", []), "tableau-a": _Tableau("Tableau A", vues), "tableau-admin": _Tableau("Admin", vues, True),
+        "tableau-autre": _Tableau("Autre", vues)})
+    assert (await _regler(client, pages=["tableau-a", "tableau-admin", "tableau-parti"]))[0] == 200
+
+
+@banc
+async def test_pages_de_home_assistant(hass, hass_storage, hass_client):
+    client, store, _niveau, _piece, appels = await _maison(hass, hass_storage, hass_client)
+    await _pages(hass, client)
+    poser = async_mock_service(hass, "number", "set_value")
+    choisir, presser = async_mock_service(hass, "select", "select_option"), async_mock_service(hass, "button", "press")
+    couper = async_mock_service(hass, "switch", "turn_off")
+    for faux in ("tableau-a", ["A b"], ["../x"], [f"p{i}" for i in range(7)]):
+        assert (await _regler(client, pages=faux))[0] == 400
+    # Un tableau réservé aux administrateurs, ou disparu, n'est pas proposé.
+    assert (await _post(client, TABLEAU, PC))[1]["pages"] == [{"id": "tableau-a", "nom": "Tableau A"}]
+    assert (await _post(client, PLAN, PC))[1]["pages"] == [{"id": "tableau-a", "nom": "Tableau A"}]
+    statut, rep = await _post(client, TABLEAU, PC, page="tableau-a")
+    page = json.loads(rep["page"])
+    assert statut == 200 and [v["id"] for v in page["vues"]] == ["apercu", "lecture"] and page["autres"] == 1
+    (section,) = page["sections"]
+    assert section["titre"] == "Chaudière"
+    lignes = section["lignes"]
+    assert lignes[0] == {"genre": "note", "texte": "Bonjour 30"}
+    par_nom = {x["nom"]: x for x in lignes if x.get("nom")}
+    assert "Pas pour Alex" not in par_nom and "non" not in [x.get("texte") for x in lignes]
+    assert par_nom["Eau"]["valeur"].startswith("51") and par_nom["Eau"]["genre"] == "valeur"
+    assert next(x for x in lignes if x.get("part"))["part"] == 0.5
+    assert {n: par_nom[n]["genre"] for n in ("Pente", "Régime", "Portail", "Pompe", "Purge")} == {
+        "Pente": "nombre", "Régime": "choix", "Portail": "valeur", "Pompe": "bascule", "Purge": "bouton"}
+    assert par_nom["Pompe"]["confirmer"] is True and par_nom["Pente"]["pas"] == 0.1
+    assert next(x for x in lignes if x["genre"] == "courbe")["vide"] is True
+    # Ni entité, ni page d'un autre.
+    assert not re.search(r"\b(sensor|number|select|switch|lock|button|climate)\.", json.dumps(rep))
+    for faux in ("tableau-admin", "tableau-autre", "tableau-parti", ""):
+        assert (await _post(client, TABLEAU, PC, page=faux))[0] == 404
+    assert (await _post(client, TABLEAU, PC, page="tableau-a", vue="prive"))[1]["page"].count('"vue": "apercu"') == 1
+    assert json.loads((await _post(client, TABLEAU, PC, page="tableau-a", vue="lecture"))[1]["page"])["sections"][0]["lignes"][0]["genre"] == "valeur"
+
+    async def geste(eid, quoi, vue="apercu", **corps):
+        return (await _post(client, GESTE, PC, page="tableau-a", vue=vue, appareil=_cle(eid), geste=quoi, **corps))[0]
+
+    assert await geste("number.pente", "nombre", valeur=1.3) == 200 and poser[-1].data == {"entity_id": "number.pente", "value": 1.3}
+    assert poser[-1].context.user_id == hass.states.get("person.alex").attributes["user_id"]
+    assert await geste("number.pente", "nombre", valeur=9) == 409 and await geste("number.pente", "nombre", valeur="x") == 400
+    assert await geste("number.pente", "nombre", vue="lecture", valeur=1.3) == 404 and len(poser) == 1
+    assert await geste("select.regime", "choisir", option="Réduit") == 200 and choisir[-1].data["option"] == "Réduit"
+    assert await geste("select.regime", "choisir", option="Autre") == 404
+    assert await geste("switch.pompe2", "basculer", valeur=False) == 200 and couper
+    assert await geste("button.purge", "appuyer") == 200 and presser
+    assert await geste("climate.b", "consigne", valeur=20) == 200 and appels[("climate", "set_temperature")]
+    for eid, quoi in (("switch.portail", "basculer"), ("lock.entree", "basculer"), ("light.a", "basculer"), ("number.pente", "appuyer")):
+        assert await geste(eid, quoi, valeur=True) == 404, eid
+    # Voir sans régler ; bloc décoché ; rôle sans « Gérer ».
+    store.roles["parent"]["fonctions"].remove("entites_piloter")
+    rep = json.loads((await _post(client, TABLEAU, PC, page="tableau-a"))[1]["page"])
+    assert {x["genre"] for x in rep["sections"][0]["lignes"]} <= {"note", "valeur", "courbe"}
+    assert await geste("number.pente", "nombre", valeur=1.3) == 403
+    assert (await _regler(client, role="parent", onglets=[{"id": "tableau", "actif": True, "blocs": ["mode"]}]))[0] == 200
+    assert (await _post(client, TABLEAU, PC, page="tableau-a"))[0] == 404 and (await _post(client, TABLEAU, PC))[1]["pages"] == []
+    assert (await _post(client, TABLEAU, AUTRE, page="tableau-a"))[0] == 403
+
+
+@banc
+async def test_allume_eteint_et_doublons(hass, hass_storage, hass_client):
+    from homeassistant.helpers import device_registry as dr, entity_registry as er
+
+    client, _store, _niveau, piece, _appels = await _maison(hass, hass_storage, hass_client)
+    registre = er.async_get(hass)
+    entree = hass.config_entries.async_entries("essai")[0]
+    d = dr.async_get(hass).async_get_or_create(config_entry_id=entree.entry_id, identifiers={("essai", "p")}, name="Cafetière")
+    dr.async_get(hass).async_update_device(d.id, area_id=piece)
+    prise = registre.async_get_or_create("switch", "essai", "p", device_id=d.id, has_entity_name=True, config_entry=entree).entity_id
+    voyant = registre.async_get_or_create("switch", "essai", "p2", device_id=d.id, has_entity_name=True,
+                                 original_name="Voyant", config_entry=entree).entity_id
+    registre.async_get_or_create("binary_sensor", "essai", "f", suggested_object_id="fenetre", config_entry=entree)
+    for eid, etat, attributs in ((prise, "on", {"friendly_name": "Cafetière"}), (voyant, "on", {}),
+                                 ("binary_sensor.fenetre", "on", {"friendly_name": "Fenêtre", "device_class": "window"})):
+        if eid == "binary_sensor.fenetre":
+            registre.async_update_entity(eid, area_id=piece)
+        hass.states.async_set(eid, etat, attributs)
+    (p,) = next(n for n in (await _post(client, PLAN, PC))[1]["niveaux"] if n["nom"] == "Niveau 1")["pieces"]
+    lus = {x["nom"]: (x["genre"], x["allume"], x["gestes"]) for x in p["appareils"]}
+    assert lus["Cafetière"] == ("prise", True, []) and lus["Fenêtre"] == ("contact", True, []) and len(lus) == 5
+    assert (await _post(client, GESTE, PC, appareil=_cle(prise), geste="eteindre"))[0] == 404
+    from custom_components.pc_parental.maison_pc import _sans_doublon
+
+    tele, ecran = ({"cle": c, "nom": n, "genre": g, "allume": a, "la": True} for c, n, g, a in
+                   (("a", "Télé", "lecteur", False), ("b", "télé", "ecran", True)))
+    assert [(x["cle"], x["allume"]) for x in _sans_doublon([tele, ecran])] == [("a", True)]
+
+
+@banc
+async def test_cameras_en_direct(hass, hass_storage, hass_client, monkeypatch):
+    from custom_components.pc_parental import direct_pc, plan_lieu
+
+    client, store, niveau, _piece, _appels = await _maison(hass, hass_storage, hass_client)
+    n = 0
+
+    async def image(_hass, camera, _largeur):
+        nonlocal n
+        n += 1
+        if camera == "camera.muette":
+            raise direct_pc.HomeAssistantError
+        return b"\xff\xd8" + str(n).encode()
+
+    monkeypatch.setattr(direct_pc, "_capturer", image)
+    monkeypatch.setattr(direct_pc, "CADENCE_MOSAIQUE", 0.01)
+    monkeypatch.setattr(direct_pc, "DROIT_S", 0)
+    for c in ("jardin", "muette", "ailleurs"):
+        hass.states.async_set(f"camera.{c}", "idle", {"friendly_name": c.capitalize()})
+    hass.states.async_set("binary_sensor.jardin_personne", "on")
+    # Le mode « jamais » ou « à la détection » d'une vue est pour les télés : la fenêtre a quand même la caméra.
+    vue = plan_lieu.enregistrer(store, "", {"nom": "Dehors", "niveau": niveau, "cameras_mode": "jamais",
+                                            "cameras": {"camera.jardin": "binary_sensor.jardin_personne", "camera.muette": ""}})
+    cams = (await _post(client, PLAN, PC))[1]["niveaux"][0]["cameras"]
+    assert [(c["nom"], c["la"], c["vu"]) for c in cams] == [("Jardin", True, True), ("Muette", True, False)]
+    for faux in ([], "x", [_cle("camera.ailleurs")], ["../x"]):
+        assert (await _post(client, PLAN, PC, direct=faux))[0] == 404
+    assert (await _post(client, PLAN, AUTRE, direct=[_cle("camera.jardin")]))[0] == 403
+    statut, rep = await _post(client, PLAN, PC, direct=[c["cle"] for c in cams])
+    assert statut == 200 and "camera." not in json.dumps(rep)
+    r = await client.get(rep["chemin"], headers={direct_pc.ENTETE: rep["jeton"]})
+    assert r.status == 200
+    vues = set()
+    for _ in range(4):
+        cle, longueur = (await r.content.readline()).split()
+        octets = await r.content.readexactly(int(longueur))
+        vues.add((cle.decode(), bool(octets)))
+    assert vues == {(_cle("camera.jardin"), True), (_cle("camera.muette"), False)}
+    # Un jeton ne sert qu'une fois ; la caméra retirée du plan arrête le direct en route.
+    assert (await client.get(rep["chemin"], headers={direct_pc.ENTETE: rep["jeton"]})).status == 403
+    assert (await client.get(rep["chemin"])).status == 403
+    store.plan_vues[vue]["cameras"] = {"camera.ailleurs": ""}
+    await r.content.read()
+    assert r.content.at_eof() and not hass.data[direct_pc._DIRECTS]["ouverts"]
+    # Aucune caméra mise dans une vue : celles sans pièce se voient partout.
+    store.plan_vues[vue]["cameras"] = {}
+    er_cams = (await _post(client, PLAN, PC))[1]["niveaux"][0]["cameras"]
+    assert er_cams == []  # hors du registre de Home Assistant : pas devinées
 
 
 # ----------------------------------------------------------------------------- S'entraîner

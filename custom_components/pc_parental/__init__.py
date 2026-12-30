@@ -1532,7 +1532,7 @@ def _async_register_services(hass: HomeAssistant) -> None:
             raise HomeAssistantError(textes.t(f"fenetre.refus_{exc}", textes.ha(hass))) from exc
         await coord.store.async_save()
         coord.async_update_listeners()
-        return {k: coord.store.fenetre_pc[k] for k in ("mode", "tableau", "minutes", "hello")}
+        return {k: coord.store.fenetre_pc[k] for k in ("mode", "tableau", "pages", "minutes", "hello")}
 
     async def _son_regler(call: ServiceCall) -> dict:
         """Niveau sonore : les réglages d'un appareil (administrateurs et automatisations). Module coupé : erreur."""
@@ -1599,6 +1599,7 @@ def _async_register_services(hass: HomeAssistant) -> None:
     service_admin(hass, "fenetre_regler", _fenetre_regler, schema=vol.Schema({
         vol.Optional("mode"): cv.string,
         vol.Optional("tableau"): cv.string,
+        vol.Optional("pages"): vol.All(cv.ensure_list, [cv.string]),
         vol.Optional("minutes"): vol.Coerce(int),
         vol.Optional("hello"): cv.boolean,
     }), supports_response=SupportsResponse.OPTIONAL)

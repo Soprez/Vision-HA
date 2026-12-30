@@ -1,0 +1,48 @@
+{
+  "version": "2.5.12.121",
+  "date": "2026-12-30",
+  "points": [
+    {
+      "cibles": [
+        "pc"
+      ],
+      "public": "decideurs",
+      "texte": {
+        "fr": "Au démarrage d'un PC fermé, l'écran de blocage s'affiche plus vite.",
+        "en": "When a closed PC starts, the lock screen shows up faster.",
+        "de": "Beim Start eines gesperrten PCs erscheint der Sperrbildschirm schneller.",
+        "es": "Al encender un PC cerrado, la pantalla de bloqueo aparece antes.",
+        "it": "All'avvio di un PC chiuso, la schermata di blocco compare prima.",
+        "nl": "Bij het opstarten van een gesloten pc verschijnt het blokkeerscherm sneller."
+      }
+    },
+    {
+      "cibles": [
+        "pc"
+      ],
+      "public": "decideurs",
+      "texte": {
+        "fr": "L'agent garde une partie de son code déjà compilée ; l'effet commence au deuxième démarrage.",
+        "en": "The agent keeps part of its code compiled; the gain starts at the second startup.",
+        "de": "Der Agent behält einen Teil seines Codes kompiliert; der Gewinn beginnt beim zweiten Start.",
+        "es": "El agente guarda parte de su código ya compilado; se nota desde el segundo arranque.",
+        "it": "L'agente conserva parte del codice già compilato; l'effetto parte dal secondo avvio.",
+        "nl": "De agent bewaart een deel van zijn code gecompileerd; het effect begint bij de tweede start."
+      }
+    },
+    {
+      "cibles": [
+        "pc"
+      ],
+      "public": "decideurs",
+      "texte": {
+        "fr": "Le journal de l'agent dit où passe le temps du démarrage et quand l'écran s'affiche.",
+        "en": "The agent log shows where startup time goes and when the lock screen appears.",
+        "de": "Das Protokoll des Agenten zeigt, wo die Startzeit bleibt und wann der Bildschirm erscheint.",
+        "es": "El registro del agente indica en qué se va el arranque y cuándo aparece la pantalla.",
+        "it": "Il registro dell'agente dice dove va il tempo di avvio e quando appare la schermata.",
+        "nl": "Het logboek van de agent toont waar de opstarttijd blijft en wanneer het scherm verschijnt."
+      }
+    }
+  ]
+}

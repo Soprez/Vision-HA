@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import base64
 import json
+import math
 import pathlib
 import re
 import sys
@@ -64,7 +65,7 @@ function Deposes([string]$dossier, [string]$filtre) {
 function NomsOnglets() { return (@($script:Onglets.Children | ForEach-Object { [string]$_.Tag }) -join ',') }
 $gestion = $script:PlanDossier
 try {
-    $script:Page = 'maison'; Rafraichir; $script:W.Show(); PlanArriver
+    $script:Page = 'maison'; $script:W.Show(); Patienter 500; Rafraichir; PlanArriver
     Verifier 'onglets du gestionnaire' (NomsOnglets) 'maison,supervision,pc,ecole,tableau,reglages'
     Photo '01-plan'
     $script:PlanTrajet = $null; PlanTourner 9; Photo '02a-plan-tourne'; PlanLancer; Verifier 'rejoint une vue nette' (@($script:PlanN.nettes) -contains (TourBoucle ([int]$script:PlanTrajet.vers) ([int]$script:PlanN.images))) 'True'; PlanArriver
@@ -84,6 +85,28 @@ try {
     Cliquer '56'; $g = @(Deposes $script:Dossier 'espace-*.json')
     Verifier 'réponse déposée' "$($g[0].geste) $($g[0].op) $($g[0].jeton) $($g[0].reponse)" 'question repondre j1 56'
     foreach ($o in 'notes', 'devoirs', 'a_faire') { $script:EcoleOnglet = $o; Rafraichir; Photo "09-$o" }
+    # Une caméra : le direct demandé, les images reçues d'un petit serveur, en grand puis en pause.
+    $script:Page = 'maison'; $script:EspaceOnglet = 'plan:vue-3'; [void](Deposes $gestion 'geste-*.json'); Rafraichir; $g = @(Deposes $gestion 'geste-*.json')
+    Verifier 'direct demandé, sans la caméra muette' "$($g.Count) $($g[0].geste) $($g[0].appareil)" '1 direct 0000000001,0000000002,0000000003'; Photo '03b-cameras-attente'
+    Rafraichir; Verifier 'pas redemandé quand la page se refait' @(Deposes $gestion 'geste-*.json').Count 0
+    $jpg = $null; try { $jpg = [Convert]::FromBase64String([IO.File]::ReadAllText((Join-Path $gestion 'plan-vue-1-00.txt'))) } catch { }
+    if ($null -ne $jpg) {
+        $ecoute = New-Object System.Net.Sockets.TcpListener ([System.Net.IPAddress]::Loopback), 0; $ecoute.Start(); $port = $ecoute.LocalEndpoint.Port
+        $rs = [runspacefactory]::CreateRunspace(); $rs.Open(); $ps = [powershell]::Create(); $ps.Runspace = $rs
+        [void]$ps.AddScript({ param($ecoute, $jpg, $cles, $n) $cl = $ecoute.AcceptTcpClient(); $s = $cl.GetStream(); $b = New-Object byte[] 4096; $lu = $s.Read($b, 0, 4096)
+            $h = [Text.Encoding]::ASCII.GetBytes("HTTP/1.1 200 OK`r`nContent-Type: application/octet-stream`r`nConnection: close`r`n`r`n"); $s.Write($h, 0, $h.Length)
+            for ($i = 0; $i -lt $n; $i++) { foreach ($c in $cles) { $l = $(if ($c -eq '0000000003') { 0 } else { $jpg.Length }); $h = [Text.Encoding]::ASCII.GetBytes("$c $l`n"); $s.Write($h, 0, $h.Length); if ($l) { $s.Write($jpg, 0, $l) } }; Start-Sleep -Milliseconds 150 }
+            $cl.Close(); return [Text.Encoding]::ASCII.GetString($b, 0, $lu) }).AddArgument($ecoute).AddArgument($jpg).AddArgument(@('0000000001', '0000000002', '0000000003')).AddArgument(20)
+        $fait = $ps.BeginInvoke()
+        [IO.File]::WriteAllText((Join-Path $gestion 'direct.json'), (@{ t = $script:Direct.t; ok = $true; jeton = 'jeton-essai'; adresse = "http://127.0.0.1:$port/x"; sans_controle = $false } | ConvertTo-Json -Compress))
+        Patienter 2000; Verifier 'direct reçu' "$($script:Direct.etat) $($script:Direct.images.Count) $($script:Direct.muettes['0000000003'])" 'direct 2 True'; Photo '03c-cameras'
+        for ($k = 0; $k -lt 40 -and $script:Direct.etat -eq 'direct'; $k++) { Patienter 200 }; Verifier 'fin du direct dite' $script:Direct.etat 'fin'; Photo '03d-cameras-pause'
+        Verifier 'jeton dans un en-tête' ((@($ps.EndInvoke($fait)) -join '') -match 'X-Vision-Direct: jeton-essai') 'True'; $ecoute.Stop(); $rs.Close()
+    }
+    [void](Deposes $gestion 'geste-*.json'); $script:PlanCamera = '0000000002'; Rafraichir; $g = @(Deposes $gestion 'geste-*.json'); Verifier 'une seule en grand' "$($g[-1].geste) $($g[-1].appareil)" 'direct 0000000002'; Photo '03e-camera-grande'
+    Cliquer ([string][char]0x2190); Verifier 'retour au niveau' $script:PlanCamera ''
+    $script:EspaceOnglet = 'plan:vue-4'; Rafraichir; Photo '03f-cameras-sans-plan'
+    $script:EspaceOnglet = 'plan:vue-1'; Rafraichir; Verifier 'niveau quitté : direct coupé' ($null -eq $script:Direct) 'True'
     $script:Page = 'tableau'; Rafraichir; Photo '10-tableau'
     [void](Deposes $gestion 'geste-*.json'); Cliquer 'Absent'; $g = @(Deposes $gestion 'geste-*.json'); Verifier 'mode demandé' "$($g[0].geste) $($g[0].option)" 'mode Absent'
     Cliquer '+'; Verifier 'chauffage voulu' "$($script:PlanVoulu.cle) $($script:PlanVoulu.v)" '0000000000 19.5'; $script:PlanVoulu = $null
@@ -100,6 +123,26 @@ try {
     FilmFermer; $g = @(Deposes $gestion 'geste-*.json'); Verifier 'quittée' "$($null -eq $script:Film) $($g[-1].geste)" 'True videofin'
     # Une vidéo qui ne vient pas : l'aperçu est demandé, puis on le dit.
     FilmOuvrir $script:Tableau.enregistrements.liste[1]; FilmRate; Verifier 'aperçu demandé' "$($script:Film.leger) $($script:Film.etat)" 'True attente'; FilmRate; Verifier 'puis dit' $script:Film.etat 'echec'; Photo '10e-video-echec'; FilmFermer; [void](Deposes $gestion 'geste-*.json')
+    # Les pages de Home Assistant.
+    Cliquer 'Chaudière'; $g = @(Deposes $gestion 'geste-*.json'); Verifier 'page demandée' "$($g[-1].geste) $($g[-1].option) $($g[-1].page)" 'lire tableau chaudiere'; Photo '20-page'
+    Cliquer '+'; Cliquer '+'; Verifier 'réglage en attente' "$($script:PageVoulu.geste) $($script:PageVoulu.n) $(@(Deposes $gestion 'geste-*.json').Count)" 'nombre 1.4 0'
+    $script:PageVoulu.a = (Get-Date).AddSeconds(-2); TableauTic; $g = @(Deposes $gestion 'geste-*.json'); Verifier 'un seul part' "$($g.Count) $($g[0].geste) $($g[0].valeur) $($g[0].page) $($g[0].vue)" '1 nombre 1.4 chaudiere reglages'
+    Cliquer 'Eau chaude seule'; Photo '21-page-choix'; Cliquer 'Arrêt'; $g = @(Deposes $gestion 'geste-*.json'); Verifier 'choix' "$($g[0].geste) $($g[0].option)" 'choisir Arrêt'
+    $b = @(Boutons $script:Contenu | Where-Object { $_ -is [System.Windows.Controls.Primitives.ToggleButton] }); $b[1].IsChecked = $true; $b[1].RaiseEvent((New-Object System.Windows.RoutedEventArgs([System.Windows.Controls.Primitives.ButtonBase]::ClickEvent)))
+    Verifier 'confirmation demandée' @(Deposes $gestion 'geste-*.json').Count 0; Photo '22-page-confirmer'; Cliquer (T 'page.confirmer'); $g = @(Deposes $gestion 'geste-*.json'); Verifier 'confirmé' "$($g[0].geste) $($g[0].valeur)" 'basculer 1'
+    Cliquer 'Piscine'; Verifier 'autre page : attend' @(Boutons $script:Contenu | Where-Object { [string]$_.Content -like 'Cuve*' }).Count 0
+    $script:TableauOnglet = 'page:chaudiere'
+    # Toutes les tailles : rien ne dépasse de la place libre, sauf une longue page de réglages.
+    foreach ($taille in @(@(760, 560), @(1366, 768), @(1920, 1080), @(2560, 1440))) {
+        $script:W.Width = $taille[0]; $script:W.Height = $taille[1]; Patienter 400
+        foreach ($quoi in 'plan', 'piece', 'cameras', 'tableau', 'page') {
+            $script:Page = $(if ('tableau', 'page' -contains $quoi) { 'tableau' } else { 'maison' }); $script:TableauOnglet = $(if ($quoi -eq 'page') { 'page:chaudiere' } else { 'essentiel' })
+            $script:EspaceOnglet = $(if ($quoi -eq 'cameras') { 'plan:vue-3' } else { 'plan:vue-1' }); if ($quoi -ne 'piece') { $script:PlanPiece = '' }; Rafraichir; if ($quoi -eq 'piece') { $script:PlanPiece = 'salon'; Rafraichir; PlanArriver }
+            Photo "30-$($taille[0])-$quoi"; $sv = $script:Contenu.Parent
+            if ($quoi -ne 'page') { Verifier "$($taille[0]) $quoi : sans défiler" ($script:Contenu.ActualHeight -le $sv.ViewportHeight + 1) 'True' }
+        }
+    }
+    DirectTaire; [void](Deposes $gestion 'geste-*.json'); $script:PlanPiece = ''; $script:W.Width = 940; $script:W.Height = 780; Patienter 300; $script:TableauOnglet = 'essentiel'
     $script:Page = 'pc'; Rafraichir; Photo '11-ce-pc'
     $script:Page = 'reglages'; Rafraichir; Photo '12-reglages'
 
@@ -151,7 +194,7 @@ def donnees(tour: pathlib.Path | None, racine: pathlib.Path) -> None:
 
     onglets = [("maison", "Chez nous", ["plan", "piece", "commande"]),
                ("supervision", "Supervision", ["demandes", "taches", "personnes", "resultats"]), ("pc", "Ce PC", []),
-               ("ecole", "École", ["questions", "resultats", "notes", "devoirs", "a_faire"]), ("tableau", "Tableau de bord", ["mode", "chauffage", "enregistrements", "lien"])]
+               ("ecole", "École", ["questions", "resultats", "notes", "devoirs", "a_faire"]), ("tableau", "Tableau de bord", ["mode", "chauffage", "enregistrements", "pages", "lien"])]
     poser(session, "etat.json", {"ferme": False, "texte": "Accès ouvert", "lieu": "Chez nous", "decideur": True, "fenetre": {
         "hello": True, "minutes": 15, "tableau": "/lovelace", "onglets": [{"id": i, "nom": n, "blocs": b} for i, n, b in onglets]}})
 
@@ -165,7 +208,8 @@ def donnees(tour: pathlib.Path | None, racine: pathlib.Path) -> None:
     noms = {"salon": "Salon", "chambre": "Chambre", "bureau": "Bureau", "entree": "Entrée", "cuisine": "Cuisine"}
     pieces = [{"id": k, "nom": n, "temperature": 19.4 - i * 0.6 if k != "entree" else None, "allumees": int(i == 0), "ecrans": 0,
                "appareils": salon if k == "salon" else [], "x": 10 + 18 * i, "y": 50} for i, (k, n) in enumerate(noms.items())]
-    niveau = {"id": "vue-1", "nom": "Rez-de-chaussée", "pieces": pieces}
+    pieces[2].update(allumees=0, ecrans=1, appareils=[{**app("f", "Ordinateur", "ecran", True, [])}, {**app("0", "Fenêtre", "contact", True, [])}])
+    niveau = {"id": "vue-1", "nom": "Rez-de-chaussée", "pieces": pieces, "cameras": []}
     images: list[pathlib.Path] = []
     if tour is not None:
         images = sorted((f for f in tour.glob("*.jpg") if f.stem.isdigit()), key=lambda f: int(f.stem))
@@ -179,7 +223,15 @@ def donnees(tour: pathlib.Path | None, racine: pathlib.Path) -> None:
         poser(gestion, "plan-vue-1-tour.json", places)
         niveau.update(images=len(images), tour=True, nettes=list(nettes), version="v1", prete=True)
     autre = {"id": "vue-2", "nom": "Étage", "prete": False, "pieces": [{**p, "id": p["id"] + "2"} for p in pieces[1:]]}
-    poser(gestion, "plan.json", {"tableau": "https://exemple.test/lovelace", "hello": True, "minutes": 15, "niveaux": [niveau, autre], "retour": None})
+    dehors = {"id": "vue-3", "nom": "Extérieur", "prete": False, "pieces": [], "cameras": [
+        {"cle": f"{i:010x}", "nom": n, "la": i != 4, "vu": i == 1} for i, n in ((1, "Jardin"), (2, "Allée nord"), (3, "Terrasse"), (4, "Cour"))]}
+    if images:
+        for f in list(gestion.glob("plan-vue-1-*")):
+            (gestion / f.name.replace("vue-1", "vue-3")).write_bytes(f.read_bytes())
+        dehors.update({k: niveau[k] for k in ("images", "tour", "nettes", "version", "prete")})
+    sans = {"id": "vue-4", "nom": "Parking", "prete": False, "pieces": [], "cameras": [{"cle": f"{i:010x}", "nom": n, "la": True, "vu": False} for i, n in ((5, "Portail"), (6, "Rampe"))]}
+    poser(gestion, "plan.json", {"tableau": "https://exemple.test/lovelace", "hello": True, "minutes": 15, "niveaux": [niveau, autre, dehors, sans], "retour": None,
+                               "pages": [{"id": "chaudiere", "nom": "Chaudière"}, {"id": "piscine", "nom": "Piscine"}]})
 
     # Le tableau de bord : le mode, six chauffages dont un injoignable, trente passages devant deux caméras.
     chauffages = [{**salon[1], "cle": f"{i:010x}", "piece": n, "mesure": 18.5 + i / 2, "consigne": 19 + i % 3, "allume": i % 2 == 0, "la": i != 5}
@@ -187,7 +239,27 @@ def donnees(tour: pathlib.Path | None, racine: pathlib.Path) -> None:
     films = [{"cle": f"{i:09x}f", "camera": ("Jardin", "Allée nord")[i % 2], "debut": int(time.time()) - 5400 * i, "duree": 6 + i * 7 % 90 if i else 0,
               "objets": ("Personne", "Voiture", "Personne, Chien")[i % 3], "alerte": i % 3 == 0, "image": i != 2} for i in range(30)]
     poser(gestion, "tableau.json", {"mode": {"nom": "Mode du lieu", "options": ["Normal", "Absent", "Retour"], "choisi": "Normal", "la": True, "piloter": True},
-                                    "chauffage": chauffages, "enregistrements": {"jours": 7, "liste": films}, "film": None, "retour": None})
+                                    "chauffage": chauffages, "pages": [{"id": "chaudiere", "nom": "Chaudière"}, {"id": "piscine", "nom": "Piscine"}], "enregistrements": {"jours": 7, "liste": films}, "film": None, "retour": None})
+    def l(genre, nom, **x):
+        return {"genre": genre, "cle": f"{abs(hash(nom)) % 16**10:010x}", "nom": nom, "la": True, "allume": False, "valeur": "", **x}
+
+    def points(n, base, ampl, pas=900):
+        return [[int(time.time()) - pas * (n - i), round(base + ampl * math.sin(i / 7), 2)] for i in range(n)]
+
+    poser(gestion, "page.json", {"id": "chaudiere", "titre": "Chaudière", "vue": "reglages", "autres": 2, "vues": [
+        {"id": i, "nom": n} for i, n in (("apercu", "Aperçu"), ("reglages", "Réglages chaudière"), ("cuve", "Cuve"), ("historique", "Historique"))],
+        "sections": [
+            {"titre": "État", "lignes": [{"genre": "note", "texte": "Tout va bien.\nDernière chauffe il y a 20 minutes."}, l("valeur", "Brûleur", valeur="Allumé", allume=True),
+                l("valeur", "Départ des radiateurs", valeur="48,2\u00a0°C"), l("valeur", "Niveau de la cuve", valeur="1\u202f240\u00a0L", part=0.62),
+                l("valeur", "Statut", valeur="Chauffage et eau chaude, rythme de jour jusqu'à 22 h 00"), l("valeur", "Sonde", la=False)]},
+            {"titre": "Réglages", "lignes": [l("choix", "Mode de chauffage", options=["Arrêt", "Eau chaude seule", "Chauffage et eau chaude"], choisi="Eau chaude seule"),
+                l("nombre", "Pente de la courbe", n=1.2, min=0.2, max=3.5, pas=0.1, unite=""), l("nombre", "Consigne eau chaude", n=50, min=10, max=60, pas=1, unite="°C"),
+                l("bascule", "Pente automatique", allume=True), l("bascule", "Marche forcée", confirmer=True), l("bouton", "Relancer le brûleur"),
+                l("consigne", "Confort", n=20, min=5, max=25, pas=0.5, unite="°", mesure=19.4)]},
+            {"titre": "Températures", "lignes": [{"genre": "courbe", "titre": "Vingt-quatre heures", "heures": 24, "barres": False, "vide": False, "series": [
+                {"nom": "Départ", "unite": "°C", "points": points(96, 45, 9)}, {"nom": "Dehors", "unite": "°C", "points": points(96, 6, 3)}, {"nom": "Cuve", "unite": "%", "points": points(96, 62, 1)}]}]},
+            {"titre": "Consommation", "lignes": [{"genre": "courbe", "titre": "Par jour", "heures": 720, "barres": True, "vide": False, "series": [{"nom": "Fioul", "unite": "L", "points": points(30, 9, 5, 86400)}]},
+                l("titre", "x", texte="Cumul"), l("valeur", "Ce mois-ci", valeur="212\u00a0L")]}]})
     if images:
         for i, f in enumerate(films[:12]):
             if f["image"]:

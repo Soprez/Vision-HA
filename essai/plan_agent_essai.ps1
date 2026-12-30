@@ -15,7 +15,7 @@ $erreurs = $null
 $arbre = [System.Management.Automation.Language.Parser]::ParseFile($Agent, [ref]$null, [ref]$erreurs)
 if ($erreurs.Count) { throw "L'agent ne se lit pas : $($erreurs[0].Message)" }
 $voulues = 'Get-PropOrDefault', 'Test-FichierProtege', 'Initialize-DossierGestion', 'Write-FichierLecteur', 'Test-AuteurGestion', 'Get-RetourHa',
-    'Test-GesteDepose', 'Get-AdresseTableau', 'Sync-PlanImages', 'Sync-Plan', 'Write-Plan', 'Send-Gestes', 'Send-Entrainement', 'Write-EtatSonde', 'Remove-FichiersTableau', 'Sync-Tableau', 'Write-Tableau', 'Save-Film', 'Get-CodeHttp'
+    'Test-GesteDepose', 'Get-AdresseTableau', 'Sync-PlanImages', 'Sync-Plan', 'Write-Plan', 'Send-Gestes', 'Send-Entrainement', 'Write-EtatSonde', 'Remove-FichiersTableau', 'Sync-Tableau', 'Write-Tableau', 'Write-Page', 'Sync-Page', 'Write-Direct', 'Save-Film', 'Get-CodeHttp'
 foreach ($f in $arbre.FindAll({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] }, $false)) {
     if ($voulues -contains $f.Name) { . ([scriptblock]::Create($f.Extent.Text)) }
 }
@@ -25,11 +25,12 @@ $script:AdressesHa = @('https://ha.exemple', 'http://192.0.2.1:8123'); $script:L
 $script:PlanPath = Join-Path $script:GestionDir 'plan.json'; $script:PlanNiveaux = $null; $script:PlanRetour = $null; $script:PlanSigne = ''
 $script:PlanLuA = [datetime]::MinValue; $script:PlanVif = [datetime]::MinValue; $script:PlanRelire = [datetime]::MaxValue; $script:PlanSuite = @{}; $script:PlanFini = @{}
 $script:TableauPath = Join-Path $script:GestionDir 'tableau.json'; $script:TableauHa = $null; $script:TableauFilm = $null; $script:TableauSigne = ''; $script:TableauVign = @{}
+$script:PagePath = Join-Path $script:GestionDir 'page.json'; $script:DirectPath = Join-Path $script:GestionDir 'direct.json'; $script:PageDemande = '|'; $script:PageLuA = [datetime]::MinValue; $script:PageTexte = ''; $script:PlanPages = @()
 $script:TableauLuA = [datetime]::MinValue; $script:TableauVif = [datetime]::MinValue; $script:TableauRelire = [datetime]::MaxValue
 $script:EspaceVite = [datetime]::MinValue; $script:EstParent = $true; $script:Lecteur = $moi; $script:LecteurMaison = $moi
 $script:PagePersonne = [pscustomobject]@{ piece = 'Bureau' }; $script:Entrainement = $null
 $script:Lieu = 'Ici'; $script:Modules = $null; $script:Soutien = $false; $script:EtatSondePath = Join-Path $script:SondeDir 'etat.json'
-$script:Fenetre = '{"hello":true,"minutes":15,"tableau":"/tableau-un/0","onglets":[{"id":"maison","nom":"Ici","blocs":["plan","piece"]},{"id":"tableau","nom":"HA","blocs":["mode","chauffage","enregistrements","lien"]}]}' | ConvertFrom-Json
+$script:Fenetre = '{"hello":true,"minutes":15,"tableau":"/tableau-un/0","onglets":[{"id":"maison","nom":"Ici","blocs":["plan","piece"]},{"id":"tableau","nom":"HA","blocs":["mode","chauffage","enregistrements","pages","lien"]}]}' | ConvertFrom-Json
 $script:Journal = @(); $script:Envois = @(); $script:Rate = $false
 function Write-Journal { param([string]$Message, [string]$Niveau = 'INFO') $script:Journal += "[$Niveau] $Message" }
 function Get-LecteurMaison { return $script:Lecteur }
@@ -39,6 +40,8 @@ function Invoke-Ha { param($Chemin, $Corps, $Config)
     $script:Envois += , @{ chemin = $Chemin; corps = $Corps }
     if ($Chemin -like '*/entrainement') { return ('{"ok":true,"juste":true,"attendu":"","explication":"","serie":{"bonnes":1,"erreurs":0,"question":{"jeton":"j2","texte":"2+2","choix":["3","4"]}},"resultats":{"themes":[]}}' | ConvertFrom-Json) }
     if ($Corps.ContainsKey('tour')) { return ('{"ok":true,"tour":"{\"salon\":[[1,2],[3,4],null]}"}' | ConvertFrom-Json) }
+    if ($Corps.ContainsKey('direct')) { return ('{"ok":true,"jeton":"abcdefghijklmnopqrstuvwxyz012345","chemin":"/api/pc_parental/maison/direct"}' | ConvertFrom-Json) }
+    if ($Corps.ContainsKey('page')) { return ('{"ok":true,"retour":"","page":"{\"id\":\"chaudiere\",\"vue\":\"a\",\"sections\":[[1,2]]}"}' | ConvertFrom-Json) }
     if ($Chemin -like '*/tableau') {
         if ($Corps.ContainsKey('vignette')) { return ('{"ok":true,"image":"QUJD"}' | ConvertFrom-Json) }
         return ('{"ok":true,"mode":{"nom":"Mode","options":["A","B"],"choisi":"A","la":true,"piloter":true},"chauffage":[{"cle":"aaaaaaaaaa","piece":"Salon"}],"enregistrements":{"jours":7,"liste":[{"cle":"bbbbbbbbbb","image":true},{"cle":"cccccccccc","image":false}]}}' | ConvertFrom-Json)
@@ -94,6 +97,17 @@ try {
     $script:Envois = @(); Sync-Tableau -Config $config; Verifier 'rien de redemandé' $script:Envois.Count 0
     Poser '{"t":"4","geste":"mode","appareil":"","option":"B"}'; Send-Gestes -Config $config; Verifier 'mode envoyé' "$($script:Envois[0].chemin) $($script:Envois[0].corps.geste) $($script:Envois[0].corps.option)" '/api/pc_parental/maison/geste mode B'
     $script:Envois = @(); Poser '{"t":"5","geste":"mode","option":""}'; Send-Gestes -Config $config; Verifier 'mode vide écarté' $script:Envois.Count 0
+    # Une page de Home Assistant, puis un réglage dessus ; le direct des caméras.
+    $script:Envois = @(); Liberer; Poser '{"t":"6","geste":"lire","option":"tableau","page":"chaudiere","vue":"a"}'; Send-Gestes -Config $config; Liberer; Sync-Tableau -Config $config
+    Verifier 'page lue' "$($script:Envois[0].corps.page) $($script:Envois[0].corps.vue)" 'chaudiere a'; Verifier 'page écrite telle quelle' ([IO.File]::ReadAllText($script:PagePath)) '{"id":"chaudiere","vue":"a","sections":[[1,2]]}'
+    $script:Envois = @(); Liberer; Poser '{"t":"7","geste":"nombre","appareil":"aaaaaaaaaa","valeur":1.3,"option":"","page":"chaudiere","vue":"a"}'; Send-Gestes -Config $config
+    Verifier 'réglage envoyé' "$($script:Envois[0].corps.geste) $($script:Envois[0].corps.valeur) $($script:Envois[0].corps.page) $($script:Envois[0].corps.vue)" 'nombre 1.3 chaudiere a'
+    $script:Envois = @(); Liberer; Poser '{"t":"8","geste":"nombre","appareil":"aaaaaaaaaa","valeur":1,"page":"../x"}'; Send-Gestes -Config $config; Verifier 'page fausse écartée' $script:Envois.Count 0
+    Liberer; Poser '{"t":"63900000000000009","geste":"direct","appareil":"aaaaaaaaaa,bbbbbbbbbb"}'; Send-Gestes -Config $config; $j = [IO.File]::ReadAllText($script:DirectPath) | ConvertFrom-Json
+    Verifier 'direct prêt' "$($j.t) $($j.ok) $($j.adresse) $($script:Envois[-1].corps.direct -join ',')" '63900000000000009 True http://ha.exemple:8123/api/pc_parental/maison/direct aaaaaaaaaa,bbbbbbbbbb'
+    Verifier 'sans le secret du PC' ([IO.File]::ReadAllText($script:DirectPath) -match 'vrai') 'False'
+    $script:Envois = @(); Liberer; Poser '{"t":"63900000000000010","geste":"direct","appareil":"camera.jardin"}'; Send-Gestes -Config $config; Verifier 'caméra nommée écartée' $script:Envois.Count 0
+    Liberer; Poser '{"t":"9","geste":"lire","option":"tableau"}'; Send-Gestes -Config $config
     Liberer; Poser '{"t":"63900000000000001","geste":"video","appareil":"bbbbbbbbbb"}'; Send-Gestes -Config $config
     $p = [IO.File]::ReadAllText($script:TableauPath) | ConvertFrom-Json; $film = Join-Path $script:GestionDir 'film-63900000000000001.mp4'
     Verifier 'vidéo posée' "$($p.film.t) $($p.film.ok) $((Get-Item $film).Length) $($script:Telecharge.video) $($script:Telecharge.leger)" '63900000000000001 True 5000 bbbbbbbbbb False'
