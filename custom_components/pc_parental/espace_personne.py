@@ -21,6 +21,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import logging
+import re
 import time
 from typing import Any
 
@@ -45,6 +46,8 @@ INTERRUPTEURS = ("light", "switch", "fan", "input_boolean")
 DOMAINES = (*INTERRUPTEURS, "media_player", "climate")
 # Au plus ce nombre de gestes par minute et par appareil : une touche restée enfoncée ne noie pas Home Assistant.
 GESTES_MINUTE = 60
+# 2.5.12.108 : le nom d'un calque de la vue (ecran_personne.py) : ce qui s'allume sur le plan avec l'appareil.
+CALQUE = re.compile(r"^[a-z][a-z0-9_]{0,19}$")
 DELAI = 10
 _GESTES = f"{DOMAIN}_espace_gestes"
 
@@ -90,7 +93,7 @@ def valider_appareils(brut: Any) -> list[dict[str, Any]]:
         raise ValueError("appareils")
     sortie, vus = [], set()
     for a in brut:
-        if not isinstance(a, dict) or not set(a) <= {"entite", "nom", "telecommande", "vision", "x", "y"}:
+        if not isinstance(a, dict) or not set(a) <= {"entite", "nom", "telecommande", "vision", "calque", "x", "y"}:
             raise ValueError("appareils")
         entite = str(a.get("entite") or "").strip()
         if entite.count(".") != 1 or _domaine(entite) not in DOMAINES or entite in vus:
@@ -104,6 +107,10 @@ def valider_appareils(brut: Any) -> list[dict[str, Any]]:
             ligne["telecommande"] = telecommande
         if a.get("vision"):
             ligne["vision"] = str(a["vision"])[:60]
+        if a.get("calque"):
+            if not CALQUE.match(str(a["calque"])):
+                raise ValueError("calque")
+            ligne["calque"] = str(a["calque"])
         # La place sur la première image de la vue, en pour cent (0 à 100) ; sans place, l'appareil est dans la liste.
         if a.get("x") is not None and a.get("y") is not None:
             x, y = float(a["x"]), float(a["y"])
@@ -242,6 +249,9 @@ def appareils(hass: HomeAssistant, store, r: dict[str, Any], langue: str | None 
             volume = etat.attributes.get("volume_level")
             ligne["volume"] = round(volume * 100) if isinstance(volume, (int, float)) else None
             ligne["titre"] = str(etat.attributes.get("media_title") or etat.attributes.get("app_name") or "")[:80]
+        calque = a.get("calque") or ("radiateur" if domaine == "climate" else "")
+        if calque:
+            ligne["calque"] = calque
         if "x" in a:
             ligne["x"], ligne["y"] = a["x"], a["y"]
         sortie.append(ligne)
@@ -297,8 +307,20 @@ def seul(store, pc: dict[str, Any]) -> bool:
 def donnees(hass: HomeAssistant, store, pc: dict[str, Any], r: dict[str, Any]) -> dict[str, Any]:
     langue = textes.pour(hass, pc)
     if not seul(store, pc):
-        return {"chauffage": None, "appareils": []}
-    return {"chauffage": chauffage(hass, r, langue), "appareils": appareils(hass, store, r, langue)}
+        return {"chauffage": None, "appareils": [], "allumes": []}
+    chaud, liste = chauffage(hass, r, langue), appareils(hass, store, r, langue)
+    return {"chauffage": chaud, "appareils": liste, "allumes": allumes(pc, chaud, liste)}
+
+
+def allumes(pc: dict[str, Any], chaud: dict[str, Any] | None, liste: list[dict[str, Any]]) -> list[str]:
+    """Les calques à poser sur le plan. Le PC qui demande est forcément allumé ; un radiateur l'est quand il chauffe."""
+    from . import son
+
+    sortie = {"pc"} if son.est_pc(pc) else set()
+    if chaud is not None and chaud["chauffe"]:
+        sortie.add("radiateur")
+    sortie.update(a["calque"] for a in liste if a.get("calque") and a["genre"] != "chauffage" and a["allume"])
+    return sorted(sortie)
 
 
 def a_faire(hass: HomeAssistant, store, pc: dict[str, Any]) -> list[dict[str, Any]]:

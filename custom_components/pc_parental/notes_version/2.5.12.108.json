@@ -1,0 +1,60 @@
+{
+  "version": "2.5.12.108",
+  "date": "2026-12-29",
+  "annonce": {
+    "lien": "espace",
+    "agent": "1.127.0",
+    "texte": {
+      "fr": "Il y a du nouveau : fais tourner ta pièce, les appareils allumés s'y voient. Regarde !",
+      "en": "Something new: spin your room around and see which devices are on. Take a look!",
+      "de": "Es gibt Neues: Dreh dein Zimmer und sieh, welche Geräte an sind. Schau mal rein!",
+      "es": "Hay novedades: gira tu habitación y mira qué aparatos están encendidos. ¡Míralo!",
+      "it": "C'è una novità: fai girare la tua stanza e vedi quali dispositivi sono accesi. Guarda!",
+      "nl": "Er is iets nieuws: draai je kamer rond en zie welke apparaten aan staan. Kijk maar!"
+    }
+  },
+  "points": [
+    {
+      "cibles": [
+        "ha",
+        "pc"
+      ],
+      "texte": {
+        "fr": "La pièce tourne sur 360° en la faisant glisser, sur l'écran de blocage et dans « Mon espace ».",
+        "en": "The room spins 360° by dragging it, on the lock screen and in “My space”.",
+        "de": "Das Zimmer dreht sich beim Ziehen um 360°, auf dem Sperrbildschirm und in „Mein Bereich“.",
+        "es": "La habitación gira 360° al arrastrarla, en la pantalla de bloqueo y en «Mi espacio».",
+        "it": "La stanza ruota di 360° trascinandola, sulla schermata di blocco e in «Il mio spazio».",
+        "nl": "De kamer draait 360° door te slepen, op het vergrendelscherm en in ‘Mijn ruimte’."
+      }
+    },
+    {
+      "cibles": [
+        "ha",
+        "pc"
+      ],
+      "texte": {
+        "fr": "Les appareils allumés le sont aussi sur le plan : le PC, la télé, le radiateur quand il chauffe.",
+        "en": "Devices that are on also look on in the plan: the PC, the TV, the radiator while it heats.",
+        "de": "Eingeschaltete Geräte leuchten auch im Plan: PC, Fernseher und die Heizung, wenn sie heizt.",
+        "es": "Los aparatos encendidos también lo están en el plano: el PC, la tele y el radiador cuando calienta.",
+        "it": "I dispositivi accesi lo sono anche sulla piantina: il PC, la TV, il termosifone quando scalda.",
+        "nl": "Apparaten die aan staan, zie je ook aan op de plattegrond: pc, tv en de radiator als die verwarmt."
+      }
+    },
+    {
+      "cibles": [
+        "ha",
+        "pc"
+      ],
+      "texte": {
+        "fr": "Les murs et les meubles qui gênent la vue s'effacent pendant que la pièce tourne.",
+        "en": "Walls and furniture that block the view fade out while the room turns.",
+        "de": "Wände und Möbel, die die Sicht versperren, verschwinden beim Drehen des Zimmers.",
+        "es": "Las paredes y los muebles que tapan la vista desaparecen al girar la habitación.",
+        "it": "Pareti e mobili che coprono la vista spariscono mentre la stanza gira.",
+        "nl": "Muren en meubels die het zicht blokkeren, verdwijnen terwijl de kamer draait."
+      }
+    }
+  ]
+}

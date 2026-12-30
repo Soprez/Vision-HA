@@ -28,6 +28,27 @@ Images JPEG `00.jpg`, `01.jpg`… (40 au plus, 400 Ko chacune) dans `<config>/pc
 tournant autour de la pièce. Le PC les garde ; il les relit seulement quand elles changent. La vue tourne une fois, puis
 s'arrête ; on la tourne en glissant. Rien n'est calculé en 3D sur le PC.
 
+### Tour complet et appareils allumés (2.5.12.108, agent 1.127.0)
+
+Avec un fichier `vue.json` dans le même dossier, la vue fait le tour de la pièce et boucle, sur l'écran de blocage comme
+dans « Mon espace ». Pour chaque appareil, un calque transparent par image, `<calque>-NN.png`, le montre allumé.
+
+```json
+{"taille": [960, 557],
+ "calques": {"tele": [[204, 114], null]},
+ "places": {"tele": [[35.4, 41.0], [36.2, 40.1]]}}
+```
+
+Chaque liste a une ligne par image. `calques` : le coin haut gauche du calque, en pixels ; `null`, rien à poser.
+`places` : le centre de l'appareil, en pour cent. 8 calques au plus, 400 Ko par fichier.
+
+- `pc` s'allume toujours : c'est le PC qui montre la vue.
+- `radiateur` s'allume quand le radiateur réglé chauffe (`hvac_action: heating`).
+- Les autres se relient à un appareil avec le champ `calque` de la liste `appareils`.
+
+Sur une vue qui fait le tour, `x` et `y` ne servent plus : la place vient de `vue.json`. Un appareil sans place reste dans
+la liste, sous le plan. Un PC d'avant la 1.127.0 montre les mêmes images, sans boucler ni allumer les appareils.
+
 ## Mon espace (2.5.12.102, agent 1.121.0)
 
 La fenêtre Vision du PC gagne l'onglet « Mon espace » : la pièce et ses appareils, la télécommande, l'école, les tâches
@@ -49,6 +70,7 @@ appareils:
     nom: Télé
     telecommande: remote.tele       # télécommande Android TV, facultative
     vision: Télé du salon           # son nom dans Vision : fermée, elle ne se rouvre pas d'ici
+    calque: tele                    # ce qui s'allume sur une vue qui fait le tour, facultatif
 ```
 
 Le PC ne connaît aucun nom d'entité et ne commande que la pièce de sa personne. Un PC partagé ne commande rien.

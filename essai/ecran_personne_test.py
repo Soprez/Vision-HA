@@ -114,6 +114,39 @@ async def test_images_de_la_vue(hass, hass_storage, hass_client_no_auth, tmp_pat
 
 
 @banc
+async def test_tour_de_la_piece(hass, hass_storage, hass_client_no_auth, tmp_path, monkeypatch):
+    """2.5.12.108 : vue.json et ses calques ne sortent que pour la personne ; illisible, la vue redevient simple."""
+    from custom_components.pc_parental import ecran_personne as ep
+
+    client, _store = await _preparer(hass, hass_storage, hass_client_no_auth)
+    monkeypatch.setattr(ep, "dossier_vues", lambda _h: tmp_path)
+    d = tmp_path / "lou"
+    d.mkdir()
+    for n in (0, 1):
+        (d / f"0{n}.jpg").write_bytes(b"fond")
+    assert (await _page(client, PC))[1]["personne"]["vue"]["tour"] is False
+    assert (await _page(client, PC, tour=True))[0] == 404
+    (d / "tele-00.png").write_bytes(b"allumee")
+    bon = {"taille": [960, 557], "calques": {"tele": [[204, 114], None]}, "places": {"tele": [[35.4, 41], [120, 40]]}}
+    (d / "vue.json").write_text(json.dumps(bon), encoding="utf-8")
+    avant = (await _page(client, PC))[1]["personne"]["vue"]
+    assert avant["tour"] is True and avant["images"] == 2
+    tour = json.loads((await _page(client, PC, tour=True))[1]["tour"])
+    assert tour["calques"] == {"tele": [[204, 114], None]} and tour["places"]["tele"][1] == [100, 40]
+    assert base64.b64decode((await _page(client, PC, image=0, calque="tele"))[1]["image"]) == b"allumee"
+    for n, calque in ((1, "tele"), (0, "../lou/tele"), (0, "radio"), (-1, "tele"), (0, "")):
+        assert (await _page(client, PC, image=n, calque=calque))[0] == 404
+    assert (await _page(client, AUTRE, image=0, calque="tele"))[0] == 404
+    # Un calque refait change la version : le PC le relit.
+    (d / "tele-00.png").write_bytes(b"allumee autrement")
+    assert (await _page(client, PC))[1]["personne"]["vue"]["version"] != avant["version"]
+    for mauvais in ("{", "[]", "{}", json.dumps({**bon, "calques": {"../x": [None, None]}}),
+                    json.dumps({**bon, "places": {"tele": [[1, 2]]}})):
+        (d / "vue.json").write_text(mauvais, encoding="utf-8")
+        assert (await _page(client, PC))[1]["personne"]["vue"]["tour"] is False
+
+
+@banc
 async def test_chrome_ferme_les_categories(hass, hass_storage, hass_client_no_auth):
     client, store = await _preparer(hass, hass_storage, hass_client_no_auth)
     store.definir_etiquettes("sites", "exemple-video.fr", ["Vidéos"])

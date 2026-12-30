@@ -24,7 +24,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-$script:Version           = '1.125.0'
+$script:Version           = '1.127.0'
 $script:Racine            = Split-Path -Parent $ConfigPath
 $script:JournalPath       = Join-Path $script:Racine 'agent.log'
 $script:EtatPath          = Join-Path $script:Racine 'etat.json'
@@ -1042,7 +1042,7 @@ function Write-VerrouScripts {
     <# Écrit verrou.ps1 et compteur.ps1 s'ils ont changé (ou si quelqu'un y a touché). Rend $true s'ils sont en place. #>
     try {
         $themes = Get-ThemesSource
-        $sources = @(@($script:VerrouPath, $script:VerrouSource.Replace('# @@THEMES@@', $themes)),
+        $sources = @(@($script:VerrouPath, $script:VerrouSource.Replace('# @@THEMES@@', $themes).Replace('# @@TOUR@@', $script:TourSource)),
                      @($script:CompteurPath, $script:CompteurSource.Replace('# @@THEMES@@', $themes)))
         $norme = { param($t) ([string]$t -replace "`r`n", "`n").Trim() }
         foreach ($s in $sources) {
@@ -1158,11 +1158,14 @@ function Update-WidgetsVerrou {
 
 # 1.118.0 : la page de la personne à qui est ce PC (Home Assistant 2.5.12.94, ecran_personne.py) : sa pièce, sa
 # température, ses devoirs, ses notes. Relue toutes les deux minutes pendant un blocage. Les images de la vue ne sont
-# téléchargées qu'une fois (vue-00.txt…, en base64, que seul l'agent peut écrire) : quatre par passage au plus, pour
-# ne jamais retarder les questions ni les demandes.
+# téléchargées qu'une fois (vue-00.txt…, en base64, que seul l'agent peut écrire), une seconde et demie par passage au
+# plus, pour ne jamais retarder les questions ni les demandes.
+# 1.127.0 : une vue peut faire le tour complet de la pièce (Home Assistant 2.5.12.108) : vue-tour.json dit où sont les
+# appareils sur chaque image, et vue-<calque>-NN.txt est l'appareil allumé, à poser sur l'image NN.
 $script:PagePersonne = $null
 $script:PagePersonneA = [datetime]::MinValue
 $script:VueSuite = 0
+$script:VueListe = @()
 $script:VueSuiteVersion = ''
 function Update-PagePersonne {
     param($Config, [int]$Age = 120)
@@ -1185,15 +1188,34 @@ function Update-PagePersonne {
     if (Test-Path -LiteralPath $marque) { $posee = ([string](Get-Content -LiteralPath $marque -Raw -Encoding UTF8 -ErrorAction SilentlyContinue)).Trim() }
     $n = [math]::Min(40, [int](Get-PropOrDefault $vue 'images' 0))
     if ($posee -ne $version) {
-        if ($script:VueSuiteVersion -ne $version) { $script:VueSuite = 0; $script:VueSuiteVersion = $version }
-        for ($k = 0; $k -lt 4 -and $script:VueSuite -lt $n; $k++) {
+        if ($script:VueSuiteVersion -ne $version) {
+            $liste = New-Object System.Collections.ArrayList
+            for ($i = 0; $i -lt $n; $i++) { [void]$liste.Add(@{ corps = @{ image = $i }; fichier = ('vue-{0:00}.txt' -f $i) }) }
+            if ([bool](Get-PropOrDefault $vue 'tour' $false)) {
+                try {
+                    $texte = [string](Invoke-Ha -Chemin '/api/pc_parental/ecran/personne' -Corps ($corps + @{ tour = $true }) -Config $Config).tour
+                    $calques = Get-PropOrDefault ($texte | ConvertFrom-Json) 'calques' $null
+                    Write-FichierSysteme -Chemin (Join-Path $script:SondeDir 'vue-tour.json') -Texte $texte
+                } catch { return }
+                foreach ($c in @(if ($null -ne $calques) { $calques.PSObject.Properties })) {
+                    if ($c.Name -notmatch '^[a-z][a-z0-9_]{0,19}$') { continue }
+                    for ($i = 0; $i -lt $n; $i++) {
+                        if ($null -ne $c.Value[$i]) { [void]$liste.Add(@{ corps = @{ image = $i; calque = $c.Name }; fichier = ('vue-{0}-{1:00}.txt' -f $c.Name, $i) }) }
+                    }
+                }
+            }
+            $script:VueListe = $liste.ToArray(); $script:VueSuite = 0; $script:VueSuiteVersion = $version
+        }
+        $debut = Get-Date
+        while ($script:VueSuite -lt $script:VueListe.Count -and ((Get-Date) - $debut).TotalSeconds -lt 1.5) {
+            $l = $script:VueListe[$script:VueSuite]
             try {
-                $i = Invoke-Ha -Chemin '/api/pc_parental/ecran/personne' -Corps ($corps + @{ image = $script:VueSuite }) -Config $Config
-                Write-FichierSysteme -Chemin (Join-Path $script:SondeDir ('vue-{0:00}.txt' -f $script:VueSuite)) -Texte ([string]$i.image)
+                $i = Invoke-Ha -Chemin '/api/pc_parental/ecran/personne' -Corps ($corps + $l.corps) -Config $Config
+                Write-FichierSysteme -Chemin (Join-Path $script:SondeDir $l.fichier) -Texte ([string]$i.image)
                 $script:VueSuite++
             } catch { return }
         }
-        if ($script:VueSuite -lt $n) { return }
+        if ($script:VueSuite -lt $script:VueListe.Count) { return }
         Write-FichierSysteme -Chemin $marque -Texte $version
         $posee = $version
     }
@@ -1275,7 +1297,7 @@ function Send-Espace {
         }
         $texte = [string](Get-PropOrDefault $r 'retour' '')
         if (-not $ok -and -not $texte) { $texte = T 'verrou_ecran.questions_injoignable' }
-        foreach ($n in 'chauffage', 'appareils') {
+        foreach ($n in 'chauffage', 'appareils', 'allumes') {
             if ($null -ne $script:PagePersonne -and $null -ne $r -and $r.PSObject.Properties[$n]) {
                 $script:PagePersonne | Add-Member -NotePropertyName $n -NotePropertyValue $r.$n -Force
             }
@@ -2352,6 +2374,50 @@ $f.Add_Loaded({
 $f.Add_Closed({ [System.Windows.Threading.Dispatcher]::CurrentDispatcher.InvokeShutdown() })
 $f.Show()
 [System.Windows.Threading.Dispatcher]::Run()
+'@
+
+# 1.127.0 : le tour de la pièce, commun à l'écran de blocage et à la fenêtre Vision (posé à la place de « @@TOUR@@ »). Rien
+# n'est calculé en 3D : une image par angle, et par-dessus un calque pour chaque appareil allumé.
+$script:TourSource = @'
+$script:Tour = $null; $script:TourV = ''; $script:TourCache = @{}
+function TourLire($vue) {
+    $v = [string](Prop $vue 'version' '')
+    if ($v -ne $script:TourV) {
+        $script:TourV = $v; $script:Tour = $null; $script:TourCache = @{}
+        if ([bool](Prop $vue 'tour' $false)) {
+            try { $script:Tour = [IO.File]::ReadAllText((Join-Path $script:Dossier 'vue-tour.json')) | ConvertFrom-Json } catch { }
+        }
+    }
+    return $script:Tour
+}
+function TourBoucle([int]$i, [int]$n) { if ($n -le 0) { return 0 }; return ((($i % $n) + $n) % $n) }
+function TourImage([string]$fichier) {
+    # Lue au besoin ; au-delà de 48 images gardées, on repart de zéro pour ne pas remplir la mémoire.
+    if ($script:TourCache.ContainsKey($fichier)) { return $script:TourCache[$fichier] }
+    try {
+        $o = [Convert]::FromBase64String([IO.File]::ReadAllText((Join-Path $script:Dossier $fichier)).Trim())
+        $bi = New-Object System.Windows.Media.Imaging.BitmapImage
+        $bi.BeginInit(); $bi.CacheOption = 'OnLoad'; $bi.StreamSource = New-Object System.IO.MemoryStream(, $o); $bi.EndInit(); $bi.Freeze()
+    } catch { return $null }
+    if ($script:TourCache.Count -ge 48) { $script:TourCache = @{} }
+    $script:TourCache[$fichier] = $bi
+    return $bi
+}
+function TourSource([int]$i, $allumes, $image) {
+    # L'image de l'angle i, avec les calques des appareils allumés. Une vue simple reste telle quelle.
+    if ($null -eq $script:Tour) { return $image }
+    $g = New-Object System.Windows.Media.DrawingGroup
+    $l = [double]$script:Tour.taille[0]; $h = [double]$script:Tour.taille[1]
+    $g.Children.Add([System.Windows.Media.ImageDrawing]::new($image, [System.Windows.Rect]::new(0, 0, $l, $h)))
+    foreach ($nom in @($allumes)) {
+        $coins = Prop $script:Tour.calques ([string]$nom) $null
+        if ($null -eq $coins -or $null -eq $coins[$i]) { continue }
+        $c = TourImage ('vue-{0}-{1:00}.txt' -f $nom, $i)
+        if ($null -ne $c) { $g.Children.Add([System.Windows.Media.ImageDrawing]::new($c, [System.Windows.Rect]::new([double]$coins[$i][0], [double]$coins[$i][1], $c.PixelWidth, $c.PixelHeight))) }
+    }
+    $d = New-Object System.Windows.Media.DrawingImage($g); $d.Freeze()
+    return $d
+}
 '@
 
 # 1.96.0 : l'écran de blocage de Vision (Set-EcranVerrou), sous Windows PowerShell 5.1 en STA (WPF).
@@ -3769,7 +3835,8 @@ $script:PageChoisie = $false
 $script:LargeurDroite = 520
 $script:QPossible = $false
 $script:VueImages = @{}; $script:VueVersion = ''; $script:VueN = 0; $script:VueIndex = -1
-$script:VuePinceau = $null; $script:VueTic = $null; $script:VuePas = 0; $script:VueSaisie = $null
+$script:VuePinceau = $null; $script:VueTic = $null; $script:VuePas = 0; $script:VueSaisie = $null; $script:VueSigne = ''
+# @@TOUR@@
 function PagesDe($pers) {
     # Les onglets de cette personne : seulement ceux qui ont une source (pas de devoirs réglés, pas d'onglet).
     if ($null -eq $pers) { return @() }
@@ -3932,6 +3999,7 @@ function PagePersonne {
     }
     $surPiece = ($script:Page -eq 'piece')
     VueCharger (Prop $pers 'vue' $null)
+    if ($script:VueIndex -ge 0) { VuePoser $script:VueIndex }
     $temp = Prop $pers 'temperature' $null
     $f.FindName('VueNom').Text = [string](Prop $pers 'prenom' '')
     $f.FindName('VueTemperature').Text = $(if ($null -ne $temp) { ([double]$temp.valeur).ToString('0.0', [Globalization.CultureInfo]::CurrentCulture) + ' ' + [string]$temp.unite } else { '' })
@@ -3954,22 +4022,26 @@ function PagePersonne {
     elseif ($sansTache) { LigneTexte $pile (Txt 'verrou_ecran.taches_vide') 20 'Texte2' }
 }
 function VuePoser([int]$i) {
-    $i = [math]::Max(0, [math]::Min($script:VueN - 1, $i))
-    if ($i -eq $script:VueIndex -or -not $script:VueImages.ContainsKey($i)) { return }
-    $script:VueIndex = $i
-    $script:VuePinceau.ImageSource = $script:VueImages[$i]
+    # 1.127.0 : un tour complet boucle, et ce qui est allumé dans la pièce l'est aussi sur l'image.
+    $i = $(if ($null -ne $script:Tour) { TourBoucle $i $script:VueN } else { [math]::Max(0, [math]::Min($script:VueN - 1, $i)) })
+    $allumes = @(@(Prop (Prop $script:Etat 'personne' $null) 'allumes' @()) | Where-Object { $_ })
+    $signe = "$i " + ($allumes -join ' ')
+    if ($signe -eq $script:VueSigne -or -not $script:VueImages.ContainsKey($i)) { return }
+    $script:VueIndex = $i; $script:VueSigne = $signe
+    $script:VuePinceau.ImageSource = TourSource $i $allumes $script:VueImages[$i]
 }
 function VueCharger($vue) {
     # Une image toutes les 40 ms, celle du milieu d'abord : l'écran ne se fige pas pendant la lecture.
     if ($null -eq $vue -or -not [bool](Prop $vue 'prete' $false)) { return }
     $version = [string](Prop $vue 'version' '')
     if ($version -eq $script:VueVersion) { return }
-    $script:VueVersion = $version; $script:VueN = [int](Prop $vue 'images' 0); $script:VueImages = @{}; $script:VueIndex = -1
+    $script:VueVersion = $version; $script:VueN = [int](Prop $vue 'images' 0); $script:VueImages = @{}; $script:VueIndex = -1; $script:VueSigne = ''
     if ($script:VueN -le 0) { return }
+    $tour = TourLire $vue
     $script:VuePinceau = New-Object System.Windows.Media.ImageBrush
     $script:VuePinceau.Stretch = 'UniformToFill'
     $script:Principale.FindName('CarteVue').Background = $script:VuePinceau
-    $milieu = [int][math]::Floor($script:VueN / 2)
+    $milieu = $(if ($null -ne $tour) { 0 } else { [int][math]::Floor($script:VueN / 2) })
     $script:VueReste = New-Object System.Collections.Queue
     foreach ($i in (0..($script:VueN - 1) | Sort-Object { [math]::Abs($_ - $milieu) })) { $script:VueReste.Enqueue([int]$i) }
     if ($null -ne $script:VueTic) { $script:VueTic.Stop() }
@@ -3996,9 +4068,14 @@ function VueBalancer {
     if ($null -ne $script:VueTic) { $script:VueTic.Stop() }
     $script:VuePas = 0
     $script:VueTic = New-Object System.Windows.Threading.DispatcherTimer
-    $script:VueTic.Interval = [TimeSpan]::FromMilliseconds(70)
+    $script:VueTic.Interval = [TimeSpan]::FromMilliseconds($(if ($null -ne $script:Tour) { 140 } else { 70 }))
     $script:VueTic.Add_Tick({
         $script:VuePas++
+        if ($null -ne $script:Tour) {
+            VuePoser $script:VuePas
+            if ($script:VuePas -ge $script:VueN -or $script:Page -ne 'piece') { $script:VueTic.Stop() }
+            return
+        }
         $m = ($script:VueN - 1) / 2.0
         VuePoser ([int][math]::Round($m + $m * [math]::Sin(2 * [math]::PI * $script:VuePas / 110.0)))
         if ($script:VuePas -ge 110 -or $script:Page -ne 'piece') { $script:VueTic.Stop() }
@@ -4016,7 +4093,7 @@ function VueBrancher {
     $c.Add_MouseMove({
         param($s, $e)
         if ($null -eq $script:VueSaisie) { return }
-        VuePoser ([int][math]::Round($script:VueSaisie[1] - ($e.GetPosition($s).X - $script:VueSaisie[0]) / 18.0))
+        VuePoser ([int][math]::Round($script:VueSaisie[1] - ($e.GetPosition($s).X - $script:VueSaisie[0]) / $(if ($null -ne $script:Tour) { 24.0 } else { 18.0 })))
     })
     $c.Add_MouseLeftButtonUp({ param($s, $e) $script:VueSaisie = $null; $s.ReleaseMouseCapture() })
     $c.Add_LostMouseCapture({ $script:VueSaisie = $null })
@@ -7404,6 +7481,9 @@ $script:Espace = $null; $script:EspaceEcrit = [datetime]::MinValue; $script:Espa
 $script:EspaceVoulu = $null; $script:EspaceVouluA = [datetime]::MinValue; $script:EspaceEnvoye = $true
 $script:EspaceLireA = [datetime]::MinValue; $script:EspaceImage = $null; $script:EspaceImageV = ''
 $script:EspaceTaches = @{}; $script:EspaceDit = ''
+# 1.127.0 : le plan tourne en le faisant glisser ; l'angle choisi reste quand la page se refait.
+$script:EspaceAngle = 0; $script:EspaceN = 0; $script:EspaceFond = $null; $script:EspacePoses = @(); $script:EspaceSaisie = $null
+# @@TOUR@@
 function EspaceLu() {
     # Relu seulement quand le fichier a changé. Illisible un instant (l'agent le refait) : on garde le précédent.
     $f = Join-Path $script:Dossier 'espace.json'
@@ -7439,6 +7519,7 @@ function EspaceVue($vue) {
         $bi = New-Object System.Windows.Media.Imaging.BitmapImage
         $bi.BeginInit(); $bi.CacheOption = 'OnLoad'; $bi.StreamSource = New-Object System.IO.MemoryStream(, $o); $bi.EndInit(); $bi.Freeze()
         $script:EspaceImage = $bi; $script:EspaceImageV = $v
+        $script:EspaceN = [int](Prop $vue 'images' 0); $script:EspaceAngle = 0; [void](TourLire $vue)
     } catch { }
     return $script:EspaceImage
 }
@@ -7458,15 +7539,42 @@ function EspaceBascule($a) {
     if ([string]$a.genre -eq 'chauffage' -or -not @($a.gestes).Count) { return }
     EspaceDeposer $(if ([bool]$a.allume) { 'eteindre' } else { 'allumer' }) ([string]$a.cle)
 }
+function EspaceTourner([int]$i) {
+    # L'image de cet angle, avec ce qui est allumé, et chaque appareil à sa place sur elle.
+    if ($null -ne $script:Tour) { $i = TourBoucle $i $script:EspaceN } else { $i = 0 }
+    $image = $(if ($i -gt 0) { TourImage ('vue-{0:00}.txt' -f $i) } else { $script:EspaceImage })
+    if ($null -eq $image) { return }
+    $script:EspaceAngle = $i
+    $script:EspaceFond.ImageSource = TourSource $i @(@(Prop (EspaceLu) 'allumes' @()) | Where-Object { $_ }) $image
+    $l = [double]$script:EspaceImage.PixelWidth; $h = [double]$script:EspaceImage.PixelHeight
+    foreach ($b in $script:EspacePoses) {
+        $place = EspacePlace $b.Tag $i
+        if ($null -eq $place) { $b.Visibility = 'Collapsed'; continue }
+        # Centré sur l'appareil, sans jamais sortir de l'image.
+        $b.Visibility = 'Visible'
+        $x = $l * [double]$place[0] / 100.0 - $b.DesiredSize.Width / 2.0; $y = $h * [double]$place[1] / 100.0 - $b.DesiredSize.Height / 2.0
+        [System.Windows.Controls.Canvas]::SetLeft($b, [math]::Max([double]8, [math]::Min([double]($l - $b.DesiredSize.Width - 8), [double]$x)))
+        [System.Windows.Controls.Canvas]::SetTop($b, [math]::Max([double]8, [math]::Min([double]($h - $b.DesiredSize.Height - 8), [double]$y)))
+    }
+}
+function EspacePlace($a, [int]$i) {
+    # Sur une vue qui tourne, la place vient de la vue elle-même ; sinon, du réglage (première image).
+    if ($null -eq $script:Tour) { if ($null -eq (Prop $a 'x' $null)) { return $null }; return @([double]$a.x, [double]$a.y) }
+    $calque = [string](Prop $a 'calque' ''); if (-not $calque) { return $null }
+    $places = Prop $script:Tour.places $calque $null
+    if ($null -eq $places -or $null -eq $places[$i]) { return $null }
+    return @([double]$places[$i][0], [double]$places[$i][1])
+}
 function EspacePlan($p) {
     $image = EspaceVue (Prop $p 'vue' $null)
     if ($null -eq $image) { return $null }
     $l = [double]$image.PixelWidth; $h = [double]$image.PixelHeight
     $toile = New-Object System.Windows.Controls.Canvas; $toile.Width = $l; $toile.Height = $h
     $fond = New-Object System.Windows.Media.ImageBrush; $fond.ImageSource = $image; $fond.Stretch = 'Fill'
+    $script:EspaceFond = $fond; $script:EspacePoses = @(); $script:EspaceSaisie = $null
     $cadre = New-Object System.Windows.Controls.Border; $cadre.Width = $l; $cadre.Height = $h
     $cadre.CornerRadius = [System.Windows.CornerRadius]::new(28); $cadre.Background = $fond; $cadre.Child = $toile
-    foreach ($a in @(@(Prop $p 'appareils' @()) | Where-Object { $_ -and $null -ne (Prop $_ 'x' $null) })) {
+    foreach ($a in @(@(Prop $p 'appareils' @()) | Where-Object { $_ -and $null -ne (EspacePlace $_ 0) })) {
         $chaud = ([string]$a.genre -eq 'chauffage')
         $c = Prop $p 'chauffage' $null
         $allume = $(if ($chaud) { [bool](Prop $c 'chauffe' $false) } else { [bool]$a.allume })
@@ -7479,11 +7587,22 @@ function EspacePlan($p) {
         $b.Opacity = $(if ([bool]$a.la) { 1.0 } else { 0.6 })
         $b.Add_Click({ param($s, $e) EspaceBascule $s.Tag })
         $b.Measure([System.Windows.Size]::new([double]::PositiveInfinity, [double]::PositiveInfinity))
-        # Centré sur l'appareil, sans jamais sortir de l'image.
-        $x = $l * [double]$a.x / 100.0 - $b.DesiredSize.Width / 2.0; $y = $h * [double]$a.y / 100.0 - $b.DesiredSize.Height / 2.0
-        [System.Windows.Controls.Canvas]::SetLeft($b, [math]::Max([double]8, [math]::Min([double]($l - $b.DesiredSize.Width - 8), [double]$x)))
-        [System.Windows.Controls.Canvas]::SetTop($b, [math]::Max([double]8, [math]::Min([double]($h - $b.DesiredSize.Height - 8), [double]$y)))
-        $toile.Children.Add($b) | Out-Null
+        $toile.Children.Add($b) | Out-Null; $script:EspacePoses += $b
+    }
+    EspaceTourner $script:EspaceAngle
+    if ($null -ne $script:Tour -and $script:EspaceN -gt 1) {
+        $aide = Txt (T 'verrou_ecran.tourner') 20 'Texte2'; $aide.Foreground = [System.Windows.Media.SolidColorBrush][System.Windows.Media.Color]::FromArgb(200, 255, 255, 255)
+        $aide.IsHitTestVisible = $false; [System.Windows.Controls.Canvas]::SetRight($aide, 22); [System.Windows.Controls.Canvas]::SetBottom($aide, 14)
+        $toile.Children.Add($aide) | Out-Null
+        $cadre.Cursor = [System.Windows.Input.Cursors]::SizeWE
+        $cadre.Add_MouseLeftButtonDown({ param($s, $e) $script:EspaceSaisie = @($e.GetPosition($s).X, $script:EspaceAngle); [void]$s.CaptureMouse() })
+        $cadre.Add_MouseMove({ param($s, $e)
+            if ($null -eq $script:EspaceSaisie) { return }
+            $i = TourBoucle ([int][math]::Round($script:EspaceSaisie[1] - ($e.GetPosition($s).X - $script:EspaceSaisie[0]) / 26.0)) $script:EspaceN
+            if ($i -ne $script:EspaceAngle) { EspaceTourner $i }
+        })
+        $cadre.Add_MouseLeftButtonUp({ param($s, $e) $script:EspaceSaisie = $null; $s.ReleaseMouseCapture() })
+        $cadre.Add_LostMouseCapture({ $script:EspaceSaisie = $null })
     }
     $vb = New-Object System.Windows.Controls.Viewbox; $vb.Stretch = 'Uniform'; $vb.MaxHeight = 460; $vb.HorizontalAlignment = 'Left'
     $vb.Margin = [System.Windows.Thickness]::new(0, 0, 0, 12); $vb.Child = $cadre
@@ -8392,7 +8511,7 @@ if ($Depart) { $script:Page = $Depart; Montrer }
 
 [System.Windows.Forms.Application]::Run()
 '@
-$script:TraySource = $script:TraySource.Replace('# @@LANGUE@@', (Get-LanguePreambule))
+$script:TraySource = $script:TraySource.Replace('# @@LANGUE@@', (Get-LanguePreambule)).Replace('# @@TOUR@@', $script:TourSource)
 
 function Remove-EcranDeVeille {
     <#

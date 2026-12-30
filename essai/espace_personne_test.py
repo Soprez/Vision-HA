@@ -49,7 +49,7 @@ async def _pieces(hass, hass_storage, hass_client_no_auth):
         appareils = [{"entite": f"climate.piece_{nom}", "nom": "Radiateur", "x": 28, "y": 57},
                      {"entite": f"switch.prise_{nom}", "x": 50, "y": 20}]
         if nom == "lou":
-            appareils.append({"entite": "media_player.tele", "nom": "Télé", "telecommande": "remote.tele"})
+            appareils.append({"entite": "media_player.tele", "nom": "Télé", "telecommande": "remote.tele", "calque": "tele"})
         await hass.services.async_call(DOMAIN, "ecran_personne_regler", {
             "personne": f"person.{nom}", "chauffage": f"climate.piece_{nom}", "chauffage_base": f"input_number.prevu_{nom}",
             "chauffage_permis": "binary_sensor.reglage_permis", "appareils": appareils}, blocking=True)
@@ -153,6 +153,22 @@ async def test_pas_de_rafale(hass, hass_storage, hass_client_no_auth):
     codes = [(await _geste(client, PC, appareil=prise, geste="allumer"))[0] for _ in range(es.GESTES_MINUTE + 2)]
     assert codes[-2:] == [429, 429] and set(codes[:-2]) == {200}
     assert (await _geste(client, AUTRE, geste="consigne", valeur=21))[0] == 200  # l'autre PC n'attend pas
+
+
+@banc
+async def test_ce_qui_est_allume(hass, hass_storage, hass_client_no_auth):
+    """2.5.12.108 : le PC qui demande, le radiateur qui chauffe et la télé en marche sont allumés sur le plan."""
+    client, store, _appels = await _pieces(hass, hass_storage, hass_client_no_auth)
+
+    async def allumes(pc):
+        return (await _page(client, pc))[1]["personne"]["allumes"]
+
+    assert await allumes(PC) == ["pc", "tele"] and await allumes(AUTRE) == ["pc"]
+    hass.states.async_set("climate.piece_lou", "heat", {"current_temperature": 19, "temperature": 21, "hvac_action": "heating"})
+    hass.states.async_set("media_player.tele", "off")
+    assert await allumes(PC) == ["pc", "radiateur"] and await allumes(AUTRE) == ["pc"]
+    store.pcs[PC[0]]["partage"] = ["person.sam"]
+    assert await allumes(PC) == []
 
 
 def test_reglage_illisible():

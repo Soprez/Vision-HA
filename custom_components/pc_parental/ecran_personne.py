@@ -13,6 +13,16 @@ partagé ne reçoit ni devoirs ni notes (un autre pourrait les lire).
 Les images vivent dans <config>/pc_parental/ecran_vues/<vue>/ (00.jpg, 01.jpg…), hors de l'intégration : ce sont des
 données de l'installation, jamais du dépôt.
 
+2.5.12.108 : une vue peut faire le tour complet de la pièce, avec ses appareils allumés (agent 1.127.0). Le dossier
+contient alors aussi `vue.json` et, par appareil et par image, un calque transparent `<calque>-NN.png` posé sur l'image :
+
+    {"taille": [960, 557],                           taille des images, en pixels
+     "calques": {"tele": [[204, 114], null, …]},     coin du calque en pixels de l'image ; null : rien à poser
+     "places": {"tele": [[35.4, 41.0], …]}}          centre de l'appareil sur chaque image, en pour cent
+
+                                          {"id", "secret", "tour": true}              → vue.json
+                                          {"id", "secret", "image": n, "calque": nom} → le calque (PNG en base64)
+
 Chrome : `chrome` permet d'ouvrir Chrome par-dessus l'écran de blocage, même quand une heure de réouverture est
 connue. Le verrou ne ferme aucun site de lui-même ; les catégories de `chrome_ferme` (Jeux et Vidéos par défaut) se
 ferment donc dans le même relevé que celui qui propose le bouton (`fermer_sites`). Sans Chrome, l'agent 1.119.0 propose
@@ -23,6 +33,7 @@ un autre navigateur installé (Edge, Firefox…).
 from __future__ import annotations
 
 import base64
+import json
 import logging
 import re
 from datetime import date, datetime
@@ -46,6 +57,7 @@ CHAMPS = ("piece", "vue", "chrome", "chrome_ferme", "fermer_applis", *ENTITES, *
 CHROME_FERME = ("Jeux", "Vidéos")
 IMAGES_MAX = 40
 IMAGE_OCTETS = 400_000
+CALQUES_MAX = 8
 DEVOIRS_MAX = 12
 NOTES_MAX = 12
 _VUE = re.compile(r"^[a-z0-9_-]{1,40}$")
@@ -256,14 +268,48 @@ def _vue(dossier: Path) -> dict[str, Any] | None:
     images = _images(dossier)
     if not images:
         return None
-    jeton = "-".join([dossier.name, str(len(images)), str(max(int(p.stat().st_mtime) for p in images)),
-                      str(sum(p.stat().st_size for p in images))])
-    return {"version": jeton, "images": len(images)}
+    tour = _tour(dossier, len(images))
+    fichiers = list(images)
+    if tour is not None:
+        fichiers += [dossier / "vue.json", *(p for nom in tour["calques"] for p in dossier.glob(f"{nom}-[0-9][0-9].png"))]
+    jeton = "-".join([dossier.name, str(len(images)), str(max(int(p.stat().st_mtime) for p in fichiers)),
+                      str(sum(p.stat().st_size for p in fichiers))])
+    return {"version": jeton, "images": len(images), "tour": tour is not None}
+
+
+def _tour(dossier: Path, n: int) -> dict[str, Any] | None:
+    """vue.json, vérifié : une ligne par image dans chaque liste. Absent ou illisible : une vue simple, sans tour."""
+    fichier = dossier / "vue.json"
+    if not fichier.is_file() or fichier.stat().st_size > IMAGE_OCTETS:
+        return None
+    try:
+        brut = json.loads(fichier.read_text(encoding="utf-8"))
+        sortie: dict[str, Any] = {"taille": [int(brut["taille"][0]), int(brut["taille"][1])]}
+        if min(sortie["taille"]) < 1 or not n:
+            raise ValueError("taille")
+        for liste, maxi in (("calques", 4000), ("places", 100)):
+            sortie[liste] = {}
+            for nom, points in list((brut.get(liste) or {}).items())[:CALQUES_MAX]:
+                if not espace_personne.CALQUE.match(nom) or len(points) != n:
+                    raise ValueError(nom)
+                sortie[liste][nom] = [None if p is None else [min(maxi, max(0, float(p[0]))), min(maxi, max(0, float(p[1])))]
+                                      for p in points]
+        return sortie
+    except (ValueError, TypeError, AttributeError, IndexError, KeyError) as err:
+        _LOGGER.warning("Vue « %s » : vue.json illisible (%s)", dossier.name, err)
+        return None
 
 
 def _image(dossier: Path, n: int) -> bytes | None:
     images = _images(dossier)
     return images[n].read_bytes() if 0 <= n < len(images) else None
+
+
+def _calque(dossier: Path, nom: str, n: int) -> bytes | None:
+    if not espace_personne.CALQUE.match(nom) or not 0 <= n < IMAGES_MAX:
+        return None
+    fichier = dossier / f"{nom}-{n:02d}.png"
+    return fichier.read_bytes() if fichier.is_file() and fichier.stat().st_size <= IMAGE_OCTETS else None
 
 
 class EcranPersonneView(HomeAssistantView):
@@ -296,10 +342,16 @@ class EcranPersonneView(HomeAssistantView):
                 n = int(corps["image"])
             except (TypeError, ValueError):
                 n = -1
-            octets = await self.hass.async_add_executor_job(_image, dossier, n) if dossier is not None else None
+            lire = (_calque, dossier, str(corps["calque"]), n) if "calque" in corps else (_image, dossier, n)
+            octets = await self.hass.async_add_executor_job(*lire) if dossier is not None else None
             if octets is None:
                 return self.json({"ok": False, "error": "image"}, status_code=404)
             return self.json({"ok": True, "image": base64.b64encode(octets).decode("ascii")})
+        if "tour" in corps:
+            tour = await self.hass.async_add_executor_job(lambda: _tour(dossier, len(_images(dossier)))) if dossier is not None else None
+            # En texte : le PC l'écrit tel quel, sans le relire ni le refaire.
+            return self.json({"ok": tour is not None, "tour": json.dumps(tour) if tour is not None else ""},
+                             status_code=200 if tour is not None else 404)
         rep = donnees(self.hass, store, pc)
         if rep["personne"] is not None:
             rep["personne"]["vue"] = await self.hass.async_add_executor_job(_vue, dossier) if dossier is not None else None
