@@ -18,6 +18,22 @@ const TEXTES = /*i18n-json*/{
     "res_tout": "Depuis le {date} : {total} questions, {taux} de réussite.",
     "res_par_theme": "Par type de question",
     "adaptatif": "Plus de questions dans les matières les plus ratées (tirage adaptatif)",
+    "defi": "Défis : questions du niveau au-dessus dans les matières réussies",
+    "defi_part": "Part de défis",
+    "defi_part_n": "1 question sur {n}",
+    "defi_valeur": "Un défi réussi vaut",
+    "defi_valeur_1": "une bonne réponse",
+    "defi_valeur_2": "deux bonnes réponses",
+    "defi_exclus": "Matières sans défi",
+    "defi_aide": "Monte avec {j} justes sur {n} au niveau, revient avec {rj} justes ou moins sur {rn} défis.",
+    "defis": "Défis par matière",
+    "defi_etat_non": "{theme} : {j}/{n} justes",
+    "defi_etat_oui": "{theme} : défi, {j}/{n} réussis",
+    "defi_etat_revision": "{theme} : sans révision",
+    "defi_temps": "{s} s",
+    "defi_lancer": "Lancer les défis : {theme}",
+    "defi_arreter": "Revenir au niveau : {theme}",
+    "defi_vide": "Aucune matière avec assez de questions au-dessus.",
     "res_faibles": "À renforcer (14 derniers jours)",
     "res_faible": "{theme} : {taux} de réussite sur {n} réponses",
     "res_par_niveau": "Par niveau",
@@ -134,6 +150,22 @@ const TEXTES = /*i18n-json*/{
     "res_tout": "Since {date}: {total} questions, {taux} success.",
     "res_par_theme": "By question type",
     "adaptatif": "More questions in the most-missed subjects (adaptive draw)",
+    "defi": "Challenges: questions from the next level up in subjects that go well",
+    "defi_part": "Share of challenges",
+    "defi_part_n": "1 question in {n}",
+    "defi_valeur": "A correct challenge counts as",
+    "defi_valeur_1": "one correct answer",
+    "defi_valeur_2": "two correct answers",
+    "defi_exclus": "Subjects without challenges",
+    "defi_aide": "Starts with {j} correct out of {n} at the level, stops with {rj} or fewer correct out of {rn} challenges.",
+    "defis": "Challenges by subject",
+    "defi_etat_non": "{theme}: {j}/{n} correct",
+    "defi_etat_oui": "{theme}: challenge, {j}/{n} correct",
+    "defi_etat_revision": "{theme}: no review",
+    "defi_temps": "{s} s",
+    "defi_lancer": "Start challenges: {theme}",
+    "defi_arreter": "Back to the level: {theme}",
+    "defi_vide": "No subject has enough questions at the next level.",
     "res_faibles": "To work on (last 14 days)",
     "res_faible": "{theme}: {taux} correct out of {n} answers",
     "res_par_niveau": "By level",
@@ -250,6 +282,22 @@ const TEXTES = /*i18n-json*/{
     "res_tout": "Seit {date}: {total} Fragen, {taux} Erfolg.",
     "res_par_theme": "Nach Fragetyp",
     "adaptatif": "Mehr Fragen in den am häufigsten verfehlten Fächern (adaptive Auswahl)",
+    "defi": "Herausforderungen: Fragen der nächsthöheren Stufe in Fächern, die gut laufen",
+    "defi_part": "Anteil der Herausforderungen",
+    "defi_part_n": "1 von {n} Fragen",
+    "defi_valeur": "Eine gelöste Herausforderung zählt als",
+    "defi_valeur_1": "eine richtige Antwort",
+    "defi_valeur_2": "zwei richtige Antworten",
+    "defi_exclus": "Fächer ohne Herausforderungen",
+    "defi_aide": "Beginnt bei {j} von {n} richtigen Antworten auf der Stufe, endet bei höchstens {rj} von {rn} gelösten Herausforderungen.",
+    "defis": "Herausforderungen je Fach",
+    "defi_etat_non": "{theme}: {j}/{n} richtig",
+    "defi_etat_oui": "{theme}: Herausforderung, {j}/{n} gelöst",
+    "defi_etat_revision": "{theme}: ohne Wiederholung",
+    "defi_temps": "{s} s",
+    "defi_lancer": "Herausforderungen starten: {theme}",
+    "defi_arreter": "Zurück zur Stufe: {theme}",
+    "defi_vide": "Kein Fach hat genug Fragen der nächsten Stufe.",
     "res_faibles": "Zu üben (letzte 14 Tage)",
     "res_faible": "{theme}: {taux} richtig bei {n} Antworten",
     "res_par_niveau": "Nach Stufe",
@@ -366,6 +414,22 @@ const TEXTES = /*i18n-json*/{
     "res_tout": "Desde el {date}: {total} preguntas, {taux} de aciertos.",
     "res_par_theme": "Por tipo de pregunta",
     "adaptatif": "Más preguntas en las materias más falladas (selección adaptativa)",
+    "defi": "Retos: preguntas del nivel superior en las materias que van bien",
+    "defi_part": "Proporción de retos",
+    "defi_part_n": "1 pregunta de cada {n}",
+    "defi_valeur": "Un reto acertado vale",
+    "defi_valeur_1": "una respuesta correcta",
+    "defi_valeur_2": "dos respuestas correctas",
+    "defi_exclus": "Materias sin retos",
+    "defi_aide": "Empieza con {j} aciertos de {n} en el nivel, termina con {rj} aciertos o menos de {rn} retos.",
+    "defis": "Retos por materia",
+    "defi_etat_non": "{theme}: {j}/{n} aciertos",
+    "defi_etat_oui": "{theme}: reto, {j}/{n} acertados",
+    "defi_etat_revision": "{theme}: sin repaso",
+    "defi_temps": "{s} s",
+    "defi_lancer": "Empezar los retos: {theme}",
+    "defi_arreter": "Volver al nivel: {theme}",
+    "defi_vide": "Ninguna materia tiene suficientes preguntas del nivel superior.",
     "res_faibles": "A reforzar (últimos 14 días)",
     "res_faible": "{theme}: {taux} de aciertos en {n} respuestas",
     "res_par_niveau": "Por nivel",
@@ -482,6 +546,22 @@ const TEXTES = /*i18n-json*/{
     "res_tout": "Dal {date}: {total} domande, {taux} di successo.",
     "res_par_theme": "Per tipo di domanda",
     "adaptatif": "Più domande nelle materie sbagliate più spesso (estrazione adattiva)",
+    "defi": "Sfide: domande del livello superiore nelle materie che vanno bene",
+    "defi_part": "Quota di sfide",
+    "defi_part_n": "1 domanda su {n}",
+    "defi_valeur": "Una sfida riuscita vale",
+    "defi_valeur_1": "una risposta giusta",
+    "defi_valeur_2": "due risposte giuste",
+    "defi_exclus": "Materie senza sfide",
+    "defi_aide": "Inizia con {j} risposte giuste su {n} al livello, finisce con {rj} o meno su {rn} sfide.",
+    "defis": "Sfide per materia",
+    "defi_etat_non": "{theme}: {j}/{n} giuste",
+    "defi_etat_oui": "{theme}: sfida, {j}/{n} riuscite",
+    "defi_etat_revision": "{theme}: senza ripasso",
+    "defi_temps": "{s} s",
+    "defi_lancer": "Avvia le sfide: {theme}",
+    "defi_arreter": "Torna al livello: {theme}",
+    "defi_vide": "Nessuna materia ha abbastanza domande del livello superiore.",
     "res_faibles": "Da rinforzare (ultimi 14 giorni)",
     "res_faible": "{theme}: {taux} di risposte giuste su {n}",
     "res_par_niveau": "Per livello",
@@ -598,6 +678,22 @@ const TEXTES = /*i18n-json*/{
     "res_tout": "Sinds {date}: {total} vragen, {taux} goed.",
     "res_par_theme": "Per soort vraag",
     "adaptatif": "Meer vragen in de vakken die het vaakst fout gaan (adaptieve selectie)",
+    "defi": "Uitdagingen: vragen van een niveau hoger in vakken die goed gaan",
+    "defi_part": "Aandeel uitdagingen",
+    "defi_part_n": "1 op de {n} vragen",
+    "defi_valeur": "Een geslaagde uitdaging telt als",
+    "defi_valeur_1": "één goed antwoord",
+    "defi_valeur_2": "twee goede antwoorden",
+    "defi_exclus": "Vakken zonder uitdagingen",
+    "defi_aide": "Begint bij {j} van de {n} goed op het niveau, stopt bij {rj} of minder goed van de {rn} uitdagingen.",
+    "defis": "Uitdagingen per vak",
+    "defi_etat_non": "{theme}: {j}/{n} goed",
+    "defi_etat_oui": "{theme}: uitdaging, {j}/{n} goed",
+    "defi_etat_revision": "{theme}: zonder herhaling",
+    "defi_temps": "{s} s",
+    "defi_lancer": "Uitdagingen starten: {theme}",
+    "defi_arreter": "Terug naar het niveau: {theme}",
+    "defi_vide": "Geen enkel vak heeft genoeg vragen van een hoger niveau.",
     "res_faibles": "Te oefenen (laatste 14 dagen)",
     "res_faible": "{theme}: {taux} goed van {n} antwoorden",
     "res_par_niveau": "Per niveau",
@@ -893,9 +989,25 @@ class VisionQuestionsCard extends HTMLElement {
       <label class="case"><input id="integree" type="checkbox" ${r.integree !== false ? "checked" : ""}> ${esc(tr("integree", { n: (d.integree || {})[r.niveau || "cm1"] || 0 }))}</label>
       <label class="case"><input id="revision" type="checkbox" ${(r.revision ?? (d.revision_defaut || []).includes(r.niveau)) ? "checked" : ""}> ${esc(tr("revision"))}</label>
       <label class="case"><input id="adaptatif" type="checkbox" ${r.adaptatif !== false ? "checked" : ""}> ${esc(tr("adaptatif"))}</label>
+      ${this._defiReglagesHtml(d, p, r)}
       <div class="boutons"><button class="principal" data-action="regler" ${off}>${esc(tr("enregistrer"))}</button>
         ${p.reglage ? `<button class="secondaire" data-action="couper" ${off}>${esc(tr("retirer_reglage"))}</button>` : ""}</div>
     </fieldset>`;
+  }
+
+  // 2.5.12.112 : les défis ; leurs réglages ne se montrent que s'ils sont permis.
+  _defiReglagesHtml(d, p, r) {
+    const themes = (p.defis || []).map((x) => ({ cle: x.theme, libelle: x.theme === "autre" ? tr("theme_autre") : x.theme }));
+    return `<label class="case"><input id="defi" type="checkbox" ${r.defi ? "checked" : ""}> ${esc(tr("defi"))}</label>
+      <div id="defi_reglages" ${r.defi ? "" : "hidden"}>
+        <div class="sous">${esc(tr("defi_aide", d.defi_regles || {}))}</div>
+        <div class="grille">
+          <label class="champ"><span>${esc(tr("defi_part"))}</span><select id="defi_part">${this._options((d.defi_parts || [2, 3, 4]).map(String), String(r.defi_part || 2), (n) => tr("defi_part_n", { n }))}</select></label>
+          <label class="champ"><span>${esc(tr("defi_valeur"))}</span><select id="defi_valeur">${this._options(["2", "1"], String(r.defi_valeur || 2), (n) => tr("defi_valeur_" + n))}</select></label>
+          ${themes.length ? `<div class="champ"><span>${esc(tr("defi_exclus"))}</span><vision-choix id="defi_exclus" multiple titre="${esc(tr("defi_exclus"))}"
+            options="${esc(JSON.stringify(themes))}" valeurs="${esc(JSON.stringify(r.defi_exclus || []))}"></vision-choix></div>` : ""}
+        </div>
+      </div>`;
   }
 
   // 2.5.12.48 : taux de réussite et d'échec, nombre de réponses, par type (thème) et par niveau, et par jour.
@@ -913,6 +1025,21 @@ class VisionQuestionsCard extends HTMLElement {
         <button class="secondaire" data-palier="${esc(p.entite)}" data-echelle="${e}" data-valeur="${pal[e] + 1}" aria-label="${esc(tr("pal_plus"))}" ${pal[e] >= 5 ? "disabled" : off}>+</button>
         ${esc(tr("pal_" + e, { p: pal[e], detail: tr("pal_" + e + "_" + pal[e]) }))}</div>`).join("")}`;
     };
+    // 2.5.12.112 : où en est chaque matière, à lancer ou à ramener au niveau (+ / −).
+    const defis = (p) => {
+      if (!p.reglage || !p.reglage.defi) return "";
+      const l = (p.defis || []).filter((x) => !x.exclu);
+      if (!l.length) return `<div class="soustitre">${esc(tr("defis"))}</div><div class="sous">${esc(tr("defi_vide"))}</div>`;
+      return `<div class="soustitre">${esc(tr("defis"))}</div><div class="defis">${l.map((x) => {
+        const theme = nomTheme(x.theme);
+        const texte = x.actif && !x.dessus ? tr("defi_etat_revision", { theme })
+          : x.actif ? tr("defi_etat_oui", { theme, j: x.defis_justes, n: x.defis })
+          : tr("defi_etat_non", { theme, j: x.justes, n: x.reponses });
+        return `<div class="sous palier"><button class="secondaire" data-defi="${esc(p.entite)}" data-theme="${esc(x.theme)}" data-actif="${x.actif ? "" : "1"}"
+          aria-label="${esc(tr(x.actif ? "defi_arreter" : "defi_lancer", { theme }))}" ${off}>${x.actif ? "−" : "+"}</button>
+          <span class="${x.actif ? "en-defi" : ""}">${esc(texte)}${x.temps === null || x.temps === undefined ? "" : ` · ${esc(tr("defi_temps", { s: trNombre(x.temps, { maximumFractionDigits: 0 }) }))}`}</span></div>`;
+      }).join("")}</div>`;
+    };
     const nomNiveau = (n) => ((d.niveaux || []).includes(n) ? tr("niv_" + n) : tr("niv_inconnu"));
     const barres = (tab, nom) => Object.entries(tab || {}).sort((a, b) => (b[1].justes + b[1].fausses) - (a[1].justes + a[1].fausses))
       .map(([k, v]) => {
@@ -923,7 +1050,7 @@ class VisionQuestionsCard extends HTMLElement {
       }).join("");
     const blocs = personnes.map((p) => {
       const s = p.stats;
-      if (!s || !s.tout.total) return `<div class="res"><div class="nom">${esc(p.nom)}</div><div class="vide">${esc(tr("res_aucune"))}</div>${paliers(p)}</div>`;
+      if (!s || !s.tout.total) return `<div class="res"><div class="nom">${esc(p.nom)}</div><div class="vide">${esc(tr("res_aucune"))}</div>${paliers(p)}${defis(p)}</div>`;
       const per = s.periode, auj = s.aujourdhui;
       const haut = Math.max(1, ...s.courbe.map((c) => c.justes + c.fausses));
       const courbe = s.courbe.map((c) => {
@@ -940,7 +1067,7 @@ class VisionQuestionsCard extends HTMLElement {
           ${esc(tr("res_tout", { date: s.depuis ? trDate(new Date(s.depuis + "T12:00:00"), { day: "numeric", month: "long" }) : "", total: trNombre(s.tout.total), taux: pc(s.tout.justes, s.tout.fausses) }))}</div>
         ${(s.faibles || []).length ? `<div class="soustitre">${esc(tr("res_faibles"))}</div>${s.faibles.map((f) =>
           `<div class="sous faible">${esc(tr("res_faible", { theme: nomTheme(f.theme), taux: pc(f.justes, f.fausses), n: trNombre(f.justes + f.fausses) }))}</div>`).join("")}` : ""}
-        ${paliers(p)}
+        ${paliers(p)}${defis(p)}
         <div class="soustitre">${esc(tr("res_par_jour"))}</div><div class="courbe">${courbe}</div>
         <div class="soustitre">${esc(tr("res_par_theme"))}</div>${barres(per.themes, nomTheme)}
         <div class="soustitre">${esc(tr("res_par_niveau"))}</div>${barres(per.niveaux, nomNiveau)}
@@ -1017,7 +1144,13 @@ class VisionQuestionsCard extends HTMLElement {
     action("regler", () => this._poster({ op: "regler", personne: this._personne, niveau: val("niveau"), mode: val("mode"),
       objectif: Number(val("objectif")), minutes: Number(val("minutes")), max: Number(val("max")), tables: r.getElementById("tables").checked,
       integree: r.getElementById("integree").checked, revision: r.getElementById("revision").checked, chrono: Number(val("chrono") || 0),
-      adaptatif: r.getElementById("adaptatif").checked }));
+      adaptatif: r.getElementById("adaptatif").checked, defi: r.getElementById("defi").checked,
+      defi_part: Number(val("defi_part")), defi_valeur: Number(val("defi_valeur")),
+      ...(exclus && Array.isArray(exclus.valeurs) ? { defi_exclus: exclus.valeurs } : {}) }));
+    const defi = r.getElementById("defi"), exclus = r.getElementById("defi_exclus");
+    if (defi) defi.addEventListener("change", () => { r.getElementById("defi_reglages").hidden = !defi.checked; });
+    r.querySelectorAll("[data-defi]").forEach((b) => b.addEventListener("click", () =>
+      this._poster({ op: "defi", personne: b.dataset.defi, theme: b.dataset.theme, actif: !!b.dataset.actif })));
     action("couper", () => this._poster({ op: "regler", personne: this._personne, niveau: "" }));
     // Garde ce qui est tapé dans le formulaire quand l'écran se redessine (envoi d'une image).
     const saisie = () => (this._edition = Object.assign(this._edition || { id: "" }, { question: val("q_texte"),
@@ -1088,7 +1221,7 @@ class VisionQuestionsCard extends HTMLElement {
       fieldset { border: 1px solid var(--divider-color); border-radius: 12px; margin: 12px 0 0; padding: 10px 12px; min-width: 0; }
       legend { font-weight: 600; padding: 0 4px; }
       .grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 8px; }
-      .champ { display: grid; gap: 4px; margin-top: 8px; } .champ span { font-size: 13px; color: var(--secondary-text-color); }
+      .champ { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; margin-top: 8px; min-width: 0; } .champ span { font-size: 13px; color: var(--secondary-text-color); }
       .cases { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 4px 0 6px; }
       .case { display: flex; gap: 8px; align-items: center; min-height: 36px; }
       input[type="checkbox"] { width: 20px; height: 20px; margin: 0; flex: none; }
@@ -1117,6 +1250,9 @@ class VisionQuestionsCard extends HTMLElement {
       .barre { display: grid; grid-template-columns: minmax(80px, 34%) 1fr 84px; gap: 8px; align-items: center; font-size: 13px; margin: 3px 0; }
       .lib { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .val { color: var(--secondary-text-color); white-space: nowrap; text-align: right; }
+      .defis { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 4px 12px; }
+      .defis .palier { display: flex; align-items: center; gap: 8px; min-width: 0; }
+      .defis button { flex: none; min-width: 44px; padding: 4px 10px; } .en-defi { color: var(--primary-text-color); font-weight: 600; }
       .jauge { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: var(--divider-color); }
       .jauge i.ok, .col i.ok { background: var(--success-color, #2e7d32); } .jauge i.ko, .col i.ko { background: var(--error-color, #c62828); }
       .courbe { display: flex; align-items: flex-end; gap: 2px; height: 56px; border-bottom: 1px solid var(--divider-color); }

@@ -1125,6 +1125,18 @@ questions_regler:
     adaptatif:
       selector:
         boolean:
+    defi:
+      selector:
+        boolean:
+    defi_part:
+      selector:
+        number: {min: 2, max: 4, mode: box}
+    defi_valeur:
+      selector:
+        number: {min: 1, max: 2, mode: box}
+    defi_exclus:
+      selector:
+        text: {multiple: true}
     avance:
       selector:
         number: {min: 0, max: 720, mode: box, unit_of_measurement: min}

@@ -83,7 +83,7 @@ Refus (`ok: false`, `error`, `retour`) : `inactif`, `plafond`, `pause`, `verrou`
 
 ## Administration : `GET/POST /api/pc_parental/questions/admin` (administrateurs)
 
-`regler` (+ `integree`, `revision`, `adaptatif`), `ajouter` (ou modifier avec `id` ; + `faux`, `image`, `theme`), `retirer`,
+`regler` (+ `integree`, `revision`, `adaptatif`, `defi`, `defi_part`, `defi_valeur`, `defi_exclus`), `palier`, `defi`, `ajouter` (ou modifier avec `id` ; + `faux`, `image`, `theme`), `retirer`,
 `activer`, `image` (`donnees` en base64 → `nom`), `importer` (`csv`, `remplacer`), `exporter`.
 CSV : `niveaux;personnes;question;reponses;faux;image;theme`, listes séparées par `|`, une question par ligne
 (les trois dernières colonnes sont facultatives : l'ancien format à quatre colonnes passe toujours).
@@ -154,3 +154,27 @@ Une question peut porter une aide : une règle ou une formule, comme les termina
 ## Analyse de phrase (2.5.12.79)
 
 Thème `Grammaire` du français : sur des phrases annotées, trouver le sujet et le verbe (CM1, CM2), puis la fonction d'un groupe. Les fonctions s'ajoutent selon le niveau : COD et compléments circonstanciels de lieu et de temps en CM2, COI et manière en 6e, attribut du sujet dès la 5e.
+
+## Défis par matière (2.5.12.112)
+
+Dans une matière nettement réussie, une partie des questions vient du niveau au-dessus. Réglage par personne, coupé par défaut.
+
+| Champ du réglage | Valeurs | Défaut |
+|---|---|---|
+| `defi` | vrai, faux | faux |
+| `defi_part` | 2, 3 ou 4 : une question sur 2, 3 ou 4 de la matière | 2 |
+| `defi_valeur` | 1 ou 2 : un défi réussi vaut une ou deux bonnes réponses | 2 |
+| `defi_exclus` | matières qui restent au niveau de la personne | aucune |
+
+Un champ absent de `regler` (ou du service `questions_regler`) garde sa valeur.
+
+- Montée : 10 justes sur les 12 dernières réponses de la matière, au niveau de la personne. Rien ne change avant 12 réponses.
+- Retour : 4 justes ou moins sur les 10 derniers défis. Il faut de nouveau 10 justes sur 12 pour repartir.
+- Une matière en défi quitte la révision : ses autres questions sont toutes au niveau de la personne.
+- Sans question au-dessus (moins de 5 dans la matière), seule la révision s'arrête, à valeur normale.
+- Un changement de niveau remet les défis à zéro. Les tables et les additions gardent leurs paliers et n'ont pas de défi.
+- Temps gagné : un défi réussi donne `defi_valeur` fois les minutes d'une bonne réponse (mode `par_bonne`) ou compte pour autant de bonnes réponses dans la série. Une erreur reprend une bonne réponse, comme ailleurs. Le plafond du jour ne change pas. Au-delà de 2, répondre au hasard à quatre choix rapporterait du temps.
+- Affichage : `question.theme` devient « Maths · Défi 5e · +2 min ». Les appareils n'ont rien à changer. L'aide d'un défi, quand la question en a une, est toujours envoyée.
+- Le tirage adaptatif, les points faibles et l'aide « notion » ne comptent pas les réponses au-dessus du niveau de la personne.
+- `GET …/questions/admin` donne pour chaque personne `defis` : `theme`, `actif`, `dessus` (des questions existent au-dessus), `exclu`, `justes` et `reponses` (12 dernières au niveau), `defis_justes` et `defis` (10 derniers), `temps` (médiane des bonnes réponses, en secondes, pour information).
+- `POST …/questions/admin {"op": "defi", "personne", "theme", "actif"}` lance ou retire les défis d'une matière.

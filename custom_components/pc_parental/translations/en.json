@@ -2073,6 +2073,22 @@
           "name": "Adaptive draw",
           "description": "More questions in the subjects most often missed over the last 14 days (on by default)."
         },
+        "defi": {
+          "name": "Challenges in subjects that go well",
+          "description": "Questions from the next level up in subjects clearly mastered. Left out: unchanged."
+        },
+        "defi_part": {
+          "name": "Share of challenges",
+          "description": "One question in 2, 3 or 4 of the subject. Left out: unchanged."
+        },
+        "defi_valeur": {
+          "name": "Value of a correct challenge",
+          "description": "1: like one correct answer; 2: like two. Left out: unchanged."
+        },
+        "defi_exclus": {
+          "name": "Subjects without challenges",
+          "description": "Subjects that stay at the person's level. Left out: unchanged."
+        },
         "avance": {
           "name": "Time already earned",
           "description": "Minutes already earned by correct answers, kept for the next block (0 clears them)."

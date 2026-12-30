@@ -189,7 +189,8 @@ async def donner(hass: HomeAssistant, coord, personne: str) -> tuple[int, float,
     return minutes, fin, None
 
 
-async def avancer(hass: HomeAssistant, coord, personne: str, pc: dict[str, Any] | None = None) -> dict[str, Any]:
+async def avancer(hass: HomeAssistant, coord, personne: str, pc: dict[str, Any] | None = None,
+                  valeur: int = 1) -> dict[str, Any]:
     """Mode « par_bonne » : une bonne réponse avance la réouverture ; rouvre les appareils rattrapés.
 
     Rend {"raison"} (rien avancé), ou {"avance", "reouverture", "minutes", "fin"} (minutes > 0 : appareil rouvert).
@@ -201,7 +202,7 @@ async def avancer(hass: HomeAssistant, coord, personne: str, pc: dict[str, Any] 
     if qz.reste(store, personne, _jour()) <= 0:
         return {"raison": "plafond"}
     fin_ref = _fin_par_bonne(store, cibles, pc)
-    avance = qz.crediter(store, personne, _jour(), fin_ref)
+    avance = qz.crediter(store, personne, _jour(), fin_ref, valeur)
     reouverture = _vise(store, personne, cibles, pc)
     sortie: dict[str, Any] = {"avance": avance, "reouverture": reouverture, "minutes": 0, "fin": 0.0}
     fin, rouverts = _rouvrir(store, personne)
@@ -295,6 +296,11 @@ class PcParentalQuestionsView(HomeAssistantView):
     def _serie(self, store, personne: str, serie, r: dict[str, Any], langue: str, pc: dict[str, Any] | None = None) -> dict[str, Any] | None:
         """La série vue par l'appareil ; en mode « par_bonne », la ligne de progression (réouverture visée)."""
         vue = qz.public(serie, r["objectif"] if r["mode"] != "par_bonne" else 0)
+        if vue is not None and (q := vue.get("question")) and (defi := q.pop("defi", None)):
+            # 2.5.12.112 : la ligne de la matière dit le défi ; les appareils déjà installés l'affichent telle quelle.
+            cle = "qz.defi" if defi["valeur"] <= 1 else "qz.defi_minutes" if r["mode"] == "par_bonne" else "qz.defi_double"
+            q["theme"] = " · ".join(x for x in (q.get("theme"), textes.t(
+                cle, langue, niveau=textes.t(f"qz.niv_{defi['niveau']}", langue), minutes=r["minutes"] * defi["valeur"])) if x)
         if vue is not None and r["mode"] != "par_bonne":
             # 2.5.12.50 : plus de limite d'erreurs ; la ligne de progression vient d'ici (les appareils l'affichent).
             vue["progres"] = textes.t("qz.progres_serie", langue, bonnes=vue["bonnes"], objectif=r["objectif"])
@@ -375,7 +381,8 @@ class PcParentalQuestionsView(HomeAssistantView):
             sortie["serie"] = self._serie(store, personne, res["serie"], r, langue, pc)
             await store.async_save()
         elif r["mode"] == "par_bonne" and res["juste"]:
-            a = await avancer(self.hass, coord, personne, pc)
+            a = await avancer(self.hass, coord, personne, pc, res["valeur"])
+            gagnees = r["minutes"] * res["valeur"]  # 2.5.12.112 : un défi réussi vaut plus
             if a.get("minutes"):
                 # Rattrapé : l'appareil rouvre, la série s'arrête là.
                 qz.donnees(store)["suivi"].get(personne, {}).pop("serie", None)
@@ -386,11 +393,11 @@ class PcParentalQuestionsView(HomeAssistantView):
                 if a.get("raison"):
                     sortie["retour"] = _refus(a["raison"], langue, minutes=r["minutes"], max=r["max"])
                 elif a["reouverture"] > 0:
-                    sortie["retour"] = textes.t("qz.avance", langue, minutes=r["minutes"], heure=textes.heure(a["reouverture"], langue))
+                    sortie["retour"] = textes.t("qz.avance", langue, minutes=gagnees, heure=textes.heure(a["reouverture"], langue))
                 elif v := _repoussee(store, personne, pc):
                     sortie["retour"] = textes.t("qz.avance_repoussee", langue, heure=textes.heure(v, langue))
                 else:
-                    sortie["retour"] = textes.t("qz.avance_plus_tard", langue, minutes=r["minutes"], total=a["avance"])
+                    sortie["retour"] = textes.t("qz.avance_plus_tard", langue, minutes=gagnees, total=a["avance"])
                 sortie["serie"] = self._serie(store, personne, res["serie"], r, langue, pc)
         else:
             sortie["serie"] = self._serie(store, personne, res["serie"], r, langue, pc)
@@ -425,8 +432,10 @@ class PcParentalQuestionsAdminView(HomeAssistantView):
                 "integree": {n: len(qz.integree(n)) for n in qz.NIVEAUX if qz.integree(n)},
                 "revision_defaut": list(qz.REVISION_DEFAUT),
                 "defauts": {"objectif": qz.OBJECTIF_DEFAUT, "minutes": qz.MINUTES_DEFAUT, "max": qz.MAX_DEFAUT},
+                "defi_parts": list(qz.DEFI_PARTS),
+                "defi_regles": {"n": qz.DEFI_MONTEE[0], "j": qz.DEFI_MONTEE[1], "rn": qz.DEFI_RETOUR[0], "rj": qz.DEFI_RETOUR[1]},
                 "personnes": [{"entite": p, "nom": nom(p), "reglage": d["reglages"].get(p), "jour": qz.journal(store, p),
-                               "stats": qz.statistiques(store, p, _jour())}
+                               "stats": qz.statistiques(store, p, _jour()), "defis": qz.etat_defis(store, p)}
                               for p in personnes],
                 "banque": d["banque"], "actif": not _coupe(store)}
 
@@ -492,7 +501,7 @@ class PcParentalQuestionsAdminView(HomeAssistantView):
 
 
 ADMIN_ERREURS = ("personne", "niveau", "mode", "objectif", "minutes", "question", "reponses", "cible", "trop", "id", "op",
-                 "image", "chrono")
+                 "image", "chrono", "defi")
 
 
 def gerer(store, corps: dict[str, Any]) -> dict[str, Any]:
@@ -504,7 +513,8 @@ def gerer(store, corps: dict[str, Any]) -> dict[str, Any]:
                   int(corps.get("minutes") or qz.MINUTES_DEFAUT), int(corps.get("max") or qz.MAX_DEFAUT),
                   corps.get("tables", True) is not False, corps.get("integree", True) is not False,
                   None if corps.get("revision") is None else bool(corps.get("revision")),
-                  int(corps.get("chrono") or 0), corps.get("adaptatif", True) is not False)
+                  int(corps.get("chrono") or 0), corps.get("adaptatif", True) is not False,
+                  corps.get("defi"), corps.get("defi_part"), corps.get("defi_valeur"), corps.get("defi_exclus"))
         return {}
     if op == "ajouter":
         return {"id": qz.ajouter(store, corps.get("question") or "", corps.get("reponses") or [],
@@ -527,6 +537,9 @@ def gerer(store, corps: dict[str, Any]) -> dict[str, Any]:
         if not qz.reglage(store, personne):
             raise ValueError("personne")
         return {"palier": qz.forcer_palier(store, personne, str(corps.get("echelle") or ""), int(corps.get("palier") or 0))}
+    if op == "defi":  # 2.5.12.112 : un Décideur lance ou retire les défis d'une matière
+        return {"defi": qz.forcer_defi(store, str(corps.get("personne") or ""), str(corps.get("theme") or ""),
+                                       bool(corps.get("actif")))}
     raise ValueError("op")
 
 
