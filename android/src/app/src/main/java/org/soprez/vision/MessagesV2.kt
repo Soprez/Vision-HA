@@ -101,7 +101,7 @@ object MessagesV2 {
         val id = idNotif(m)
         val texte = m.optString("text")
         val titre = m.optString("title").ifEmpty { m.optString("de").ifEmpty { "Vision" } }
-        val ouvrir = MessageActivity.intention(ctx, titre, texte, false, null, null).apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP }
+        val ouvrir = MessageActivity.intention(ctx, titre, texte, false, null, null, m.optString("lien")).apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP }
         val pi = PendingIntent.getActivity(ctx, id, ouvrir, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val b = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(ctx, canal) else @Suppress("DEPRECATION") Notification.Builder(ctx).apply {
             setPriority(if (important) Notification.PRIORITY_HIGH else Notification.PRIORITY_DEFAULT)

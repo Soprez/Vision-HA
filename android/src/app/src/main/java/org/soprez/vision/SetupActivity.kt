@@ -987,6 +987,10 @@ class SetupActivity : Activity(), ZoneSure.Geree {
         // Réveil : « Mes réveils », même sans le module « Demandes ».
         if (!cfg.modeParent && Modules.actif(this, Modules.REVEIL))
             racine.addView(Ui.marge(this, tuileReveils().apply { layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT) }, bas = 10f))
+        // 1.124.0 : « Mon espace », même sans le module « Demandes ».
+        if (MonEspaceActivity.propose(this))
+            racine.addView(Ui.marge(this, Ui.tuile(this, getString(R.string.monespace_titre), getString(R.string.monespace_detail), false) { MonEspaceActivity.ouvrir(this) }
+                .apply { layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT) }, bas = 10f))
         if (cfg.modeParent || !Modules.actif(this, Modules.DEMANDES)) return
         val m = Modules.actifs(this)
         val tuiles = ArrayList<View>()

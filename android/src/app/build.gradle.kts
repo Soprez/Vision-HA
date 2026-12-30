@@ -40,8 +40,8 @@ android {
         // 36 (Android 16) depuis la 1.34.2. Le service au premier plan déclare
         // foregroundServiceType="specialUse", exigé à partir de la cible 34.
         targetSdk = 36
-        versionCode = 224
-        versionName = "1.120.0"
+        versionCode = 228
+        versionName = "1.124.0"
         buildConfigField("boolean", "RECETTE", "false")
         buildConfigField("String", "SITE_SIGNALEMENT", "\"https://soprez.org/api/signalement/\"")
         // Essais sur émulateur (androidTest) : le lanceur d'essais du système, sans bibliothèque à télécharger.
@@ -105,6 +105,8 @@ tasks.withType<Test>().configureEach {
         systemProperty("roborazzi.test.record", "true")
         systemProperty("captures.dossier", layout.buildDirectory.dir("captures-recette").get().asFile.absolutePath)
         // La langue des textes (fr par défaut, comme la recette sur émulateur) : -Pcaptures.langue=de pour les textes longs.
+        // « Mon espace » : -Pcaptures.piece=<dossier> montre les vraies images d'une pièce au lieu du dessin d'essai.
+        systemProperty("captures.piece", (project.findProperty("captures.piece") ?: "").toString())
         systemProperty("captures.langue", (project.findProperty("captures.langue") ?: "fr").toString())
         // Le rendu natif de Robolectric (polices, mesure réelle des textes : c'est elle qui trouve les « … »).
         systemProperty("robolectric.graphicsMode", "NATIVE")

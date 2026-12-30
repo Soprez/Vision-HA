@@ -31,6 +31,8 @@ object Etat {
     @Volatile var verrouTache: Boolean = false
     /** 1.99.0 (Home Assistant 2.5.12.43) : le bloc `questions` du relevé (questions bonus), null s'il n'y en a pas. */
     @Volatile var questions: QuestionsBonus.Bloc? = null
+    /** 1.124.0 (Home Assistant 2.5.12.113) : la personne de cet appareil a un espace ([MonEspace]). */
+    @Volatile var espace: Boolean = false
     /** 1.95.0 : la prochaine fermeture annoncée dans l'heure (`fermeture_prevue`, sinon `preavis`), en ms ; 0 : aucune. */
     @Volatile var fermeturePrevue: Long = 0
     @Volatile var poll = 20
@@ -166,6 +168,7 @@ object Etat {
             verrouTache = e?.optBoolean("tache") ?: false
         }
         questions = QuestionsBonus.lire(r.optJSONObject("questions"))
+        espace = r.optBoolean("espace", false)
         filtrageVpn = FiltrageVpn.lire(r.optJSONObject(FiltrageVpn.ACTION))
         fermeturePrevue = ((r.optJSONObject("fermeture_prevue") ?: r.optJSONObject("preavis"))?.optLong("fin", 0L) ?: 0L) * 1000
         derniereReponse = System.currentTimeMillis()

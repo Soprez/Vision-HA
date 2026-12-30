@@ -93,6 +93,12 @@ class MessageActivity : Activity() {
                 r.addView(Ui.marge(this, Ui.poids(btn), gauche = if (k == 0) 0f else 8f))
             }
             carte.addView(Ui.marge(this, r, haut = 18f))
+        } else if (intent.getStringExtra("lien") == MonEspace.LIEN && MonEspaceActivity.propose(this)) {
+            // 1.124.0 : « Il y a du nouveau » : regarder tout de suite, ou plus tard.
+            val r = Ui.rangeeBoutons(this)
+            r.addView(Ui.poids(Ui.boutonPrimaire(this, getString(R.string.monespace_regarder)) { MonEspaceActivity.ouvrir(this); finish() }))
+            r.addView(Ui.marge(this, Ui.poids(Ui.boutonSecondaire(this, getString(R.string.messagesriches_plus_tard)) { finish() }), gauche = 8f))
+            carte.addView(Ui.marge(this, r, haut = 22f))
         } else {
             carte.addView(Ui.marge(this, Ui.boutonPrimaire(this, getString(R.string.commun_lot2_ok)) { finish() }, haut = 22f))
         }
@@ -204,11 +210,12 @@ class MessageActivity : Activity() {
         /** Attente maximale de la mise en page finale avant l'entrée (≈ 200 ms à 60 i/s). */
         const val IMAGES_MAX = 12
 
-        fun intention(ctx: Context, titre: String, texte: String, urgent: Boolean, demande: JSONObject?, acces: JSONObject? = null): Intent =
+        fun intention(ctx: Context, titre: String, texte: String, urgent: Boolean, demande: JSONObject?, acces: JSONObject? = null, lien: String = ""): Intent =
             Intent(ctx, MessageActivity::class.java).apply {
                 putExtra("titre", titre); putExtra("texte", texte); putExtra("urgent", urgent)
                 if (demande != null) putExtra("demande", demande.toString())
                 if (acces != null) putExtra("acces", acces.toString())
+                if (lien.isNotEmpty()) putExtra("lien", lien)
             }
 
         fun afficher(ctx: Context, titre: String, texte: String, urgent: Boolean, demande: JSONObject? = null, acces: JSONObject? = null) {

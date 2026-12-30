@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="monespace_titre">Mijn ruimte</string>
+    <string name="monespace_detail">Mijn kamer, huiswerk, te doen</string>
+    <string name="monespace_rien">Er is nog niets voor je ingesteld. Je ruimte stel je in via Home Assistant.</string>
+    <string name="monespace_regarder">Bekijken</string>
+    <string name="monespace_piece">Mijn kamer</string>
+    <string name="monespace_ecole">School</string>
+    <string name="monespace_a_faire">Te doen</string>
+    <string name="monespace_commande">Bediening</string>
+    <string name="monespace_chauffage">Verwarming</string>
+    <string name="monespace_mesure">Het is %1$s</string>
+    <string name="monespace_prevu">Gepland: %1$s. Je kunt kiezen tussen %2$s en %3$s.</string>
+    <string name="monespace_tient">Je instelling blijft tot de volgende geplande wijziging.</string>
+    <string name="monespace_allume">Aan</string>
+    <string name="monespace_eteint">Uit</string>
+    <string name="monespace_volume">Volume: %1$d%%</string>
+    <string name="monespace_appareils">In mijn kamer</string>
+    <string name="monespace_aucun_appareil">Hier is nog geen apparaat om te bedienen.</string>
+    <string name="monespace_tourner">Sleep om te draaien</string>
+    <string name="monespace_devoirs">Huiswerk</string>
+    <string name="monespace_notes">Cijfers</string>
+    <string name="monespace_devoirs_vide">Geen huiswerk.</string>
+    <string name="monespace_fait">klaar</string>
+    <string name="monespace_notes_vide">Nog geen cijfers.</string>
+    <string name="monespace_classe">klas %1$s</string>
+    <string name="monespace_aujourdhui">Vandaag</string>
+    <string name="monespace_demain">Morgen</string>
+    <string name="monespace_g_allumer">Aanzetten</string>
+    <string name="monespace_g_eteindre">Uitzetten</string>
+    <string name="monespace_g_ok">OK</string>
+    <string name="monespace_g_retour">Terug</string>
+    <string name="monespace_g_accueil">Start</string>
+    <string name="monespace_g_plus">Vol. +</string>
+    <string name="monespace_g_moins">Vol. −</string>
+    <string name="monespace_g_muet">Dempen</string>
+    <string name="monespace_g_lecture">Afspelen / pauze</string>
+    <string name="monespace_g_precedent">Vorige</string>
+    <string name="monespace_g_suivant">Volgende</string>
+    <string name="monespace_moins_chaud">Koeler</string>
+    <string name="monespace_plus_chaud">Warmer</string>
+    <string name="monespace_g_haut">Omhoog</string>
+    <string name="monespace_g_bas">Omlaag</string>
+    <string name="monespace_g_gauche">Links</string>
+    <string name="monespace_g_droite">Rechts</string>
+    <string name="monespace_moyenne">Algemeen gemiddelde: %1$s</string>
+</resources>

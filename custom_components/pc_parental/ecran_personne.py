@@ -67,6 +67,14 @@ def reglage(store, personne: str) -> dict[str, Any]:
     return dict((getattr(store, "ecran_personnes", None) or {}).get(personne) or {})
 
 
+def a_un_espace(store, pc: dict[str, Any]) -> bool:
+    """L'appareil d'une seule personne, pour qui quelque chose est réglé. Une télé est l'écran de tout le monde."""
+    from . import matrice
+
+    return bool(matrice.type_appareil(pc) != "tv" and espace_personne.seul(store, pc)
+                and reglage(store, str(pc.get("person") or "")))
+
+
 def regler(store, personne: str, champs: dict[str, Any]) -> dict[str, Any]:
     """Pose les champs donnés ; un champ vide se retire. ValueError(champ) si un réglage est illisible."""
     r = reglage(store, personne)

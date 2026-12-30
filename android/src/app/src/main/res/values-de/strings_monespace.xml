@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="monespace_titre">Mein Bereich</string>
+    <string name="monespace_detail">Mein Zimmer, Hausaufgaben, zu erledigen</string>
+    <string name="monespace_rien">Für dich ist noch nichts eingerichtet. Dein Bereich wird in Home Assistant eingerichtet.</string>
+    <string name="monespace_regarder">Ansehen</string>
+    <string name="monespace_piece">Mein Zimmer</string>
+    <string name="monespace_ecole">Schule</string>
+    <string name="monespace_a_faire">Zu erledigen</string>
+    <string name="monespace_commande">Steuerung</string>
+    <string name="monespace_chauffage">Heizung</string>
+    <string name="monespace_mesure">Es sind %1$s</string>
+    <string name="monespace_prevu">Geplant: %1$s. Du kannst zwischen %2$s und %3$s wählen.</string>
+    <string name="monespace_tient">Deine Einstellung gilt bis zur nächsten geplanten Änderung.</string>
+    <string name="monespace_allume">An</string>
+    <string name="monespace_eteint">Aus</string>
+    <string name="monespace_volume">Lautstärke: %1$d %%</string>
+    <string name="monespace_appareils">In meinem Zimmer</string>
+    <string name="monespace_aucun_appareil">Hier gibt es noch kein Gerät zum Steuern.</string>
+    <string name="monespace_tourner">Zum Drehen ziehen</string>
+    <string name="monespace_devoirs">Hausaufgaben</string>
+    <string name="monespace_notes">Noten</string>
+    <string name="monespace_devoirs_vide">Keine Hausaufgaben.</string>
+    <string name="monespace_fait">erledigt</string>
+    <string name="monespace_notes_vide">Noch keine Noten.</string>
+    <string name="monespace_classe">Klasse %1$s</string>
+    <string name="monespace_aujourdhui">Heute</string>
+    <string name="monespace_demain">Morgen</string>
+    <string name="monespace_g_allumer">Einschalten</string>
+    <string name="monespace_g_eteindre">Ausschalten</string>
+    <string name="monespace_g_ok">OK</string>
+    <string name="monespace_g_retour">Zurück</string>
+    <string name="monespace_g_accueil">Start</string>
+    <string name="monespace_g_plus">Lauter</string>
+    <string name="monespace_g_moins">Leiser</string>
+    <string name="monespace_g_muet">Stumm</string>
+    <string name="monespace_g_lecture">Wiedergabe / Pause</string>
+    <string name="monespace_g_precedent">Vorheriger</string>
+    <string name="monespace_g_suivant">Nächster</string>
+    <string name="monespace_moins_chaud">Kühler</string>
+    <string name="monespace_plus_chaud">Wärmer</string>
+    <string name="monespace_g_haut">Hoch</string>
+    <string name="monespace_g_bas">Runter</string>
+    <string name="monespace_g_gauche">Links</string>
+    <string name="monespace_g_droite">Rechts</string>
+    <string name="monespace_moyenne">Gesamtdurchschnitt: %1$s</string>
+</resources>

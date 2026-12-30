@@ -550,6 +550,9 @@ class PcParentalPollView(HomeAssistantView):
                 reponse["questions"] = _qz
         except Exception:  # noqa: BLE001  jamais au prix du relevé
             _LOGGER.debug("Vision : questions bonus non calculées.", exc_info=True)
+        # 2.5.12.113 : « Mon espace » sur l'appli (1.124.0) : proposé quand quelque chose est réglé pour la personne.
+        if pc.get("platform") == "android":
+            reponse["espace"] = ecran_personne.a_un_espace(coord.store, pc)
         # Profils (1.73.0) : la personne voit son temps du jour, cumulé sur ses appareils.
         if pc.get("person") and roles.a(coord.store, pc, "temps") and not modules.coupe(coord.store, "temps"):
             from .parent import temps_personne

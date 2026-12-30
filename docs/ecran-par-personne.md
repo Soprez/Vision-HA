@@ -42,7 +42,7 @@ dans « Mon espace ». Pour chaque appareil, un calque transparent par image, `<
 Chaque liste a une ligne par image. `calques` : le coin haut gauche du calque, en pixels ; `null`, rien à poser.
 `places` : le centre de l'appareil, en pour cent. 8 calques au plus, 400 Ko par fichier.
 
-- `pc` s'allume toujours : c'est le PC qui montre la vue.
+- `pc` s'allume toujours sur le PC : c'est lui qui montre la vue.
 - `radiateur` s'allume quand le radiateur réglé chauffe (`hvac_action: heating`).
 - Les autres se relient à un appareil avec le champ `calque` de la liste `appareils`.
 
@@ -75,10 +75,19 @@ appareils:
 
 Le PC ne connaît aucun nom d'entité et ne commande que la pièce de sa personne. Un PC partagé ne commande rien.
 
+### Sur téléphone et tablette (2.5.12.113, appli 1.124.0)
+
+« Mon espace » s'ouvre depuis l'accueil de Vision, depuis l'écran de blocage quand tout l'appareil est fermé, et depuis le
+message d'annonce. Il a jusqu'à trois pages : la pièce, l'école, à faire. Le doigt fait tourner la pièce ; les images
+restent dans le cache de l'appareil et ne sont relues que si la vue change. Le même réglage sert au PC et au téléphone.
+Il n'apparaît ni sur une télé, ni sur un appareil partagé. `pc` s'allume sur le plan quand le PC de la personne a donné
+signe de vie dans les trois dernières minutes.
+
 ## Annoncer une nouveauté
 
-Une note de version peut porter une `annonce` (voir `annonces_personne.py`). La personne reçoit alors un seul message sur
-son PC, avec un bouton « Regarder », quand son PC est à jour et ouvert.
+Une note de version peut porter une `annonce` (voir `annonces_personne.py`), avec la version qui sait l'ouvrir : `agent`
+pour les PC, `appli` pour les téléphones et tablettes. La personne reçoit alors un seul message, avec un bouton
+« Regarder », quand son appareil est à jour et ouvert.
 
 ## Qui voit quoi
 

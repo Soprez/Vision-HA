@@ -245,6 +245,7 @@ class BlockActivity : Activity(), ZoneSure.Geree {
         zoneDemande.removeAllViews()
         attenteVue = 0L
         construireQuestions()
+        construireEspace()
         construireDeverrouillage()
         // Module « demandes » coupé dans Home Assistant : ni accès ni temps à demander d'ici.
         if (!Modules.actif(this, Modules.DEMANDES)) return
@@ -307,6 +308,7 @@ class BlockActivity : Activity(), ZoneSure.Geree {
 
     /** 1.99.0 : le bouton des questions bonus est-il affiché (pour reconstruire la zone quand le relevé change d'avis) ? */
     private var questionsVues = false
+    private var espaceVu = false
 
     private fun questionsProposees(): Boolean =
         Config(this).inscrit && QuestionsBonus.proposer(Etat.questions, Etat.verrouilleEffectif() && (intent.getStringExtra("pkg") ?: "").isEmpty())
@@ -329,6 +331,17 @@ class BlockActivity : Activity(), ZoneSure.Geree {
         }
         b.requestFocus()
     }
+
+    /** 1.124.0 : « Mon espace » reste ouvert quand l'appareil entier est fermé : pièce, chauffage, devoirs, tâches. */
+    private fun construireEspace() {
+        espaceVu = espacePropose()
+        if (!espaceVu) return
+        val b = Ui.boutonSecondaire(this, getString(R.string.monespace_titre)) { MonEspaceActivity.ouvrir(this) }
+        b.isFocusableInTouchMode = false
+        zoneDemande.addView(Ui.marge(this, b, bas = 14f))
+    }
+
+    private fun espacePropose() = Etat.verrouilleEffectif() && MonEspaceActivity.propose(this)
 
     /** Déverrouillage à distance (1.68.0) : un parent approuve, l'appareil s'ouvre pour cette action. */
     private fun construireDeverrouillage() {
@@ -412,7 +425,7 @@ class BlockActivity : Activity(), ZoneSure.Geree {
         ligneTaches.visibility = if (aFaire.isEmpty() && detail.isEmpty()) View.GONE else View.VISIBLE
         peindreTaches(detail)
         // 1.99.0 : le relevé ouvre ou ferme la possibilité de questions bonus : la zone des demandes suit.
-        if (questionsProposees() != questionsVues && dialogueDemande?.isShowing != true) construireDemande()
+        if ((questionsProposees() != questionsVues || espacePropose() != espaceVu) && dialogueDemande?.isShowing != true) construireDemande()
         // 1.94 : l'attente avant de redemander est finie : le bouton redevient actif.
         if (attenteVue > 0 && System.currentTimeMillis() >= attenteVue) { attenteVue = 0; construireDemande() }
         // Une demande restée sans réponse : au bout de dix minutes, on laisse redemander.

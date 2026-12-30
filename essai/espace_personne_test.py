@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import re
+import time
 
 import pytest
 
@@ -227,6 +228,66 @@ async def test_annonce_une_seule_fois(hass, hass_storage, hass_client_no_auth, m
     lou["partage"] = []
     store.ecran_personnes.pop("person.lou")
     assert not await annonces.pour_releve(hass, coord, lou, {"locked": False})
+
+
+@banc
+async def test_annonce_sur_telephone(hass, hass_storage, hass_client_no_auth, monkeypatch):
+    """2.5.12.113 : `appli` parle aux téléphones, `agent` aux PC ; les deux ensemble ne font qu'un message."""
+    from custom_components.pc_parental import annonces_personne as annonces, nouveautes
+
+    _client, store, _appels = await _pieces(hass, hass_storage, hass_client_no_auth)
+    neuf = lambda v, **cles: {"version": v, "points": [], "annonce": {"lien": "espace", "texte": {"fr": f"Neuf {v}"}, **cles}}
+    notes = {"2.5.12.108": neuf("2.5.12.108", agent="1.127.0"), "2.5.12.113": neuf("2.5.12.113", appli="1.124.0")}
+    hass.data[nouveautes._CACHE] = notes
+    monkeypatch.setattr(nouveautes, "COURANTE", "2.5.12.113")
+    coord, pc, tel = _coord(hass), store.pcs[PC[0]], store.pcs[AUTRE[0]]
+    tel.update(person="person.lou", platform="android", type="telephone")
+    store.annonces_vues.clear()
+    for x, version in ((pc, "1.127.0"), (tel, "1.123.0")):
+        x["messages"], x["agent"] = [], {**(x.get("agent") or {}), "version": version}
+    recus = lambda x: [m["text"] for m in x["messages"] if m.get("lien") == "espace"]
+    ouvert = {"locked": False}
+    assert not await annonces.pour_releve(hass, coord, tel, ouvert)  # appli trop ancienne
+    tel["agent"]["version"] = "1.124.0"
+    assert await annonces.pour_releve(hass, coord, tel, ouvert) and recus(tel) == ["Neuf 2.5.12.113"]
+    assert not await annonces.pour_releve(hass, coord, tel, ouvert)
+    # Le PC, éteint jusque-là, garde sa propre annonce, plus ancienne.
+    assert await annonces.pour_releve(hass, coord, pc, ouvert) and recus(pc) == ["Neuf 2.5.12.108"]
+    # Une annonce pour les deux : un seul message, sur le premier appareil venu.
+    notes["2.5.14"] = neuf("2.5.14", agent="1.127.0", appli="1.124.0")
+    monkeypatch.setattr(nouveautes, "COURANTE", "2.5.14")
+    assert await annonces.pour_releve(hass, coord, tel, ouvert) and not await annonces.pour_releve(hass, coord, pc, ouvert)
+    # Une télé est l'écran de tout le monde.
+    store.annonces_vues.clear()
+    tel["type"] = "tv"
+    assert not await annonces.pour_releve(hass, coord, tel, ouvert)
+
+
+@banc
+async def test_espace_sur_telephone(hass, hass_storage, hass_client_no_auth):
+    """2.5.12.113 : le relevé du téléphone dit s'il a un espace ; le PC allumé de la personne se voit sur le plan."""
+    client, store, _appels = await _pieces(hass, hass_storage, hass_client_no_auth)
+    pc, tel = store.pcs[PC[0]], store.pcs[AUTRE[0]]
+    tel.update(person="person.lou", platform="android", type="telephone")
+
+    async def espace():
+        r = await client.post("/api/pc_parental/poll", json={"id": AUTRE[0], "secret": AUTRE[2], "platform": "android", "type": tel["type"], "version": "1.124.0"})
+        assert r.status == 200
+        return (await r.json())["espace"]
+
+    assert await espace() is True
+    pc["last_seen"] = time.time()
+    assert "pc" in (await _page(client, AUTRE))[1]["personne"]["allumes"]
+    pc["last_seen"] = time.time() - 3600
+    assert "pc" not in (await _page(client, AUTRE))[1]["personne"]["allumes"]
+    assert (await _geste(client, AUTRE, geste="consigne", valeur=21))[0] == 200
+    tel["type"] = "tv"
+    assert await espace() is False
+    tel["type"], tel["partage"] = "telephone", ["person.sam"]
+    assert await espace() is False
+    tel["partage"] = []
+    store.ecran_personnes.pop("person.lou")
+    assert await espace() is False
 
 
 # ----------------------------------------------------------------------------- Le PC

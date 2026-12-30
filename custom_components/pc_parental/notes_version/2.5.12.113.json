@@ -1,0 +1,74 @@
+{
+  "version": "2.5.12.113",
+  "date": "2026-12-30",
+  "annonce": {
+    "lien": "espace",
+    "appli": "1.124.0",
+    "texte": {
+      "fr": "Il y a du nouveau : ta pièce est aussi sur ton téléphone. Fais-la tourner, règle ton chauffage, vois tes devoirs. Regarde !",
+      "en": "Something new: your room is on your phone too. Spin it around, set your heating, see your homework. Take a look!",
+      "de": "Es gibt Neues: Dein Zimmer ist jetzt auch auf deinem Handy. Dreh es, stell deine Heizung ein, sieh deine Hausaufgaben. Schau mal rein!",
+      "es": "Hay novedades: tu habitación también está en tu teléfono. Gírala, ajusta tu calefacción, mira tus deberes. ¡Míralo!",
+      "it": "C'è una novità: la tua stanza è anche sul tuo telefono. Falla girare, regola il riscaldamento, guarda i compiti. Guarda!",
+      "nl": "Er is iets nieuws: je kamer staat nu ook op je telefoon. Draai hem rond, stel je verwarming in, bekijk je huiswerk. Kijk maar!"
+    }
+  },
+  "points": [
+    {
+      "cibles": [
+        "ha",
+        "telephone"
+      ],
+      "texte": {
+        "fr": "« Mon espace » arrive sur téléphone et tablette : la pièce, l'école et ce qu'il y a à faire.",
+        "en": "“My space” comes to phones and tablets: the room, school and what's left to do.",
+        "de": "„Mein Bereich“ kommt auf Handy und Tablet: Zimmer, Schule und was zu erledigen ist.",
+        "es": "«Mi espacio» llega al teléfono y a la tableta: la habitación, el colegio y lo pendiente.",
+        "it": "«Il mio spazio» arriva su telefono e tablet: la stanza, la scuola e le cose da fare.",
+        "nl": "‘Mijn ruimte’ komt naar telefoon en tablet: de kamer, school en wat er te doen is."
+      }
+    },
+    {
+      "cibles": [
+        "ha",
+        "telephone"
+      ],
+      "texte": {
+        "fr": "La pièce tourne du bout du doigt, avec les appareils allumés à leur place.",
+        "en": "The room spins under your finger, with the devices that are on in their place.",
+        "de": "Das Zimmer dreht sich mit dem Finger, eingeschaltete Geräte leuchten an ihrem Platz.",
+        "es": "La habitación gira con el dedo, con los aparatos encendidos en su sitio.",
+        "it": "La stanza gira con un dito, con i dispositivi accesi al loro posto.",
+        "nl": "De kamer draait met je vinger, met de apparaten die aan staan op hun plek."
+      }
+    },
+    {
+      "cibles": [
+        "ha",
+        "telephone"
+      ],
+      "texte": {
+        "fr": "Chauffage dans la marge permise, télécommande de la télé, lampes et prises de la pièce.",
+        "en": "Heating within the allowed range, TV remote, lamps and plugs in the room.",
+        "de": "Heizung im erlaubten Bereich, Fernbedienung für den Fernseher, Lampen und Steckdosen im Zimmer.",
+        "es": "Calefacción dentro del margen permitido, mando de la tele, lámparas y enchufes de la habitación.",
+        "it": "Riscaldamento nel margine consentito, telecomando della TV, lampade e prese della stanza.",
+        "nl": "Verwarming binnen de toegestane marge, afstandsbediening van de tv, lampen en stekkers in de kamer."
+      }
+    },
+    {
+      "cibles": [
+        "ha",
+        "telephone"
+      ],
+      "texte": {
+        "fr": "« Mon espace » reste ouvert depuis l'écran de blocage quand l'appareil est fermé.",
+        "en": "“My space” stays available from the lock screen when the device is closed.",
+        "de": "„Mein Bereich“ bleibt vom Sperrbildschirm aus erreichbar, wenn das Gerät gesperrt ist.",
+        "es": "«Mi espacio» sigue disponible desde la pantalla de bloqueo cuando el dispositivo está cerrado.",
+        "it": "«Il mio spazio» resta disponibile dalla schermata di blocco quando il dispositivo è chiuso.",
+        "nl": "‘Mijn ruimte’ blijft bereikbaar vanaf het vergrendelscherm als het apparaat gesloten is."
+      }
+    }
+  ]
+}

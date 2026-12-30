@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="monespace_titre">Mi espacio</string>
+    <string name="monespace_detail">Mi habitación, deberes, pendientes</string>
+    <string name="monespace_rien">Todavía no hay nada configurado para ti. Tu espacio se configura en Home Assistant.</string>
+    <string name="monespace_regarder">Mirar</string>
+    <string name="monespace_piece">Mi habitación</string>
+    <string name="monespace_ecole">Colegio</string>
+    <string name="monespace_a_faire">Por hacer</string>
+    <string name="monespace_commande">Mandos</string>
+    <string name="monespace_chauffage">Calefacción</string>
+    <string name="monespace_mesure">Hay %1$s</string>
+    <string name="monespace_prevu">Previsto: %1$s. Puedes elegir entre %2$s y %3$s.</string>
+    <string name="monespace_tient">Tu ajuste dura hasta el próximo cambio previsto.</string>
+    <string name="monespace_allume">Encendido</string>
+    <string name="monespace_eteint">Apagado</string>
+    <string name="monespace_volume">Volumen: %1$d %%</string>
+    <string name="monespace_appareils">En mi habitación</string>
+    <string name="monespace_aucun_appareil">Todavía no hay aparatos que manejar aquí.</string>
+    <string name="monespace_tourner">Arrastra para girar</string>
+    <string name="monespace_devoirs">Deberes</string>
+    <string name="monespace_notes">Notas</string>
+    <string name="monespace_devoirs_vide">No hay deberes pendientes.</string>
+    <string name="monespace_fait">hecho</string>
+    <string name="monespace_notes_vide">Aún no hay notas.</string>
+    <string name="monespace_classe">clase %1$s</string>
+    <string name="monespace_aujourdhui">Hoy</string>
+    <string name="monespace_demain">Mañana</string>
+    <string name="monespace_g_allumer">Encender</string>
+    <string name="monespace_g_eteindre">Apagar</string>
+    <string name="monespace_g_ok">OK</string>
+    <string name="monespace_g_retour">Atrás</string>
+    <string name="monespace_g_accueil">Inicio</string>
+    <string name="monespace_g_plus">Vol. +</string>
+    <string name="monespace_g_moins">Vol. −</string>
+    <string name="monespace_g_muet">Silencio</string>
+    <string name="monespace_g_lecture">Reproducir / pausa</string>
+    <string name="monespace_g_precedent">Anterior</string>
+    <string name="monespace_g_suivant">Siguiente</string>
+    <string name="monespace_moins_chaud">Menos calor</string>
+    <string name="monespace_plus_chaud">Más calor</string>
+    <string name="monespace_g_haut">Arriba</string>
+    <string name="monespace_g_bas">Abajo</string>
+    <string name="monespace_g_gauche">Izquierda</string>
+    <string name="monespace_g_droite">Derecha</string>
+    <string name="monespace_moyenne">Media general: %1$s</string>
+</resources>

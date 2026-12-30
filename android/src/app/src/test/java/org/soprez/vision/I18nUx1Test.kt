@@ -16,7 +16,7 @@ import javax.xml.parsers.DocumentBuilderFactory
  */
 class I18nUx1Test {
     private val langues = listOf("en", "fr", "de", "es", "it", "nl")
-    private val fichiers = listOf("strings_ux1.xml", "strings_lot5.xml")
+    private val fichiers = listOf("strings_ux1.xml", "strings_lot5.xml", "strings_monespace.xml")
 
     private class Res(val chaines: Map<String, String>, val pluriels: Map<String, Map<String, String>>, val tableaux: Map<String, List<String>>)
 

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="monespace_titre">Mon espace</string>
+    <string name="monespace_detail">Ma pièce, devoirs, à faire</string>
+    <string name="monespace_rien">Rien n\'est encore réglé pour toi. Ton espace se règle dans Home Assistant.</string>
+    <string name="monespace_regarder">Regarder</string>
+    <string name="monespace_piece">Ma pièce</string>
+    <string name="monespace_ecole">École</string>
+    <string name="monespace_a_faire">À faire</string>
+    <string name="monespace_commande">Commande</string>
+    <string name="monespace_chauffage">Chauffage</string>
+    <string name="monespace_mesure">Il fait %1$s</string>
+    <string name="monespace_prevu">Prévu : %1$s. Tu peux choisir entre %2$s et %3$s.</string>
+    <string name="monespace_tient">Ton réglage tient jusqu\'au prochain changement prévu.</string>
+    <string name="monespace_allume">Allumé</string>
+    <string name="monespace_eteint">Éteint</string>
+    <string name="monespace_volume">Son : %1$d %%</string>
+    <string name="monespace_appareils">Dans ma pièce</string>
+    <string name="monespace_aucun_appareil">Aucun appareil à commander ici pour l\'instant.</string>
+    <string name="monespace_tourner">Glisse pour tourner</string>
+    <string name="monespace_devoirs">Devoirs</string>
+    <string name="monespace_notes">Notes</string>
+    <string name="monespace_devoirs_vide">Aucun devoir à venir.</string>
+    <string name="monespace_fait">fait</string>
+    <string name="monespace_notes_vide">Aucune note pour l\'instant.</string>
+    <string name="monespace_classe">classe %1$s</string>
+    <string name="monespace_aujourdhui">Aujourd\'hui</string>
+    <string name="monespace_demain">Demain</string>
+    <string name="monespace_g_allumer">Allumer</string>
+    <string name="monespace_g_eteindre">Éteindre</string>
+    <string name="monespace_g_ok">OK</string>
+    <string name="monespace_g_retour">Retour</string>
+    <string name="monespace_g_accueil">Accueil</string>
+    <string name="monespace_g_plus">Son +</string>
+    <string name="monespace_g_moins">Son −</string>
+    <string name="monespace_g_muet">Muet</string>
+    <string name="monespace_g_lecture">Lecture / pause</string>
+    <string name="monespace_g_precedent">Précédent</string>
+    <string name="monespace_g_suivant">Suivant</string>
+    <string name="monespace_moins_chaud">Moins chaud</string>
+    <string name="monespace_plus_chaud">Plus chaud</string>
+    <string name="monespace_g_haut">Haut</string>
+    <string name="monespace_g_bas">Bas</string>
+    <string name="monespace_g_gauche">Gauche</string>
+    <string name="monespace_g_droite">Droite</string>
+    <string name="monespace_moyenne">Moyenne générale : %1$s</string>
+</resources>

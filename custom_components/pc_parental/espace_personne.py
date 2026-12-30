@@ -31,7 +31,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 
 from . import textes
-from .const import DOMAIN
+from .const import AGENT_TIMEOUT, DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -309,14 +309,23 @@ def donnees(hass: HomeAssistant, store, pc: dict[str, Any], r: dict[str, Any]) -
     if not seul(store, pc):
         return {"chauffage": None, "appareils": [], "allumes": []}
     chaud, liste = chauffage(hass, r, langue), appareils(hass, store, r, langue)
-    return {"chauffage": chaud, "appareils": liste, "allumes": allumes(pc, chaud, liste)}
+    return {"chauffage": chaud, "appareils": liste, "allumes": allumes(store, pc, chaud, liste)}
 
 
-def allumes(pc: dict[str, Any], chaud: dict[str, Any] | None, liste: list[dict[str, Any]]) -> list[str]:
-    """Les calques à poser sur le plan. Le PC qui demande est forcément allumé ; un radiateur l'est quand il chauffe."""
+def _pc_allume(store, pc: dict[str, Any]) -> bool:
+    """Le PC qui demande est forcément allumé ; depuis un téléphone, un PC de la même personne a donné signe de vie."""
     from . import son
 
-    sortie = {"pc"} if son.est_pc(pc) else set()
+    if son.est_pc(pc):
+        return True
+    recent = time.time() - AGENT_TIMEOUT.total_seconds()
+    return any(son.est_pc(x) and x.get("person") == pc.get("person") and seul(store, x)
+               and float(x.get("last_seen") or 0) > recent for x in store.pcs.values())
+
+
+def allumes(store, pc: dict[str, Any], chaud: dict[str, Any] | None, liste: list[dict[str, Any]]) -> list[str]:
+    """Les calques à poser sur le plan : le PC de la personne, le radiateur quand il chauffe, les appareils allumés."""
+    sortie = {"pc"} if _pc_allume(store, pc) else set()
     if chaud is not None and chaud["chauffe"]:
         sortie.add("radiateur")
     sortie.update(a["calque"] for a in liste if a.get("calque") and a["genre"] != "chauffage" and a["allume"])

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="monespace_titre">My space</string>
+    <string name="monespace_detail">My room, homework, to do</string>
+    <string name="monespace_rien">Nothing is set up for you yet. Your space is set up in Home Assistant.</string>
+    <string name="monespace_regarder">Take a look</string>
+    <string name="monespace_piece">My room</string>
+    <string name="monespace_ecole">School</string>
+    <string name="monespace_a_faire">To do</string>
+    <string name="monespace_commande">Controls</string>
+    <string name="monespace_chauffage">Heating</string>
+    <string name="monespace_mesure">It is %1$s</string>
+    <string name="monespace_prevu">Planned: %1$s. You can choose between %2$s and %3$s.</string>
+    <string name="monespace_tient">Your setting lasts until the next planned change.</string>
+    <string name="monespace_allume">On</string>
+    <string name="monespace_eteint">Off</string>
+    <string name="monespace_volume">Volume: %1$d%%</string>
+    <string name="monespace_appareils">In my room</string>
+    <string name="monespace_aucun_appareil">No device to control here yet.</string>
+    <string name="monespace_tourner">Drag to turn</string>
+    <string name="monespace_devoirs">Homework</string>
+    <string name="monespace_notes">Grades</string>
+    <string name="monespace_devoirs_vide">No homework coming up.</string>
+    <string name="monespace_fait">done</string>
+    <string name="monespace_notes_vide">No grades yet.</string>
+    <string name="monespace_classe">class %1$s</string>
+    <string name="monespace_aujourdhui">Today</string>
+    <string name="monespace_demain">Tomorrow</string>
+    <string name="monespace_g_allumer">Turn on</string>
+    <string name="monespace_g_eteindre">Turn off</string>
+    <string name="monespace_g_ok">OK</string>
+    <string name="monespace_g_retour">Back</string>
+    <string name="monespace_g_accueil">Start</string>
+    <string name="monespace_g_plus">Vol +</string>
+    <string name="monespace_g_moins">Vol −</string>
+    <string name="monespace_g_muet">Mute</string>
+    <string name="monespace_g_lecture">Play / pause</string>
+    <string name="monespace_g_precedent">Previous</string>
+    <string name="monespace_g_suivant">Next</string>
+    <string name="monespace_moins_chaud">Cooler</string>
+    <string name="monespace_plus_chaud">Warmer</string>
+    <string name="monespace_g_haut">Up</string>
+    <string name="monespace_g_bas">Down</string>
+    <string name="monespace_g_gauche">Left</string>
+    <string name="monespace_g_droite">Right</string>
+    <string name="monespace_moyenne">Overall average: %1$s</string>
+</resources>

@@ -57,7 +57,7 @@ object Messages {
             val demande = m.optJSONObject("demande")
             val acces = m.optJSONObject("acces")
             val id = BASE_MESSAGE + (m.optInt("id", ++compteur) % 500)
-            notifier(ctx, id, titre, texte, urgent, demande, acces)
+            notifier(ctx, id, titre, texte, urgent, demande, acces, m.optString("lien"))
             // En plus de la notification, on tente l'écran plein : il n'apparaît
             // que si l'utilisateur a accordé « Afficher par-dessus », sinon
             // Android l'ignore sans bruit et la notification reste.
@@ -126,11 +126,11 @@ object Messages {
         try { nm.notify(id, b.build()) } catch (_: Exception) {}
     }
 
-    private fun notifier(ctx: Context, id: Int, titre: String, texte: String, urgent: Boolean, demande: JSONObject?, acces: JSONObject? = null) {
+    private fun notifier(ctx: Context, id: Int, titre: String, texte: String, urgent: Boolean, demande: JSONObject?, acces: JSONObject? = null, lien: String = "") {
         val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val canal = if (urgent) CANAL_URGENT else CANAL
         if (Build.VERSION.SDK_INT >= 26) creerCanaux(nm)
-        val ouvrir = MessageActivity.intention(ctx, titre, texte, urgent, demande, acces).apply {
+        val ouvrir = MessageActivity.intention(ctx, titre, texte, urgent, demande, acces, lien).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
         val pi = PendingIntent.getActivity(ctx, id, ouvrir,
