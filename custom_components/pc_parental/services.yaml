@@ -1210,6 +1210,10 @@ ecran_personne_regler:
     fermer_applis:
       selector:
         boolean:
+    fermer_fond:
+      selector:
+        text:
+          multiple: true
     chrome_ferme:
       selector:
         text:

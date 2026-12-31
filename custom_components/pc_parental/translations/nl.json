@@ -2175,6 +2175,10 @@
           "name": "Open apps sluiten",
           "description": "Tijdens de blokkering sluiten open apps, behalve browsers. Niet-opgeslagen werk gaat verloren."
         },
+        "fermer_fond": {
+          "name": "Achtergrondprogramma's stoppen",
+          "description": "Namen van programma's die ook stoppen als ze zonder venster bij de klok blijven (procesnaam, zonder '.exe'). Werkt met 'Open apps sluiten'."
+        },
         "chrome_ferme": {
           "name": "Categorieën gesloten met Chrome",
           "description": "Sitecategorieën die tijdens de blokkering dicht zijn als Chrome is toegestaan. Standaard: games en video's."

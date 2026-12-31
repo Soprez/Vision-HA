@@ -532,6 +532,9 @@ class PcParentalPollView(HomeAssistantView):
                     _ecran["chrome"] = _chrome
                 if ecran_personne.fermer_applis(coord.store, pc, etat):
                     _ecran["fermer_applis"] = True
+                    _fond = ecran_personne.reglage(coord.store, str(pc.get("person") or "")).get("fermer_fond")
+                    if _fond:
+                        _ecran["fermer_fond"] = _fond
                 reponse["ecran_verrou"] = _ecran
         except Exception:  # noqa: BLE001  un écran raté ne bloque jamais le relevé
             _LOGGER.debug("Vision : écran de blocage non calculé.", exc_info=True)
