@@ -139,7 +139,7 @@ def _appareil(hass: HomeAssistant, store, entite: str, piloter: bool) -> dict[st
     return ligne
 
 
-def _lisibles(hass: HomeAssistant, pieces: set[str]) -> dict[str, list[dict[str, Any]]]:
+def _lisibles(hass: HomeAssistant, pieces: set[str], suivies: set[str] | None = None) -> dict[str, list[dict[str, Any]]]:
     """Ce qu'une pièce montre sans le commander : portes et fenêtres, prises, écrans suivis par Vision."""
     appareils, registre = dr.async_get(hass), er.async_get(hass)
     sortie: dict[str, list[dict[str, Any]]] = {}
@@ -163,6 +163,8 @@ def _lisibles(hass: HomeAssistant, pieces: set[str]) -> dict[str, list[dict[str,
             genre = "prise"
         else:
             continue
+        if suivies is not None:
+            suivies.add(e.entity_id)
         sortie.setdefault(area, []).append({"cle": ep.cle(e.entity_id), "nom": nom[:40], "la": etat.state not in ep.ABSENTS,
                                             "genre": genre, "allume": etat.state == "on", "gestes": []})
     return sortie
@@ -178,6 +180,20 @@ def _sans_doublon(appareils: list[dict[str, Any]]) -> list[dict[str, Any]]:
             continue
         vus[cle if cle[1] else (x["cle"], False)] = x
     return list(vus.values())
+
+
+def appareils_des_pieces(hass: HomeAssistant, store, pieces: set[str], piloter: bool,
+                         suivies: set[str] | None = None) -> dict[str, list[dict[str, Any]]]:
+    """{pièce: ses appareils}, prêts à montrer. `suivies` reçoit les entités lues ; sans gestes, `store` ne sert pas."""
+    siens, lus = _commandables(hass, pieces), _lisibles(hass, pieces, suivies)
+    sortie = {}
+    for a in pieces:
+        if suivies is not None:
+            suivies.update(siens.get(a, []))
+        appareils = [x for e in siens.get(a, []) if (x := _appareil(hass, store, e, piloter)) is not None]
+        appareils = _sans_doublon([*appareils, *lus.get(a, [])])
+        sortie[a] = sorted(appareils, key=lambda x: (x["genre"], x["nom"].lower()))[:APPAREILS_MAX]
+    return sortie
 
 
 def cameras(hass: HomeAssistant, store, pc: dict[str, Any]) -> dict[str, dict[str, str]]:
@@ -217,19 +233,17 @@ def niveaux(hass: HomeAssistant, store, pc: dict[str, Any], fichiers: dict[str, 
         images = fichiers.get(ident) or {}
         vue, _suivies = plan_lieu.resoudre(hass, ident, {**v, "cameras_mode": "jamais"}, {})
         infos = {p["id"]: p for p in vue["pieces"]}
-        siens, lus = _commandables(hass, {a.id for a in areas}), _lisibles(hass, {a.id for a in areas})
+        details = appareils_des_pieces(hass, store, {a.id for a in areas}, piloter)
         pieces = []
         for a in areas:
-            appareils = [x for e in siens.get(a.id, []) if (x := _appareil(hass, store, e, piloter)) is not None]
-            appareils = _sans_doublon([*appareils, *lus.get(a.id, [])])
-            appareils.sort(key=lambda x: (x["genre"], x["nom"].lower()))
+            appareils = details.get(a.id, [])
             info = infos.get(a.id) or {}
             place = v["pieces"].get(a.id)
             if not appareils and not place and info.get("temperature") is None:
                 continue  # une pièce dont on ne sait rien n'encombre pas l'écran
             piece = {"id": a.id, "nom": a.name, "temperature": info.get("temperature"),
                      "allumees": info.get("allumees") or 0, "ecrans": info.get("ecrans") or 0,
-                     "appareils": appareils[:APPAREILS_MAX]}
+                     "appareils": appareils}
             if place:
                 piece["x"], piece["y"] = place["x"], place["y"]
             pieces.append(piece)
@@ -332,6 +346,11 @@ async def commander(hass: HomeAssistant, store, pc: dict[str, Any], cle: str, ge
                        if e.startswith("climate.") and ep.cle(e) == cle), "")
     if not entite:
         raise ep.Refus("espace.inconnu", 404)
+    return await executer(hass, store, entite, geste, valeur)
+
+
+async def executer(hass: HomeAssistant, store, entite: str, geste: str, valeur: Any) -> str:
+    """Le geste sur une entité déjà trouvée parmi celles que l'appareil voit."""
     permis = _gestes(hass, store, entite)
     if geste not in permis:
         raise ep.Refus("espace.inconnu" if permis else "espace.appareil_injoignable")
@@ -350,7 +369,7 @@ async def commander(hass: HomeAssistant, store, pc: dict[str, Any], cle: str, ge
         await ep._appeler(hass, "cover", "open_cover" if geste == "ouvrir" else "close_cover", {"entity_id": entite})
     else:
         a = {"entite": entite, "vision": _suivie(store, entite)}
-        await ep.commander(hass, store, {"appareils": [a]}, cle, geste)
+        await ep.commander(hass, store, {"appareils": [a]}, ep.cle(entite), geste)
     return str(etat.name)
 
 

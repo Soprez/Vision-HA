@@ -6,4 +6,21 @@
     <string name="plan_cameras_indisponibles">Camera’s niet beschikbaar</string>
     <string name="plan_vide">Geen ruimte om te tonen</string>
     <string name="plan_detection">Detectie: %1$s</string>
+    <!-- 1.125.0 : le mode du lieu, la box internet et la page en grand. -->
+    <string name="plan_ouvert">Open</string>
+    <string name="plan_ferme">Dicht</string>
+    <string name="plan_indisponible">Niet beschikbaar</string>
+    <string name="plan_internet_connecte">Internet verbonden</string>
+    <string name="plan_internet_coupe">Internet verbroken</string>
+    <string name="plan_box_muette">Router antwoordt niet</string>
+    <string name="plan_wifi_allume">Wifi aan</string>
+    <string name="plan_wifi_eteint">Wifi uit</string>
+    <string name="plan_megabits">Mbit/s</string>
+    <string name="plan_gigabits">Gbit/s</string>
+    <string name="maison_plan">Plattegrond</string>
+    <string name="maison_cameras">Camera\'s</string>
+    <string name="maison_ouvrir">Openen</string>
+    <string name="maison_fermer">Sluiten</string>
+    <string name="maison_page_suivante">Volgende pagina</string>
+    <string name="maison_fermee">Deze pagina is niet meer beschikbaar op dit scherm.</string>
 </resources>

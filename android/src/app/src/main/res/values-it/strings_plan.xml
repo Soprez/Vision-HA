@@ -6,4 +6,21 @@
     <string name="plan_cameras_indisponibles">Telecamere non disponibili</string>
     <string name="plan_vide">Nessuna stanza da mostrare</string>
     <string name="plan_detection">Rilevamento: %1$s</string>
+    <!-- 1.125.0 : le mode du lieu, la box internet et la page en grand. -->
+    <string name="plan_ouvert">Aperto</string>
+    <string name="plan_ferme">Chiuso</string>
+    <string name="plan_indisponible">Non disponibile</string>
+    <string name="plan_internet_connecte">Internet connesso</string>
+    <string name="plan_internet_coupe">Internet interrotto</string>
+    <string name="plan_box_muette">Router non raggiungibile</string>
+    <string name="plan_wifi_allume">Wi-Fi acceso</string>
+    <string name="plan_wifi_eteint">Wi-Fi spento</string>
+    <string name="plan_megabits">Mbit/s</string>
+    <string name="plan_gigabits">Gbit/s</string>
+    <string name="maison_plan">Planimetria</string>
+    <string name="maison_cameras">Telecamere</string>
+    <string name="maison_ouvrir">Apri</string>
+    <string name="maison_fermer">Chiudi</string>
+    <string name="maison_page_suivante">Pagina successiva</string>
+    <string name="maison_fermee">Questa pagina non è più disponibile su questo schermo.</string>
 </resources>

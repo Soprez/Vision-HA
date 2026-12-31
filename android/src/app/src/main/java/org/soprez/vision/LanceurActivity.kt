@@ -2511,6 +2511,8 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
             // OK sur le widget Caméra passe au choix de la caméra ; le menu de la tuile s'ouvre de là par la flèche du bas.
             val pilote = piloteCamera
             if (code == "camera" && pilote != null && pilote.vue.isAttachedToWindow && pilote.choixPossible) pilote.entrer { menu() }
+            // Le plan qui s'ouvre en grand : OK l'ouvre ; le menu de la tuile reste sur la touche Menu et l'appui long.
+            else if (c is PlanVue && c.ouvre) c.performClick()
             else if (grilleDe(cadre) == null && c != null && c.hasOnClickListeners()) c.performClick() else menu()
         }
         // 1.106.0 : sans touche Menu sur la télécommande, OK appuyé longtemps ouvre le menu (déplacer, redimensionner, retirer).

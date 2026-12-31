@@ -90,4 +90,66 @@ class PlanLieuTest {
         assertFalse(d.avancer(vues.take(1), 999_000, false))
         assertEquals("une vue retirée : la première prend sa place", "haut", d.courante(vues.drop(1))?.id)
     }
+
+    private fun piece(id: String, vararg f: Pair<Float, Float>) = PlanLieu.Piece(id, id, null, null, f.toList(), null, 0)
+
+    @Test fun piece_par_piece() {
+        val v = PlanLieu.Vue("v", "", setOf("accueil"), "", "", 0f, listOf(piece("a"), piece("b"), piece("c")), emptyList(), emptyList(), 60_000, true, 30_000, 10_000)
+        assertEquals("la première arrive depuis tout le niveau", PlanLieu.Etape(-1, 0, 0f), PlanLieu.etape(v, 0))
+        assertEquals(PlanLieu.Etape(-1, 0, 1f), PlanLieu.etape(v, 5_000))
+        assertEquals(PlanLieu.Etape(0, 1, 0.5f), PlanLieu.etape(v, 10_000 + PlanLieu.GLISSE_MS / 2))
+        assertEquals("sans animation, elle est là tout de suite", PlanLieu.Etape(0, 1, 1f), PlanLieu.etape(v, 10_000, glisse = false))
+        assertEquals("une vue seule recommence", PlanLieu.Etape(2, 0, 1f), PlanLieu.etape(v, 35_000))
+        assertNull(PlanLieu.etape(PlanLieu.Vue("v", "", emptySet(), "", "", 0f, v.pieces, emptyList(), emptyList(), 0, true), 0))
+
+        val d = PlanLieu.Defilement(); val l = listOf(v)
+        assertFalse(d.avancer(l, 1_000, false))
+        assertEquals("il se réveille pour la pièce suivante", 9_000L, d.resteMs(l, 2_000))
+        d.suivante(l, 3_000); assertEquals(1, PlanLieu.etape(v, d.depuisMs(4_700))?.piece)
+        d.suivante(l, 5_000); d.suivante(l, 6_000); assertEquals("après la dernière, la première", 0, PlanLieu.etape(v, d.depuisMs(7_700))?.piece)
+        val autre = PlanLieu.Vue("w", "", setOf("accueil"), "", "", 0f, emptyList(), emptyList(), emptyList(), 0, true)
+        val e = PlanLieu.Defilement(); e.avancer(listOf(v, autre), 0, false)
+        repeat(3) { e.suivante(listOf(v, autre), 100L * it) }
+        assertEquals("après la dernière pièce, la vue suivante", "w", e.courante(listOf(v, autre))?.id)
+    }
+
+    @Test fun le_cadre_d_une_piece() {
+        val coin = piece("a", 0f to 0f, 30f to 0f, 30f to 40f, 0f to 40f)
+        val c = PlanLieu.cadre(coin, 1.6f, 1.2f)
+        assertTrue("toute la pièce", c.x <= 0.001f && c.y <= 0.001f && c.x + c.l >= 0.48f && c.y + c.h >= 0.4f)
+        assertEquals("à la proportion de la zone", 1.2f, c.l / c.h, 0.001f)
+        assertTrue("agrandie", c.l < 1.2f)
+        val tout = PlanLieu.cadre(piece("b", 0f to 0f, 100f to 0f, 100f to 100f, 0f to 100f), 1.6f, 1.2f)
+        assertEquals(PlanLieu.cadreEntier(1.6f, 1.2f), tout)
+        assertTrue(PlanLieu.contient(coin, 10f, 20f)); assertFalse(PlanLieu.contient(coin, 50f, 20f)); assertFalse(PlanLieu.contient(piece("c"), 1f, 1f))
+    }
+
+    @Test fun une_vue_d_un_home_assistant_d_avant_reste_la_meme() {
+        val v = PlanLieu.lire(org.json.JSONObject("""{"vues":[{"id":"v","nom":"Haut","ou":["veille"],"pieces":[{"id":"a","nom":"A"}],"duree":20}]}""")).single()
+        assertEquals(0L, v.pieceMs); assertFalse(v.piloter); assertNull(v.reseau); assertEquals("", v.mode); assertNull(PlanLieu.etape(v, 0))
+    }
+
+    @Test fun les_debits_se_lisent() {
+        java.util.Locale.setDefault(java.util.Locale.FRANCE)
+        assertEquals("5,6" to false, PlanLieu.debit(5.63)); assertEquals("320" to false, PlanLieu.debit(319.6)); assertEquals("2,4" to true, PlanLieu.debit(2400.0))
+        val r = PlanLieu.reseau(org.json.JSONObject("""{"suivi":["etat","wifi"],"connecte":null,"wifi":false,"descendant":null}"""))!!
+        assertNull(r.connecte); assertEquals(false, r.wifi); assertNull(r.descendant); assertNull(r.x)
+    }
+
+    @Test fun la_page_en_grand() {
+        val p = MaisonPage.lire(org.json.JSONObject("""{"niveaux":[{"id":"n","nom":"Haut","pieces":[{"id":"a","nom":"A","temperature":null,"appareils":[
+            {"cle":"k","nom":"Radiateur","genre":"chauffage","la":true,"allume":false,"gestes":["consigne"],"mesure":19,"consigne":20,"min":7,"max":20.5}]}],
+            "cameras":[{"id":"c","nom":"Porte"}]}],"mode":{"nom":"Mode","options":["Jour","Nuit"],"choisi":"Jour"},"reseau":null}"""))
+        val a = p.niveaux[0].pieces[0].appareils[0]
+        assertNull(p.niveaux[0].pieces[0].temperature); assertEquals(listOf("Jour", "Nuit"), p.mode?.options); assertEquals("c", p.cameras.single().id)
+        assertEquals(20.5, MaisonPage.consigne(a, null, 1)!!, 0.0); assertEquals("jamais au-delà du maximum", 20.5, MaisonPage.consigne(a, 20.5, 1)!!, 0.0)
+        assertEquals("c", MaisonPage.voisin(listOf("a", "b", "c"), 0, -1)); assertNull(MaisonPage.voisin(emptyList<String>(), 0, 1))
+    }
+
+    @Test fun ce_qui_depasse_passe_sur_une_autre_page() {
+        assertEquals(listOf(0..2), MaisonPage.pages(listOf(10, 10, 10), 30, 10))
+        assertEquals(listOf(0..1, 2..3), MaisonPage.pages(listOf(10, 10, 10, 10), 30, 10))
+        assertEquals("une ligne trop haute a sa page", listOf(0..0, 1..1), MaisonPage.pages(listOf(50, 10), 30, 10))
+        assertTrue(MaisonPage.pages(emptyList(), 30, 10).single().isEmpty())
+    }
 }
