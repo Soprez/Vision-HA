@@ -66,12 +66,14 @@ class LieuCaptureTest(private val taille: Recette.Taille, private val police: Fl
             fun textes() = vues(decor).filter { it.isShown }.filterIsInstance<TextView>().map { it.text.toString() }
             val defauts = ArrayList<String>()
             fun capturer(nom: String) {
-                repeat(6) { ShadowLooper.idleMainLooper(120, TimeUnit.MILLISECONDS); Thread.sleep(60) }
+                repeat(6) { decor.draw(toile); ShadowLooper.idleMainLooper(120, TimeUnit.MILLISECONDS); Thread.sleep(60) }
                 defauts += Recette.capturer(a.findViewById<ViewGroup>(android.R.id.content).getChildAt(0), nom, taille, police)
             }
 
             attendre("la page est là, avec le plan", { "${FluxPlan.enDirect} ${ha.recus.map { it.first }} ${textes()} ${vues(decor).map { it.tag }}" }) { FluxPlan.enDirect && repere("piece:Séjour") != null }
-            attendre("l'image du plan") { ha.recus.any { it.first.endsWith("/plan/image") } }
+            // Rien ne se dessine tout seul ici, et c'est le dessin qui demande l'image.
+            val toile = android.graphics.Canvas(android.graphics.Bitmap.createBitmap(decor.width, decor.height, android.graphics.Bitmap.Config.ARGB_8888))
+            attendre("l'image du plan") { decor.draw(toile); ha.recus.any { it.first.endsWith("/plan/image") } }
             capturer("lieu-piece")
             assertTrue("${textes()}", textes().any { it.contains("5,6") })
 
@@ -94,7 +96,7 @@ class LieuCaptureTest(private val taille: Recette.Taille, private val police: Fl
             assertEquals("Absent", gestes()[2].getString("option"))
 
             toucher("cameras")
-            attendre("la photo de la caméra") { ha.recus.any { it.first.endsWith("/veille/image") } }
+            attendre("la photo de la caméra") { decor.draw(toile); ha.recus.any { it.first.endsWith("/veille/image") } }
             capturer("lieu-camera")
             a.onBackPressed(); toucher("apres"); capturer("lieu-grille")
             assertTrue("${textes()}", textes().any { it.startsWith("Chambre numéro 1") })
