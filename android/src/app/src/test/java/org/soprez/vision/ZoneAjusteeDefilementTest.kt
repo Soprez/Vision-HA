@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 package org.soprez.vision
 
 import android.view.View
@@ -11,9 +12,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /** 1.125.0 (télé du salon) : la colonne des applis défile seule ; la page ne suit que les tuiles. */
 @RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
 class ZoneAjusteeDefilementTest {
     private val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
 
