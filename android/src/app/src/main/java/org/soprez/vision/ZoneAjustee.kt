@@ -64,7 +64,7 @@ class ZoneAjustee(ctx: Context,
     fun montrer(v: View) {
         val enfant = if (childCount > 0) getChildAt(0) else return
         if (!defiler || height <= 0 || enfant.measuredHeight <= height) return
-        // 1.125.0 (télé du salon) : un focus dans une liste qui défile elle-même (la colonne des applis) montre la liste
+        // 1.126.0 (télé du salon) : un focus dans une liste qui défile elle-même (la colonne des applis) montre la liste
         // entière, pas la ligne : la liste fait venir sa ligne ; avant, une appli du bas faisait défiler toute la page.
         var cible = v; var y: View? = v.parent as? View
         while (y != null && y !== enfant) { if (y is android.widget.ScrollView) cible = y; y = y.parent as? View }
