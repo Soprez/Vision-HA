@@ -20,11 +20,12 @@
 //   options : { "cartes": ["maison", …], "rapide": true, "budget_mo": 140 }
 // Sortie : une ligne JSON par cas (carte, taille, police, thème, langue, défauts, avertissements), puis
 // {"fin": true, "defauts": n, "cas": n, "captures_mo": x}. Code de sortie 1 s'il y a un défaut.
-import { spawn, spawnSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { ouvrir } from "./navigateur.mjs";
 // Linux (CI) : Chromium refuse de démarrer sans bac à sable utilisable (conteneur, runner Ubuntu à espaces de noms
 // restreints) ; /dev/shm y est petit. Sous Windows, rien ne change.
 const OPTIONS_LINUX = process.platform === "linux" ? ["--no-sandbox", "--disable-dev-shm-usage"] : [];
@@ -307,18 +308,13 @@ async function main() {
   if (CAPTURES && !existsSync(CAPTURES)) mkdirSync(CAPTURES, { recursive: true });
   const profil = mkdtempSync(join(tmpdir(), "vision-debordement-"));
   // Un seul navigateur, sobre : pas d'extensions, pas de GPU, un seul processus de rendu.
-  const nav = spawn(NAVIGATEUR, ["--headless=new", "--disable-gpu", ...OPTIONS_LINUX, "--disable-extensions", "--renderer-process-limit=1",
-    "--disable-features=Translate,OptimizationHints,MediaRouter", "--no-first-run", "--mute-audio", "--hide-scrollbars",
-    `--user-data-dir=${profil}`, `--remote-debugging-port=${PORT_CDP}`, "--window-size=1920,1080", "about:blank"], { stdio: "ignore" });
+  const OPTIONS_NAV = ["--headless=new", "--disable-gpu", ...OPTIONS_LINUX, "--disable-extensions", "--renderer-process-limit=1",
+    "--disable-features=Translate,OptimizationHints,MediaRouter", "--no-first-run", "--mute-audio", "--hide-scrollbars", "--window-size=1920,1080"];
+  let nav = null;
   let totalDefauts = 0, nCas = 0, octets = 0, capturesSautees = 0;
   try {
-    let page = null;
-    for (let i = 0; i < 100 && !page; i++) {
-      try { page = (await (await fetch(`http://127.0.0.1:${PORT_CDP}/json`)).json()).find((c) => c.type === "page"); } catch { /* pas encore à l'écoute */ }
-      // Le navigateur peut répondre avant d'avoir ouvert sa page : sans attente ici, les 100 essais filaient d'un coup.
-      if (!page) await pause(200);
-    }
-    if (!page) throw new Error("navigateur injoignable");
+    const ouvert = await ouvrir(NAVIGATEUR, OPTIONS_NAV, profil, PORT_CDP);
+    const page = ouvert.page; nav = ouvert.nav;
     const ws = new WebSocket(page.webSocketDebuggerUrl);
     await new Promise((ok, ko) => { ws.onopen = ok; ws.onerror = ko; });
     let n = 0; const attente = new Map(); const exceptions = [];
@@ -426,10 +422,10 @@ async function main() {
     serveur.close();
     // Tout l'arbre du navigateur (le nôtre seulement : repéré par son profil).
     if (process.platform === "win32") {
-      spawnSync("taskkill", ["/PID", String(nav.pid), "/T", "/F"], { stdio: "ignore" });
+      if (nav) spawnSync("taskkill", ["/PID", String(nav.pid), "/T", "/F"], { stdio: "ignore" });
       spawnSync("powershell", ["-NoProfile", "-NonInteractive", "-Command",
         `Get-CimInstance Win32_Process -Filter "Name = 'msedge.exe' OR Name = 'chrome.exe'" | Where-Object { $_.CommandLine -like '*${String(profil).split(/[\\/]/).pop()}*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }`], { stdio: "ignore" });
-    } else nav.kill();
+    } else nav?.kill();
     await pause(300);
     try { rmSync(profil, { recursive: true, force: true }); } catch { /* profil encore verrouillé un instant */ }
   }
