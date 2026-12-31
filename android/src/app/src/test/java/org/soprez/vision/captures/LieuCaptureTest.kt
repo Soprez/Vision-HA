@@ -64,6 +64,8 @@ class LieuCaptureTest(private val taille: Recette.Taille, private val police: Fl
             fun toucher(t: String) { repere(t)?.performClick() ?: throw AssertionError("« $t » n'est pas à l'écran : " + vues(decor).filter { it.isShown }.mapNotNull { it.tag }) }
             fun gestes(): List<JSONObject> = ha.recus.filter { it.first == LieuPage.CHEMIN_GESTE }.map { it.second }
             fun textes() = vues(decor).filter { it.isShown }.filterIsInstance<TextView>().map { it.text.toString() }
+            // Rien ne se dessine tout seul ici, et c'est le dessin qui demande l'image.
+            val toile = android.graphics.Canvas(android.graphics.Bitmap.createBitmap(decor.width, decor.height, android.graphics.Bitmap.Config.ARGB_8888))
             val defauts = ArrayList<String>()
             fun capturer(nom: String) {
                 repeat(6) { decor.draw(toile); ShadowLooper.idleMainLooper(120, TimeUnit.MILLISECONDS); Thread.sleep(60) }
@@ -71,8 +73,6 @@ class LieuCaptureTest(private val taille: Recette.Taille, private val police: Fl
             }
 
             attendre("la page est là, avec le plan", { "${FluxPlan.enDirect} ${ha.recus.map { it.first }} ${textes()} ${vues(decor).map { it.tag }}" }) { FluxPlan.enDirect && repere("piece:Séjour") != null }
-            // Rien ne se dessine tout seul ici, et c'est le dessin qui demande l'image.
-            val toile = android.graphics.Canvas(android.graphics.Bitmap.createBitmap(decor.width, decor.height, android.graphics.Bitmap.Config.ARGB_8888))
             attendre("l'image du plan") { decor.draw(toile); ha.recus.any { it.first.endsWith("/plan/image") } }
             capturer("lieu-piece")
             assertTrue("${textes()}", textes().any { it.contains("5,6") })
