@@ -223,9 +223,9 @@ class LieuActivity : Activity() {
         val barre = Ui.rangee(this)
         actions.forEachIndexed { i, v ->
             // En portrait la largeur est imposée : le texte s'y ajuste. En paysage, c'est le bouton qui suit le texte.
-            (v as Button).also { if (portrait) Ui.surUneLigne(it, 14f, 9f) else it.maxLines = 1 }
+            if (portrait) Ui.surUneLigne(v as Button, 14f, 9f) else (v as Button).minHeight = Ui.dp(this, 48f)
             barre.addView(v, if (portrait) LinearLayout.LayoutParams(0, Ui.dp(this, 48f), 1f).apply { if (i > 0) leftMargin = Ui.dp(this@LieuActivity, 8f) }
-                else LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, Ui.dp(this, 48f)).apply { leftMargin = Ui.dp(this@LieuActivity, 8f) })
+                else LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { leftMargin = Ui.dp(this@LieuActivity, 8f) })
         }
         return if (portrait) Ui.colonne(this).apply {
             addView(Ui.rangee(this@LieuActivity).apply { addView(Ui.poids(choix)); addView(marge(fermer)) }, pleine())
