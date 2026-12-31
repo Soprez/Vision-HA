@@ -4,7 +4,7 @@ package org.soprez.vision
 import org.json.JSONObject
 
 /**
- * 1.125.0 (Home Assistant 2.5.12.124) : ce que Home Assistant envoie pour la page en grand ([MaisonActivity]) : les niveaux
+ * 1.125.0 (Home Assistant 2.5.12.125) : ce que Home Assistant envoie pour la page en grand ([MaisonActivity]) : les niveaux
  * que cet appareil peut commander, leurs pièces et leurs appareils, les caméras, le mode du lieu et la box internet.
  * Lecture et calculs, sans écran.
  */

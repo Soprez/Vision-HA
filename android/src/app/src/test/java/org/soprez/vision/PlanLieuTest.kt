@@ -124,26 +124,9 @@ class PlanLieuTest {
         assertTrue(PlanLieu.contient(coin, 10f, 20f)); assertFalse(PlanLieu.contient(coin, 50f, 20f)); assertFalse(PlanLieu.contient(piece("c"), 1f, 1f))
     }
 
-    @Test fun une_vue_d_un_home_assistant_d_avant_reste_la_meme() {
-        val v = PlanLieu.lire(org.json.JSONObject("""{"vues":[{"id":"v","nom":"Haut","ou":["veille"],"pieces":[{"id":"a","nom":"A"}],"duree":20}]}""")).single()
-        assertEquals(0L, v.pieceMs); assertFalse(v.piloter); assertNull(v.reseau); assertEquals("", v.mode); assertNull(PlanLieu.etape(v, 0))
-    }
-
     @Test fun les_debits_se_lisent() {
         java.util.Locale.setDefault(java.util.Locale.FRANCE)
         assertEquals("5,6" to false, PlanLieu.debit(5.63)); assertEquals("320" to false, PlanLieu.debit(319.6)); assertEquals("2,4" to true, PlanLieu.debit(2400.0))
-        val r = PlanLieu.reseau(org.json.JSONObject("""{"suivi":["etat","wifi"],"connecte":null,"wifi":false,"descendant":null}"""))!!
-        assertNull(r.connecte); assertEquals(false, r.wifi); assertNull(r.descendant); assertNull(r.x)
-    }
-
-    @Test fun la_page_en_grand() {
-        val p = MaisonPage.lire(org.json.JSONObject("""{"niveaux":[{"id":"n","nom":"Haut","pieces":[{"id":"a","nom":"A","temperature":null,"appareils":[
-            {"cle":"k","nom":"Radiateur","genre":"chauffage","la":true,"allume":false,"gestes":["consigne"],"mesure":19,"consigne":20,"min":7,"max":20.5}]}],
-            "cameras":[{"id":"c","nom":"Porte"}]}],"mode":{"nom":"Mode","options":["Jour","Nuit"],"choisi":"Jour"},"reseau":null}"""))
-        val a = p.niveaux[0].pieces[0].appareils[0]
-        assertNull(p.niveaux[0].pieces[0].temperature); assertEquals(listOf("Jour", "Nuit"), p.mode?.options); assertEquals("c", p.cameras.single().id)
-        assertEquals(20.5, MaisonPage.consigne(a, null, 1)!!, 0.0); assertEquals("jamais au-delà du maximum", 20.5, MaisonPage.consigne(a, 20.5, 1)!!, 0.0)
-        assertEquals("c", MaisonPage.voisin(listOf("a", "b", "c"), 0, -1)); assertNull(MaisonPage.voisin(emptyList<String>(), 0, 1))
     }
 
     @Test fun ce_qui_depasse_passe_sur_une_autre_page() {

@@ -1,4 +1,4 @@
-"""2.5.12.124 : le plan du lieu ouvert en grand sur une télé, une tablette ou un téléphone (docs/plan-du-lieu.md).
+"""2.5.12.125 : le plan du lieu ouvert en grand sur une télé, une tablette ou un téléphone (docs/plan-du-lieu.md).
 
 Là où l'accueil montre, cette page commande : les appareils de chaque pièce (allumés, éteints), les caméras en direct, le
 chauffage, le mode du lieu, et l'état de la box internet.

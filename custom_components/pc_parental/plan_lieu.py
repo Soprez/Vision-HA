@@ -10,7 +10,7 @@ par l'administrateur. Sans image, l'appareil montre une carte par pièce.
   l'installation, jamais du dépôt, et elles ne sont servies qu'aux appareils de la vue (jamais par /local).
 - Caméras : en mode « détection », un appareil n'obtient l'image et le flux d'une caméra que pendant la détection et les
   secondes réglées ensuite. C'est vérifié ici, pas seulement dans l'appli.
-- 2.5.12.124 : une vue peut défiler pièce par pièce (`defile`), montrer le mode du lieu et la box internet (`infos`), et
+- 2.5.12.125 : une vue peut défiler pièce par pièce (`defile`), montrer le mode du lieu et la box internet (`infos`), et
   s'ouvrir en grand pour commander (`piloter`, plan_appli.py) ; ses caméras se regardent alors en direct à la demande.
 
     POST /api/pc_parental/plan        {"id", "secret"}                    → les vues de cet appareil

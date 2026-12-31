@@ -568,7 +568,7 @@ class PcStore:
         # du plan du lieu (plan_lieu.py).
         self.veille_cameras_publics: list[str] | None = None
         self.plan_vues: dict[str, dict[str, Any]] = {}
-        # 2.5.12.124 : les entités de la box internet, montrée sur le plan (plan_lieu.reseau).
+        # 2.5.12.125 : les entités de la box internet, montrée sur le plan (plan_lieu.reseau).
         self.plan_reseau: dict[str, str] = {}
         # 2.5.12.115 : les onglets de la fenêtre Vision des PC, par rôle et par personne (fenetre_pc.py).
         self.fenetre_pc: dict[str, Any] = {"roles": {}, "personnes": {}, "hello": True, "minutes": 15,

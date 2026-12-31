@@ -1,0 +1,52 @@
+{
+  "version": "2.5.12.125",
+  "date": "2026-12-31",
+  "points": [
+    {
+      "cibles": [
+        "ha",
+        "telephone",
+        "tele"
+      ],
+      "texte": {
+        "fr": "Le plan du lieu passe pièce par pièce, dix secondes chacune au choix, avec ce qui est allumé ou éteint.",
+        "en": "The place plan goes room by room, ten seconds each or as you choose, with what is on or off.",
+        "de": "Der Ortsplan geht Raum für Raum, zehn Sekunden je Raum oder nach Wahl, mit allem, was an oder aus ist.",
+        "es": "El plano del lugar pasa habitación por habitación, diez segundos o lo que elijas, con lo encendido y lo apagado.",
+        "it": "La pianta del luogo passa stanza per stanza, dieci secondi o a scelta, con ciò che è acceso o spento.",
+        "nl": "De plattegrond gaat kamer voor kamer, tien seconden elk of naar keuze, met wat aan of uit is."
+      }
+    },
+    {
+      "cibles": [
+        "ha",
+        "telephone",
+        "tele"
+      ],
+      "public": "decideurs",
+      "texte": {
+        "fr": "Le lieu s'ouvre en plein écran sur télé et téléphone : appareils, chauffage, mode et caméras en direct.",
+        "en": "The place opens full screen on TV and phone: devices, heating, mode and live cameras.",
+        "de": "Der Ort öffnet sich im Vollbild auf TV und Handy: Geräte, Heizung, Modus und Live-Kameras.",
+        "es": "El lugar se abre a pantalla completa en tele y teléfono: aparatos, calefacción, modo y cámaras en directo.",
+        "it": "Il luogo si apre a schermo intero su TV e telefono: dispositivi, riscaldamento, modalità e telecamere in diretta.",
+        "nl": "De plek opent schermvullend op tv en telefoon: apparaten, verwarming, modus en livecamera's."
+      }
+    },
+    {
+      "cibles": [
+        "ha",
+        "telephone",
+        "tele"
+      ],
+      "texte": {
+        "fr": "Le plan montre le mode du lieu et la box internet : connexion, débits et Wi-Fi.",
+        "en": "The plan shows the mode of the place and the internet router: connection, speeds and Wi-Fi.",
+        "de": "Der Plan zeigt den Modus des Ortes und den Internet-Router: Verbindung, Datenraten und WLAN.",
+        "es": "El plano muestra el modo del lugar y el router: conexión, velocidades y Wi-Fi.",
+        "it": "La pianta mostra la modalità del luogo e il router: connessione, velocità e Wi-Fi.",
+        "nl": "De plattegrond toont de modus van de plek en de router: verbinding, snelheden en wifi."
+      }
+    }
+  ]
+}
