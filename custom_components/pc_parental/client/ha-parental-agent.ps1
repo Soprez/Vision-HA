@@ -24,7 +24,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-$script:Version           = '1.132.0'
+$script:Version           = '1.133.0'
 $script:LectureFinie      = Get-Date   # 1.130.0 : où passe le temps du démarrage (Write-DureeChargement)
 $script:Racine            = Split-Path -Parent $ConfigPath
 $script:JournalPath       = Join-Path $script:Racine 'agent.log'
@@ -11891,6 +11891,51 @@ function Write-ApplisFermees {
     }
 }
 
+function Stop-ApplisFond {
+    <#
+        1.133.0 : les programmes choisis pour la personne (« fermer_fond », des noms) qui restent en arrière-plan sans
+        fenêtre, réduits près de l'heure. L'écran ferme d'abord les fenêtres ; ce qui tourne encore après 20 s est arrêté.
+        Jamais Windows, Vision ni un navigateur, et seulement dans la session de l'utilisateur.
+    #>
+    param($Decision)
+    $e = Get-PropOrDefault $Decision 'ecran_verrou' $null
+    # Écran posé d'avance (1.120.0) : le PC a pu être ouvert entre-temps, on ne touche à rien.
+    if ($script:VerrouProvisoire -or -not [bool](Get-PropOrDefault $e 'fermer_applis' $false)) { return }
+    $noms = @(@(Get-PropOrDefault $e 'fermer_fond' @()) | ForEach-Object { [string]$_ } |
+        Where-Object { $_ -match '^[\w .+-]{1,60}$' -and $script:FondGardes -notcontains $_ } | Select-Object -First 20)
+    if ($noms.Count -eq 0) { return }
+    $maintenant = Get-Date
+    $ecart = ($maintenant - $script:FondPassage).TotalSeconds
+    if ($ecart -ge 0 -and $ecart -lt 5) { return }
+    # Un autre blocage : les délais repartent de zéro.
+    if ($ecart -lt 0 -or $ecart -gt 120) { $script:FondVus = @{} }
+    $script:FondPassage = $maintenant
+    $session = Get-SessionConsole
+    if ($null -eq $session) { return }
+    $vus = @{}; $arretes = @{}; $rates = @{}
+    foreach ($p in @(Get-Process -Name $noms -ErrorAction SilentlyContinue)) {
+        if ($p.SessionId -ne $session.Id) { continue }
+        # Sans chemin lisible, on ne sait pas ce que c'est : on n'y touche pas.
+        $chemin = ''
+        try { $chemin = [string]$p.Path } catch { }
+        if (-not $chemin -or (Test-Protege $chemin '' $p.ProcessName 'processus')) { continue }
+        $cle = '{0}|{1}' -f $p.Id, $p.ProcessName
+        $vus[$cle] = $(if ($script:FondVus.ContainsKey($cle)) { $script:FondVus[$cle] } else { $maintenant })
+        if (($maintenant - $vus[$cle]).TotalSeconds -lt 20) { continue }
+        try { Stop-Process -Id $p.Id -Force -ErrorAction Stop; $arretes[$p.ProcessName] = 1 + [int]$arretes[$p.ProcessName] }
+        catch {
+            # Arrêter un programme emporte souvent ses autres processus : déjà parti n'est pas un échec.
+            if (Get-Process -Id $p.Id -ErrorAction SilentlyContinue) { $rates[$p.ProcessName] = [string]$_ }
+        }
+    }
+    $script:FondVus = $vus
+    foreach ($n in $arretes.Keys) { Write-Journal ("Programme en arrière-plan arrêté pour le blocage : {0} ({1} processus)." -f $n, $arretes[$n]) }
+    foreach ($n in $rates.Keys) { Write-Journal "Programme en arrière-plan non arrêté pour le blocage : $n : $($rates[$n])" 'WARN' }
+}
+$script:FondVus = @{}
+$script:FondPassage = [datetime]::MinValue
+$script:FondGardes = @('chrome', 'msedge', 'firefox', 'brave', 'opera', 'vivaldi', 'iexplore', 'taskmgr')
+
 function Stop-ApplisRestantes {
     <#
         1.119.0 : les applis que l'écran de blocage n'a pas pu arrêter (lancées en administrateur). Le fichier vient de
@@ -14385,6 +14430,7 @@ function Start-Agent {
                     try { Set-EcranVerrou -Decision $decision } catch { Write-Journal "Écran de blocage : $_" 'WARN'; Lock-Poste | Out-Null }
                     try { Stop-ApplisRestantes -Decision $decision } catch { }
                     try { Write-ApplisFermees } catch { }
+                    try { Stop-ApplisFond -Decision $decision } catch { }
                     try { Invoke-EchangeDepannage -Config $config } catch { }
                     try { Send-Codes -Config $config } catch { }
                     try { Send-Demandes -Config $config } catch { }

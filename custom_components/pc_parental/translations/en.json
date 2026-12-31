@@ -2175,6 +2175,10 @@
           "name": "Close open apps",
           "description": "During the lock, open apps are closed, except browsers. Unsaved work is lost."
         },
+        "fermer_fond": {
+          "name": "Background programs to stop",
+          "description": "Names of programs to stop even when they stay near the clock with no window (process name, without “.exe”). Works with “Close open apps”."
+        },
         "chrome_ferme": {
           "name": "Categories closed with Chrome",
           "description": "Site categories closed during the lock when Chrome is allowed. Default: games and videos."

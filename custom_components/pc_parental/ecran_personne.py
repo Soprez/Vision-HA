@@ -29,6 +29,7 @@ ferment donc dans le même relevé que celui qui propose le bouton (`fermer_site
 un autre navigateur installé (Edge, Firefox…).
 
 2.5.12.96 : `fermer_applis` ferme les applis ouvertes pendant le blocage, sauf les navigateurs (agent 1.119.0).
+2.5.12.124 : `fermer_fond` nomme les programmes à arrêter aussi quand ils restent en arrière-plan, sans fenêtre (agent 1.133.0).
 """
 from __future__ import annotations
 
@@ -52,7 +53,7 @@ _LOGGER = logging.getLogger(__name__)
 
 URL = "/api/pc_parental/ecran/personne"
 ENTITES = ("temperature", "devoirs", "notes", "moyenne")
-CHAMPS = ("piece", "vue", "chrome", "chrome_ferme", "fermer_applis", *ENTITES, *espace_personne.ENTITES,
+CHAMPS = ("piece", "vue", "chrome", "chrome_ferme", "fermer_applis", "fermer_fond", *ENTITES, *espace_personne.ENTITES,
           "chauffage_ecart", "appareils")
 CHROME_FERME = ("Jeux", "Vidéos")
 IMAGES_MAX = 40
@@ -60,7 +61,9 @@ IMAGE_OCTETS = 400_000
 CALQUES_MAX = 8
 DEVOIRS_MAX = 12
 NOTES_MAX = 12
+FOND_MAX = 20
 _VUE = re.compile(r"^[a-z0-9_-]{1,40}$")
+_PROGRAMME = re.compile(r"^[\w .+-]{1,60}$")
 
 
 def reglage(store, personne: str) -> dict[str, Any]:
@@ -89,6 +92,12 @@ def regler(store, personne: str, champs: dict[str, Any]) -> dict[str, Any]:
                 r.pop(cle, None)
             else:
                 r[cle] = [str(v).strip() for v in valeur if str(v).strip()][:20]
+        elif cle == "fermer_fond":
+            noms = programmes(valeur or [])
+            if noms:
+                r[cle] = noms
+            else:
+                r.pop(cle, None)
         elif cle in ("appareils", "chauffage_ecart"):
             # 2.5.12.102 : l'espace de la personne (espace_personne.py).
             if valeur in (None, "", []):
@@ -108,6 +117,19 @@ def regler(store, personne: str, champs: dict[str, Any]) -> dict[str, Any]:
     else:
         store.ecran_personnes.pop(personne, None)
     return r
+
+
+def programmes(valeurs: list[str]) -> list[str]:
+    """Des noms de programmes sans « .exe » ni doublon. ValueError(nom) si un nom est illisible ou s'il y en a trop."""
+    noms: dict[str, str] = {}
+    for v in valeurs:
+        nom = re.sub(r"\.exe$", "", str(v).strip(), flags=re.IGNORECASE)
+        if not nom:
+            continue
+        if not _PROGRAMME.match(nom) or len(noms) >= FOND_MAX:
+            raise ValueError(nom[:60])
+        noms.setdefault(nom.lower(), nom)
+    return list(noms.values())
 
 
 def chrome_permis(store, pc: dict[str, Any], etat: dict[str, Any]) -> bool:

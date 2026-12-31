@@ -2175,6 +2175,10 @@
           "name": "Offene Apps schließen",
           "description": "Während der Sperre werden offene Apps geschlossen, außer Browsern. Nicht gespeicherte Arbeit geht verloren."
         },
+        "fermer_fond": {
+          "name": "Hintergrundprogramme beenden",
+          "description": "Namen der Programme, die auch dann beendet werden, wenn sie ohne Fenster neben der Uhr weiterlaufen (Prozessname ohne „.exe“). Wirkt mit „Offene Apps schließen“."
+        },
         "chrome_ferme": {
           "name": "Mit Chrome gesperrte Kategorien",
           "description": "Website-Kategorien, die während der Sperre geschlossen sind, wenn Chrome erlaubt ist. Standard: Spiele und Videos."

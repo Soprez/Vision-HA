@@ -2175,6 +2175,10 @@
           "name": "Chiudere le app aperte",
           "description": "Durante il blocco le app aperte si chiudono, tranne i browser. Il lavoro non salvato va perso."
         },
+        "fermer_fond": {
+          "name": "Programmi in background da arrestare",
+          "description": "Nomi dei programmi da arrestare anche quando restano vicino all'orologio, senza finestra (nome del processo, senza «.exe»). Funziona con «Chiudere le app aperte»."
+        },
         "chrome_ferme": {
           "name": "Categorie chiuse con Chrome",
           "description": "Categorie di siti chiuse durante il blocco quando Chrome è consentito. Predefinite: giochi e video."

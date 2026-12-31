@@ -2175,6 +2175,10 @@
           "name": "Fermer les applis ouvertes",
           "description": "Pendant le blocage, les applis ouvertes se ferment, sauf les navigateurs. Un travail non enregistré est perdu."
         },
+        "fermer_fond": {
+          "name": "Programmes à arrêter en arrière-plan",
+          "description": "Noms des programmes à arrêter aussi quand ils restent près de l'heure, sans fenêtre (nom du processus, sans « .exe »). Sert avec « Fermer les applis ouvertes »."
+        },
         "chrome_ferme": {
           "name": "Catégories fermées avec Chrome",
           "description": "Catégories de sites fermées pendant le blocage quand Chrome est permis. Par défaut : jeux et vidéos."

@@ -200,6 +200,28 @@ async def test_fermer_les_applis(hass, hass_storage, hass_client_no_auth):
     assert rep["action"] == "none" and "fermer_applis" not in (rep.get("ecran_verrou") or {})
 
 
+async def test_arreter_les_programmes_en_arriere_plan(hass, hass_storage, hass_client_no_auth):
+    """2.5.12.124 : la liste de la personne, seulement avec « fermer_applis » et seulement pendant le blocage."""
+    from homeassistant.exceptions import HomeAssistantError
+
+    client, _ = await _preparer(hass, hass_storage, hass_client_no_auth)
+    await _fermer(hass)
+
+    async def regler(**champs):
+        await hass.services.async_call(DOMAIN, "ecran_personne_regler", {"personne": "person.lou", **champs}, blocking=True)
+
+    await regler(fermer_fond=["Causette.exe", "causette", " Lanceur Jeux "])
+    assert "fermer_fond" not in (await _relever(client, PC))["ecran_verrou"]
+    await regler(fermer_applis=True)
+    assert (await _relever(client, PC))["ecran_verrou"]["fermer_fond"] == ["Causette", "Lanceur Jeux"]
+    assert "fermer_fond" not in ((await _relever(client, AUTRE)).get("ecran_verrou") or {})
+    for mauvais in (["C:\\jeu.exe"], ["*"], [f"p{i}" for i in range(21)]):
+        with pytest.raises(HomeAssistantError):
+            await regler(fermer_fond=mauvais)
+    await regler(fermer_fond=[])
+    assert "fermer_fond" not in (await _relever(client, PC))["ecran_verrou"]
+
+
 def test_textes_de_l_ecran():
     ecran = _source("VerrouSource")
     import re

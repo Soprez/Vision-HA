@@ -2175,6 +2175,10 @@
           "name": "Cerrar las aplicaciones abiertas",
           "description": "Durante el bloqueo se cierran las aplicaciones abiertas, salvo los navegadores. El trabajo sin guardar se pierde."
         },
+        "fermer_fond": {
+          "name": "Programas en segundo plano que detener",
+          "description": "Nombres de los programas que se detienen también cuando quedan junto al reloj, sin ventana (nombre del proceso, sin «.exe»). Funciona con «Cerrar las aplicaciones abiertas»."
+        },
         "chrome_ferme": {
           "name": "Categorías cerradas con Chrome",
           "description": "Categorías de sitios cerradas durante el bloqueo cuando Chrome está permitido. Por defecto: juegos y vídeos."

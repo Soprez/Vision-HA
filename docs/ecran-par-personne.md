@@ -20,6 +20,7 @@ Service `pc_parental.ecran_personne_regler` (administrateur). Seuls les champs d
 | `appareils` | appareils de la pièce (voir plus bas) |
 | `chrome` | permettre d'ouvrir le navigateur pendant le blocage |
 | `fermer_applis` | fermer les applis ouvertes au blocage |
+| `fermer_fond` | programmes à arrêter aussi en arrière-plan, par nom de processus (vide par défaut) |
 | `chrome_ferme` | catégories de sites fermées pendant ce temps (jeux et vidéos par défaut) |
 
 ## Vue de la pièce
@@ -107,11 +108,19 @@ Sans Chrome, le bouton ouvre le navigateur choisi dans Windows, ou un autre inst
 Avec `fermer_applis`, chaque appli qui a une fenêtre reçoit la même demande qu'un clic sur la croix ; si elle est encore là
 15 s plus tard, elle est arrêtée. Une appli lancée pendant le blocage subit le même sort. Les navigateurs et Windows
 restent. Un travail non enregistré est perdu : le préavis de fermeture invite à enregistrer. Une appli réduite à une icône
-près de l'heure, sans fenêtre, n'est pas fermée.
+près de l'heure, sans fenêtre, n'est pas fermée, sauf si `fermer_fond` la nomme.
 
 Depuis l'agent 1.132.0, chaque fermeture laisse une ligne au journal du PC (`agent.log`) : « Appli fermée pour le blocage :
 <nom> », fermée d'elle-même ou arrêtée après 15 s, avec la mention « ouverte pendant le blocage » quand elle n'était pas là
 au départ. Une appli déjà fermée avant le blocage n'a pas de ligne.
+
+### Programmes en arrière-plan (2.5.12.124, agent 1.133.0)
+
+Une messagerie vocale ou un lanceur de jeux ferme sa fenêtre mais continue près de l'heure. `fermer_fond` liste ceux à
+arrêter : 20 noms de processus au plus, sans « .exe ». L'agent les arrête quand ils tournent encore 20 s après le début du
+blocage, ou 20 s après leur lancement. La liste ne sert qu'avec `fermer_applis`. Windows, Vision, les navigateurs et les
+programmes d'une autre session restent, même nommés. N'y mettez pas un pilote de souris, de volant ou de casque : l'appareil
+perdrait ses réglages. Le journal garde une ligne par programme : « Programme en arrière-plan arrêté pour le blocage : <nom> ».
 
 ## Poids
 
