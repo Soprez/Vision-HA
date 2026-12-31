@@ -222,7 +222,8 @@ class LieuActivity : Activity() {
         val fermer = carre("✕", R.string.qz_fermer, "fermer") { finish() }
         val barre = Ui.rangee(this)
         actions.forEachIndexed { i, v ->
-            (v as Button).also { Ui.surUneLigne(it, 14f, 9f) }
+            // En portrait la largeur est imposée : le texte s'y ajuste. En paysage, c'est le bouton qui suit le texte.
+            (v as Button).also { if (portrait) Ui.surUneLigne(it, 14f, 9f) else it.maxLines = 1 }
             barre.addView(v, if (portrait) LinearLayout.LayoutParams(0, Ui.dp(this, 48f), 1f).apply { if (i > 0) leftMargin = Ui.dp(this@LieuActivity, 8f) }
                 else LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, Ui.dp(this, 48f)).apply { leftMargin = Ui.dp(this@LieuActivity, 8f) })
         }
@@ -240,7 +241,7 @@ class LieuActivity : Activity() {
         val liste = when {
             panneau == Panneau.MODE -> Liste(p.mode!!.nom, "", p.mode.options.map { option(it, p.mode.choisi) })
             x == null -> Liste(getString(R.string.plan_vide), "", emptyList())
-            else -> Liste(x.nom, x.temperature?.let { PlanLieu.temperature(it) }.orEmpty(), x.appareils.map { ligne(it) })
+            else -> Liste(x.nom, x.temperature?.let { PlanLieu.temperature(it) }.orEmpty(), x.appareils.map { ligne(it) }.ifEmpty { listOf(Ui.texte(this, getString(R.string.monespace_aucun_appareil), 15f, Ui.TEXTE_2)) })
         }
         plan.poser(n, FluxPlan.vues.firstOrNull { it.id == n.id }, if (panneau == Panneau.MODE) "" else piece)
         val large = paysage()
@@ -258,7 +259,7 @@ class LieuActivity : Activity() {
         val s = android.text.SpannableStringBuilder()
         for ((t, alerte) in phrases) {
             if (s.isNotEmpty()) s.append(" · ")
-            val d = s.length; s.append(t)
+            val d = s.length; s.append(t.replace(' ', '\u00A0'))  // une phrase ne se coupe pas en deux
             if (alerte) s.setSpan(android.text.style.ForegroundColorSpan(Ui.ROUGE), d, s.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
         return Ui.marge(this, Ui.texte(this, s, 13f, Ui.TEXTE_2, centre = true).also { it.layoutParams = pleine() }, haut = 6f)
