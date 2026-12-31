@@ -128,7 +128,7 @@ dependencies {
     // « Son de la veille » : couper le son de la page entière. pas au-delà de la 1.14 : la 1.15 exige Android 6.
     implementation("androidx.webkit:webkit:1.12.1")
     // Le QR de l'appairage : affiché (encodage) et scanné (décodage des images de la caméra).
-    implementation("com.google.zxing:core:3.5.4")
+    implementation("com.google.zxing:core:3.6.0")
     // La caméra, seulement pour scanner le QR de Home Assistant (sans services Google).
     // CameraX 1.7 demande Android 7 (minSdk 24) ; l'appli couvre Android 5.
     implementation("androidx.camera:camera-camera2:1.4.2")
