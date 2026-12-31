@@ -94,7 +94,7 @@ def test_agent_ecran_avant_le_reste():
     debut = AGENT.index("function Start-Agent")
     corps = AGENT[debut:]
     avance = corps.index("Set-VerrouAvance -Decision $garde -Attendre 10")
-    for apres in ("PriorityClass = ", "Start-Sonde }", "Start-Tray }", "Get-Decision -Config", "Read-ListeNoire"):
+    for apres in ("\n    Set-PrioriteAgent\n", "Start-Sonde }", "Start-Tray }", "Get-Decision -Config", "Read-ListeNoire"):
         assert avance < corps.index(apres), apres
     # En ligne aussi : l'écran part avant la liste noire et le fichier hosts.
     assert corps.index("Set-VerrouAvance -Decision $decision") < corps.index("Sync-ListeNoire -Config")

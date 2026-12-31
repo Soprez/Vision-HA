@@ -24,7 +24,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-$script:Version           = '1.133.0'
+$script:Version           = '1.134.0'
 $script:LectureFinie      = Get-Date   # 1.130.0 : où passe le temps du démarrage (Write-DureeChargement)
 $script:Racine            = Split-Path -Parent $ConfigPath
 $script:JournalPath       = Join-Path $script:Racine 'agent.log'
@@ -152,6 +152,8 @@ $script:DepEcranEtatPath  = Join-Path $script:SondeDir 'depannage-ecran.json'
 $script:VerrouPid         = 0
 # 1.130.0 : l'écran dont le temps d'affichage est déjà au journal.
 $script:VerrouPidNote     = 0
+# 1.134.0 : la session dont l'écran de blocage a déjà été demandé (-1 : aucune).
+$script:VerrouSession     = -1
 $script:VerrouLance       = [datetime]::MinValue
 $script:VerrouLancements  = @()
 $script:VerrouRepli       = $false
@@ -1623,6 +1625,7 @@ function Set-EcranVerrou {
     param($Decision)
     $session = Get-SessionConsole
     if ($null -eq $session -or $session.Etat -ne $script:WTS_ACTIVE) { return }
+    $script:VerrouSession = [int]$session.Id
     if ((Get-ModeVerrou $Decision) -eq 'windows' -or $script:VerrouRepli) { Lock-Poste | Out-Null; return }
     if (-not (Grant-DossierSonde) -or -not (Write-VerrouScripts)) { Lock-Poste | Out-Null; return }
     Write-VerrouEtat -Decision $Decision
@@ -1733,6 +1736,34 @@ function Set-VerrouAvance {
     } finally { $script:VerrouProvisoire = $false }
 }
 
+function Test-SessionNouvelle {
+    <# 1.134.0 : une session est ouverte et aucun écran de blocage n'y a encore été demandé. #>
+    $session = Get-SessionConsole
+    return ($null -ne $session -and $session.Etat -eq $script:WTS_ACTIVE -and [int]$session.Id -ne $script:VerrouSession)
+}
+
+function Set-PrioriteAgent {
+    param([switch]$Normale)
+    try {
+        [Diagnostics.Process]::GetCurrentProcess().PriorityClass = $(if ($Normale) { [Diagnostics.ProcessPriorityClass]::Normal } else { [Diagnostics.ProcessPriorityClass]::BelowNormal })
+    } catch { Write-Journal "Priorité de l'agent inchangée : $_" 'WARN' }
+}
+
+function Set-EcranSession {
+    <#
+        1.134.0 : la session s'ouvre alors que l'agent tourne déjà (Windows démarré, puis code tapé plus tard) : l'écran
+        de blocage avant tout le reste du tour. Il attendait derrière la sonde, l'icône et Home Assistant : 19 s mesurées.
+        Le temps de le lancer, l'agent repasse en priorité normale : l'écran hérite de sa priorité.
+    #>
+    param($Decision)
+    if ($null -eq $Decision -or [string](Get-PropOrDefault $Decision 'action' '') -ne 'lock' -or -not (Test-SessionNouvelle)) { return }
+    Set-PrioriteAgent -Normale
+    $script:VerrouProvisoire = $true
+    try { Set-EcranVerrou -Decision $Decision }
+    catch { Write-Journal "Écran de blocage : $_" 'WARN'; Lock-Poste | Out-Null }
+    finally { $script:VerrouProvisoire = $false; Set-PrioriteAgent }
+}
+
 function Set-PrioriteTache {
     <#
         1.120.0 : la tâche planifiée était créée avec la priorité 7 de Windows : processeur ET disque au plus bas. Au
@@ -1768,6 +1799,7 @@ function Stop-EcranVerrou {
         try { Stop-Process -Id $p.ProcessId -Force -ErrorAction Stop } catch { Write-Journal "Écran de blocage $($p.ProcessId) non arrêté : $_" 'WARN' }
     }
     $script:VerrouPid = 0
+    $script:VerrouSession = -1
     Write-Journal "Écran de blocage retiré."
 }
 
@@ -14198,8 +14230,7 @@ function Start-Agent {
     }
     # 1.93.2 (perte d'images par seconde chez un Demandeur) : l'agent passe après les jeux et les applis. 1.120.0 :
     # une fois l'écran de blocage lancé seulement, pour ne pas le ralentir.
-    try { [Diagnostics.Process]::GetCurrentProcess().PriorityClass = [Diagnostics.ProcessPriorityClass]::BelowNormal }
-    catch { Write-Journal "Priorité basse impossible : $_" 'WARN' }
+    Set-PrioriteAgent
     Sync-DnsChiffre -Actif (Module-Actif 'filtrage')
     # La liste noire du dernier tour sert tout de suite, avant meme d'avoir
     # parle a Home Assistant : une machine qui redemarre hors ligne reste
@@ -14217,7 +14248,10 @@ function Start-Agent {
 
     Start-VeilleApps
 
+    $decision = $garde
     while ($true) {
+        # 1.134.0 : session ouverte depuis le dernier tour et PC fermé d'après la dernière décision : l'écran d'abord.
+        try { Set-EcranSession -Decision (Update-DecisionGardee $decision) } catch { Write-Journal "Écran de blocage : $_" 'WARN' }
         # La sonde est un confort : une erreur chez elle ne doit jamais
         # arreter l'agent, donc le controle parental.
         try { Start-Sonde } catch { Write-Journal "Sonde : $_" 'WARN' }
@@ -14361,6 +14395,7 @@ function Start-Agent {
             # 1.91.0 (retour d'essai) : l'écran de veille des PC est retiré ; Vision.scr et les restes quittent le PC.
             try { Remove-EcranDeVeille } catch { Write-Journal "Ecran de veille de Windows : $_" 'WARN' }
 
+            Set-EcranSession -Decision $decision
             # Demarrage, taches, services, nuisibles : ce que la maison a
             # valide. Comme la sonde, jamais au prix de l'agent.
             try { Invoke-TourProcessus $decision }
@@ -14422,6 +14457,7 @@ function Start-Agent {
                 $fin = (Get-Date).AddSeconds($pause)
                 $script:VerrouRelever = $false
                 while ((Get-Date) -lt $fin -and -not $script:VerrouRelever) {
+                    Set-EcranSession -Decision $decision
                     # 1.106.0 : une réponse aux questions passe avant tout le reste du tour (elle attendait derrière
                     # les widgets, le dépannage et les messages : plusieurs secondes entre le clic et la correction).
                     try { Send-Questions -Config $config } catch { }
@@ -14447,6 +14483,8 @@ function Start-Agent {
                             try { Send-Questions -Config $config } catch { }
                         }
                         if (Test-EspaceDepose) { try { if (Send-Espace -Config $config) { Write-VerrouEtat -Decision $decision } } catch { } }
+                        # 1.134.0 : quelqu'un vient d'ouvrir sa session : l'écran sans attendre la fin de cette pause.
+                        if ($i % 3 -eq 0) { Set-EcranSession -Decision $decision }
                         Start-Sleep -Milliseconds 100
                     }
                     Stop-LogicielsInterdits -Noms $script:AppsInterdites

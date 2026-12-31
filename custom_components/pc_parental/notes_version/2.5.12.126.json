@@ -1,0 +1,48 @@
+{
+  "version": "2.5.12.126",
+  "date": "2026-12-31",
+  "points": [
+    {
+      "cibles": [
+        "pc"
+      ],
+      "public": "decideurs",
+      "texte": {
+        "fr": "PC fermé : l'écran de blocage arrive dès l'ouverture de la session, même longtemps après l'allumage.",
+        "en": "Closed PC: the lock screen appears as soon as someone signs in, even long after startup.",
+        "de": "Gesperrter PC: Der Sperrbildschirm erscheint sofort bei der Anmeldung, auch lange nach dem Start.",
+        "es": "PC cerrado: la pantalla de bloqueo aparece al abrir la sesión, incluso mucho después de encender.",
+        "it": "PC chiuso: la schermata di blocco appare all'accesso, anche molto dopo l'avvio.",
+        "nl": "Gesloten pc: het blokkeerscherm verschijnt meteen bij het aanmelden, ook lang na het opstarten."
+      }
+    },
+    {
+      "cibles": [
+        "pc"
+      ],
+      "public": "decideurs",
+      "texte": {
+        "fr": "L'écran passe avant les autres tâches de l'agent, qui attendaient parfois près de vingt secondes.",
+        "en": "The screen comes before the agent's other tasks, which sometimes took almost twenty seconds.",
+        "de": "Der Bildschirm kommt vor den anderen Aufgaben des Agenten, die teils fast zwanzig Sekunden dauerten.",
+        "es": "La pantalla va antes que las demás tareas del agente, que a veces tardaban casi veinte segundos.",
+        "it": "La schermata precede le altre attività dell'agente, che a volte duravano quasi venti secondi.",
+        "nl": "Het scherm gaat voor de andere taken van de agent, die soms bijna twintig seconden duurden."
+      }
+    },
+    {
+      "cibles": [
+        "pc"
+      ],
+      "public": "decideurs",
+      "texte": {
+        "fr": "Au moment de l'afficher, l'agent reprend une priorité normale, puis repasse derrière les jeux.",
+        "en": "While showing it, the agent runs at normal priority, then goes back behind games.",
+        "de": "Beim Anzeigen läuft der Agent mit normaler Priorität und tritt danach wieder hinter Spiele zurück.",
+        "es": "Al mostrarla, el agente usa prioridad normal y luego vuelve a quedar detrás de los juegos.",
+        "it": "Per mostrarla l'agente usa la priorità normale, poi torna dietro ai giochi.",
+        "nl": "Bij het tonen draait de agent met normale prioriteit, daarna gaat hij weer achter games."
+      }
+    }
+  ]
+}

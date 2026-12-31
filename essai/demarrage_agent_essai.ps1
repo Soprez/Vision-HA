@@ -9,7 +9,7 @@ $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 $agent = Join-Path $PSScriptRoot '../custom_components/pc_parental/client/ha-parental-agent.ps1'
 $ast = [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $agent), [ref]$null, [ref]$null)
-foreach ($nom in @('Get-PropOrDefault', 'Update-DecisionGardee', 'Set-VerrouAvance', 'Get-ModeVerrou', 'Read-Etat', 'Save-Etat')) {
+foreach ($nom in @('Get-PropOrDefault', 'Update-DecisionGardee', 'Set-VerrouAvance', 'Test-SessionNouvelle', 'Set-EcranSession', 'Get-ModeVerrou', 'Read-Etat', 'Save-Etat')) {
     $f = @($ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq $nom }, $true))
     if ($f.Count -lt 1) { throw "$nom introuvable dans l'agent" }
     Invoke-Expression $f[0].Extent.Text
@@ -69,6 +69,31 @@ Verifier 'PC ouvert : rien' @($script:Poses).Count 0
 $script:Vues = 0; $script:SessionApres = 999
 Set-VerrouAvance -Decision $ferme -Attendre 1
 Verifier 'personne devant le PC : l''agent continue' @($script:Poses).Count 0
+
+# 1.134.0 : la session s'ouvre alors que l'agent tourne deja.
+$script:Priorites = @()
+function Set-PrioriteAgent { param([switch]$Normale) $script:Priorites += $(if ($Normale) { 'normale' } else { 'basse' }) }
+function Set-EcranVerrou { param($Decision) $script:Poses += , $Decision; $script:ProvisoireVu = $script:VerrouProvisoire; $script:VerrouActif = $true; $script:VerrouSession = 1 }
+$script:VerrouSession = -1; $script:Poses = @(); $script:Vues = 0; $script:SessionApres = 1
+Set-EcranSession -Decision $ferme
+Verifier 'personne : pas d''ecran' @($script:Poses).Count 0
+Set-EcranSession -Decision $ferme
+Verifier 'session ouverte plus tard : ecran pose' @($script:Poses).Count 1
+Verifier 'priorite normale le temps du lancement' ($script:Priorites -join ',') 'normale,basse'
+Verifier 'Chrome et applis attendent le tour complet' $script:ProvisoireVu 'True'
+Set-EcranSession -Decision $ferme
+Verifier 'meme session : une seule fois' @($script:Poses).Count 1
+$script:VerrouSession = 7
+Set-EcranSession -Decision $ferme
+Verifier 'autre session : ecran repose' @($script:Poses).Count 2
+$script:VerrouSession = -1
+Set-EcranSession -Decision ([pscustomobject]@{ action = 'none' })
+Set-EcranSession -Decision $null
+Verifier 'PC ouvert ou decision inconnue : rien' @($script:Poses).Count 2
+$boucle = @($ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq 'Start-Agent' }, $true))[0].Extent.Text
+$boucle = $boucle.Substring($boucle.IndexOf('while ($true) {', $boucle.IndexOf('Start-VeilleApps')))
+Verifier 'dans la boucle : l''ecran avant la sonde' ($boucle.IndexOf('Set-EcranSession') -lt $boucle.IndexOf('Start-Sonde')) 'True'
+Verifier 'PC ferme : l''ecran avant les widgets' ($boucle.IndexOf('Set-EcranSession', $boucle.IndexOf('VerrouRelever = $false')) -lt $boucle.IndexOf('Update-WidgetsVerrou')) 'True'
 
 Remove-Item $script:EtatPath -Force -ErrorAction SilentlyContinue
 exit $script:echecs

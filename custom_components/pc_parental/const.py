@@ -6,11 +6,11 @@ from datetime import timedelta
 
 DOMAIN = "pc_parental"
 
-VERSION = "2.5.12.125"
+VERSION = "2.5.12.126"
 
 # Version du client PowerShell hébergé par cette intégration. Les agents
 # installés sur les PC se mettent à jour tout seuls quand elle change.
-CLIENT_VERSION = "1.133.0"
+CLIENT_VERSION = "1.134.0"
 CLIENT_DIR = "client"
 
 # Nom du produit. Le domaine technique reste « pc_parental » : le changer
