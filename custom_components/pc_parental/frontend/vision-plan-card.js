@@ -27,6 +27,24 @@ const TEXTES = /*i18n-json*/{
     "info_temperature": "Températures",
     "info_lumieres": "Lumières allumées",
     "info_ecrans": "Écrans allumés (télés, PC)",
+    "info_mode": "Mode du lieu",
+    "info_reseau": "Box internet",
+    "mode_absent": "Choisis d'abord le mode dans la carte des réglages de Vision, fenêtre des PC.",
+    "defile": "Défilement",
+    "defile_niveau": "Tout le niveau",
+    "defile_pieces": "Pièce par pièce",
+    "duree_piece": "Secondes par pièce",
+    "defile_aide": "Chaque pièce passe à son tour, avec ce qui est allumé et éteint.",
+    "piloter": "Ouvrir en grand et commander",
+    "piloter_aide": "OK ou un toucher ouvre les pièces, les caméras en direct, le chauffage et le mode. Toute personne devant l'écran peut alors les changer.",
+    "reseau_titre": "Box internet : ses capteurs",
+    "reseau_aide": "Pour toutes les vues qui montrent la box. Vision lit ces capteurs, il ne coupe rien.",
+    "reseau_etat": "Connexion",
+    "reseau_descendant": "Débit descendant",
+    "reseau_montant": "Débit montant",
+    "reseau_wifi": "Wi-Fi",
+    "reseau_aucun": "Ne pas montrer",
+    "reseau_deviner": "Prendre les capteurs trouvés",
     "ou": "Où",
     "ou_accueil": "Accueil",
     "ou_veille": "Écran de veille",
@@ -87,6 +105,24 @@ const TEXTES = /*i18n-json*/{
     "info_temperature": "Temperatures",
     "info_lumieres": "Lights that are on",
     "info_ecrans": "Screens that are on (TVs, PCs)",
+    "info_mode": "Mode of the place",
+    "info_reseau": "Internet router",
+    "mode_absent": "First choose the mode in the Vision settings card, PC window.",
+    "defile": "Rotation",
+    "defile_niveau": "Whole floor",
+    "defile_pieces": "Room by room",
+    "duree_piece": "Seconds per room",
+    "defile_aide": "Each room takes its turn, with what is on and off.",
+    "piloter": "Open full screen and control",
+    "piloter_aide": "OK or a tap opens the rooms, live cameras, heating and mode. Anyone in front of the screen can then change them.",
+    "reseau_titre": "Internet router: its sensors",
+    "reseau_aide": "For every view that shows the router. Vision reads these sensors, it never switches anything off.",
+    "reseau_etat": "Connection",
+    "reseau_descendant": "Download rate",
+    "reseau_montant": "Upload rate",
+    "reseau_wifi": "Wi-Fi",
+    "reseau_aucun": "Do not show",
+    "reseau_deviner": "Use the sensors found",
     "ou": "Where",
     "ou_accueil": "Main screen",
     "ou_veille": "Screensaver",
@@ -147,6 +183,24 @@ const TEXTES = /*i18n-json*/{
     "info_temperature": "Temperaturen",
     "info_lumieres": "Eingeschaltete Lichter",
     "info_ecrans": "Eingeschaltete Bildschirme (TV, PC)",
+    "info_mode": "Modus des Ortes",
+    "info_reseau": "Internet-Router",
+    "mode_absent": "Wähle zuerst den Modus in der Karte der Vision-Einstellungen, PC-Fenster.",
+    "defile": "Wechsel",
+    "defile_niveau": "Ganzes Stockwerk",
+    "defile_pieces": "Raum für Raum",
+    "duree_piece": "Sekunden pro Raum",
+    "defile_aide": "Jeder Raum kommt an die Reihe, mit allem, was an und aus ist.",
+    "piloter": "Im Vollbild öffnen und steuern",
+    "piloter_aide": "OK oder ein Tippen öffnet Räume, Live-Kameras, Heizung und Modus. Jeder vor dem Bildschirm kann sie dann ändern.",
+    "reseau_titre": "Internet-Router: seine Sensoren",
+    "reseau_aide": "Für alle Ansichten mit dem Router. Vision liest diese Sensoren und schaltet nichts ab.",
+    "reseau_etat": "Verbindung",
+    "reseau_descendant": "Download-Rate",
+    "reseau_montant": "Upload-Rate",
+    "reseau_wifi": "WLAN",
+    "reseau_aucun": "Nicht anzeigen",
+    "reseau_deviner": "Gefundene Sensoren nehmen",
     "ou": "Wo",
     "ou_accueil": "Startseite",
     "ou_veille": "Bildschirmschoner",
@@ -207,6 +261,24 @@ const TEXTES = /*i18n-json*/{
     "info_temperature": "Temperaturas",
     "info_lumieres": "Luces encendidas",
     "info_ecrans": "Pantallas encendidas (TV, PC)",
+    "info_mode": "Modo del lugar",
+    "info_reseau": "Router de internet",
+    "mode_absent": "Elige antes el modo en la tarjeta de ajustes de Vision, ventana de los PC.",
+    "defile": "Rotación",
+    "defile_niveau": "Toda la planta",
+    "defile_pieces": "Habitación por habitación",
+    "duree_piece": "Segundos por habitación",
+    "defile_aide": "Cada habitación pasa por turno, con lo que está encendido y apagado.",
+    "piloter": "Abrir a pantalla completa y controlar",
+    "piloter_aide": "OK o un toque abre las habitaciones, las cámaras en directo, la calefacción y el modo. Cualquiera ante la pantalla puede cambiarlos.",
+    "reseau_titre": "Router de internet: sus sensores",
+    "reseau_aide": "Para todas las vistas que muestran el router. Vision lee estos sensores, no corta nada.",
+    "reseau_etat": "Conexión",
+    "reseau_descendant": "Velocidad de bajada",
+    "reseau_montant": "Velocidad de subida",
+    "reseau_wifi": "Wi-Fi",
+    "reseau_aucun": "No mostrar",
+    "reseau_deviner": "Usar los sensores encontrados",
     "ou": "Dónde",
     "ou_accueil": "Inicio",
     "ou_veille": "Salvapantallas",
@@ -267,6 +339,24 @@ const TEXTES = /*i18n-json*/{
     "info_temperature": "Temperature",
     "info_lumieres": "Luci accese",
     "info_ecrans": "Schermi accesi (TV, PC)",
+    "info_mode": "Modalità del luogo",
+    "info_reseau": "Router internet",
+    "mode_absent": "Scegli prima la modalità nella scheda delle impostazioni di Vision, finestra dei PC.",
+    "defile": "Scorrimento",
+    "defile_niveau": "Tutto il piano",
+    "defile_pieces": "Stanza per stanza",
+    "duree_piece": "Secondi per stanza",
+    "defile_aide": "Ogni stanza passa a turno, con ciò che è acceso e spento.",
+    "piloter": "Apri a schermo intero e comanda",
+    "piloter_aide": "OK o un tocco apre stanze, telecamere in diretta, riscaldamento e modalità. Chiunque sia davanti allo schermo può cambiarli.",
+    "reseau_titre": "Router internet: i suoi sensori",
+    "reseau_aide": "Per tutte le viste che mostrano il router. Vision legge questi sensori, non spegne nulla.",
+    "reseau_etat": "Connessione",
+    "reseau_descendant": "Velocità in download",
+    "reseau_montant": "Velocità in upload",
+    "reseau_wifi": "Wi-Fi",
+    "reseau_aucun": "Non mostrare",
+    "reseau_deviner": "Usa i sensori trovati",
     "ou": "Dove",
     "ou_accueil": "Home",
     "ou_veille": "Salvaschermo",
@@ -327,6 +417,24 @@ const TEXTES = /*i18n-json*/{
     "info_temperature": "Temperaturen",
     "info_lumieres": "Lampen die aan zijn",
     "info_ecrans": "Schermen die aan zijn (tv, pc)",
+    "info_mode": "Modus van de plek",
+    "info_reseau": "Internetrouter",
+    "mode_absent": "Kies eerst de modus in de kaart met Vision-instellingen, pc-venster.",
+    "defile": "Wisselen",
+    "defile_niveau": "Hele verdieping",
+    "defile_pieces": "Kamer voor kamer",
+    "duree_piece": "Seconden per kamer",
+    "defile_aide": "Elke kamer komt aan de beurt, met wat aan en uit is.",
+    "piloter": "Schermvullend openen en bedienen",
+    "piloter_aide": "OK of een tik opent kamers, livecamera's, verwarming en modus. Iedereen bij het scherm kan ze dan wijzigen.",
+    "reseau_titre": "Internetrouter: de sensoren",
+    "reseau_aide": "Voor alle weergaven met de router. Vision leest deze sensoren en schakelt niets uit.",
+    "reseau_etat": "Verbinding",
+    "reseau_descendant": "Downloadsnelheid",
+    "reseau_montant": "Uploadsnelheid",
+    "reseau_wifi": "Wifi",
+    "reseau_aucun": "Niet tonen",
+    "reseau_deviner": "Gevonden sensoren gebruiken",
     "ou": "Waar",
     "ou_accueil": "Startscherm",
     "ou_veille": "Screensaver",
@@ -454,7 +562,10 @@ const trCat = (nom) => {
 // ---- i18n:fin ----
 const API = "pc_parental/plan/admin";
 const LIEUX = ["accueil", "veille"];
-const INFOS = ["temperature", "lumieres", "ecrans"];
+const INFOS = ["temperature", "lumieres", "ecrans", "mode", "reseau"];
+const DEFILES = ["niveau", "pieces"];
+const RESEAU = ["etat", "descendant", "montant", "wifi"];
+const BOX = "@reseau";  // la place de la box sur l'image (plan_lieu.BOX)
 const MODES = ["jamais", "detection", "toujours"];
 const GENRES = ["eteint", "allume"];
 const POIDS_MAX = 8000000;
@@ -587,9 +698,16 @@ class VisionPlanCard extends HTMLElement {
       <fieldset><legend>${esc(tr("appareils"))}</legend>${d.appareils.length
         ? this._coches("appareils", d.appareils.map((a) => [a.id, a.nom]), v.appareils) : `<div class="aide">${esc(tr("appareils_vide"))}</div>`}</fieldset>
       <fieldset><legend>${esc(tr("ou"))}</legend>${this._coches("ou", LIEUX.map((o) => [o, tr("ou_" + o)]), v.ou)}
-        ${v.ou.length ? `<label class="champ">${esc(tr("duree"))} <input type="number" id="duree" data-nombre="duree" min="5" max="120" value="${v.duree}"></label>` : ""}
+        ${v.ou.length ? `<div class="ligne"><label class="champ">${esc(tr("defile"))} <select id="defile">${this._options(DEFILES.map((x) => [x, tr("defile_" + x)]), v.defile)}</select></label>
+        ${v.defile === "pieces"
+          ? `<label class="champ">${esc(tr("duree_piece"))} <input type="number" id="duree-piece" data-nombre="duree_piece" min="5" max="60" value="${v.duree_piece}"></label></div><div class="aide">${esc(tr("defile_aide"))}</div>`
+          : `<label class="champ">${esc(tr("duree"))} <input type="number" id="duree" data-nombre="duree" min="5" max="120" value="${v.duree}"></label></div>`}
+        <label class="coche"><input type="checkbox" id="piloter" ${v.piloter ? "checked" : ""}> <span>${esc(tr("piloter"))}</span></label>
+        <div class="aide">${esc(tr("piloter_aide"))}</div>` : ""}
         ${v.ou.includes("veille") ? `<label class="coche"><input type="checkbox" id="seul" ${v.seul ? "checked" : ""}> <span>${esc(tr("seul"))}</span></label>` : ""}</fieldset>
-      <fieldset><legend>${esc(tr("infos"))}</legend>${this._coches("infos", INFOS.map((i) => [i, tr("info_" + i)]), v.infos)}</fieldset>
+      <fieldset><legend>${esc(tr("infos"))}</legend>${this._coches("infos", INFOS.map((i) => [i, tr("info_" + i)]), v.infos)}
+        ${v.infos.includes("mode") && !d.mode_choisi ? `<div class="aide">${esc(tr("mode_absent"))}</div>` : ""}</fieldset>
+      ${v.infos.includes("reseau") ? this._reseau(d.reseau) : ""}
       <fieldset><legend>${esc(tr("cameras"))}</legend>
         <div class="ligne"><select id="mode" aria-label="${esc(tr("cameras"))}">${this._options(MODES.map((m) => [m, tr("mode_" + m)]), v.cameras_mode)}</select>
         ${v.cameras_mode === "jamais" ? "" : `<label class="champ">${esc(tr("apres"))} <input type="number" id="apres" data-nombre="apres" min="10" max="60" value="${v.apres}"></label>`}</div>
@@ -598,8 +716,17 @@ class VisionPlanCard extends HTMLElement {
       <button class="lien danger" id="supprimer">${esc(tr(this._sur ? "supprimer_sur" : "supprimer"))}</button>`;
   }
 
+  _reseau(b) {
+    const vide = !Object.keys(b.choix).length && Object.keys(b.devine).length;
+    return `<fieldset><legend>${esc(tr("reseau_titre"))}</legend><div class="aide">${esc(tr("reseau_aide"))}</div>
+      ${vide ? `<button class="action" id="deviner">${esc(tr("reseau_deviner"))}</button>` : ""}
+      <div class="ligne">${RESEAU.map((k) => `<label class="champ">${esc(tr("reseau_" + k))} <select id="reseau-${k}" data-reseau="${k}">${this._options(
+        [["", tr("reseau_aucun")], ...b[k === "descendant" || k === "montant" ? "debit" : k].map((x) => [x.id, x.nom])], b.choix[k] || "")}</select></label>`).join("")}</div></fieldset>`;
+  }
+
   _plan(d, v) {
     const pieces = d.pieces.filter((p) => !v.niveau || p.niveau === v.niveau);
+    if (v.infos.includes("reseau")) pieces.push({ id: BOX, nom: tr("info_reseau") });
     if (!pieces.some((p) => p.id === this._piece)) this._piece = pieces.length ? pieces[0].id : "";
     const place = v.pieces[this._piece];
     const fichiers = GENRES.map((g) => g === "allume" && !v.images.eteint ? "" : `<div class="ligne"><label class="champ">${esc(tr("image_" + g))}
@@ -652,6 +779,11 @@ class VisionPlanCard extends HTMLElement {
     sur("nom", "change", (e) => this._changer({ nom: e.value }));
     sur("niveau", "change", (e) => this._changer({ niveau: e.value }));
     sur("seul", "change", (e) => this._changer({ seul: e.checked }));
+    sur("piloter", "change", (e) => this._changer({ piloter: e.checked }));
+    sur("defile", "change", (e) => this._changer({ defile: e.value }));
+    sur("deviner", "click", () => this._envoyer({ action: "reseau", reseau: this._d.reseau.devine }));
+    tous("select[data-reseau]", "change", (e) =>
+      this._envoyer({ action: "reseau", reseau: Object.assign({}, this._d.reseau.choix, { [e.dataset.reseau]: e.value }) }));
     sur("mode", "change", (e) => this._changer({ cameras_mode: e.value }));
     sur("piece", "change", (e) => { this._piece = e.value; this._rendre(); });
     sur("deplacer", "click", () => this._placer(null));

@@ -7,6 +7,8 @@ Ce qu'on vérifie :
 - la détection arrive par le flux sans attendre un relevé ; un appareil retiré est débranché ;
 - les images : réduites, sans métadonnées, servies aux seuls appareils de la vue ; un autre fichier est refusé ;
 - les réglages : administrateurs seulement ; ils survivent à un redémarrage ;
+- une vue pièce par pièce nomme ce qui est allumé et éteint ; la box internet et le mode du lieu suivent, sans nom d'entité ;
+- en grand (« piloter ») : seuls les appareils de la vue se commandent, et le mode si la vue le montre ;
 - les caméras communes de la veille peuvent être réservées à certains profils ; sans réglage, rien ne change.
 
     python -m pytest essai/plan_lieu_test.py -q -o asyncio_mode=auto
@@ -304,3 +306,122 @@ async def test_cameras_communes_par_profil(hass, hass_storage, hass_client):
     assert (await _post(client, "/api/pc_parental/veille/flux", PC, entite=CAM)).status == 404
     rep = await _admin(client, "cameras_publics", publics=["affichage", "parent", "enfant"])
     assert coord.store.veille_cameras_publics is None and len(rep["cameras_publics"]) == 3
+
+
+@banc
+async def test_piece_par_piece(hass, hass_storage, hass_client):
+    client, niveau, (a, b) = await _preparer(hass, hass_storage, hass_client)
+    v = await _vue(client, niveau, duree=30)
+    assert (v["defile"], v["duree_piece"], v["piloter"]) == ("niveau", 10, False)
+    vue = (await (await _post(client, URL)).json())["vues"][0]
+    assert vue["duree"] == 30 and all("appareils" not in p for p in vue["pieces"])
+    v = (await _admin(client, "vue", id=v["id"], vue={"defile": "pieces", "duree_piece": 2}))["vues"][0]
+    assert v["duree_piece"] == 5
+    await _admin(client, "vue", id=v["id"], vue={"duree_piece": 12})
+    vue = (await (await _post(client, URL)).json())["vues"][0]
+    assert vue["duree"] == 24  # deux pièces de douze secondes
+    pieces = {p["id"]: p["appareils"] for p in vue["pieces"]}
+    assert [(x["nom"], x["allume"]) for x in pieces[a]] == [("a1", True), ("a2", False)]
+    assert [x["genre"] for x in pieces[b]] == ["chauffage", "lecteur"]
+    assert "light." not in json.dumps(vue) and "gestes" not in json.dumps(vue)
+    veille = await (await _post(client, "/api/pc_parental/veille")).json()
+    assert [t["duree"] for t in veille["tableaux"]["liste"] if t["code"] == "plan"] == [24]
+    # Une lampe qui s'éteint arrive par le flux.
+    flux = await _post(client, URL + "/flux")
+    await _evenement(flux)
+    hass.states.async_set("light.a1", "off")
+    apres = {p["id"]: p["appareils"] for p in (await _evenement(flux))[0]["pieces"]}
+    assert [x["allume"] for x in apres[a]] == [False, False]
+    flux.close()
+
+
+@banc
+async def test_box_internet(hass, hass_storage, hass_client):
+    from homeassistant.helpers import device_registry as dr, entity_registry as er
+
+    client, niveau, _p = await _preparer(hass, hass_storage, hass_client)
+    entree = hass.config_entries.async_entries("essai")[0]
+    box = dr.async_get(hass).async_get_or_create(config_entry_id=entree.entry_id, identifiers={("essai", "box")})
+    for eid, etat, attributs in (
+            ("binary_sensor.box_wan", "on", {"device_class": "connectivity"}),
+            ("sensor.box_download_speed", "12.5", {"device_class": "data_rate", "unit_of_measurement": "Mbit/s"}),
+            ("sensor.box_upload_speed", "2", {"device_class": "data_rate", "unit_of_measurement": "MB/s"}),
+            ("sensor.box_download_bandwidth", "8000", {"device_class": "data_rate", "unit_of_measurement": "Mbit/s"}),
+            ("switch.box_wi_fi", "on", {})):
+        domaine, objet = eid.split(".")
+        er.async_get(hass).async_get_or_create(domaine, "essai", objet, suggested_object_id=objet, config_entry=entree, device_id=box.id)
+        hass.states.async_set(eid, etat, attributs)
+    v = await _vue(client, niveau, infos=["reseau"], pieces={"@reseau": {"x": 40, "y": 60}})
+    assert "reseau" not in (await (await _post(client, URL)).json())["vues"][0]  # rien de choisi, rien de montré
+    etat = await (await client.get(URL + "/admin")).json()
+    assert etat["reseau"]["devine"] == {"etat": "binary_sensor.box_wan", "descendant": "sensor.box_download_speed",
+                                        "montant": "sensor.box_upload_speed", "wifi": "switch.box_wi_fi"}
+    rep = await _admin(client, "reseau", reseau={**etat["reseau"]["devine"], "autre": "lock.porte"})
+    assert rep["reseau"]["choix"] == etat["reseau"]["devine"]
+
+    async def lue():
+        return (await (await _post(client, URL)).json())["vues"][0]["reseau"]
+
+    assert await lue() == {"suivi": ["etat", "descendant", "montant", "wifi"], "connecte": True, "wifi": True,
+                           "descendant": 12.5, "montant": 16, "x": 40, "y": 60}  # des mégaoctets deviennent des mégabits
+    hass.states.async_set("binary_sensor.box_wan", "off", {"device_class": "connectivity"})
+    hass.states.async_set("switch.box_wi_fi", "unavailable")
+    hass.states.async_set("sensor.box_download_speed", "unknown")
+    r = await lue()
+    assert (r["connecte"], r["wifi"], r["descendant"]) == (False, None, None)
+    await _admin(client, "vue", id=v["id"], vue={"infos": []})
+    assert "reseau" not in (await (await _post(client, URL)).json())["vues"][0]
+    from custom_components.pc_parental.store import PcStore
+
+    await _coord(hass).store.async_save()
+    neuf = PcStore(hass)
+    await neuf.async_load()
+    assert neuf.plan_reseau == _coord(hass).store.plan_reseau and len(neuf.plan_reseau) == 4
+
+
+@banc
+async def test_ouvrir_en_grand(hass, hass_storage, hass_client):
+    from pytest_homeassistant_custom_component.common import async_mock_service
+
+    from custom_components.pc_parental import espace_personne as ep, plan_lieu
+
+    client, niveau, (a, _b) = await _preparer(hass, hass_storage, hass_client)
+    allumer = async_mock_service(hass, "light", "turn_on")
+    choisir = async_mock_service(hass, "input_select", "select_option")
+    hass.states.async_set("input_select.mode", "Jour", {"options": ["Jour", "Nuit"], "friendly_name": "Mode"})
+    store = _coord(hass).store
+    store.fenetre_pc["mode"] = "input_select.mode"
+    v = await _vue(client, niveau, infos=["temperature"])
+    # Sans la case, rien ne s'ouvre et rien ne se commande.
+    for chemin in ("/lieu", "/geste"):
+        assert (await _post(client, URL + chemin, appareil=ep.cle("light.a2"), geste="allumer")).status == 404
+    assert not plan_lieu.camera_permise(hass, store, store.pcs[TEL[0]], CAM)
+    await _admin(client, "vue", id=v["id"], vue={"piloter": True})
+    d = await (await _post(client, URL + "/lieu")).json()
+    assert d["mode"] is None and d["reseau"] is None
+    n = d["niveaux"][0]
+    assert n["nom"] == "Niveau 1" and n["cameras"] == [{"id": CAM, "nom": "Entrée"}]
+    lampe = next(x for x in n["pieces"][0]["appareils"] if x["nom"] == "a2")
+    assert n["pieces"][0]["id"] == a and lampe["gestes"] == ["allumer", "eteindre"] and "light." not in json.dumps(d)
+    assert plan_lieu.camera_permise(hass, store, store.pcs[TEL[0]], CAM)
+    assert not plan_lieu.camera_permise(hass, store, store.pcs[PC[0]], CAM)
+    r = await _post(client, URL + "/geste", appareil=lampe["cle"], geste="allumer")
+    assert r.status == 200 and (await r.json())["niveaux"] and allumer[0].data["entity_id"] in ("light.a2", ["light.a2"])
+    # Une lampe d'ailleurs, un geste inconnu, un autre appareil, un mode que la vue ne montre pas : refusés.
+    assert (await _post(client, URL + "/geste", appareil=ep.cle("light.c"), geste="allumer")).status == 404
+    assert (await _post(client, URL + "/geste", appareil=lampe["cle"], geste="ouvrir")).status >= 400
+    assert (await _post(client, URL + "/geste", PC, appareil=lampe["cle"], geste="allumer")).status == 404
+    assert (await _post(client, URL + "/geste", geste="mode", option="Nuit")).status == 404
+    assert len(allumer) == 1 and not choisir
+    await _admin(client, "vue", id=v["id"], vue={"infos": ["mode"]})
+    assert (await (await _post(client, URL)).json())["vues"][0]["mode"] == {"nom": "Mode", "choisi": "Jour"}
+    assert (await (await _post(client, URL + "/lieu")).json())["mode"]["options"] == ["Jour", "Nuit"]
+    assert (await _post(client, URL + "/geste", geste="mode", option="Fête")).status == 404
+    assert (await _post(client, URL + "/geste", geste="mode", option="Nuit")).status == 200
+    assert choisir[0].data["option"] == "Nuit"
+    from custom_components.pc_parental import journal_gestes
+
+    assert [x["action"] for x in journal_gestes.recents(hass, 2)] == ["mode", "allumer"]
+    await _admin(client, "vue", id=v["id"], vue={"cameras_mode": "jamais"})
+    assert not plan_lieu.camera_permise(hass, store, store.pcs[TEL[0]], CAM)
+    assert (await (await _post(client, URL + "/lieu")).json())["niveaux"][0]["cameras"] == []

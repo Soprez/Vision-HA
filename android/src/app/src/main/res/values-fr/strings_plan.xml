@@ -6,4 +6,21 @@
     <string name="plan_cameras_indisponibles">Caméras indisponibles</string>
     <string name="plan_vide">Aucune pièce à montrer</string>
     <string name="plan_detection">Détection : %1$s</string>
+    <!-- 1.125.0 : le mode du lieu, la box internet et la page en grand. -->
+    <string name="plan_ouvert">Ouvert</string>
+    <string name="plan_ferme">Fermé</string>
+    <string name="plan_indisponible">Indisponible</string>
+    <string name="plan_internet_connecte">Internet connecté</string>
+    <string name="plan_internet_coupe">Internet coupé</string>
+    <string name="plan_box_muette">Box injoignable</string>
+    <string name="plan_wifi_allume">Wi-Fi allumé</string>
+    <string name="plan_wifi_eteint">Wi-Fi éteint</string>
+    <string name="plan_megabits">Mbit/s</string>
+    <string name="plan_gigabits">Gbit/s</string>
+    <string name="lieu_plan">Plan</string>
+    <string name="lieu_cameras">Caméras</string>
+    <string name="lieu_ouvrir">Ouvrir</string>
+    <string name="lieu_fermer">Fermer</string>
+    <string name="lieu_page_suivante">Page suivante</string>
+    <string name="lieu_fermee">Cette page n\'est plus proposée sur cet écran.</string>
 </resources>

@@ -99,15 +99,15 @@ internal class PlanVeille(private val v: VeilleView, private val alerteFinie: ()
             return
         }
         val cam = vue.cameras.takeIf { it.isNotEmpty() }?.let { it[((maintenant / TOUR_MS) % it.size).toInt()] }
-        montrer(c, w, h, dx, dy, alpha, ecoule, maintenant, vue, cam)
+        montrer(c, w, h, dx, dy, alpha, ecoule, maintenant, vue, cam, PlanLieu.etape(vue, ecoule))
     }
 
-    private fun montrer(c: Canvas, w: Float, h: Float, dx: Float, dy: Float, alpha: Float, ecoule: Long, maintenant: Long, vue: PlanLieu.Vue, cam: PlanLieu.Camera?) {
+    private fun montrer(c: Canvas, w: Float, h: Float, dx: Float, dy: Float, alpha: Float, ecoule: Long, maintenant: Long, vue: PlanLieu.Vue, cam: PlanLieu.Camera?, etape: PlanLieu.Etape? = null) {
         if (vue.nom.isNotEmpty()) v.titre(c, vue.nom, w, h, alpha, ecoule)
         val vision = ouvrir(cam)
         val horsLigne = if (FluxPlan.aJour || !FluxPlan.connu) null else heure.format(Date(FluxPlan.recuA))
         val zone = RectF(w * 0.07f, h * 0.22f, w * 0.93f, h * 0.89f)
-        val video = dessin.dessiner(c, zone, vue, vision, h * 0.03f, couleurs(), alpha, maintenant, horsLigne)
+        val video = dessin.dessiner(c, zone, vue, vision, h * 0.03f, couleurs(), alpha, maintenant, horsLigne, etape)
         val toutes = vues()
         dessin.preparer(vue, if (toutes.size < 2) null else toutes[(toutes.indexOf(vue) + 1) % toutes.size], zone)
         // La vidéo vit dans une couche posée au-dessus : elle suit la lente dérive du dessin.

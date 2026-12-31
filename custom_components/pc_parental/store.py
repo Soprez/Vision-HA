@@ -568,6 +568,8 @@ class PcStore:
         # du plan du lieu (plan_lieu.py).
         self.veille_cameras_publics: list[str] | None = None
         self.plan_vues: dict[str, dict[str, Any]] = {}
+        # 2.5.12.125 : les entités de la box internet, montrée sur le plan (plan_lieu.reseau).
+        self.plan_reseau: dict[str, str] = {}
         # 2.5.12.115 : les onglets de la fenêtre Vision des PC, par rôle et par personne (fenetre_pc.py).
         self.fenetre_pc: dict[str, Any] = {"roles": {}, "personnes": {}, "hello": True, "minutes": 15,
                                            "tableau": "/lovelace", "mode": ""}
@@ -780,9 +782,10 @@ class PcStore:
         ]
         publics = data.get("veille_cameras_publics")
         self.veille_cameras_publics = [str(p) for p in publics] if isinstance(publics, list) else None
-        from .plan_lieu import nettoyer as _nettoyer_vue
+        from .plan_lieu import nettoyer as _nettoyer_vue, nettoyer_reseau as _nettoyer_reseau
 
         self.plan_vues = {str(k): _nettoyer_vue(v) for k, v in dict(data.get("plan_vues") or {}).items() if isinstance(v, dict)}
+        self.plan_reseau = _nettoyer_reseau(data.get("plan_reseau"))
         from .fenetre_pc import charger as _charger_fenetre
 
         self.fenetre_pc = _charger_fenetre(data.get("fenetre_pc"))
@@ -1056,6 +1059,7 @@ class PcStore:
                 "veille_cameras": self.veille_cameras,
                 "veille_cameras_publics": self.veille_cameras_publics,
                 "plan_vues": self.plan_vues,
+                "plan_reseau": self.plan_reseau,
                 "fenetre_pc": self.fenetre_pc,
                 "veille_flux_suffixe": self.veille_flux_suffixe,
                 "veille_theme": self.veille_theme,

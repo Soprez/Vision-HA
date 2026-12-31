@@ -11,7 +11,8 @@ import java.util.Date
 /**
  * Le widget « Plan du lieu » de l'accueil. Il se tient à jour seul ([FluxPlan]) tant qu'il est à l'écran ; une détection
  * montre la caméra (une photo tout de suite, puis la vidéo), et le plan revient ensuite. Plusieurs vues défilent dans
- * leur ordre, chacune pendant sa durée ; OK ou un toucher passe à la suivante sans attendre.
+ * leur ordre, chacune pendant sa durée, d'un coup ou pièce par pièce ; OK ou un toucher passe à la suite, ou ouvre la vue en
+ * grand quand un administrateur l'a permis ([LieuActivity]).
  */
 class PlanVue(ctx: Context, private val theme: Theme, private val texte: Float, rayon: Float) : FrameLayout(ctx) {
     private val dessin = PlanDessin(ctx, Polices.moyen(ctx), Polices.gras(ctx)) { invalidate() }
@@ -42,13 +43,25 @@ class PlanVue(ctx: Context, private val theme: Theme, private val texte: Float, 
 
     private fun relireVues() {
         vues = FluxPlan.vues.filter { PlanLieu.ACCUEIL in it.ou }
-        if (vues.size > 1 && !hasOnClickListeners()) setOnClickListener {
-            defile.passer(vues, SystemClock.uptimeMillis())
+        val agit = vues.size > 1 || vues.any { it.piloter || it.pieceMs > 0 }
+        if (!agit && hasOnClickListeners()) { setOnClickListener(null); isClickable = false }
+        if (agit && !hasOnClickListeners()) setOnClickListener {
+            val v = vue()
+            if (v?.piloter == true) {
+                LieuActivity.ouvrir(context, v.id, etape(v, SystemClock.uptimeMillis())?.let { v.pieces[it.piece].id }.orEmpty())
+                return@setOnClickListener
+            }
+            defile.suivante(vues, SystemClock.uptimeMillis())
             decrire(); invalidate()
             removeCallbacks(battre); post(battre)
         }
         decrire()
     }
+
+    /** OK ouvre la vue à l'écran en grand : à la télé, sans passer par le menu de la tuile. */
+    val ouvre: Boolean get() = vue()?.piloter == true
+
+    private fun etape(v: PlanLieu.Vue, maintenant: Long) = PlanLieu.etape(v, defile.depuisMs(maintenant), Anim.actif(context))
 
     private fun decrire() {
         val v = vue()
@@ -149,7 +162,10 @@ class PlanVue(ctx: Context, private val theme: Theme, private val texte: Float, 
         if (apparition < 1f) postInvalidateOnAnimation()
         val vision = cam?.let { PlanDessin.Vision(it.first, it.second, direct.enDirect(), photo.bitmap, direct.format()) }
         val horsLigne = if (FluxPlan.aJour || !FluxPlan.connu) null else heure.format(Date(FluxPlan.recuA))
-        val video = dessin.dessiner(c, zone, v, vision, texte, couleurs, apparition, maintenant, horsLigne)
+        // La vue d'une détection montre tout son niveau à côté de la caméra.
+        val etape = if (cam?.second == true) null else etape(v, maintenant)
+        if (etape != null && etape.part < 1f) postInvalidateOnAnimation()
+        val video = dessin.dessiner(c, zone, v, vision, texte, couleurs, apparition, maintenant, horsLigne, etape)
         dessin.preparer(v, defile.apres(vues), zone)
         val cible = video ?: VIDE
         if (cible != place) { place.set(cible); post { requestLayout() } }

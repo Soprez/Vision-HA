@@ -10,10 +10,13 @@ par l'administrateur. Sans image, l'appareil montre une carte par pièce.
   l'installation, jamais du dépôt, et elles ne sont servies qu'aux appareils de la vue (jamais par /local).
 - Caméras : en mode « détection », un appareil n'obtient l'image et le flux d'une caméra que pendant la détection et les
   secondes réglées ensuite. C'est vérifié ici, pas seulement dans l'appli.
+- 2.5.12.125 : une vue peut défiler pièce par pièce (`defile`), montrer le mode du lieu et la box internet (`infos`), et
+  s'ouvrir en grand pour commander (`piloter`, plan_appli.py) ; ses caméras se regardent alors en direct à la demande.
 
     POST /api/pc_parental/plan        {"id", "secret"}                    → les vues de cet appareil
     POST /api/pc_parental/plan/image  {"id", "secret", "vue", "genre"}    → l'image (eteint ou allume)
     POST /api/pc_parental/plan/flux   {"id", "secret"}                    → SSE : les vues à chaque changement utile
+    POST /api/pc_parental/plan/lieu, /plan/geste                        → la page en grand (plan_appli.py)
     GET, POST /api/pc_parental/plan/admin                                 → les réglages (administrateurs)
 """
 from __future__ import annotations
@@ -42,14 +45,20 @@ from .const import DOMAIN
 _LOGGER = logging.getLogger(__name__)
 
 URL = "/api/pc_parental/plan"
-INFOS = ("temperature", "lumieres", "ecrans")
+INFOS = ("temperature", "lumieres", "ecrans", "mode", "reseau")
+DEFILES = ("niveau", "pieces")
+# La place de la box internet sur l'image, rangée avec celles des pièces (un identifiant de pièce n'a pas de « @ »).
+BOX = "@reseau"
 TELE_ALLUMEE = ("on", "playing", "paused", "buffering")  # « idle » ne dit rien : bien des télés éteintes y restent
 MODES = ("jamais", "detection", "toujours")
 LIEUX = ("accueil", "veille")
 GENRES = ("eteint", "allume")
+APPAREILS_PIECE = 10
 VUES_MAX, PIECES_MAX, CAMERAS_MAX, POINTS_MAX = 12, 40, 8, 40
 APRES_MIN, APRES_MAX, APRES_DEFAUT = 10, 60, 20
 DUREE_MIN, DUREE_MAX, DUREE_DEFAUT = 5, 120, 30
+PIECE_MIN, PIECE_MAX, PIECE_DEFAUT = 5, 60, 10
+DUREE_TOTALE = 900
 # Une même caméra ne revient pas en grand plus souvent que cela : un capteur bavard ne prend pas l'écran.
 PAUSE_S = 60
 # Le temps que l'appareil ferme la vidéo de lui-même, après les secondes réglées.
@@ -128,6 +137,9 @@ def nettoyer(v: dict[str, Any]) -> dict[str, Any]:
         "cameras": cameras,
         "apres": _entier(v.get("apres"), APRES_DEFAUT, APRES_MIN, APRES_MAX),
         "duree": _entier(v.get("duree"), DUREE_DEFAUT, DUREE_MIN, DUREE_MAX),
+        "defile": v.get("defile") if v.get("defile") in DEFILES else "niveau",
+        "duree_piece": _entier(v.get("duree_piece"), PIECE_DEFAUT, PIECE_MIN, PIECE_MAX),
+        "piloter": bool(v.get("piloter")),
         "ou": [o for o in LIEUX if o in v["ou"]] if isinstance(v.get("ou"), (list, tuple)) else list(LIEUX),
         "seul": bool(v.get("seul")),
         "appareils": _textes(v.get("appareils"), 60),
@@ -201,7 +213,8 @@ def camera_permise(hass: HomeAssistant, store, pc: dict[str, Any] | None, camera
     for v in vues_de(store, pc).values():
         if camera not in v["cameras"] or not v["ou"]:
             continue
-        if v["cameras_mode"] == "toujours":
+        # Une vue que l'on peut ouvrir en grand : la personne devant l'écran demande la caméra, elle la voit.
+        if v["cameras_mode"] == "toujours" or (v["piloter"] and v["cameras_mode"] != "jamais"):
             return True
         if v["cameras_mode"] == "detection" and _detection(hass, v["cameras"][camera], v["apres"] + MARGE_S):
             return True
@@ -316,6 +329,14 @@ def resoudre(hass: HomeAssistant, ident: str, v: dict[str, Any], images: dict[st
             p["ecrans"] = sum(1 for e in ecrans if (s := hass.states.get(e)) is not None and s.state in TELE_ALLUMEE)
         if images or "temperature" in p or "allumees" in p or "ecrans" in p:
             pieces.append(p)
+    if v["defile"] == "pieces" and pieces:
+        from . import maison_pc
+
+        # Pièce par pièce, chacune dit ce qui est allumé et ce qui est éteint. Ni clé ni geste : ici on regarde.
+        details = maison_pc.appareils_des_pieces(hass, None, {p["id"] for p in pieces}, False, suivies)
+        for p in pieces:
+            p["appareils"] = [{k: x[k] for k in ("nom", "genre", "la", "allume", "mesure", "consigne") if x.get(k) is not None}
+                              for x in details.get(p["id"], [])][:APPAREILS_PIECE]
     cameras, detections = [], []
     for cam, detecteur in (v["cameras"].items() if v["cameras_mode"] != "jamais" else ()):
         etat = hass.states.get(cam)
@@ -331,8 +352,106 @@ def resoudre(hass: HomeAssistant, ident: str, v: dict[str, Any], images: dict[st
     return {
         "id": ident, "nom": nom_de(hass, v), "ou": v["ou"], "images": images,
         "unite": hass.config.units.temperature_unit, "pieces": pieces[:PIECES_MAX], "cameras_mode": v["cameras_mode"],
-        "cameras": cameras, "detections": detections, "apres": v["apres"], "pause": PAUSE_S, "duree": v["duree"],
+        "cameras": cameras, "detections": detections, "apres": v["apres"], "pause": PAUSE_S,
+        "duree": min(DUREE_TOTALE, len(pieces) * v["duree_piece"]) if v["defile"] == "pieces" and pieces else v["duree"],
+        "defile": v["defile"], "duree_piece": v["duree_piece"], "piloter": v["piloter"],
     }, suivies
+
+
+def duree_de(hass: HomeAssistant, ident: str, v: dict[str, Any]) -> int:
+    """Le temps que la vue garde l'écran : le sien, ou celui de toutes ses pièces l'une après l'autre."""
+    return resoudre(hass, ident, v, {"image": True} if v["pieces"] else {})[0]["duree"] if v["defile"] == "pieces" else v["duree"]
+
+
+# ------------------------------------------------------------------ Box internet
+
+RESEAU = ("etat", "descendant", "montant", "wifi")
+_RESEAU_OUI = ("on", "up", "connected", "online", "home", "true")
+
+
+def nettoyer_reseau(brut: Any) -> dict[str, str]:
+    """Les entités de la box, choisies par l'administrateur ; vide : rien n'est montré."""
+    brut = brut if isinstance(brut, dict) else {}
+    domaines = {"etat": ("binary_sensor", "sensor", "device_tracker"), "descendant": ("sensor",), "montant": ("sensor",),
+                "wifi": ("switch", "binary_sensor")}
+    return {k: str(brut[k]) for k in RESEAU if str(brut.get(k) or "").partition(".")[0] in domaines[k]}
+
+
+def _debit(etat: State | None) -> float | None:
+    """En mégabits par seconde, quelle que soit l'unité du capteur."""
+    from homeassistant.exceptions import HomeAssistantError
+    from homeassistant.util.unit_conversion import DataRateConverter
+
+    try:
+        n = float(etat.state) if etat is not None else None
+        return None if n is None or n != n else round(DataRateConverter.convert(
+            n, etat.attributes.get("unit_of_measurement"), "Mbit/s"), 1)
+    except (ValueError, HomeAssistantError):
+        return None
+
+
+def reseau(hass: HomeAssistant, store) -> tuple[dict[str, Any] | None, set[str]]:
+    """La box : connectée ou non, son Wi-Fi, ses débits. `connecte` à None : elle ne répond pas (éteinte, ou injoignable)."""
+    choix = store.plan_reseau
+    if not choix:
+        return None, set()
+
+    def vrai(cle: str) -> bool | None:
+        e = hass.states.get(choix.get(cle, ""))
+        return None if e is None or e.state in ("unavailable", "unknown", "") else e.state.lower() in _RESEAU_OUI
+
+    return {"suivi": [k for k in RESEAU if k in choix], "connecte": vrai("etat"), "wifi": vrai("wifi"),
+            "descendant": _debit(hass.states.get(choix.get("descendant", ""))),
+            "montant": _debit(hass.states.get(choix.get("montant", "")))}, set(choix.values())
+
+
+def _reseau_admin(hass: HomeAssistant, store) -> dict[str, Any]:
+    """Les entités proposées pour la box, et ce que Vision en devine quand un même appareil les a toutes."""
+    registre, appareils = er.async_get(hass), dr.async_get(hass)
+    listes: dict[str, list[dict[str, str]]] = {"etat": [], "debit": [], "wifi": []}
+    par_appareil: dict[str, dict[str, str]] = {}
+    for e in registre.entities.values():
+        if e.disabled_by or (etat := hass.states.get(e.entity_id)) is None:
+            continue
+        classe = str(etat.attributes.get("device_class") or "")
+        mots = f"{e.entity_id} {e.unique_id} {e.translation_key or ''} {e.original_name or ''}".lower().replace(" ", "_")
+        ligne = {"id": e.entity_id, "nom": str(etat.name)}
+        cle = ""
+        if (e.domain == "binary_sensor" and classe == "connectivity") or (e.domain == "sensor" and "up" in (etat.attributes.get("options") or [])):
+            listes["etat"].append(ligne)
+            cle = "etat" if re.search(r"wan|internet|connection_state", mots) else ""
+        elif e.domain == "sensor" and classe == "data_rate":
+            listes["debit"].append(ligne)
+            # Le débit du moment, pas la capacité de la ligne.
+            if not re.search(r"bandwidth|link|max|capacit", mots):
+                cle = "descendant" if re.search(r"rate_down|download|received|telecharg|descend", mots) else \
+                      "montant" if re.search(r"rate_up|upload|sent|envoi|montant", mots) else ""
+        elif e.domain == "switch" and re.search(r"wi[-_]?fi|wlan", mots):
+            listes["wifi"].append(ligne)
+            cle = "wifi"
+        if cle and e.device_id and appareils.async_get(e.device_id) is not None:
+            par_appareil.setdefault(e.device_id, {}).setdefault(cle, e.entity_id)
+    devine = max(par_appareil.values(), key=len, default={})
+    connus = {x["id"] for l in listes.values() for x in l}
+    for cle, eid in store.plan_reseau.items():
+        if eid not in connus:
+            listes["debit" if cle in ("descendant", "montant") else cle].append({"id": eid, "nom": eid})
+    return {"choix": store.plan_reseau, "devine": devine if {"descendant", "montant"} <= set(devine) else {},
+            **{k: sorted(l, key=lambda x: x["nom"].lower()) for k, l in listes.items()}}
+
+
+def _lieu(hass: HomeAssistant, store, v: dict[str, Any]) -> tuple[dict[str, Any], set[str]]:
+    """Ce qui vaut pour tout le lieu : son mode et sa box, si la vue les montre."""
+    sortie, suivies = {}, set()
+    if "mode" in v["infos"] and (etat := hass.states.get(store.fenetre_pc.get("mode") or "")) is not None:
+        suivies.add(etat.entity_id)
+        sortie["mode"] = {"nom": str(etat.name)[:40], "choisi": str(etat.state)}
+    if "reseau" in v["infos"]:
+        box, entites = reseau(hass, store)
+        if box is not None:
+            suivies |= entites
+            sortie["reseau"] = {**box, **{k: v["pieces"][BOX][k] for k in ("x", "y") if BOX in v["pieces"]}}
+    return sortie, suivies
 
 
 async def pour_appareil(hass: HomeAssistant, store, pc: dict[str, Any] | None) -> tuple[list[dict[str, Any]], set[str]]:
@@ -342,8 +461,9 @@ async def pour_appareil(hass: HomeAssistant, store, pc: dict[str, Any] | None) -
             continue
         images = await hass.async_add_executor_job(_images, dossier(hass, ident))
         vue, entites = resoudre(hass, ident, v, images)
-        sortie.append(vue)
-        suivies |= entites
+        lieu, autres = _lieu(hass, store, v)
+        sortie.append({**vue, **lieu})
+        suivies |= entites | autres
     return sortie, suivies
 
 
@@ -355,7 +475,7 @@ def nom_de(hass: HomeAssistant, v: dict[str, Any]) -> str:
 
 def tableaux(hass: HomeAssistant, store, pc: dict[str, Any] | None) -> list[dict[str, Any]]:
     """Les tableaux de veille de cet appareil (veille_tableaux) ; le contenu arrive par /plan et son flux."""
-    return [{"code": "plan", "id": k, "titre": nom_de(hass, v), "duree": v["duree"], "seul": v["seul"]}
+    return [{"code": "plan", "id": k, "titre": nom_de(hass, v), "duree": duree_de(hass, k, v), "seul": v["seul"]}
             for k, v in vues_de(store, pc).items() if "veille" in v["ou"]]
 
 
@@ -569,6 +689,7 @@ def _etat_admin(hass: HomeAssistant, store, images: dict[str, Any]) -> dict[str,
     return {
         "ok": True,
         "vues": [{"id": k, **v, "images": images.get(k) or {}} for k, v in store.plan_vues.items()],
+        "reseau": _reseau_admin(hass, store), "mode_choisi": store.fenetre_pc.get("mode") or "",
         "niveaux": [{"id": f.floor_id, "nom": f.name} for f in fr.async_get(hass).async_list_floors()],
         "pieces": [{"id": a.id, "nom": a.name, "niveau": a.floor_id or ""} for a in _pieces_du_niveau(hass, "")],
         "cameras": sorted(cameras, key=lambda c: c["nom"].lower()),
@@ -658,6 +779,9 @@ class PlanAdminView(HomeAssistantView):
             choix = [p for p in PUBLICS if p in _textes(corps.get("publics"), 9)]
             store.veille_cameras_publics = None if len(choix) == len(PUBLICS) else choix
             return
+        if action == "reseau":
+            store.plan_reseau = nettoyer_reseau(corps.get("reseau"))
+            return
         if ident not in store.plan_vues:
             raise Refus("vue")
         if action == "ordre":
@@ -683,5 +807,8 @@ class PlanAdminView(HomeAssistantView):
 
 
 def enregistrer_vues(hass: HomeAssistant) -> None:
+    from . import plan_appli
+
+    plan_appli.enregistrer_vues(hass)
     for vue in (PlanView, PlanImageView, PlanFluxView, PlanAdminView):
         hass.http.register_view(vue(hass))

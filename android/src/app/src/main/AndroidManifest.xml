@@ -123,6 +123,11 @@
             android:label="@string/qz_titre"
             android:theme="@android:style/Theme.Material.NoActionBar" />
         <activity
+            android:name=".LieuActivity"
+            android:exported="false"
+            android:label="@string/accueil_widget_plan"
+            android:theme="@android:style/Theme.Material.NoActionBar" />
+        <activity
             android:name=".MonEspaceActivity"
             android:exported="false"
             android:label="@string/monespace_titre"

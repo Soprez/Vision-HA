@@ -73,6 +73,40 @@ class PlanLieuCaptureTest(private val taille: Recette.Taille) {
             return png(b)
         }
 
+        /** Ce qu'il y a dans une pièce : allumé ou éteint, en clair sur l'écran. */
+        fun appareils(piece: String): JSONArray {
+            fun a(nom: String, genre: String, allume: Boolean, vararg gestes: String) = JSONObject().put("cle", piece + nom).put("nom", nom).put("genre", genre)
+                .put("la", true).put("allume", allume).put("gestes", JSONArray(gestes.toList()))
+            return JSONArray(when (piece) {
+                "Séjour" -> listOf(a("Lampadaire", "lampe", true, "allumer", "eteindre"), a("Plafonnier", "lampe", true, "allumer", "eteindre"),
+                    a("Télévision", "lecteur", true, "allumer", "eteindre", "moins", "plus"), a("Prise du bureau", "prise", false),
+                    a("Radiateur du séjour", "chauffage", true, "consigne").put("mesure", 20.5).put("consigne", 21).put("min", 7).put("max", 25),
+                    a("Volet de la baie vitrée", "volet", false, "ouvrir", "fermer"), a("Porte-fenêtre", "contact", false))
+                "Entrée" -> listOf(a("Applique", "lampe", true, "allumer", "eteindre"), a("Porte", "contact", true))
+                else -> listOf(a("Lampe", "lampe", false, "allumer", "eteindre"))
+            })
+        }
+
+        /** La même vue, pièce par pièce, avec le mode du lieu et la box internet. */
+        fun tour(v: JSONObject, connecte: Boolean = true): JSONObject = v.apply {
+            getJSONArray("vues").getJSONObject(0).put("defile", "pieces").put("duree_piece", 10).put("duree", 60).put("piloter", true)
+                .put("mode", JSONObject().put("nom", "Mode").put("choisi", "Présent"))
+                .put("reseau", reseau(connecte).put("x", 40).put("y", 50))
+                .getJSONArray("pieces").let { l -> for (i in 0 until l.length()) l.getJSONObject(i).let { it.put("appareils", appareils(it.getString("id"))) } }
+        }
+
+        fun reseau(connecte: Boolean) = JSONObject().put("suivi", JSONArray(listOf("etat", "descendant", "montant", "wifi"))).put("connecte", connecte)
+            .put("wifi", connecte).put("descendant", 5.6).put("montant", 1.2)
+
+        /** Ce que reçoit la page en grand pour cette vue. */
+        fun maison(): JSONObject = JSONObject().put("ok", true).put("niveaux", JSONArray(listOf(
+            JSONObject().put("id", "vue-1").put("nom", "Rez-de-chaussée").put("cameras", JSONArray(listOf(JSONObject().put("id", "camera.exemple").put("nom", "Porte d'entrée"))))
+                .put("pieces", JSONArray(PIECES.map { JSONObject().put("id", it.nom).put("nom", it.nom).put("temperature", it.t ?: JSONObject.NULL).put("appareils", appareils(it.nom)) })),
+            JSONObject().put("id", "vue-2").put("nom", "Étage").put("cameras", JSONArray())
+                .put("pieces", JSONArray((1..14).map { JSONObject().put("id", "p$it").put("nom", "Chambre numéro $it").put("temperature", 19.5).put("appareils", JSONArray()) })))))
+            .put("mode", JSONObject().put("nom", "Mode du lieu").put("options", JSONArray(listOf("Présent", "Absent", "Bientôt de retour"))).put("choisi", "Présent"))
+            .put("reseau", reseau(true))
+
         fun vue(image: Boolean, detection: Boolean, ou: String, longs: Boolean = false): JSONObject {
             val pieces = JSONArray()
             for (x in PIECES) pieces.put(JSONObject().put("id", x.nom).put("nom", if (longs) x.nom + " du premier étage" else x.nom).put("allumees", x.n).put("ecrans", if (x.nom in ECRANS) 1 else 0).apply {
@@ -224,6 +258,27 @@ class PlanLieuCaptureTest(private val taille: Recette.Taille) {
             assertTrue("OK passe à la suivante", lire().none { it == avant })
             racine.removeAllViews()
         }
+    }
+
+    @Test fun piece_par_piece() {
+        for (image in listOf(true, false)) {
+            val n = if (image) "image" else "cartes"
+            val t = veille("plan-veille-pieces-$n", "Sombre", tour(vue(image, false, "veille")))
+            for (x in listOf("Lampadaire", "Prise du bureau", "Séjour")) assertTrue("« $x » manque : $t", x in t)
+            assertTrue("$t", t.any { it.contains("Présent") } && t.any { it.contains("5,6") } && t.none { it == "Bureau" })
+            widget("plan-widget-pieces-$n", "Beige", 400, 0, tour(vue(image, false, "accueil")))
+            assertTrue("$textes", textes.any { it == "Séjour" } && textes.any { it.contains("5,6") })
+        }
+        widget("plan-widget-pieces-petit", "Sombre", 220, 150, tour(vue(true, false, "accueil"), connecte = false))
+        val coupe = RuntimeEnvironment.getApplication().getString(R.string.plan_internet_coupe)
+        assertTrue("internet coupé se voit même en petit : $textes", coupe in textes)
+    }
+
+    /** Tout le niveau d'un coup, avec la box à sa place et le mode dessous. */
+    @Test fun niveau_avec_box() {
+        val v = tour(vue(true, false, "veille")); v.getJSONArray("vues").getJSONObject(0).put("defile", "niveau")
+        val t = veille("plan-veille-box", "Sombre", v)
+        assertTrue("$t", t.any { it.contains("↓") } && t.any { it.contains("Présent") } && "22,4°" in t)
     }
 
     @Test fun widget_petit_et_noms_longs() {

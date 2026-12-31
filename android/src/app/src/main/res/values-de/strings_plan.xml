@@ -6,4 +6,21 @@
     <string name="plan_cameras_indisponibles">Kameras nicht verfügbar</string>
     <string name="plan_vide">Kein Raum zum Anzeigen</string>
     <string name="plan_detection">Erkennung: %1$s</string>
+    <!-- 1.125.0 : le mode du lieu, la box internet et la page en grand. -->
+    <string name="plan_ouvert">Offen</string>
+    <string name="plan_ferme">Geschlossen</string>
+    <string name="plan_indisponible">Nicht verfügbar</string>
+    <string name="plan_internet_connecte">Internet verbunden</string>
+    <string name="plan_internet_coupe">Internet unterbrochen</string>
+    <string name="plan_box_muette">Router antwortet nicht</string>
+    <string name="plan_wifi_allume">WLAN an</string>
+    <string name="plan_wifi_eteint">WLAN aus</string>
+    <string name="plan_megabits">Mbit/s</string>
+    <string name="plan_gigabits">Gbit/s</string>
+    <string name="lieu_plan">Grundriss</string>
+    <string name="lieu_cameras">Kameras</string>
+    <string name="lieu_ouvrir">Öffnen</string>
+    <string name="lieu_fermer">Schließen</string>
+    <string name="lieu_page_suivante">Nächste Seite</string>
+    <string name="lieu_fermee">Diese Seite ist auf diesem Bildschirm nicht mehr verfügbar.</string>
 </resources>

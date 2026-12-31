@@ -4,11 +4,12 @@
 //
 //   node clics.mjs <dossier servi> <navigateur>   (le dossier est servi par ce script, sur un port libre)
 // Sortie : une ligne JSON par scénario, puis {"fin": true, "echecs": n}. Code de sortie 1 si un scénario échoue.
-import { spawn, spawnSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { ouvrir } from "./navigateur.mjs";
 // Linux (CI) : Chromium refuse de démarrer sans bac à sable utilisable (conteneur, runner Ubuntu à espaces de noms
 // restreints) ; /dev/shm y est petit. Sous Windows, rien ne change.
 const OPTIONS_LINUX = process.platform === "linux" ? ["--no-sandbox", "--disable-dev-shm-usage"] : [];
@@ -451,17 +452,12 @@ async function main() {
   await new Promise((ok) => serveur.listen(0, "127.0.0.1", ok));
   PORT_HTTP = serveur.address().port;
   const profil = mkdtempSync(join(tmpdir(), "vision-clics-"));
-  const nav = spawn(NAVIGATEUR, ["--headless=new", "--disable-gpu", ...OPTIONS_LINUX, `--user-data-dir=${profil}`, `--remote-debugging-port=${PORT_CDP}`,
-    "--no-first-run", "--window-size=1280,1600", "about:blank"], { stdio: "ignore" });
+  const OPTIONS_NAV = ["--headless=new", "--disable-gpu", ...OPTIONS_LINUX, "--no-first-run", "--window-size=1280,1600"];
+  let nav = null;
   let echecs = 0;
   try {
-    let page = null;
-    for (let i = 0; i < 100 && !page; i++) {
-      try { page = (await (await fetch(`http://127.0.0.1:${PORT_CDP}/json`)).json()).find((c) => c.type === "page"); } catch { /* pas encore à l'écoute */ }
-      // Le navigateur peut répondre avant d'avoir ouvert sa page : sans attente ici, les 100 essais filaient d'un coup.
-      if (!page) await pause(200);
-    }
-    if (!page) throw new Error("navigateur injoignable");
+    const ouvert = await ouvrir(NAVIGATEUR, OPTIONS_NAV, profil, PORT_CDP);
+    const page = ouvert.page; nav = ouvert.nav;
     const ws = new WebSocket(page.webSocketDebuggerUrl);
     await new Promise((ok, ko) => { ws.onopen = ok; ws.onerror = ko; });
     let n = 0; const attente = new Map(); const exceptions = [];
@@ -537,11 +533,11 @@ async function main() {
     serveur.close();
     // Tout l'arbre : sous Windows, kill() ne ferme que le parent et laisse les dizaines d'Edge enfants.
     if (process.platform === "win32") {
-      spawnSync("taskkill", ["/PID", String(nav.pid), "/T", "/F"], { stdio: "ignore" });
+      if (nav) spawnSync("taskkill", ["/PID", String(nav.pid), "/T", "/F"], { stdio: "ignore" });
       // Edge détache une partie de ses processus : on ferme aussi tous ceux qui portent ce profil.
       spawnSync("powershell", ["-NoProfile", "-NonInteractive", "-Command",
         `Get-CimInstance Win32_Process -Filter "Name = 'msedge.exe'" | Where-Object { $_.CommandLine -like '*${String(profil).split(/[\/]/).pop()}*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }`], { stdio: "ignore" });
-    } else nav.kill();
+    } else nav?.kill();
     await pause(300);
     try { rmSync(profil, { recursive: true, force: true }); } catch { /* le profil du navigateur peut rester verrouillé un instant */ }
   }
