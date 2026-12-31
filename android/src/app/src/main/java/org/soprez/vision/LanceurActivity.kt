@@ -3696,7 +3696,7 @@ class LanceurActivity : Activity(), ZoneSure.Geree {
             if (sem != null && !sem.isNull("taux")) parts.add(getString(R.string.questions_widget_semaine, sem.optInt("taux")))
             val ligne = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; minimumHeight = px(30f) }
             ligne.addView(texte(p.optString("prenom"), 14f, theme.encre, Polices.demiGras(this)), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            ligne.addView(texte(if (parts.isEmpty()) "–" else parts.joinToString(" · "), 13f, theme.encre2))
+            ligne.addView(texte(if (parts.isEmpty()) getString(R.string.questions_widget_aucune) else parts.joinToString(" · "), 13f, if (parts.isEmpty()) theme.encre3 else theme.encre2))
             c.addView(ligne)
         }
         return c

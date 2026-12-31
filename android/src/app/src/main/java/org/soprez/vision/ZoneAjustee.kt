@@ -25,6 +25,8 @@ class ZoneAjustee(ctx: Context,
         private set
     /** En défilement : de combien le contenu est remonté (px). */
     private var decalage = 0f
+    /** Pour les essais : le décalage visé (px). */
+    internal val decalageVise: Float get() = decalage
 
     init { clipChildren = defiler; clipToPadding = defiler }
 
@@ -62,11 +64,15 @@ class ZoneAjustee(ctx: Context,
     fun montrer(v: View) {
         val enfant = if (childCount > 0) getChildAt(0) else return
         if (!defiler || height <= 0 || enfant.measuredHeight <= height) return
-        var haut = 0; var x: View? = v
+        // 1.125.0 (télé du salon) : un focus dans une liste qui défile elle-même (la colonne des applis) montre la liste
+        // entière, pas la ligne : la liste fait venir sa ligne ; avant, une appli du bas faisait défiler toute la page.
+        var cible = v; var y: View? = v.parent as? View
+        while (y != null && y !== enfant) { if (y is android.widget.ScrollView) cible = y; y = y.parent as? View }
+        var haut = 0; var x: View? = cible
         while (x != null && x !== enfant) { haut += x.top; x = x.parent as? View }
         if (x == null) return
         val marge = height * 0.06f
-        val bas = haut + v.height
+        val bas = haut + minOf(cible.height, height)
         var d = decalage
         if (haut - d < marge) d = haut - marge
         if (bas - d > height - marge) d = bas - (height - marge)
