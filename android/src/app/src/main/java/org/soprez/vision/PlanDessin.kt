@@ -100,7 +100,7 @@ class PlanDessin(private val ctx: Context, private val normal: Typeface, private
         dessinerEtiquettes(c, zone, r, vue, texte, k, alpha, grise)
     }
 
-    /** Tout le niveau, sans étiquettes, dans [r] (à la proportion de l'image), le contour de [choisie] souligné ; pour [MaisonActivity]. */
+    /** Tout le niveau, sans étiquettes, dans [r] (à la proportion de l'image), le contour de [choisie] souligné ; pour [LieuActivity]. */
     fun dessinerNiveau(c: Canvas, r: RectF, vue: PlanLieu.Vue, k: Couleurs, choisie: String) {
         images.garder(setOf(vue.id))
         dessinerFond(c, r, vue, k, 1f, false, r.width().toInt(), vue.pieces.firstOrNull { it.id == choisie })

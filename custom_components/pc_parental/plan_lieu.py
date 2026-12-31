@@ -16,7 +16,7 @@ par l'administrateur. Sans image, l'appareil montre une carte par pièce.
     POST /api/pc_parental/plan        {"id", "secret"}                    → les vues de cet appareil
     POST /api/pc_parental/plan/image  {"id", "secret", "vue", "genre"}    → l'image (eteint ou allume)
     POST /api/pc_parental/plan/flux   {"id", "secret"}                    → SSE : les vues à chaque changement utile
-    POST /api/pc_parental/plan/maison, /plan/geste                        → la page en grand (plan_appli.py)
+    POST /api/pc_parental/plan/lieu, /plan/geste                        → la page en grand (plan_appli.py)
     GET, POST /api/pc_parental/plan/admin                                 → les réglages (administrateurs)
 """
 from __future__ import annotations

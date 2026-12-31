@@ -124,6 +124,6 @@ Requêtes `POST` avec l'identifiant et le secret de l'appareil (`plan_lieu.py`) 
 - `/api/pc_parental/plan` : `{"ok": true, "vues": [...]}` ;
 - `/api/pc_parental/plan/flux` : le même contenu en événements, à chaque changement (`event: fin` quand le droit change) ;
 - `/api/pc_parental/plan/image` avec `vue` et `genre` (`eteint`, `allume`) : l'image en WebP ;
-- `/api/pc_parental/plan/maison` (`plan_appli.py`) : les niveaux, pièces, appareils, caméras, mode et box de la page en grand ;
+- `/api/pc_parental/plan/lieu` (`plan_appli.py`) : les niveaux, pièces, appareils, caméras, mode et box de la page en grand ;
 - `/api/pc_parental/plan/geste` avec `appareil`, `geste` et parfois `valeur`, ou `geste: mode` et `option` : le geste, puis
   la page à jour. Ces deux adresses répondent 404 à un appareil dont aucune vue ne s'ouvre en grand.

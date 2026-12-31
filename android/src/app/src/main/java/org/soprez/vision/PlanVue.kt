@@ -12,7 +12,7 @@ import java.util.Date
  * Le widget « Plan du lieu » de l'accueil. Il se tient à jour seul ([FluxPlan]) tant qu'il est à l'écran ; une détection
  * montre la caméra (une photo tout de suite, puis la vidéo), et le plan revient ensuite. Plusieurs vues défilent dans
  * leur ordre, chacune pendant sa durée, d'un coup ou pièce par pièce ; OK ou un toucher passe à la suite, ou ouvre la vue en
- * grand quand un administrateur l'a permis ([MaisonActivity]).
+ * grand quand un administrateur l'a permis ([LieuActivity]).
  */
 class PlanVue(ctx: Context, private val theme: Theme, private val texte: Float, rayon: Float) : FrameLayout(ctx) {
     private val dessin = PlanDessin(ctx, Polices.moyen(ctx), Polices.gras(ctx)) { invalidate() }
@@ -48,7 +48,7 @@ class PlanVue(ctx: Context, private val theme: Theme, private val texte: Float, 
         if (agit && !hasOnClickListeners()) setOnClickListener {
             val v = vue()
             if (v?.piloter == true) {
-                MaisonActivity.ouvrir(context, v.id, etape(v, SystemClock.uptimeMillis())?.let { v.pieces[it.piece].id }.orEmpty())
+                LieuActivity.ouvrir(context, v.id, etape(v, SystemClock.uptimeMillis())?.let { v.pieces[it.piece].id }.orEmpty())
                 return@setOnClickListener
             }
             defile.suivante(vues, SystemClock.uptimeMillis())

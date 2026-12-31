@@ -4,12 +4,12 @@ package org.soprez.vision
 import org.json.JSONObject
 
 /**
- * 1.125.0 (Home Assistant 2.5.12.125) : ce que Home Assistant envoie pour la page en grand ([MaisonActivity]) : les niveaux
+ * 1.125.0 (Home Assistant 2.5.12.125) : ce que Home Assistant envoie pour la page en grand ([LieuActivity]) : les niveaux
  * que cet appareil peut commander, leurs pièces et leurs appareils, les caméras, le mode du lieu et la box internet.
  * Lecture et calculs, sans écran.
  */
-object MaisonPage {
-    const val CHEMIN = "/api/pc_parental/plan/maison"
+object LieuPage {
+    const val CHEMIN = "/api/pc_parental/plan/lieu"
     const val CHEMIN_GESTE = "/api/pc_parental/plan/geste"
     const val PAS = 0.5
 

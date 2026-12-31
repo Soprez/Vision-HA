@@ -17,10 +17,10 @@
     <string name="plan_wifi_eteint">Wifi uit</string>
     <string name="plan_megabits">Mbit/s</string>
     <string name="plan_gigabits">Gbit/s</string>
-    <string name="maison_plan">Plattegrond</string>
-    <string name="maison_cameras">Camera\'s</string>
-    <string name="maison_ouvrir">Openen</string>
-    <string name="maison_fermer">Sluiten</string>
-    <string name="maison_page_suivante">Volgende pagina</string>
-    <string name="maison_fermee">Deze pagina is niet meer beschikbaar op dit scherm.</string>
+    <string name="lieu_plan">Plattegrond</string>
+    <string name="lieu_cameras">Camera\'s</string>
+    <string name="lieu_ouvrir">Openen</string>
+    <string name="lieu_fermer">Sluiten</string>
+    <string name="lieu_page_suivante">Volgende pagina</string>
+    <string name="lieu_fermee">Deze pagina is niet meer beschikbaar op dit scherm.</string>
 </resources>

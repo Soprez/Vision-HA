@@ -130,9 +130,9 @@ class PlanLieuTest {
     }
 
     @Test fun ce_qui_depasse_passe_sur_une_autre_page() {
-        assertEquals(listOf(0..2), MaisonPage.pages(listOf(10, 10, 10), 30, 10))
-        assertEquals(listOf(0..1, 2..3), MaisonPage.pages(listOf(10, 10, 10, 10), 30, 10))
-        assertEquals("une ligne trop haute a sa page", listOf(0..0, 1..1), MaisonPage.pages(listOf(50, 10), 30, 10))
-        assertTrue(MaisonPage.pages(emptyList(), 30, 10).single().isEmpty())
+        assertEquals(listOf(0..2), LieuPage.pages(listOf(10, 10, 10), 30, 10))
+        assertEquals(listOf(0..1, 2..3), LieuPage.pages(listOf(10, 10, 10, 10), 30, 10))
+        assertEquals("une ligne trop haute a sa page", listOf(0..0, 1..1), LieuPage.pages(listOf(50, 10), 30, 10))
+        assertTrue(LieuPage.pages(emptyList(), 30, 10).single().isEmpty())
     }
 }

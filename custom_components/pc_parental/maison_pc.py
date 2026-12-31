@@ -416,7 +416,7 @@ class _Porte(HomeAssistantView):
 
 class MaisonPlanView(_Porte):
     url = URL_PLAN
-    name = "api:pc_parental:maison_plan"
+    name = "api:pc_parental:lieu_plan"
 
     async def post(self, request: web.Request) -> web.Response:
         store, pc, corps, err = await self._ouvrir(request)

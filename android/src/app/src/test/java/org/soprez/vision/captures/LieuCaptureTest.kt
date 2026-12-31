@@ -17,8 +17,8 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowLooper
 import org.soprez.vision.FluxPlan
-import org.soprez.vision.MaisonActivity
-import org.soprez.vision.MaisonPage
+import org.soprez.vision.LieuActivity
+import org.soprez.vision.LieuPage
 import java.util.concurrent.TimeUnit
 
 /**
@@ -28,19 +28,23 @@ import java.util.concurrent.TimeUnit
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34])
-class MaisonCaptureTest(private val taille: Recette.Taille, private val police: Float) {
+class LieuCaptureTest(private val taille: Recette.Taille, private val police: Float) {
     companion object {
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0} {1}")
         fun parametres(): List<Array<Any>> = Recette.combinaisons()
     }
 
-    private fun attendre(quoi: String, vrai: () -> Boolean) {
+    private fun attendre(quoi: String, vu: () -> Any = { "" }, vrai: () -> Boolean) {
         for (i in 0 until 200) { ShadowLooper.idleMainLooper(50, TimeUnit.MILLISECONDS); if (vrai()) return; Thread.sleep(20) }
-        throw AssertionError("jamais : $quoi")
+        throw AssertionError("jamais : $quoi ; à l'écran : ${vu()}")
     }
 
     private fun vues(v: View): List<View> = listOf(v) + if (v is ViewGroup) (0 until v.childCount).flatMap { vues(v.getChildAt(it)) } else emptyList()
+
+    /** Fermée même après un échec : sinon elle garde le flux du plan ouvert pour les essais suivants. */
+    private var ouverte: org.robolectric.android.controller.ActivityController<LieuActivity>? = null
+    @org.junit.After fun fermer() { ouverte?.pause()?.stop()?.destroy() }
 
     @Test fun pieces_cameras_et_mode() {
         FauxHa().use { ha ->
@@ -52,13 +56,13 @@ class MaisonCaptureTest(private val taille: Recette.Taille, private val police: 
             ha.flux["/api/pc_parental/plan/flux"] = { flux }
             ha.octets["/api/pc_parental/plan/image"] = { PlanLieuCaptureTest.plan(it.optString("genre") == "allume") }
             ha.octets["/api/pc_parental/veille/image"] = { PlanLieuCaptureTest.photo() }
-            ha.reponses[MaisonPage.CHEMIN] = { PlanLieuCaptureTest.maison() }
-            ha.reponses[MaisonPage.CHEMIN_GESTE] = { PlanLieuCaptureTest.maison() }
-            val a = Robolectric.buildActivity(MaisonActivity::class.java, Intent().putExtra(MaisonActivity.NIVEAU, "vue-1").putExtra(MaisonActivity.PIECE, "Séjour")).setup().visible().get()
+            ha.reponses[LieuPage.CHEMIN] = { PlanLieuCaptureTest.maison() }
+            ha.reponses[LieuPage.CHEMIN_GESTE] = { PlanLieuCaptureTest.maison() }
+            val a = Robolectric.buildActivity(LieuActivity::class.java, Intent().putExtra(LieuActivity.NIVEAU, "vue-1").putExtra(LieuActivity.PIECE, "Séjour")).setup().visible().also { ouverte = it }.get()
             val decor = a.window.decorView
             fun repere(t: String): View? = vues(decor).firstOrNull { it.tag == t && it.isShown }
             fun toucher(t: String) { repere(t)?.performClick() ?: throw AssertionError("« $t » n'est pas à l'écran : " + vues(decor).filter { it.isShown }.mapNotNull { it.tag }) }
-            fun gestes(): List<JSONObject> = ha.recus.filter { it.first == MaisonPage.CHEMIN_GESTE }.map { it.second }
+            fun gestes(): List<JSONObject> = ha.recus.filter { it.first == LieuPage.CHEMIN_GESTE }.map { it.second }
             fun textes() = vues(decor).filter { it.isShown }.filterIsInstance<TextView>().map { it.text.toString() }
             val defauts = ArrayList<String>()
             fun capturer(nom: String) {
@@ -66,9 +70,9 @@ class MaisonCaptureTest(private val taille: Recette.Taille, private val police: 
                 defauts += Recette.capturer(a.findViewById<ViewGroup>(android.R.id.content).getChildAt(0), nom, taille, police)
             }
 
-            attendre("la page est là, avec le plan") { FluxPlan.enDirect && repere("piece:Séjour") != null }
+            attendre("la page est là, avec le plan", { "${FluxPlan.enDirect} ${ha.recus.map { it.first }} ${textes()} ${vues(decor).map { it.tag }}" }) { FluxPlan.enDirect && repere("piece:Séjour") != null }
             attendre("l'image du plan") { ha.recus.any { it.first.endsWith("/plan/image") } }
-            capturer("maison-piece")
+            capturer("lieu-piece")
             assertTrue("${textes()}", textes().any { it.contains("5,6") })
 
             // Tous les appareils se trouvent, au besoin sur une autre page ; rien ne défile.
@@ -85,16 +89,15 @@ class MaisonCaptureTest(private val taille: Recette.Taille, private val police: 
             attendre("le réglage part") { gestes().size == 2 }
             assertEquals("trois appuis, un réglage", 22.5, gestes()[1].getDouble("valeur"), 0.0)
 
-            toucher("mode"); capturer("maison-mode"); toucher("mode:Absent")
+            toucher("mode"); capturer("lieu-mode"); toucher("mode:Absent")
             attendre("le mode part") { gestes().size == 3 }
             assertEquals("Absent", gestes()[2].getString("option"))
 
             toucher("cameras")
             attendre("la photo de la caméra") { ha.recus.any { it.first.endsWith("/veille/image") } }
-            capturer("maison-camera")
-            a.onBackPressed(); toucher("apres"); capturer("maison-grille")
+            capturer("lieu-camera")
+            a.onBackPressed(); toucher("apres"); capturer("lieu-grille")
             assertTrue("${textes()}", textes().any { it.startsWith("Chambre numéro 1") })
-            a.finish()
             assertTrue(defauts.joinToString("\n"), defauts.isEmpty())
         }
     }

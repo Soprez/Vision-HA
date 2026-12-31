@@ -3,7 +3,7 @@
 Là où l'accueil montre, cette page commande : les appareils de chaque pièce (allumés, éteints), les caméras en direct, le
 chauffage, le mode du lieu, et l'état de la box internet.
 
-    POST /api/pc_parental/plan/maison  {"id", "secret"}                                         → {"niveaux", "mode", "reseau"}
+    POST /api/pc_parental/plan/lieu  {"id", "secret"}                                         → {"niveaux", "mode", "reseau"}
     POST /api/pc_parental/plan/geste   {"id", "secret", "appareil": clé, "geste", "valeur"?}    → la même chose, après le geste
                                        {"id", "secret", "geste": "mode", "option"}
 
@@ -24,7 +24,7 @@ from homeassistant.core import HomeAssistant
 
 from . import espace_personne as ep, maison_pc, plan_lieu, textes
 
-URL_MAISON = plan_lieu.URL + "/maison"
+URL_LIEU = plan_lieu.URL + "/lieu"
 URL_GESTE = plan_lieu.URL + "/geste"
 
 
@@ -84,7 +84,7 @@ async def commander(hass: HomeAssistant, store, pc: dict[str, Any], corps: dict[
 
 
 class PlanMaisonView(plan_lieu._Porte):
-    url = URL_MAISON
+    url = URL_LIEU
     name = "api:pc_parental:plan_maison"
 
     async def post(self, request: web.Request) -> web.Response:

@@ -16,7 +16,7 @@ object PlanLieu {
     /** Une pièce ; [x], [y] et [forme] en pour cent de l'image (absents sans image). */
     class Piece(val id: String, val nom: String, val x: Float?, val y: Float?, val forme: List<Pair<Float, Float>>,
                 val temperature: Double?, val allumees: Int, val ecrans: Int = 0, val appareils: List<Appareil> = emptyList())
-    /** Un appareil d'une pièce. [cle] et [gestes] : seulement dans la page en grand ([MaisonActivity]). */
+    /** Un appareil d'une pièce. [cle] et [gestes] : seulement dans la page en grand ([LieuActivity]). */
     data class Appareil(val cle: String, val nom: String, val genre: String, val la: Boolean, val allume: Boolean, val gestes: List<String>,
                         val mesure: Double?, val consigne: Double?, val min: Double?, val max: Double?)
     /** La box internet, en mégabits par seconde. Null : elle ne le dit pas ; [suivi] : ce qu'un administrateur a choisi de montrer. */

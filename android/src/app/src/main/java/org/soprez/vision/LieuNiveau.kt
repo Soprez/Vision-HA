@@ -13,11 +13,11 @@ import android.widget.Button
  * Un niveau en grand : son image, et une étiquette par pièce que l'on touche ou que l'on choisit à la télécommande. Sans
  * image, ou quand les étiquettes n'y tiennent pas, les pièces se rangent en grille, sur plusieurs pages s'il le faut.
  */
-class MaisonNiveau(ctx: Context, private val choisir: (String) -> Unit) : ViewGroup(ctx) {
+class LieuNiveau(ctx: Context, private val choisir: (String) -> Unit) : ViewGroup(ctx) {
     private val theme = Ui.themeActif(ctx)
     private val couleurs = theme.run { PlanDessin.Couleurs(fond, encre, encre2, encre3, carte, carteBord, or, pourpre) }
     private val dessin = PlanDessin(ctx, Polices.moyen(ctx), Polices.gras(ctx)) { invalidate() }
-    private var niveau: MaisonPage.Niveau? = null
+    private var niveau: LieuPage.Niveau? = null
     private var vue: PlanLieu.Vue? = null
     private var choisie = ""
     private var page = 0
@@ -27,7 +27,7 @@ class MaisonNiveau(ctx: Context, private val choisir: (String) -> Unit) : ViewGr
 
     init { setWillNotDraw(false) }
 
-    fun poser(n: MaisonPage.Niveau, v: PlanLieu.Vue?, piece: String) {
+    fun poser(n: LieuPage.Niveau, v: PlanLieu.Vue?, piece: String) {
         if (n.id != niveau?.id) page = 0
         val change = n != niveau || piece != choisie || childCount == 0
         niveau = n; vue = v; choisie = piece
@@ -40,7 +40,7 @@ class MaisonNiveau(ctx: Context, private val choisir: (String) -> Unit) : ViewGr
         invalidate()
     }
 
-    private fun bouton(p: MaisonPage.Piece): Button {
+    private fun bouton(p: LieuPage.Piece): Button {
         val t = p.nom + (p.temperature?.let { "\n" + PlanLieu.temperature(it) } ?: "")
         val b = if (p.id == choisie) Ui.boutonPrimaire(context, t) { choisir(p.id) } else Ui.boutonSecondaire(context, t) { choisir(p.id) }
         b.tag = "piece:" + p.id
@@ -77,7 +77,7 @@ class MaisonNiveau(ctx: Context, private val choisir: (String) -> Unit) : ViewGr
         }
     }
 
-    private fun surImage(n: MaisonPage.Niveau, l: Int, h: Int): Boolean {
+    private fun surImage(n: LieuPage.Niveau, l: Int, h: Int): Boolean {
         val v = vue?.takeIf { it.aImage } ?: return false
         val lieux = v.pieces.filter { it.x != null && it.y != null }.associateBy { it.id }
         // Une pièce sans place sur l'image doit rester accessible : la grille les montre toutes.
@@ -113,7 +113,7 @@ class MaisonNiveau(ctx: Context, private val choisir: (String) -> Unit) : ViewGr
         val pages = (tous.size + parPage - 1) / parPage
         page %= pages
         val vus: List<View> = tous.drop(page * parPage).take(parPage) + if (pages > 1) listOf(suite) else emptyList()
-        if (pages > 1) { suite.text = "${page + 1} / $pages  ▶"; suite.contentDescription = context.getString(R.string.maison_page_suivante) }
+        if (pages > 1) { suite.text = "${page + 1} / $pages  ▶"; suite.contentDescription = context.getString(R.string.lieu_page_suivante) }
         val haut = (h - ((vus.size + col - 1) / col) * (hc + e) + e).coerceAtLeast(0) / 2f
         vus.forEachIndexed { i, v ->
             places[v] = PlanLieu.Boite(lc.toFloat(), hc.toFloat(), 0f, 0f).apply { x = (i % col) * (lc + e).toFloat(); y = haut + (i / col) * (hc + e) }

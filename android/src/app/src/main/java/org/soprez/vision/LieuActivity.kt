@@ -24,7 +24,7 @@ import java.util.concurrent.Executors
  * tient dans l'écran : ce qui dépasse passe sur une autre page, rien ne défile. La page n'existe que si un administrateur
  * l'a permise pour cet appareil ; c'est Home Assistant qui dit quels gestes sont possibles.
  */
-class MaisonActivity : Activity() {
+class LieuActivity : Activity() {
     private enum class Panneau { PIECE, CAMERAS, MODE }
 
     private lateinit var racine: LinearLayout
@@ -32,7 +32,7 @@ class MaisonActivity : Activity() {
     private val principal = Handler(Looper.getMainLooper())
     // Un seul fil pour les gestes : ils arrivent chez Home Assistant dans l'ordre des appuis.
     private val gestes = Executors.newSingleThreadExecutor()
-    private var page: MaisonPage.Page? = null
+    private var page: LieuPage.Page? = null
     private var erreur = ""
     private var niveau = ""
     private var piece = ""
@@ -41,7 +41,7 @@ class MaisonActivity : Activity() {
     private var pageListe = 0
     private var numeroGeste = 0
     @Volatile private var chargement = false
-    private lateinit var plan: MaisonNiveau
+    private lateinit var plan: LieuNiveau
     private var direct: CadreCamera? = null
     /** Les consignes choisies ici, tant que le thermostat ne les a pas confirmées (20 s au plus) ; et celle qui attend de partir. */
     private val voulues = HashMap<String, Pair<Double, Long>>()
@@ -59,13 +59,13 @@ class MaisonActivity : Activity() {
         Ui.charger(this)
         if (Build.VERSION.SDK_INT >= 21) { window.statusBarColor = Ui.FOND; window.navigationBarColor = Ui.FOND }
         niveau = (b ?: intent.extras)?.getString(NIVEAU).orEmpty(); piece = (b ?: intent.extras)?.getString(PIECE).orEmpty()
-        plan = MaisonNiveau(this) { choisirPiece(it) }
+        plan = LieuNiveau(this) { choisirPiece(it) }
         racine = Ui.colonne(this).apply {
             setBackgroundColor(Ui.FOND)
             val m = resources.displayMetrics
             // À la télé, une marge pour les bords rognés ; ailleurs, juste de l'air.
             if (tele) setPadding(m.widthPixels / 25, m.heightPixels / 25, m.widthPixels / 25, m.heightPixels / 25)
-            else Ui.dp(this@MaisonActivity, 12f).let { setPadding(it, it, it, it) }
+            else Ui.dp(this@LieuActivity, 12f).let { setPadding(it, it, it, it) }
             fitsSystemWindows = false
         }
         setContentView(FrameLayout(this).apply { setBackgroundColor(Ui.FOND); fitsSystemWindows = true; addView(racine) })
@@ -104,7 +104,7 @@ class MaisonActivity : Activity() {
         val n = numeroGeste
         Thread {
             try {
-                val lue = MaisonPage.lire(Net.post(this, cfg, MaisonPage.CHEMIN, corps()))
+                val lue = LieuPage.lire(Net.post(this, cfg, LieuPage.CHEMIN, corps()))
                 // Un geste est parti entre-temps : sa réponse est plus fraîche que ce relevé.
                 principal.post { if (!isFinishing && n == numeroGeste) recevoir(lue) }
             } catch (e: Exception) {
@@ -112,14 +112,14 @@ class MaisonActivity : Activity() {
                     if (isFinishing) return@post
                     val ferme = e is Net.Echec && e.code == 404
                     if (ferme) page = null
-                    val phrase = getString(if (ferme) R.string.maison_fermee else R.string.parents_err_injoignable)
+                    val phrase = getString(if (ferme) R.string.lieu_fermee else R.string.parents_err_injoignable)
                     if (erreur != phrase) { erreur = phrase; dessiner() }
                 }
             } finally { chargement = false }
         }.start()
     }
 
-    private fun recevoir(lue: MaisonPage.Page) {
+    private fun recevoir(lue: LieuPage.Page) {
         val change = lue != page || erreur.isNotEmpty()
         page = lue; erreur = ""
         if (change) dessiner()
@@ -132,12 +132,12 @@ class MaisonActivity : Activity() {
         if (gestes.isShutdown) return
         gestes.execute {
             var retour = ""
-            val r = try { Net.post(this, cfg, MaisonPage.CHEMIN_GESTE, envoi) }
+            val r = try { Net.post(this, cfg, LieuPage.CHEMIN_GESTE, envoi) }
                 catch (e: Net.Echec) { retour = e.corps?.optString("retour").orEmpty().ifEmpty { getString(R.string.acces_envoi_impossible) }; null }
                 catch (_: Exception) { retour = getString(R.string.acces_envoi_impossible); null }
             principal.post {
                 if (isFinishing) return@post
-                if (r != null) recevoir(MaisonPage.lire(r))
+                if (r != null) recevoir(LieuPage.lire(r))
                 else { voulues.clear(); Ui.toast(this, retour, genre = OeilModele.Genre.ERREUR); dessiner() }
             }
         }
@@ -152,7 +152,7 @@ class MaisonActivity : Activity() {
     }
 
     private fun bouger(a: PlanLieu.Appareil, sens: Int) {
-        val v = MaisonPage.consigne(a, consigne(a), sens) ?: return
+        val v = LieuPage.consigne(a, consigne(a), sens) ?: return
         // Un autre thermostat attendait : son réglage part d'abord.
         if (aEnvoyer != null && aEnvoyer != a.cle) { principal.removeCallbacks(envoyerConsigne); envoyerConsigne.run() }
         voulues[a.cle] = v to System.currentTimeMillis(); aEnvoyer = a.cle
@@ -189,32 +189,32 @@ class MaisonActivity : Activity() {
         direct = null
         racine.removeAllViews()
         racine.addView(entete(p, n))
-        racine.addView(contenu(p, n), poids(1f).apply { topMargin = Ui.dp(this@MaisonActivity, 8f) })
+        racine.addView(contenu(p, n), poids(1f).apply { topMargin = Ui.dp(this@LieuActivity, 8f) })
         pied(p)?.let { racine.addView(it) }
         // À la télécommande : la sélection revient sur le même bouton après un geste.
         val cible = focus?.let { racine.findViewWithTag<View>(it) } ?: if (tele) racine.findViewWithTag(if (panneau == Panneau.PIECE) "piece:$piece" else "retour") else null
         if (cible != null) racine.post { if (cible.isAttachedToWindow && (racine.findFocus() == null || cible.tag == focus)) cible.requestFocus() }
     }
 
-    private fun entete(p: MaisonPage.Page, n: MaisonPage.Niveau): View {
+    private fun entete(p: LieuPage.Page, n: LieuPage.Niveau): View {
         val portrait = !paysage()
         val rang = p.niveaux.indexOf(n)
         val titre = if (panneau == Panneau.CAMERAS) p.cameras.firstOrNull { it.id == camera } ?: p.cameras.first().also { camera = it.id } else null
         val choix = Ui.rangee(this).apply {
             val seul = if (titre != null) p.cameras.size < 2 else p.niveaux.size < 2
             fun aller(sens: Int) {
-                if (titre != null) camera = MaisonPage.voisin(p.cameras, p.cameras.indexOf(titre), sens)!!.id
-                else { niveau = MaisonPage.voisin(p.niveaux, rang, sens)!!.id; piece = ""; panneau = Panneau.PIECE; pageListe = 0 }
+                if (titre != null) camera = LieuPage.voisin(p.cameras, p.cameras.indexOf(titre), sens)!!.id
+                else { niveau = LieuPage.voisin(p.niveaux, rang, sens)!!.id; piece = ""; panneau = Panneau.PIECE; pageListe = 0 }
                 dessiner()
             }
             if (!seul) addView(carre("◀", R.string.monespace_g_precedent, "avant") { aller(-1) })
-            addView(Ui.texte(this@MaisonActivity, titre?.nom ?: n.nom, 18f, Ui.TEXTE, gras = true, centre = true).also { Ui.surDeuxLignes(it, 18f, 11f) },
-                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { leftMargin = Ui.dp(this@MaisonActivity, 6f); rightMargin = leftMargin })
+            addView(Ui.texte(this@LieuActivity, titre?.nom ?: n.nom, 18f, Ui.TEXTE, gras = true, centre = true).also { Ui.surDeuxLignes(it, 18f, 11f) },
+                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { leftMargin = Ui.dp(this@LieuActivity, 6f); rightMargin = leftMargin })
             if (!seul) addView(carre("▶", R.string.monespace_g_suivant, "apres") { aller(1) })
         }
         val actions = ArrayList<View>()
-        if (panneau != Panneau.PIECE) actions.add(bouton(getString(R.string.maison_plan), "retour") { ouvrir(Panneau.PIECE) })
-        if (p.cameras.isNotEmpty() && panneau != Panneau.CAMERAS) actions.add(bouton(getString(R.string.maison_cameras), "cameras") {
+        if (panneau != Panneau.PIECE) actions.add(bouton(getString(R.string.lieu_plan), "retour") { ouvrir(Panneau.PIECE) })
+        if (p.cameras.isNotEmpty() && panneau != Panneau.CAMERAS) actions.add(bouton(getString(R.string.lieu_cameras), "cameras") {
             // Les caméras du niveau d'abord.
             camera = (n.cameras.firstOrNull() ?: p.cameras.first()).id; ouvrir(Panneau.CAMERAS)
         })
@@ -223,18 +223,18 @@ class MaisonActivity : Activity() {
         val barre = Ui.rangee(this)
         actions.forEachIndexed { i, v ->
             (v as Button).also { Ui.surUneLigne(it, 14f, 9f) }
-            barre.addView(v, if (portrait) LinearLayout.LayoutParams(0, Ui.dp(this, 48f), 1f).apply { if (i > 0) leftMargin = Ui.dp(this@MaisonActivity, 8f) }
-                else LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, Ui.dp(this, 48f)).apply { leftMargin = Ui.dp(this@MaisonActivity, 8f) })
+            barre.addView(v, if (portrait) LinearLayout.LayoutParams(0, Ui.dp(this, 48f), 1f).apply { if (i > 0) leftMargin = Ui.dp(this@LieuActivity, 8f) }
+                else LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, Ui.dp(this, 48f)).apply { leftMargin = Ui.dp(this@LieuActivity, 8f) })
         }
         return if (portrait) Ui.colonne(this).apply {
-            addView(Ui.rangee(this@MaisonActivity).apply { addView(Ui.poids(choix)); addView(marge(fermer)) }, pleine())
-            if (actions.isNotEmpty()) addView(barre, pleine().apply { topMargin = Ui.dp(this@MaisonActivity, 8f) })
+            addView(Ui.rangee(this@LieuActivity).apply { addView(Ui.poids(choix)); addView(marge(fermer)) }, pleine())
+            if (actions.isNotEmpty()) addView(barre, pleine().apply { topMargin = Ui.dp(this@LieuActivity, 8f) })
         } else Ui.rangee(this).apply { addView(Ui.poids(choix)); addView(barre); addView(marge(fermer)) }
     }
 
     private fun paysage() = resources.configuration.let { it.screenWidthDp > it.screenHeightDp }
 
-    private fun contenu(p: MaisonPage.Page, n: MaisonPage.Niveau): View {
+    private fun contenu(p: LieuPage.Page, n: LieuPage.Niveau): View {
         if (panneau == Panneau.CAMERAS) return CadreCamera(this, p.cameras, camera).also { direct = it }
         val x = n.pieces.firstOrNull { it.id == piece }
         val liste = when {
@@ -248,11 +248,11 @@ class MaisonActivity : Activity() {
             orientation = if (large) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
             fun part(w: Float) = if (large) LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, w) else LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, w)
             addView(plan, part(if (large) 1.25f else 1f))
-            addView(liste, part(if (large) 1f else 1.15f).apply { val m = Ui.dp(this@MaisonActivity, 12f); if (large) leftMargin = m else topMargin = m })
+            addView(liste, part(if (large) 1f else 1.15f).apply { val m = Ui.dp(this@LieuActivity, 12f); if (large) leftMargin = m else topMargin = m })
         }
     }
 
-    private fun pied(p: MaisonPage.Page): View? {
+    private fun pied(p: LieuPage.Page): View? {
         val phrases = if (erreur.isNotEmpty()) listOf(erreur to true) else PhrasesLieu.de(this, "", p.reseau)
         if (phrases.isEmpty()) return null
         val s = android.text.SpannableStringBuilder()
@@ -300,8 +300,8 @@ class MaisonActivity : Activity() {
             consigne(a)?.let { v -> r.addView(marge(Ui.texte(this, PlanLieu.temperature(v), 17f, Ui.OR, gras = true, centre = true).apply { minWidth = Ui.dp(ctx, 52f) })) }
             petit("+", R.string.monespace_plus_chaud, "plus") { bouger(a, 1) }
         }
-        if ("ouvrir" in a.gestes) petit("▲", R.string.maison_ouvrir, "ouvrir") { commander(a, "ouvrir") }
-        if ("fermer" in a.gestes) petit("▼", R.string.maison_fermer, "fermer") { commander(a, "fermer") }
+        if ("ouvrir" in a.gestes) petit("▲", R.string.lieu_ouvrir, "ouvrir") { commander(a, "ouvrir") }
+        if ("fermer" in a.gestes) petit("▼", R.string.lieu_fermer, "fermer") { commander(a, "fermer") }
         if ("moins" in a.gestes) petit("−", R.string.monespace_g_moins, "moins") { commander(a, "moins") }
         if ("plus" in a.gestes) petit("+", R.string.monespace_g_plus, "plus") { commander(a, "plus") }
         if (bascule) {
@@ -323,18 +323,18 @@ class MaisonActivity : Activity() {
     private fun carre(signe: String, dit: Int, repere: String, action: () -> Unit): Button = Ui.boutonSecondaire(this, signe, action).apply {
         tag = repere; contentDescription = getString(dit); setPadding(0, 0, 0, 0)
         setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 18f)
-        layoutParams = LinearLayout.LayoutParams(Ui.dp(this@MaisonActivity, 48f), Ui.dp(this@MaisonActivity, 48f))
+        layoutParams = LinearLayout.LayoutParams(Ui.dp(this@LieuActivity, 48f), Ui.dp(this@LieuActivity, 48f))
     }
 
     /** Un titre et des lignes ; celles qui ne tiennent pas dans la hauteur passent sur une autre page. */
-    private inner class Liste(titre: String, valeur: String, private val lignes: List<View>) : ViewGroup(this@MaisonActivity) {
-        private val tete = Ui.rangee(this@MaisonActivity).apply {
-            addView(Ui.texte(this@MaisonActivity, titre, 20f, Ui.TEXTE, gras = true).also { Ui.surDeuxLignes(it, 20f, 13f) }, LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
-            if (valeur.isNotEmpty()) addView(marge(Ui.texte(this@MaisonActivity, valeur, 20f, Ui.OR, gras = true)))
+    private inner class Liste(titre: String, valeur: String, private val lignes: List<View>) : ViewGroup(this@LieuActivity) {
+        private val tete = Ui.rangee(this@LieuActivity).apply {
+            addView(Ui.texte(this@LieuActivity, titre, 20f, Ui.TEXTE, gras = true).also { Ui.surDeuxLignes(it, 20f, 13f) }, LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
+            if (valeur.isNotEmpty()) addView(marge(Ui.texte(this@LieuActivity, valeur, 20f, Ui.OR, gras = true)))
         }
-        private val suite = Ui.boutonSecondaire(this@MaisonActivity, "") { pageListe++; requestLayout() }
-            .apply { tag = "liste:suite"; contentDescription = getString(R.string.maison_page_suivante) }
-        private val ecart = Ui.dp(this@MaisonActivity, 8f)
+        private val suite = Ui.boutonSecondaire(this@LieuActivity, "") { pageListe++; requestLayout() }
+            .apply { tag = "liste:suite"; contentDescription = getString(R.string.lieu_page_suivante) }
+        private val ecart = Ui.dp(this@LieuActivity, 8f)
         private var visibles: List<View> = emptyList()
 
         init { addView(tete); lignes.forEach { addView(it) }; addView(suite) }
@@ -344,7 +344,7 @@ class MaisonActivity : Activity() {
             setMeasuredDimension(l, h)
             val large = MeasureSpec.makeMeasureSpec(l, MeasureSpec.EXACTLY); val libre = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
             for (i in 0 until childCount) getChildAt(i).measure(large, libre)
-            val pages = MaisonPage.pages(lignes.map { it.measuredHeight + ecart }, h - tete.measuredHeight, suite.measuredHeight + ecart)
+            val pages = LieuPage.pages(lignes.map { it.measuredHeight + ecart }, h - tete.measuredHeight, suite.measuredHeight + ecart)
             pageListe %= pages.size
             visibles = pages[pageListe].map { lignes[it] }
             if (pages.size > 1) { suite.text = "${pageListe + 1} / ${pages.size}  ▶"; suite.measure(large, libre) }
@@ -415,7 +415,7 @@ class MaisonActivity : Activity() {
         const val PIECE = "piece"
 
         fun ouvrir(ctx: Context, niveau: String, piece: String) =
-            ctx.startActivity(Intent(ctx, MaisonActivity::class.java).putExtra(NIVEAU, niveau).putExtra(PIECE, piece)
+            ctx.startActivity(Intent(ctx, LieuActivity::class.java).putExtra(NIVEAU, niveau).putExtra(PIECE, piece)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP))
     }
 }

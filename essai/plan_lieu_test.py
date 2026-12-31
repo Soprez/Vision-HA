@@ -393,11 +393,11 @@ async def test_ouvrir_en_grand(hass, hass_storage, hass_client):
     store.fenetre_pc["mode"] = "input_select.mode"
     v = await _vue(client, niveau, infos=["temperature"])
     # Sans la case, rien ne s'ouvre et rien ne se commande.
-    for chemin in ("/maison", "/geste"):
+    for chemin in ("/lieu", "/geste"):
         assert (await _post(client, URL + chemin, appareil=ep.cle("light.a2"), geste="allumer")).status == 404
     assert not plan_lieu.camera_permise(hass, store, store.pcs[TEL[0]], CAM)
     await _admin(client, "vue", id=v["id"], vue={"piloter": True})
-    d = await (await _post(client, URL + "/maison")).json()
+    d = await (await _post(client, URL + "/lieu")).json()
     assert d["mode"] is None and d["reseau"] is None
     n = d["niveaux"][0]
     assert n["nom"] == "Niveau 1" and n["cameras"] == [{"id": CAM, "nom": "Entrée"}]
@@ -415,7 +415,7 @@ async def test_ouvrir_en_grand(hass, hass_storage, hass_client):
     assert len(allumer) == 1 and not choisir
     await _admin(client, "vue", id=v["id"], vue={"infos": ["mode"]})
     assert (await (await _post(client, URL)).json())["vues"][0]["mode"] == {"nom": "Mode", "choisi": "Jour"}
-    assert (await (await _post(client, URL + "/maison")).json())["mode"]["options"] == ["Jour", "Nuit"]
+    assert (await (await _post(client, URL + "/lieu")).json())["mode"]["options"] == ["Jour", "Nuit"]
     assert (await _post(client, URL + "/geste", geste="mode", option="Fête")).status == 404
     assert (await _post(client, URL + "/geste", geste="mode", option="Nuit")).status == 200
     assert choisir[0].data["option"] == "Nuit"
@@ -424,4 +424,4 @@ async def test_ouvrir_en_grand(hass, hass_storage, hass_client):
     assert [x["action"] for x in journal_gestes.recents(hass, 2)] == ["mode", "allumer"]
     await _admin(client, "vue", id=v["id"], vue={"cameras_mode": "jamais"})
     assert not plan_lieu.camera_permise(hass, store, store.pcs[TEL[0]], CAM)
-    assert (await (await _post(client, URL + "/maison")).json())["niveaux"][0]["cameras"] == []
+    assert (await (await _post(client, URL + "/lieu")).json())["niveaux"][0]["cameras"] == []
